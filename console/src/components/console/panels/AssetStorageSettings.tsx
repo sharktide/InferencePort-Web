@@ -2,6 +2,7 @@
 import { useEffect, useState, useRef, useCallback } from "react";
 import AssetStorageEditor, { defaultAssetPolicy, type AssetPolicy } from "./AssetStorageEditor";
 import ui from "./BucketsPanel.module.css";
+import { loadAssetBuckets, mergeAssetPolicy, normalizeAssetPolicy, snapshotEqual, type AssetSnapshot } from "../../../lib/assetStorageSettings";
 
 type Mode = "inherit" | "disabled" | "custom";
 type Bucket = { id: string; name: string; status: string; visibility?: "public" | "private" };
@@ -21,26 +22,25 @@ export default function AssetStorageSettings({ call, keyId, onClose }: {
   const [retry, setRetry] = useState(0);
   const path = "/v1/buckets/asset-storage" + (keyId ? "/keys/" + encodeURIComponent(keyId) : "");
   const epoch = useRef(0);
+  const baseline = useRef<AssetSnapshot | null>(null);
+  const saving = useRef(false);
+  const readSnapshot = useCallback((saved: any): AssetSnapshot => ({ mode: keyId ? saved.mode || "inherit" : "custom", policy: saved.policy || defaultAssetPolicy() }), [keyId]);
   useEffect(() => {
     const seq = ++epoch.current;
+    baseline.current = null;
+    saving.current = false;
     setReady(false); setBusy(false); setMessage("");
     async function load() {
       try {
-        const [saved, catalog] = await Promise.all([call(path), call("/v1/models").catch(() => ({ data: [] }))]);
-        const list: Bucket[] = [];
-        let token: string | null = null;
-        do {
-          const q: URLSearchParams = new URLSearchParams({ limit: "1000" });
-          if (token) q.set("continuation_token", token);
-          const page = await call("/v1/buckets?" + q.toString());
-          if (seq !== epoch.current) return;
-          list.push(...page.buckets);
-          token = page.continuation_token || null;
-        } while (token);
-        const entries = Array.isArray(catalog.data) ? catalog.data : Array.isArray(catalog) ? catalog : [];
+        const [saved, catalog] = await Promise.all([call(path), call("/v1/models")]);
+        const entries = Array.isArray(catalog?.data) ? catalog.data : Array.isArray(catalog) ? catalog : null;
+        if (!entries) throw new Error("Invalid model catalog returned by server.");
+        const list = await loadAssetBuckets(call, () => seq === epoch.current);
         if (seq !== epoch.current) return;
-        setMode(saved.mode || "inherit");
-        setPolicy(saved.policy || defaultAssetPolicy());
+        const snapshot = readSnapshot(saved);
+        baseline.current = snapshot;
+        setMode(snapshot.mode);
+        setPolicy(snapshot.policy);
         setBuckets(list);
         setModels(entries.filter((m: any) => typeof m.id === "string").map((m: any) => ({ id: m.id, name: m.name || m.id })));
         setReady(true);
@@ -50,24 +50,33 @@ export default function AssetStorageSettings({ call, keyId, onClose }: {
     }
     void load();
     return () => { ++epoch.current; };
-  }, [call, path, retry]);
+  }, [call, path, retry, readSnapshot]);
   const save = async () => {
-    if (!ready || busy) return;
-    if ((!keyId || mode === "custom") && policy.enabled && !buckets.some(b => b.id === policy.bucket_id && b.status === "active")) {
-      setMessage("Select a writable bucket."); return;
-    }
-    if ((!keyId || mode === "custom") && policy.model_mode !== "all" && !policy.models.length) {
-      setMessage("Select at least one model."); return;
-    }
+    const base = baseline.current;
+    if (!ready || busy || saving.current || !base) return;
     const seq = epoch.current;
+    saving.current = true;
     setBusy(true); setMessage("");
     try {
-      await call(path, { method: "PUT", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(keyId ? { mode, policy: mode === "custom" ? policy : null } : { policy }) });
-      if (seq === epoch.current) setMessage("Asset storage settings saved.");
+      const draft: AssetSnapshot = { mode: keyId ? mode : "custom", policy: (!keyId || mode === "custom") ? normalizeAssetPolicy(policy, buckets) : base.policy };
+      const latest = readSnapshot(await call(path));
+      if (seq !== epoch.current) return;
+      const merged = mergeAssetPolicy(base, draft, latest);
+      if (!snapshotEqual(merged, latest)) {
+        const nextPolicy = merged.mode === "custom" ? normalizeAssetPolicy(merged.policy, buckets) : null;
+        const saved = await call(path, { method: "PUT", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(keyId ? { mode: merged.mode, policy: nextPolicy } : { policy: nextPolicy }) });
+        if (seq !== epoch.current) return;
+        baseline.current = readSnapshot(saved);
+      } else baseline.current = latest;
+      setMode(baseline.current.mode);
+      setPolicy(baseline.current.policy);
+      setMessage("Asset storage settings saved.");
     } catch (e) {
       if (seq === epoch.current) setMessage(e instanceof Error ? e.message : "Could not save settings.");
-    } finally { if (seq === epoch.current) setBusy(false); }
+    } finally {
+      if (seq === epoch.current) { saving.current = false; setBusy(false); }
+    }
   };
   return <div className={ui.modalSection}>
     {!ready ? <><p role="status">{message || "Loading asset storage settings…"}</p>{message && <button type="button" onClick={() => setRetry(x => x + 1)}>Retry</button>}</> : <>

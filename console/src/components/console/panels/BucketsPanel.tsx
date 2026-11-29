@@ -91,13 +91,14 @@ export default function BucketsPanel({ apiBase, session }: { apiBase: string; se
   const call = useCallback(async (path: string, init: RequestInit = {}, raw = false, detached = false) => {
     if (!detached && (!workspaceReady || !mounted.current || contextRef.current !== contextKey)) throw new Error("Wait for the selected workspace to load.");
     const epoch = refreshId.current;
+    const assetSettingsRequest = /^\/v1\/buckets\/asset-storage(?:\/keys\/[^/]+)?$/.test(path);
     const headers = new Headers(init.headers);
     if (session?.access_token) headers.set("Authorization", `Bearer ${session.access_token}`);
     if (activeSlug) headers.set("X-InferencePort-Org", activeSlug);
     const timeout = AbortSignal.timeout(90_000);
     const signal = init.signal ? AbortSignal.any([init.signal, timeout]) : timeout;
     const response = await fetch(path.startsWith("https://") ? path : `${apiBase.replace(/\/$/, "")}${path}`, { ...init, headers, signal, cache: "no-store" });
-    if (!detached && (!mounted.current || contextRef.current !== contextKey || epoch !== refreshId.current)) throw new Error("Workspace changed; retry in the current workspace.");
+    if (!detached && (!mounted.current || contextRef.current !== contextKey || (!assetSettingsRequest && epoch !== refreshId.current))) throw new Error("Workspace changed; retry in the current workspace.");
     if (!response.ok) {
       const body = await response.text();
       let detail = "";
@@ -106,7 +107,7 @@ export default function BucketsPanel({ apiBase, session }: { apiBase: string; se
     }
     if (raw) return response;
     const value = response.status === 204 ? null : await response.json();
-    if (!detached && (!mounted.current || contextRef.current !== contextKey || epoch !== refreshId.current)) throw new Error("Workspace changed; retry in the current workspace.");
+    if (!detached && (!mounted.current || contextRef.current !== contextKey || (!assetSettingsRequest && epoch !== refreshId.current))) throw new Error("Workspace changed; retry in the current workspace.");
     return value;
   }, [apiBase, session?.access_token, activeSlug, workspaceReady, contextKey]);
 
