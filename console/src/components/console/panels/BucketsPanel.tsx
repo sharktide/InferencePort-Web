@@ -7,6 +7,7 @@ import ui from "./BucketsPanel.module.css";
 import BucketConnection from "./BucketConnection";
 import BucketSettings from "./BucketSettings";
 import BucketDialog from "./BucketDialog";
+import LoadingState from "../LoadingState";
 
 type Bucket = { id: string; name: string; bytes_used: number; bytes_reserved: number; quota_bytes: number; status: string; visibility?: "private" | "public" };
 type Entry = { entry: string; object_key: string; size_bytes: number; s3_etag: string; public_url?: string };
@@ -90,13 +91,14 @@ export default function BucketsPanel({ apiBase, session }: { apiBase: string; se
   const call = useCallback(async (path: string, init: RequestInit = {}, raw = false, detached = false) => {
     if (!detached && (!workspaceReady || !mounted.current || contextRef.current !== contextKey)) throw new Error("Wait for the selected workspace to load.");
     const epoch = refreshId.current;
+    const assetSettingsRequest = /^\/v1\/buckets\/asset-storage(?:\/keys\/[^/]+)?$/.test(path);
     const headers = new Headers(init.headers);
     if (session?.access_token) headers.set("Authorization", `Bearer ${session.access_token}`);
     if (activeSlug) headers.set("X-InferencePort-Org", activeSlug);
     const timeout = AbortSignal.timeout(90_000);
     const signal = init.signal ? AbortSignal.any([init.signal, timeout]) : timeout;
     const response = await fetch(path.startsWith("https://") ? path : `${apiBase.replace(/\/$/, "")}${path}`, { ...init, headers, signal, cache: "no-store" });
-    if (!detached && (!mounted.current || contextRef.current !== contextKey || epoch !== refreshId.current)) throw new Error("Workspace changed; retry in the current workspace.");
+    if (!detached && (!mounted.current || contextRef.current !== contextKey || (!assetSettingsRequest && epoch !== refreshId.current))) throw new Error("Workspace changed; retry in the current workspace.");
     if (!response.ok) {
       const body = await response.text();
       let detail = "";
@@ -105,7 +107,7 @@ export default function BucketsPanel({ apiBase, session }: { apiBase: string; se
     }
     if (raw) return response;
     const value = response.status === 204 ? null : await response.json();
-    if (!detached && (!mounted.current || contextRef.current !== contextKey || epoch !== refreshId.current)) throw new Error("Workspace changed; retry in the current workspace.");
+    if (!detached && (!mounted.current || contextRef.current !== contextKey || (!assetSettingsRequest && epoch !== refreshId.current))) throw new Error("Workspace changed; retry in the current workspace.");
     return value;
   }, [apiBase, session?.access_token, activeSlug, workspaceReady, contextKey]);
 
@@ -289,8 +291,8 @@ export default function BucketsPanel({ apiBase, session }: { apiBase: string; se
     anchor.click(); setTimeout(() => URL.revokeObjectURL(url), 30000);
   }
 
-  if (!workspaceReady) return <section className={styles.card}><h1>Buckets</h1><p role="status">{workspaceError || "Waiting for the selected organization. No personal workspace is used while it loads."}</p><button onClick={() => void refreshOrgs()}>Retry workspace</button><button onClick={() => setActiveSlug(null)}>Use personal workspace</button></section>;
-  if (!workspace || workspace.selection !== contextKey) return <section className={styles.card}><h1>Buckets</h1><p role="status">{message || "Loading workspace…"}</p><button onClick={() => void act(refresh)}>Retry</button></section>;
+  if (!workspaceReady) return <section className={styles.card}><h1>Buckets</h1>{workspaceError ? <><p role="alert">{workspaceError}</p><button type="button" className="ghost" onClick={() => void refreshOrgs()}>Retry workspace</button><button type="button" className="ghost" onClick={() => setActiveSlug(null)}>Use personal workspace</button></> : <LoadingState label="Loading workspace"/>}</section>;
+  if (!workspace || workspace.selection !== contextKey) return <section className={styles.card}><h1>Buckets</h1>{message ? <><p role="alert">{message}</p><button type="button" className="ghost" onClick={() => void act(refresh)}>Retry</button></> : <LoadingState label="Loading workspace"/>}</section>;
   return <div className={`${styles.panel} ${styles.active} ${ui.panel}`}>
     <section className={`${styles.card} ${styles.wide}`}>
       <div className={ui.header}><div className={ui.intro}>
@@ -361,7 +363,7 @@ export default function BucketsPanel({ apiBase, session }: { apiBase: string; se
         {canWrite && selected.status === "read_only" && <p role="status">Uploads are paused. {canAdmin ? "Open Settings to resume uploads." : "Ask a workspace administrator to resume uploads."}</p>}
         {canWrite && selected.status === "active" && !pricingReady && <p role="status">Uploads are paused until verified pricing is available. Refresh to retry.</p>}
         {message && <p role="status">{message}</p>}
-        {filesLoading && <p role="status">Loading files…</p>}
+        {filesLoading && <LoadingState label="Loading files" compact/>}
         <div className={ui.tableScroll} tabIndex={0}><table className={ui.objectTable}><thead><tr><th>Object key</th><th>Size</th><th>Actions</th></tr></thead><tbody>
           {!filesLoading && entries.length === 0 && <tr><td colSpan={3} className={ui.empty}>No files match this prefix.</td></tr>}
           {entries.map((entry) => <tr key={entry.entry}>

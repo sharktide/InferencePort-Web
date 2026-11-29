@@ -1,0 +1,6 @@
+.loading { min-height: 210px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.9rem; color: var(--text-2); font-size: 0.875rem; animation: enter 180ms ease-out both; }
+.compact { min-height: 108px; }
+.spinner { display: block; width: 27px; height: 27px; border: 2px solid var(--border-strong); border-top-color: var(--accent-2); border-radius: 50%; animation: spin 850ms linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes enter { from { opacity: 0; transform: translateY(3px); } to { opacity: 1; transform: translateY(0); } }
+@media (prefers-reduced-motion: reduce) { .loading, .spinner { animation: none; } }

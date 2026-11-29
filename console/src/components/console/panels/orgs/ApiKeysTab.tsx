@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import styles from "../Panel.module.css";
+import AssetStorageSettings from "../AssetStorageSettings";
 import shared from "./orgs.module.css";
 import manage from "./manage.module.css";
 import { useModal } from "../../../Modal";
@@ -67,6 +68,9 @@ export default function ApiKeysTab({ api, org, onChanged, userId, apiBase }: Pro
   const [notice, setNotice] = useState<Notice>(null);
   const [busy, setBusy] = useState(false);
   const [dialog, setDialog] = useState<DialogState>(null);
+  const [assetKey, setAssetKey] = useState<OrgApiKey | null>(null);
+  const assetCall = useCallback((path: string, init?: RequestInit) => api.assetStorageCall(org.slug, path, init), [api, org.slug]);
+  useEffect(() => { setAssetKey(null); }, [org.id, userId]);
   const [revealed, setRevealed] = useState<{ name: string; key: string } | null>(null);
 
   const load = useCallback(async () => {
@@ -186,7 +190,7 @@ export default function ApiKeysTab({ api, org, onChanged, userId, apiBase }: Pro
                     <td data-label="Last used">{formatDate(k.last_used_at, true)}</td>
                     <td data-label="Expires">{k.expires_at ? formatDate(k.expires_at) : "Never"}</td>
                     <td data-label="Status"><Badge tone={status.tone === "ok" ? "ok" : status.tone === "warn" ? "warn" : "neutral"}>{status.label}</Badge></td>
-                    {(canEdit || canRevoke) && (
+                    {(canEdit || canRevoke || (live && org.caps.includes("storage.admin"))) && (
                       <td className="actions">
                         <div className={manage.rowActions}>
                           {canEdit && (
@@ -194,6 +198,7 @@ export default function ApiKeysTab({ api, org, onChanged, userId, apiBase }: Pro
                               Edit
                             </button>
                           )}
+                          {live && status.label === "Active" && org.caps.includes("storage.admin") && <button type="button" className="ghost" onClick={() => setAssetKey(k)}>Asset storage</button>}
                           {canRevoke && (
                             <button type="button" className={shared.danger} disabled={busy} aria-label={`Revoke ${k.name}`} onClick={() => revoke(k)}>
                               Revoke
@@ -221,6 +226,7 @@ export default function ApiKeysTab({ api, org, onChanged, userId, apiBase }: Pro
         </button>
       </div>
 
+      {assetKey && <AssetStorageSettings key={org.id + ":" + assetKey.id} call={assetCall} keyId={assetKey.id} keyName={assetKey.name} onClose={() => setAssetKey(null)}/>} 
       {dialog && (
         <KeyDialog
           api={api}

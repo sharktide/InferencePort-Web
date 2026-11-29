@@ -15,6 +15,8 @@ import UsageTab from "./panels/orgs/UsageTab";
 import BillingTab from "./panels/orgs/BillingTab";
 import InvoicesTab from "./panels/orgs/InvoicesTab";
 import PoliciesTab from "./panels/orgs/PoliciesTab";
+import { OrganizationSettings } from "./panels/SettingsPanel";
+import LoadingState from "./LoadingState";
 import DesktopTab from "./panels/orgs/DesktopTab";
 import AuditTab from "./panels/orgs/AuditTab";
 import SecurityTab from "./panels/orgs/SecurityTab";
@@ -46,6 +48,7 @@ function renderSection(
     case "org-usage": return <UsageTab {...common} />;
     case "org-billing": return <BillingTab {...common} />;
     case "org-invoices": return <InvoicesTab {...common} />;
+    case "org-settings": return <OrganizationSettings {...common} />;
     case "org-policies": return <PoliciesTab {...common} />;
     case "org-desktop": return <DesktopTab {...common} />;
     case "org-audit": return <AuditTab {...common} />;
@@ -95,13 +98,13 @@ export default function OrgWorkspace({ section, session }: OrgWorkspaceProps) {
     void refresh();
   };
 
-  if (!activeSlug || !activeOrg) return <p className={styles.muted}>Loading organization…</p>;
+  if (!activeSlug || !activeOrg) return <LoadingState label="Loading workspace"/>;
 
   const org = loaded?.slug === activeSlug ? loaded.org : null;
   const error = failed?.slug === activeSlug ? failed.error : null;
 
   if (!org) {
-    if (error === null) return <p className={styles.muted}>Loading organization…</p>;
+    if (error === null) return <LoadingState label="Loading workspace"/>;
     const needsSso = error instanceof OrgApiError && error.status === 403 && /sso/i.test(error.message);
     return (
       <section className={styles.workspace} aria-live="polite">
