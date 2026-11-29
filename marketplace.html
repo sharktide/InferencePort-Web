@@ -454,6 +454,37 @@
 			min-width: 120px;
 			text-align: center;
 		}
+
+		/* Compact, native provider disclosure just above the cloud card action. */
+		.provider-disclosure { min-width: 0; border-top: 1px solid var(--border); padding-top: .35rem; }
+		.provider-summary { display: flex; align-items: center; gap: .45rem; min-height: 34px; padding: .2rem 0; cursor: pointer; list-style: none; border-radius: 4px; }
+		.provider-summary::-webkit-details-marker { display: none; }
+		.provider-summary::marker { content: ""; }
+		.provider-summary:focus-visible, .provider-link:focus-visible { outline: 2px solid #3b82f6; outline-offset: 2px; }
+		.provider-summary-label { display: inline-flex; align-items: center; gap: .25rem; min-width: 0; color: var(--text); font-size: .75rem; font-weight: 600; white-space: nowrap; }
+		.provider-verification { display: inline-flex; flex-shrink: 0; color: #2563eb; }
+		.provider-verified { width: 15px; height: 15px; display: block; }
+		.provider-logo-strip { display: flex; align-items: center; gap: 4px; margin-left: auto; flex-shrink: 0; }
+		.provider-logo { width: 23px; height: 23px; position: relative; display: grid; place-items: center; flex-shrink: 0; border: 1px solid var(--border); border-radius: 4px; background: var(--surface); overflow: hidden; }
+		.provider-logo-fallback { font-size: .67rem; font-weight: 600; color: var(--muted); }
+		.provider-logo-image { position: absolute; inset: 0; width: 100%; height: 100%; display: block; object-fit: contain; background: var(--surface); }
+		.provider-logo-image[hidden] { display: none; }
+		.provider-overflow { color: var(--muted); font-size: .7rem; font-weight: 600; }
+		.provider-chevron, .provider-external { width: 15px; height: 15px; flex-shrink: 0; color: var(--muted); }
+		.provider-chevron { transition: transform .18s ease; }
+		.provider-disclosure[open] .provider-chevron { transform: rotate(180deg); }
+		.provider-disclosure[open] .provider-disclosure-body { animation: provider-reveal .18s ease-out; }
+		@keyframes provider-reveal { from { opacity: 0; transform: translateY(-3px); } to { opacity: 1; transform: translateY(0); } }
+		.provider-list { display: grid; gap: 2px; list-style: none; padding: .25rem 0 0; margin: 0; }
+		.provider-list li { min-width: 0; }
+		.provider-link { display: flex; align-items: center; gap: .55rem; padding: .35rem .2rem; border-radius: 5px; text-decoration: none; color: var(--text); min-width: 0; }
+		.provider-link:hover { background: var(--surface-2); color: var(--text); text-decoration: none; }
+		.provider-link .provider-logo { width: 27px; height: 27px; }
+		.provider-name { display: flex; align-items: center; gap: .25rem; flex-wrap: wrap; min-width: 0; flex: 1; overflow-wrap: anywhere; font-size: .76rem; font-weight: 500; }
+		@media (prefers-reduced-motion: reduce) {
+			.provider-disclosure[open] .provider-disclosure-body { animation: none; }
+			.provider-chevron { transition: none; }
+		}
 	</style>
 	<script data-goatcounter="https://ipai.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </head>
@@ -526,6 +557,7 @@
 	<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 	<script src="components/ip-footer.js"></script>
 	<script src="scripts/animations.js"></script>
+	<script src="scripts/marketplace-providers.js"></script>
 	<script>
 		const urlParams = new URLSearchParams(window.location.search);
 		let API_BASE = "https://us-east-2.api.inferenceport.ai";
@@ -784,7 +816,7 @@
 		}
 
 		document.addEventListener("ip-theme-change", () => {
-			document.querySelectorAll(".publisher-logo").forEach((logo) => {
+			document.querySelectorAll(".publisher-logo, .provider-logo-image").forEach((logo) => {
 				const src = logo.getAttribute("src") || "";
 				if (!src.startsWith("https://cdn.brandfetch.io/")) return;
 				const url = new URL(src);
@@ -887,6 +919,8 @@
 					</div>
 				`;
 
+			const disclosure = window.InferencePortMarketplaceProviders.createProviderDisclosure(m.providers);
+			if (disclosure) card.querySelector(".btn-console").before(disclosure);
 			return card;
 		}
 
