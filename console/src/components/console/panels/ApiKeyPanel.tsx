@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useCallback, useRef } from "react";
 import styles from "./Panel.module.css";
+import AssetStorageSettings, { useAssetCall } from "./AssetStorageSettings";
 import { useModal } from "../../Modal";
 import LimitsEditor, { draftFrom, emptyDraft, parseDraft, type LimitsDraft } from "./orgs/LimitsEditor";
 
@@ -21,6 +22,8 @@ export default function ApiKeyPanel({ session, apiBase }: Props) {
   const newestRefresh = useRef(0);
   const newestProbe = useRef(0);
   const activeToken = session?.access_token as string | undefined;
+  const assetCall = useAssetCall(apiBase, activeToken);
+  const [assetKey, setAssetKey] = useState<string | null>(null);
   const activeTokenRef = useRef(activeToken);
   activeTokenRef.current = activeToken;
   // Never display a previous account's keys, even for the render before effects run.
@@ -77,6 +80,7 @@ export default function ApiKeyPanel({ session, apiBase }: Props) {
     setKeys([]);
     setKeysOwnerToken(undefined);
     setEditing(null);
+    setAssetKey(null);
     setReveal(null);
     setKeyName("");
     setKeyExpiry("");
@@ -289,9 +293,11 @@ export default function ApiKeyPanel({ session, apiBase }: Props) {
                   </details>
                 )}
                 <div className={styles.apiKeyActions}>
+                  {!k.isRevoked && !k.isExpired && <button type="button" className="ghost" onClick={() => setAssetKey(assetKey === k.id ? null : k.id)}>Asset storage</button>}
                   {restrictionSupport === "supported" && !k.isRevoked && !k.isExpired && <button type="button" className="ghost" onClick={() => editKey(k)} disabled={busy || (editing !== null && editing.id !== k.id)}>Edit limits</button>}
                   <button type="button" className="ghost" disabled={k.isRevoked || busy} onClick={() => revoke(k.id)}>{k.isRevoked ? "Revoked" : "Revoke key"}</button>
                 </div>
+                {assetKey === k.id && <AssetStorageSettings key={activeToken + ":" + k.id} call={assetCall} keyId={k.id} onClose={() => setAssetKey(null)}/>}
                 {restrictionSupport === "supported" && editing?.id === k.id && (
                   <div className={styles.apiKeyForm}>
                     <div className={styles.heading}>Edit restrictions — {k.name}</div>
