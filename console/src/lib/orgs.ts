@@ -332,6 +332,17 @@ export function createOrgApi(apiBase: string, getToken: () => string | undefined
     return s ? `?${s}` : "";
   };
   return {
+    assetStorageCall: async (slug: string, path: string, init: RequestInit = {}) => {
+      const token = getToken();
+      const headers = new Headers(init.headers);
+      if (token) headers.set("Authorization", "Bearer " + token);
+      if (path.startsWith("/v1/buckets")) headers.set(ORG_HEADER, slug);
+      const response = await fetch(apiBase.replace(/\/$/, "") + path, { ...init, headers, cache: "no-store", signal: AbortSignal.timeout(30000) });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) throw new OrgApiError(errorDetail(data) || "HTTP " + response.status, response.status);
+      if (token !== getToken()) throw new Error("Account changed. Reopen the settings.");
+      return data;
+    },
     plans: () => call<{ plans: PlanCatalogEntry[] }>("GET", "/plans"),
     list: () => call<{ orgs: OrgSummary[] }>("GET", ""),
     create: (b: { slug: string; name: string; billing_email?: string }) => call<{ org: OrgSummary }>("POST", "", b),
