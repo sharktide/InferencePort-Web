@@ -7,6 +7,7 @@ import ui from "./BucketsPanel.module.css";
 import BucketConnection from "./BucketConnection";
 import BucketSettings from "./BucketSettings";
 import BucketDialog from "./BucketDialog";
+import AssetStorageSettings from "./AssetStorageSettings";
 
 type Bucket = { id: string; name: string; bytes_used: number; bytes_reserved: number; quota_bytes: number; status: string; visibility?: "private" | "public" };
 type Entry = { entry: string; object_key: string; size_bytes: number; s3_etag: string; public_url?: string };
@@ -306,6 +307,7 @@ export default function BucketsPanel({ apiBase, session }: { apiBase: string; se
       </div>
     </section>
     <div role="tabpanel" id="bucket-panel-files" aria-labelledby="bucket-tab-files" hidden={tab !== "files"} className={ui.tabPanel}>
+    {canAdmin && catalog?.status === "available" && <details className={styles.card}><summary>Asset storage settings</summary>{tab === "files" && <AssetStorageSettings key={contextKey} call={call}/>}</details>}
     {!selected && <section className={`${styles.card} ${styles.wide}`}>
       <div className={ui.sectionHeading}><div><h2 className={styles.heading}>Your buckets</h2><p>Manage storage, files and access within this workspace.</p></div>{canAdmin && <button className={ui.primaryAction} type="button" onClick={() => { setVisibility("private"); setCreating(true); }} disabled={busy}>Create bucket</button>}</div>
       {catalog && catalog.status !== "not_available" && <>
