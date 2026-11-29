@@ -12,6 +12,8 @@ on:
       - 'components/ip-navbar.js'
       - 'tests/site-theme.test.cjs'
       - 'tests/marketing-sections.test.cjs'
+      - 'tests/marketplace-providers.test.cjs'
+      - 'scripts/marketplace-providers.js'
       - '**/*.html'
       - '.github/workflows/site-theme.yml'
   push:
@@ -26,6 +28,8 @@ on:
       - 'components/ip-navbar.js'
       - 'tests/site-theme.test.cjs'
       - 'tests/marketing-sections.test.cjs'
+      - 'tests/marketplace-providers.test.cjs'
+      - 'scripts/marketplace-providers.js'
       - '**/*.html'
       - '.github/workflows/site-theme.yml'
 
@@ -42,4 +46,4 @@ jobs:
         with:
           node-version: '22'
       - name: Verify public site theme and feature sections
-        run: node --test tests/site-theme.test.cjs tests/marketing-sections.test.cjs
+        run: node --test tests/site-theme.test.cjs tests/marketing-sections.test.cjs tests/marketplace-providers.test.cjs
