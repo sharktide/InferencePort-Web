@@ -1,7 +1,9 @@
 "use client";
 import { useEffect, useState, useRef, useCallback } from "react";
 import AssetStorageEditor, { defaultAssetPolicy, type AssetPolicy } from "./AssetStorageEditor";
-import ui from "./BucketsPanel.module.css";
+import ui from "./AssetStorage.module.css";
+import BucketDialog from "./BucketDialog";
+import LoadingState from "../LoadingState";
 import { loadAssetBuckets, mergeAssetPolicy, normalizeAssetPolicy, snapshotEqual, type AssetSnapshot } from "../../../lib/assetStorageSettings";
 
 type Mode = "inherit" | "disabled" | "custom";
@@ -9,8 +11,8 @@ type Bucket = { id: string; name: string; status: string; visibility?: "public" 
 type Model = { id: string; name: string };
 export type AssetCall = (path: string, init?: RequestInit) => Promise<any>;
 
-export default function AssetStorageSettings({ call, keyId, onClose }: {
-  call: AssetCall; keyId?: string; onClose?: () => void;
+export default function AssetStorageSettings({ call, keyId, keyName, onClose, onSaved }: {
+  call: AssetCall; keyId?: string; keyName?: string; onClose: () => void; onSaved?: (policy: AssetPolicy) => void;
 }) {
   const [policy, setPolicy] = useState<AssetPolicy>(defaultAssetPolicy);
   const [mode, setMode] = useState<Mode>("inherit");
@@ -71,26 +73,35 @@ export default function AssetStorageSettings({ call, keyId, onClose }: {
       } else baseline.current = latest;
       setMode(baseline.current.mode);
       setPolicy(baseline.current.policy);
-      setMessage("Asset storage settings saved.");
+      onSaved?.(baseline.current.policy);
+      onClose();
     } catch (e) {
       if (seq === epoch.current) setMessage(e instanceof Error ? e.message : "Could not save settings.");
     } finally {
       if (seq === epoch.current) { saving.current = false; setBusy(false); }
     }
   };
-  return <div className={ui.modalSection}>
-    {!ready ? <><p role="status">{message || "Loading asset storage settings…"}</p>{message && <button type="button" onClick={() => setRetry(x => x + 1)}>Retry</button>}</> : <>
-      {keyId && <label>Asset storage policy <select disabled={busy} value={mode} onChange={e => setMode(e.target.value as Mode)}>
-        <option value="inherit">Inherit workspace settings</option><option value="disabled">Disable asset storage</option><option value="custom">Custom asset storage settings</option>
-      </select></label>}
-      {(!keyId || mode === "custom") && <AssetStorageEditor value={policy} onChange={setPolicy} buckets={buckets} models={models} disabled={busy}/>}
-      {keyId && mode === "inherit" && <p>Uses the current workspace asset storage policy.</p>}
-      {keyId && mode === "disabled" && <p>Automatic asset storage is disabled for this API key.</p>}
-      <div className={ui.dialogActions}><button type="button" className={ui.primaryAction} disabled={busy} onClick={() => void save()}>Save asset storage settings</button></div>
-      {message && <p role="status">{message}</p>}
-    </>}
-    {onClose && <button type="button" disabled={busy} onClick={onClose}>Close</button>}
+  const footer = <div className={ui.footer}>
+    <button type="button" className="ghost" onClick={onClose} disabled={busy}>Cancel</button>
+    <button type="button" className={ui.save} disabled={!ready || busy} onClick={() => void save()}>{busy ? "Saving…" : "Save changes"}</button>
   </div>;
+  return <BucketDialog compact title={keyId ? "API key asset storage" : "Asset storage"}
+    description={keyId ? keyName : "Configure automatic storage for generated media."}
+    onClose={onClose} busy={busy} footer={footer}>
+    <div className={ui.form}>
+      {!ready ? message ? <div className={ui.loadError}><p role="alert">{message}</p><button type="button" className="ghost" onClick={() => setRetry(x => x + 1)}>Retry</button></div> : <LoadingState label="Loading settings" compact/> : <>
+        {keyId && <label className={ui.field}>Policy
+          <select disabled={busy} value={mode} onChange={e => setMode(e.target.value as Mode)}>
+            <option value="inherit">Inherit workspace settings</option><option value="disabled">Disabled</option><option value="custom">Custom settings</option>
+          </select>
+        </label>}
+        {(!keyId || mode === "custom") && <AssetStorageEditor value={policy} onChange={setPolicy} buckets={buckets} models={models} disabled={busy}/>}
+        {keyId && mode === "inherit" && <p className={ui.hint}>Uses the current workspace asset storage policy.</p>}
+        {keyId && mode === "disabled" && <p className={ui.hint}>This API key will not automatically store generated assets.</p>}
+        {message && <p className={ui.error} role="alert">{message}</p>}
+      </>}
+    </div>
+  </BucketDialog>;
 }
 
 export function useAssetCall(apiBase: string, token?: string, org?: string): AssetCall {

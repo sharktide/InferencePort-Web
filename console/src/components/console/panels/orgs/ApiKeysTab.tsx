@@ -226,7 +226,7 @@ export default function ApiKeysTab({ api, org, onChanged, userId, apiBase }: Pro
         </button>
       </div>
 
-      {assetKey && <div className={shared.overlay} role="presentation"><div className={`${shared.dialog} ${shared.dialogWide}`} role="dialog" aria-modal="true" aria-label="API key asset storage"><h2 className={shared.dialogTitle}>Asset storage: {assetKey.name}</h2><AssetStorageSettings key={org.id + ":" + assetKey.id} call={assetCall} keyId={assetKey.id} onClose={() => setAssetKey(null)}/></div></div>}
+      {assetKey && <AssetStorageSettings key={org.id + ":" + assetKey.id} call={assetCall} keyId={assetKey.id} keyName={assetKey.name} onClose={() => setAssetKey(null)}/>} 
       {dialog && (
         <KeyDialog
           api={api}

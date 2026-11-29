@@ -293,11 +293,11 @@ export default function ApiKeyPanel({ session, apiBase }: Props) {
                   </details>
                 )}
                 <div className={styles.apiKeyActions}>
-                  {!k.isRevoked && !k.isExpired && <button type="button" className="ghost" onClick={() => setAssetKey(assetKey === k.id ? null : k.id)}>Asset storage</button>}
+                  {!k.isRevoked && !k.isExpired && <button type="button" className="ghost" onClick={() => setAssetKey(k.id)}>Asset storage</button>}
                   {restrictionSupport === "supported" && !k.isRevoked && !k.isExpired && <button type="button" className="ghost" onClick={() => editKey(k)} disabled={busy || (editing !== null && editing.id !== k.id)}>Edit limits</button>}
                   <button type="button" className="ghost" disabled={k.isRevoked || busy} onClick={() => revoke(k.id)}>{k.isRevoked ? "Revoked" : "Revoke key"}</button>
                 </div>
-                {assetKey === k.id && <AssetStorageSettings key={activeToken + ":" + k.id} call={assetCall} keyId={k.id} onClose={() => setAssetKey(null)}/>}
+                {assetKey === k.id && <AssetStorageSettings key={activeToken + ":" + k.id} call={assetCall} keyId={k.id} keyName={k.name} onClose={() => setAssetKey(null)}/>}
                 {restrictionSupport === "supported" && editing?.id === k.id && (
                   <div className={styles.apiKeyForm}>
                     <div className={styles.heading}>Edit restrictions — {k.name}</div>

@@ -34,7 +34,7 @@ const PERSONAL_GROUPS: { title: string; ids: string[] }[] = [
   { title: "Build", ids: ["models", "playground", "api-key", "agents", "mcp"] },
   { title: "Infrastructure", ids: ["deploy", "buckets", "shield"] },
   { title: "Manage", ids: ["usage", "billing", "organizations"] },
-  { title: "Account", ids: ["account", "authorized-apps", "rewards"] },
+  { title: "Account", ids: ["account", "settings", "authorized-apps", "rewards"] },
   { title: "Integration guides", ids: ["gen-api", "payg-api"] },
 ];
 
@@ -106,7 +106,7 @@ export default function Sidebar({
         ] : []),
         { key: "team", title: "Team", items: orgItems(["org-members", "org-teams", "org-keys"]) },
         { key: "manage", title: "Manage", items: orgItems(["org-usage", "org-billing", "org-invoices"]) },
-        { key: "settings", title: "Workspace settings", items: orgItems(["org-policies", "org-security", "org-desktop", "org-audit", "org-notifications"]) },
+        { key: "settings", title: "Workspace settings", items: orgItems(["org-settings", "org-policies", "org-security", "org-desktop", "org-audit", "org-notifications"]) },
         ...(SPENDING_ROLES.includes(activeOrg.role) ? [{ key: "guides", title: "Integration guides", items: ORG_GUIDE_IDS.map(item) }] : []),
         { key: "account", title: "Account", items: ORG_ACCOUNT_IDS.map(item) },
       ].filter((group) => group.items.length > 0)

@@ -217,3 +217,8 @@
   .bucketTable tr td[colspan], .objectTable tr td[colspan] { padding: 0.65rem; }
   .tableScroll:not(:has(.bucketTable)):not(:has(.objectTable)) { overflow-x: auto; }
 }
+
+/* Compact settings dialogs share the Buckets focus-managed shell. */
+.dialog.compactDialog { width: min(660px, 100%); }
+.dialogFooter { flex-shrink: 0; padding: 0.85rem 1.5rem; border-top: 1px solid var(--border); background: var(--surface); }
+@media (max-width: 700px) { .dialog.compactDialog { width: 100%; } .dialogFooter { padding: 0.8rem 1rem max(0.8rem, env(safe-area-inset-bottom)); } }

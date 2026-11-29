@@ -6,6 +6,7 @@ import type { OrgRole } from "./orgs";
 export const PERSONAL_ITEMS = {
   overview: { label: "Overview", icon: "gauge" },
   account: { label: "Account", icon: "user-circle" },
+  settings: { label: "Settings", icon: "settings" },
   organizations: { label: "Organizations", icon: "user-circle" },
   billing: { label: "Billing", icon: "credit-card" },
   models: { label: "Models", icon: "cube" },
@@ -32,6 +33,7 @@ export type OrgSectionId =
   | "org-usage"
   | "org-billing"
   | "org-invoices"
+  | "org-settings"
   | "org-policies"
   | "org-desktop"
   | "org-audit"
@@ -48,6 +50,7 @@ export const ORG_SECTION_META: Record<OrgSectionId, { label: string; icon: IconN
   "org-usage": { label: "Usage", icon: "chart-bar", roles: ALL_ROLES },
   "org-billing": { label: "Billing", icon: "credit-card", roles: ["owner", "admin", "billing_manager", "auditor"] },
   "org-invoices": { label: "Invoices", icon: "credit-card", roles: ["owner", "admin", "billing_manager", "auditor"] },
+  "org-settings": { label: "Settings", icon: "settings", roles: ["owner", "admin"] },
   "org-policies": { label: "Policies", icon: "shield-check", roles: ["owner", "admin"] },
   "org-desktop": { label: "Desktop app", icon: "plugs-connected", roles: ["owner", "admin"] },
   "org-audit": { label: "Audit log", icon: "clock-countdown", roles: ["owner", "admin", "auditor"] },

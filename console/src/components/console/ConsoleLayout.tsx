@@ -11,6 +11,8 @@ import OrgWorkspace, { isOrgSection, orgSectionAllowed, SPENDING_ROLES } from ".
 import { CONSOLE_NAVIGATE_EVENT } from "./ContextSwitcher";
 import type { OrgSummary } from "../../lib/orgs";
 import AccountPanel from "./panels/AccountPanel";
+import SettingsPanel from "./panels/SettingsPanel";
+import LoadingState from "./LoadingState";
 import BillingPanel from "./panels/BillingPanel";
 import ModelsPanel from "./panels/ModelsPanel";
 import ApiKeyPanel from "./panels/ApiKeyPanel";
@@ -30,7 +32,7 @@ import PersistentRewardsPanel from "./PersistentRewardsPanel";
 import styles from "./ConsoleLayout.module.css";
 
 /* Personal-only sections. In organization mode the org sections (and the work tabs) replace them. */
-const PERSONAL_ONLY_TABS = new Set(["overview", "billing", "rewards", "api-key", "usage", "authorized-apps"]);
+const PERSONAL_ONLY_TABS = new Set(["overview", "billing", "rewards", "api-key", "usage", "authorized-apps", "settings"]);
 const SLUG_RE = /^[a-z0-9-]{1,40}$/i;
 
 /* Invitation and organization deep links must not be overridden by the models redirect below */
@@ -372,11 +374,12 @@ function ConsoleFrame({
           </p>
         );
       }
-      return <p className={styles.waiting}>Loading organization…</p>;
+      return <LoadingState label="Loading workspace"/>;
     }
     const panelMap: Record<string, ReactNode> = {
       overview: <OverviewPanel session={session} apiBase={apiBase} />,
       account: <AccountPanel config={config} session={session} supabase={supabase} />,
+      settings: <SettingsPanel key={session?.user?.id ?? "signed-out"} session={session} apiBase={apiBase} />,
       billing: <BillingPanel config={config} session={session} apiBase={apiBase} />,
       models: <ModelsPanel config={config} session={session} apiBase={apiBase} theme={theme} />,
       playground: <PlaygroundPanel config={config} session={session} apiBase={apiBase} theme={theme} />,
