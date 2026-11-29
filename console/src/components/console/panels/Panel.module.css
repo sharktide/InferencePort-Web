@@ -346,3 +346,21 @@ details[open] > .shieldConfigSummary::before { transform: rotate(45deg); }
 .modelPriceDiscount { color: var(--danger); font-weight: 600; }
 .apiKeyPanel .apiKeyShell, .apiKeyPanel .apiKeyListHeader, .apiKeyPanel .apiKeyList { max-width: none; }
 .apiKeyPanel .apiKeyForm { width: 100%; min-width: 0; }
+
+
+/* Model details: compact provider identities, without individual card borders. */
+.modelProviders { border-top: 1px solid var(--border); padding-top: .9rem; min-width: 0; }
+.modelProvidersHeading { margin: 0 0 .45rem; font-size: .875rem; font-weight: 600; color: var(--text); }
+.modelProvidersList { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: .15rem; }
+.modelProvidersList > li { min-width: 0; margin: 0; padding: 0; }
+.modelProviderLink { display: flex; align-items: center; gap: .65rem; padding: .48rem .4rem; border-radius: var(--r-1); color: var(--text); text-decoration: none; min-width: 0; transition: background-color var(--d-fast); }
+.modelProviderLink:hover { background: var(--surface-2); text-decoration: none; color: var(--text); }
+.modelProviderLink:focus-visible { outline: 2px solid #3b82f6; outline-offset: 2px; }
+.modelProviderLogo { display: grid; place-items: center; width: 32px; height: 32px; flex: 0 0 32px; border-radius: 7px; overflow: hidden; background: var(--surface-2); color: var(--text-2); font-size: .85rem; font-weight: 600; }
+.modelProviderLogo img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.modelProviderIdentity { min-width: 0; flex: 1; display: grid; gap: .13rem; }
+.modelProviderName { display: flex; align-items: center; flex-wrap: wrap; gap: .3rem; font-size: .84rem; line-height: 1.3; font-weight: 600; overflow-wrap: anywhere; }
+.modelProviderVerified { color: #2563eb; display: inline-flex; flex: 0 0 auto; }
+.modelProviderDomain { color: var(--muted); font-size: .72rem; line-height: 1.25; overflow-wrap: anywhere; }
+.modelProviderExternal { color: var(--muted); flex: 0 0 auto; }
+.modelProviderSrOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
