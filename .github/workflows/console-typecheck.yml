@@ -29,3 +29,5 @@ jobs:
       - run: npm run test:usage
       - run: npm run test:pricing
       - run: node --test tests/assetStorageSettings.test.cjs
+
+      - run: node --test tests/modelProviders.test.cjs
