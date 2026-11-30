@@ -481,10 +481,13 @@ test("six recognizable marks are grouped as customers and startup-program member
 test("workflow comparison shows six concrete layers and honest integration boundaries", () => {
   const comparison = home.match(/<section class="lp-integration-compare"[\s\S]*?<\/section>/)?.[0] || "";
   assert.match(comparison, /class="lp-integration-benefit"/);
-  assert.match(comparison, /several vendor accounts/);
-  assert.match(comparison, /without rebuilding your model integration/);
-  assert.match(comparison, /instead of hosting your own agent runtime/);
-  assert.match(comparison, /Shared usage reporting and access controls/);
+  assert.match(comparison, /Fewer integrations/);
+  assert.match(comparison, /Switch models easily/);
+  assert.match(comparison, /without hosting your own agent runtime/);
+  assert.match(comparison, /Track spending and manage team access/);
+  assert.doesNotMatch(comparison, /An AI application needs more than a model/);
+  assert.equal((comparison.match(/<dt>/g) || []).length, 3);
+  assert.match(home, /One account, transparent pricing\./);
   assert.ok(comparison.indexOf("lp-integration-benefit") < comparison.indexOf("lp-integration-flows"));
   assert.ok(comparison.includes("Amazon Bedrock Guardrails"));
   assert.ok(comparison.includes("OpenRouter"));
