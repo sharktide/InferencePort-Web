@@ -47,6 +47,9 @@
     if (!res.ok) throw Error("Catalog unavailable"); return res.json();
   }).then(data => {
     if (!Array.isArray(data?.data)) throw Error("Invalid catalog");
+    const count = document.querySelector("[data-home-model-count]");
+    const available = new Set(data.data.filter(m => m && typeof m.id === "string" && m.id.trim() && m.is_ready !== false && !m.id.startsWith("agent/")).map(m => m.id));
+    if (count && available.size) count.textContent = available.size.toLocaleString("en-US");
     const models = new Map();
     for (const m of data.data) {
       if (!m || typeof m.id!=="string" || m.is_ready===false || m.id.startsWith("agent/")) continue;
