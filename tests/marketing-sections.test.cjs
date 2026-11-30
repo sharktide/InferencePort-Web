@@ -156,10 +156,10 @@ test("desktop modules have intentional spacing with tablet and mobile fallbacks"
   assert.match(css, /\.lp-product-grid \{ grid-template-columns:1fr;/);
 });
 
-test("platform overview presents three connected layers with working links", () => {
+test("platform overview presents four connected layers with working links", () => {
   const overview = home.slice(home.indexOf('class="lp-platform-layers"'), home.indexOf('id="quickstart"'));
-  assert.equal((overview.match(/class="lp-platform-layer"/g)||[]).length,3);
-  for (const heading of ["Inference","Infrastructure","Control plane"]) assert.ok(overview.includes("<h3>"+heading+"</h3>"));
+  assert.equal((overview.match(/class="lp-platform-layer"/g)||[]).length,4);
+  for (const heading of ["Inference","Infrastructure","Cybersecurity","Control plane"]) assert.ok(overview.includes("<h3>"+heading+"</h3>"));
   const ids = new Set([...home.matchAll(/\bid="([^"]+)"/g)].map(m=>m[1]));
   for (const [,target] of overview.matchAll(/href="#([^"]+)"/g)) assert.ok(ids.has(target),target);
   assert.doesNotMatch(overview,/lp-product-card/);
@@ -177,7 +177,7 @@ test("homepage follows the 7-part hierarchy with restrained group accents", () =
   assert.ok(hero >= 0 && hero < products && products < api && api < details
     && details < workspace && workspace < ecosystem && ecosystem < pricing,
     "Expected Hero → Products → Eight modalities → Featured → Workspace → Ecosystem → Pricing");
-  assert.equal([...home.matchAll(/class="lp-platform-layer"/g)].length, 3);
+  assert.equal([...home.matchAll(/class="lp-platform-layer"/g)].length, 4);
   assert.equal([...home.matchAll(/class="lp-example-description"/g)].length, 8);
 });
 
@@ -633,6 +633,12 @@ test("six recognizable marks are grouped as customers and startup-program member
 
 test("workflow comparison shows six concrete layers and honest integration boundaries", () => {
   const comparison = home.match(/<section class="lp-integration-compare"[\s\S]*?<\/section>/)?.[0] || "";
+  assert.match(comparison, /class="lp-integration-benefit"/);
+  assert.match(comparison, /several vendor accounts/);
+  assert.match(comparison, /without rebuilding your model integration/);
+  assert.match(comparison, /instead of hosting your own agent runtime/);
+  assert.match(comparison, /Shared usage reporting and access controls/);
+  assert.ok(comparison.indexOf("lp-integration-benefit") < comparison.indexOf("lp-integration-flows"));
   assert.ok(comparison.includes("Amazon Bedrock Guardrails"));
   assert.ok(comparison.includes("OpenRouter"));
   assert.ok(comparison.includes("Azure Blob Storage"));
