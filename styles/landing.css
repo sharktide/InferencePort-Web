@@ -2163,3 +2163,14 @@
 .lp-explore-topology h3 { font-size:1.5rem; color:var(--ink); margin:0 0 20px; }
 .lp-explore-topology .ip-architecture { margin-inline:auto; max-width:900px; }
 @media(max-width:700px) { .lp-hero-metrics { grid-template-columns:repeat(2,minmax(0,1fr)); gap:22px 14px; margin-top:26px; } }
+
+/* Platform architecture, not a storefront of individual feature cards. */
+.lp-platform-layers { border-top:1px solid var(--border); }
+.lp-platform-layer { display:grid; grid-template-columns:minmax(130px,.65fr) minmax(0,1.4fr) minmax(0,1fr); gap:clamp(16px,3vw,42px); align-items:baseline; padding:25px 0; border-bottom:1px solid var(--border); }
+.lp-platform-layer h3 { color:var(--ink); font-size:clamp(1.2rem,2vw,1.55rem); margin:0; letter-spacing:-.025em; }
+.lp-platform-layer p { color:var(--text-body); margin:0; font-size:.95rem; line-height:1.65; }
+.lp-platform-layer > div { display:flex; flex-wrap:wrap; gap:8px 18px; }
+.lp-platform-layer a { color:var(--ink); font-weight:600; font-size:.84rem; text-decoration:underline; text-underline-offset:4px; }
+.lp-platform-layer a:focus-visible { outline:2px solid var(--brand-ink); outline-offset:4px; }
+.lp-products-intro p { max-width:700px; color:var(--text-body); margin:10px 0 0; line-height:1.6; }
+@media(max-width:760px) { .lp-platform-layer { grid-template-columns:1fr; gap:10px; padding:20px 0; } }
