@@ -94,7 +94,7 @@
     <section class="lp-section lp-products" id="products" aria-labelledby="lp-products-title">
       <div class="lp-wrap">
         <div class="lp-products-intro">
-          <div><h2 id="lp-products-title">One platform, three connected layers.</h2><p>Start with model inference. Use the infrastructure and controls you need as your application grows.</p></div>
+          <div><h2 id="lp-products-title">One platform, four connected layers.</h2><p>Start with model inference. Add infrastructure, cybersecurity and management capabilities as your application grows.</p></div>
 
         </div>
 
@@ -106,8 +106,13 @@
           </div>
           <div class="lp-platform-layer">
             <h3>Infrastructure</h3>
-            <p>Run agents and deploy open models, store application assets, and screen requests for abuse without assembling a separate infrastructure stack.</p>
-            <div><a href="#agents">Agents</a><a href="#deploy">Deployments</a><a href="#buckets">Buckets</a><a href="#shield">AI Shield</a></div>
+            <p>Run agents, deploy open models and store application assets without assembling a separate infrastructure stack.</p>
+            <div><a href="#agents">Agents</a><a href="#deploy">Deployments</a><a href="#buckets">Buckets</a></div>
+          </div>
+          <div class="lp-platform-layer">
+            <h3>Cybersecurity</h3>
+            <p>Protect your applications with AI Shield. Detect fraudulent sign-ups, suspicious account activity, harmful content and attempts to manipulate AI models through prompt injection.</p>
+            <div><a href="#shield">AI Shield</a></div>
           </div>
           <div class="lp-platform-layer">
             <h3>Control plane</h3>
@@ -303,7 +308,12 @@ asyncio.run(main())</code></pre></div>
         <section class="lp-integration-compare" aria-labelledby="lp-integration-title">
           <div class="lp-integration-heading">
             <h3 id="lp-integration-title">What it takes to run an AI application</h3>
-            <p>For a support assistant that checks user messages, generates replies, stores conversation exports and tracks spend, compare the integrations your backend needs to maintain.</p>
+            <p>An AI application needs more than a model. It also needs to protect users, manage automated tasks, store files and keep spending under control. Connecting separate services for each of these needs adds complexity.</p>
+          </div>
+          <div class="lp-integration-benefit">
+            <h4>Spend less time connecting services and more time building your application.</h4>
+            <p>With a traditional stack, your team may need to set up several vendor accounts, learn different APIs, maintain custom integrations and reconcile separate bills. InferencePort brings these capabilities into one platform. You can switch between catalog models without rebuilding your model integration, use managed agents instead of hosting your own agent runtime, and access storage and security services from the same workspace. Shared usage reporting and access controls make it easier to track costs and manage your team.</p>
+            <p>For example, here is how the two approaches compare for an AI customer support assistant.</p>
           </div>
           <div class="lp-integration-flows">
             <div class="lp-integration-flow">
@@ -329,7 +339,7 @@ asyncio.run(main())</code></pre></div>
               </ol>
             </div>
           </div>
-          <p class="lp-integration-note">Both are valid architectures. The InferencePort version reduces separate integrations and billing surfaces. Your backend still controls the sequence, enforces moderation decisions and chooses what to store; the S3 endpoint uses its own credentials.</p>
+          <p class="lp-integration-note">InferencePort reduces the infrastructure you need to integrate and maintain, but you still control your application. Your backend still controls the sequence, enforces moderation decisions and chooses what to store; the S3 endpoint uses its own credentials.</p>
         </section>
         <div class="lp-stack-heading">
           <div><h2 id="lp-stack-title">Infrastructure for your AI applications</h2></div>
