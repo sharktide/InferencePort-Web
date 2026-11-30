@@ -703,3 +703,13 @@ test("pricing distinguishes wallet charges from subscription plans and preserves
   assert.match(pricing,/Decision models/i);
   assert.doesNotMatch(pricing,/class="btn (?:btn-plan-outline|btn-plan-primary|org-btn-primary) mt-3"/);
 });
+
+
+test("homepage leads with scale and keeps complex exploration below the catalog", () => {
+  const hero = home.slice(home.indexOf('class="lp-hero"'), home.indexOf('id="customers"'));
+  for (const term of ["OpenAI-compatible API", "500+", "8</dt>", "1k+", "$21k+", "data-home-model-count"]) assert.ok(hero.includes(term), term);
+  assert.doesNotMatch(hero, /id="lp-topology"/);
+  assert.ok(home.indexOf('id="lp-topology"') > home.indexOf('id="quickstart"'));
+  assert.ok(home.indexOf('class="lp-integration-compare"') > home.indexOf('id="quickstart"'));
+  assert.match(read("scripts/home-product-preview.js"), /available\.size\.toLocaleString/);
+});
