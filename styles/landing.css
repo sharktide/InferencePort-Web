@@ -2219,3 +2219,13 @@
 @media(max-width:850px) { .lp-flow-stage { grid-template-columns:1fr; gap:0; } .lp-flow-connector { width:2px; height:24px; margin:auto; } .lp-flow-connector::after { top:auto; bottom:0; right:-3px; transform:rotate(135deg); } .lp-flow-connector::before { display:none; } .lp-flow-detail { align-items:flex-start; flex-direction:column; gap:10px; } }
 @media(max-width:480px) { .lp-flow-steps { grid-template-columns:1fr; } .lp-flow-steps button { min-height:0; } .lp-flow-brand small { margin-left:0; } }
 @media(prefers-reduced-motion:reduce) { .lp-flow-connector::before { animation:none!important; display:none; } }
+
+/* Keep the comparison benefits concise and scannable, without another card grid. */
+.lp-integration-heading { display:block; margin-bottom:18px; }
+.lp-integration-benefit { max-width:none; border-left:0; padding:0; margin-bottom:22px; }
+.lp-integration-benefits { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:clamp(16px,3vw,36px); margin:14px 0 20px; }
+.lp-integration-benefits > div { min-width:0; border-top:1px solid var(--border); padding-top:12px; }
+.lp-integration-benefits dt { color:var(--ink); font-size:.91rem; font-weight:700; margin:0 0 5px; }
+.lp-integration-benefits dd { color:var(--text-body); font-size:.85rem; line-height:1.55; margin:0; }
+.lp-integration-benefit > p:last-child { color:var(--text-muted); font-size:.83rem; }
+@media(max-width:760px) { .lp-integration-benefits { grid-template-columns:1fr; gap:12px; } }
