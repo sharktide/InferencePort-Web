@@ -2174,3 +2174,9 @@
 .lp-platform-layer a:focus-visible { outline:2px solid var(--brand-ink); outline-offset:4px; }
 .lp-products-intro p { max-width:700px; color:var(--text-body); margin:10px 0 0; line-height:1.6; }
 @media(max-width:760px) { .lp-platform-layer { grid-template-columns:1fr; gap:10px; padding:20px 0; } }
+
+/* Plain-language value proposition before the technical workflow. */
+.lp-integration-benefit { max-width:900px; margin:0 0 28px; padding:0 0 0 18px; border-left:3px solid #c3a219; }
+.lp-integration-benefit h4 { color:var(--ink); font-size:clamp(1.1rem,1.8vw,1.35rem); line-height:1.4; margin:0 0 10px; }
+.lp-integration-benefit p { color:var(--text-body); font-size:.95rem; line-height:1.7; margin:0 0 10px; }
+.lp-integration-benefit p:last-child { margin-bottom:0; }
