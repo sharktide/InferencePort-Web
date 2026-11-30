@@ -47,7 +47,7 @@
       <div class="lp-wrap">
         <div class="lp-hero-grid">
           <div class="lp-hero-copy">
-            <h1 id="lp-title">Bring AI applications to production.<br /><em>Infrastructure and models, unified.</em></h1>
+            <h1 id="lp-title">AI Infrastructure and Models<br /><em>One unified platform</em></h1>
             <p>InferencePort brings multi-provider model inference, managed deployments, agents, storage and security into one platform. Integrate models through an OpenAI-compatible API and manage your infrastructure from a shared workspace.</p>
             <div class="lp-actions">
               <a class="lp-button lp-button-primary" href="/console">Open console <span aria-hidden="true">↗</span></a>
@@ -237,73 +237,34 @@ asyncio.run(main())</code></pre></div>
 
     <section class="lp-section lp-stack" id="platform-details" aria-labelledby="lp-stack-title">
       <div class="lp-wrap">
-        <div class="lp-explore-topology">
-          <h3>Explore how the platform connects</h3>
-          <div class="ip-architecture" id="lp-topology" aria-label="Interactive map showing how eight model types connect to InferencePort infrastructure">
-            <div class="ip-architecture-stage">
-              <div class="ip-architecture-canvas" aria-hidden="true"></div>
-              <svg class="ip-architecture-fallback" viewBox="0 0 900 600" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
-                <g stroke="currentColor" stroke-width="1.5" opacity=".5">
-                  <path d="M100 118H268L374 290M100 170H255L374 290M100 222H244L374 290M100 274H232L374 290M100 326H232L374 290M100 378H244L374 290M100 430H255L374 290M100 482H268L374 290"/>
-                  <path d="M510 290H600L770 135M510 290H600L770 201M510 290H600L770 267M510 290H600L770 333M510 290H600L770 399M510 290H600L770 465"/>
-                  <path d="M375 290H420M480 290H515" stroke="#c99d25" stroke-width="2.5"/>
-                </g>
-                <g fill="#71829c" opacity=".7">
-                  <rect x="94" y="113" width="10" height="10" rx="2"/><rect x="94" y="165" width="10" height="10" rx="2"/>
-                  <rect x="94" y="217" width="10" height="10" rx="2"/><rect x="94" y="269" width="10" height="10" rx="2"/>
-                  <rect x="94" y="321" width="10" height="10" rx="2"/><rect x="94" y="373" width="10" height="10" rx="2"/>
-                  <rect x="94" y="425" width="10" height="10" rx="2"/><rect x="94" y="477" width="10" height="10" rx="2"/>
-                </g>
-                <g fill="#b28b39" opacity=".8">
-                  <rect x="764" y="129" width="12" height="12" rx="3"/><rect x="764" y="195" width="12" height="12" rx="3"/>
-                  <rect x="764" y="261" width="12" height="12" rx="3"/><rect x="764" y="327" width="12" height="12" rx="3"/>
-                  <rect x="764" y="393" width="12" height="12" rx="3"/><rect x="764" y="459" width="12" height="12" rx="3"/>
-                </g>
-                <g transform="translate(450 290) scale(.27) translate(-328 -312.5)">
-                  <path d="M320 45h145L352 233h121L183 580l105-252H183z" fill="#f0d472" fill-opacity=".65" stroke="#c19930" stroke-width="12" stroke-linejoin="round"/>
-                </g>
-                <path d="M423 206H477M423 375H477" stroke="#cba548" opacity=".4"/>
-              </svg>
-              <button class="ip-architecture-reset" data-graph-reset type="button" aria-label="Reset 3D view">Reset view <span aria-hidden="true">↺</span></button>
-            </div>
-            <div class="ip-architecture-layer-switch" role="tablist" aria-label="Explore the platform">
-              <button type="button" role="tab" id="ip-tab-models" data-graph-tab="models" aria-controls="ip-layer-models" aria-selected="true" tabindex="0">Models</button>
-              <button type="button" role="tab" id="ip-tab-services" data-graph-tab="services" aria-controls="ip-layer-services" aria-selected="false" tabindex="-1">Infrastructure</button>
-            </div>
-            <div class="ip-architecture-layers">
-              <nav id="ip-layer-models" class="ip-architecture-layer ip-architecture-layer--models" aria-label="Explore model modalities">
-                <div class="ip-architecture-layer-head">Models</div>
-                <div class="ip-architecture-layer-links">
-                  <a data-graph-node="text" href="marketplace.html?modality=text">Text</a>
-                  <a data-graph-node="image" href="marketplace.html?modality=image">Image</a>
-                  <a data-graph-node="video" href="marketplace.html?modality=video">Video</a>
-                  <a data-graph-node="audio" href="marketplace.html?modality=audio">Audio</a>
-                  <a data-graph-node="3d" href="marketplace.html?modality=3d">3D</a>
-                  <a data-graph-node="embedding" href="marketplace.html?modality=embedding">Embeddings</a>
-                  <a data-graph-node="realtime" href="marketplace.html?modality=realtime">Realtime</a>
-                  <a data-graph-node="decision" href="marketplace.html?modality=decision">Decisions</a>
-                </div>
-              </nav>
-              <nav id="ip-layer-services" class="ip-architecture-layer ip-architecture-layer--services" aria-label="Explore connected infrastructure services">
-                <div class="ip-architecture-layer-head">Infrastructure</div>
-                <div class="ip-architecture-layer-links">
-                  <a data-graph-node="agents" href="#agents">Agents</a>
-                  <a data-graph-node="deployments" href="#deploy">Deployments</a>
-                  <a data-graph-node="buckets" href="#buckets">Buckets</a>
-                  <a data-graph-node="shield" href="#shield">Shield</a>
-                  <a data-graph-node="organizations" href="#organizations">Organizations</a>
-                  <a data-graph-node="console" href="#console">Console</a>
-                </div>
-              </nav>
-            </div>
-            <div class="ip-architecture-inspector" data-graph-inspector aria-live="polite">
-              <div class="ip-architecture-inspector-copy">
-                <strong data-graph-title>One platform. Connected workflows.</strong>
-                <p data-graph-description>Choose a model type or infrastructure service to trace how it fits into the platform.</p>
-              </div>
-              <a href="#products" data-graph-link>Explore platform <span aria-hidden="true">↗</span></a>
-            </div>
+        <div class="lp-flow-demo" id="lp-topology" aria-labelledby="lp-flow-title">
+          <h3 id="lp-flow-title">See how an application runs on InferencePort</h3>
+          <p>Choose a workflow to see which parts your application handles and which services InferencePort provides.</p>
+          <div class="lp-flow-controls" role="group" aria-label="Example workflow" hidden>
+            <button type="button" data-flow="support" aria-pressed="true">Customer support</button>
+            <button type="button" data-flow="media" aria-pressed="false">Media generation</button>
+            <button type="button" data-flow="deploy" aria-pressed="false">Custom model</button>
           </div>
+          <div class="lp-flow-stage">
+            <div class="lp-flow-end"><span>Your application</span><strong data-flow-input>Customer asks a question</strong><small>Your UI and business logic</small></div>
+            <div class="lp-flow-connector" aria-hidden="true"></div>
+            <div class="lp-flow-platform">
+              <div class="lp-flow-brand"><svg viewBox="0 0 656 625" aria-hidden="true"><path d="M320 45h145L352 233h121L183 580l105-252H183z" fill="currentColor"/></svg><strong>InferencePort</strong><small>Shared workspace</small></div>
+              <ol class="lp-flow-steps">
+                <li><button type="button" data-flow-step="0" aria-pressed="true" disabled><span>01</span><strong>AI Shield</strong><small>Check the message</small></button></li>
+                <li><button type="button" data-flow-step="1" aria-pressed="false" disabled><span>02</span><strong>Managed agents</strong><small>Generate a response</small></button></li>
+                <li><button type="button" data-flow-step="2" aria-pressed="false" disabled><span>03</span><strong>Buckets</strong><small>Save an approved export</small></button></li>
+              </ol>
+              <div class="lp-flow-plane">Shared usage reporting · Access controls · Billing</div>
+            </div>
+            <div class="lp-flow-connector" aria-hidden="true"></div>
+            <div class="lp-flow-end"><span>Result</span><strong data-flow-output>Support reply and saved export</strong><small>Returned to your application</small></div>
+          </div>
+          <div class="lp-flow-detail" aria-live="polite">
+            <div><strong data-flow-detail-title>AI Shield checks the message</strong><p data-flow-detail-copy>Your application calls Shield and decides whether to proceed based on the returned result. You do not need a separate moderation provider.</p></div>
+            <a data-flow-link href="#shield">Explore service ↗</a>
+          </div>
+          <p class="lp-flow-note">Illustrative workflow, not a live request. Your application calls each required service and controls what happens next. Buckets uses separate S3 credentials.</p>
         </div>
         <section class="lp-integration-compare" aria-labelledby="lp-integration-title">
           <div class="lp-integration-heading">
@@ -629,7 +590,7 @@ asyncio.run(main())</code></pre></div>
   })();
   </script>
   <script defer src="scripts/home-product-preview.js"></script>
-  <script type="module" src="scripts/home-topology.js"></script>
+  <script defer src="scripts/home-flow.js"></script>
   <script defer src="scripts/home-weather.js"></script>
 </body>
 </html>
