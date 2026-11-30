@@ -76,8 +76,8 @@ test("product sections link to usable next steps", () => {
 test("homepage has intentional layout variation and responsive themes", () => {
   const sectionCount = [...home.matchAll(/<section\b/g)].length;
   assert.ok(sectionCount <= 10, "Homepage has excessive sections");
-  assert.match(home, /class="lp-directory"/);
-  assert.match(home, /class="lp-product-grid"/);
+  assert.match(home, /class="lp-platform-layers"/);
+  assert.doesNotMatch(home, /class="lp-product-card"/);
   assert.match(home, /class="lp-proof-agent"/);
   assert.match(home, /class="lp-proof-pair"/);
   assert.match(home, /class="lp-proof-shield"/);
@@ -156,22 +156,14 @@ test("desktop modules have intentional spacing with tablet and mobile fallbacks"
   assert.match(css, /\.lp-product-grid \{ grid-template-columns:1fr;/);
 });
 
-test("full product directory restores all twelve destinations without decorative marketing cards", () => {
-  const cards = [...home.matchAll(/<a class="lp-product-card" href="(#.*?)">/g)];
-  assert.equal(cards.length, 12, "Expected twelve distinct product links");
-  const groups = [...home.matchAll(/class="lp-product-group-heading"/g)];
-  assert.equal(groups.length, 3, "Expected Build, Deploy & run, Protect & manage groups");
-  for (const group of ["Build", "Deploy &amp; run", "Protect &amp; manage"]) {
-    assert.ok(home.includes("<h3>" + group + "</h3>"), "Missing product group " + group);
-  }
-  const ids = new Set([...home.matchAll(/\bid="([^"]+)"/g)].map(m => m[1]));
-  const hrefs = cards.map(m => m[1].slice(1));
-  assert.equal(new Set(hrefs).size, 12, "Each card should have its own destination");
-  for (const target of hrefs) assert.ok(ids.has(target), "Broken product-card anchor #" + target);
-  assert.equal([...home.matchAll(/class="lp-product-icon"/g)].length, 12,
-    "Each product should have a compact, monochrome icon");
-  assert.match(css, /\.lp-product-card:hover \{[^}]*border-color:var\(--lp-group-line\)/);
-  assert.doesNotMatch(css, /\.lp-product-card:hover \{[^}]*box-shadow/);
+test("platform overview presents three connected layers with working links", () => {
+  const overview = home.slice(home.indexOf('class="lp-platform-layers"'), home.indexOf('id="quickstart"'));
+  assert.equal((overview.match(/class="lp-platform-layer"/g)||[]).length,3);
+  for (const heading of ["Inference","Infrastructure","Control plane"]) assert.ok(overview.includes("<h3>"+heading+"</h3>"));
+  const ids = new Set([...home.matchAll(/\bid="([^"]+)"/g)].map(m=>m[1]));
+  for (const [,target] of overview.matchAll(/href="#([^"]+)"/g)) assert.ok(ids.has(target),target);
+  assert.doesNotMatch(overview,/lp-product-card/);
+  assert.match(css,/\.lp-platform-layer a:focus-visible/);
 });
 
 test("homepage follows the 7-part hierarchy with restrained group accents", () => {
@@ -185,25 +177,11 @@ test("homepage follows the 7-part hierarchy with restrained group accents", () =
   assert.ok(hero >= 0 && hero < products && products < api && api < details
     && details < workspace && workspace < ecosystem && ecosystem < pricing,
     "Expected Hero → Products → Eight modalities → Featured → Workspace → Ecosystem → Pricing");
-  for (const group of ["build", "run", "manage"]) {
-    assert.match(home, new RegExp('class="lp-product-group lp-product-group--' + group + '"'));
-    assert.ok(css.includes(".lp-product-group--" + group + " {"), "Missing scoped group palette: " + group);
-  }
-  assert.match(css, /\.lp-product-symbol \{[^}]*background:var\(--lp-group-dim\)/);
-  assert.match(css, /\.lp-product-card:first-child \{[^}]*border-top:2px solid var\(--lp-group-line\)/);
-  assert.match(css, /\.lp-modality-matrix \{[^}]*border-top:3px solid var\(--gold\)/);
-  assert.doesNotMatch(css, /\.lp-product-card:hover \{[^}]*box-shadow/);
-  assert.equal([...home.matchAll(/class="lp-product-card"/g)].length, 12);
+  assert.equal([...home.matchAll(/class="lp-platform-layer"/g)].length, 3);
   assert.equal([...home.matchAll(/class="lp-example-description"/g)].length, 8);
 });
 
-test("product category icons match their labels", () => {
-  const iconFor = (link) => home.match(new RegExp('<a class="lp-product-card" href="#' + link + '">[\\s\\S]*?(<svg[\\s\\S]*?<\\/svg>)'))?.[1] || "";
-  assert.match(iconFor("buckets"), /m3 7 9-4 9 4-9 4-9-4Z/);
-  assert.match(iconFor("lightning"), /M13 3L5 13\.5h6L10 21/);
-  assert.match(iconFor("app"), /<rect x="3" y="4" width="18" height="12"/);
-  assert.match(iconFor("catalog"), /M12 3l9 5-9 5-9-5z/);
-});
+
 
 test("proof panels show genuine control structures without pretending to be live data", () => {
   for (const term of [
