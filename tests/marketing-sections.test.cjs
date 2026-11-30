@@ -217,143 +217,13 @@ test("pricing keeps distinct API, deployment, storage, and subscription billing"
   assert.match(home, /Hosted chat subscriptions/);
 });
 
-test("architecture topology uses the exact InferencePort brand mark", () => {
-  const js = read("scripts/home-topology.js");
-  const navbar = read("components/ip-navbar.js");
-  const canonical = "M320 45h145L352 233h121L183 580l105-252H183z";
-  assert.ok(navbar.includes(canonical), "Expected canonical navbar mark");
-  assert.ok(home.includes(canonical), "The static fallback must use the canonical mark");
-  assert.ok(js.includes(canonical), "The 3D implementation must reference the canonical outline");
-  assert.match(js, /const MARK_VERTICES = \[/);
-  assert.match(js, /new THREE\.ExtrudeGeometry\(logoShape/);
-  assert.match(js, /new THREE\.MeshPhysicalMaterial\(/);
-  assert.match(js, /transmission:\.96/);
-  assert.match(js, /clearcoat:1/);
-  assert.match(js, /THREE\.EquirectangularReflectionMapping/);
-  assert.match(js, /new THREE\.CanvasTexture\(pano\)/);
-  assert.match(js, /renderer\.toneMappingExposure=1\.025/);
-  assert.match(js, /logoGroup\.rotation\.y=\.20\+/);
-  assert.match(js, /envMapIntensity:1\.70/);
-  assert.match(js, /new THREE\.ShaderMaterial\(/);
-  assert.match(js, /reflection=clamp\(broad\*\.23\+narrow\*\.31\+edge\*\.39/);
-  assert.match(js, /const sheen=new THREE\.Mesh\(logoGeometry\.clone\(\),sheenMaterial\)/);
-  assert.doesNotMatch(js, /TorusGeometry|random constellation|Math\.random\(/);
-});
-
-test("topology represents exactly eight modalities and six infrastructure services", () => {
-  const js = read("scripts/home-topology.js");
-  const ids = [...home.matchAll(/data-graph-node="([^"]+)"/g)].map(m=>m[1]);
-  const expected = ["text","image","video","audio","3d","embedding","realtime","decision",
-    "agents","deployments","buckets","shield","organizations","console"];
-  assert.deepEqual(ids,expected);
-  assert.equal(new Set(ids).size,14);
-  assert.match(home, /aria-label="Explore model modalities"/);
-  assert.match(home, /aria-label="Explore connected infrastructure services"/);
-  for (const id of expected) assert.match(js,new RegExp(id==="3d" ? '"3d"' : "\\b"+id+"\\b"));
-  assert.match(js, /const RELATIONS=\[/);
-  assert.match(js, /\["deployments","buckets"\]/);
-  assert.match(js, /\["agents","shield"\]/);
-  assert.match(js, /\["organizations","console"\]/);
-  assert.match(js, /inputHub/);
-  assert.match(js, /outputHub/);
-  assert.match(js, /new THREE\.CatmullRomCurve3\(/);
-  assert.doesNotMatch(js,/new THREE\.TorusGeometry|28; i\+\+/);
-});
-
-test("each product control links to the correct existing section or modality", () => {
-  const anchors=[...home.matchAll(/<a data-graph-node="([^"]+)" href="([^"]+)"/g)];
-  const ids=new Set([...home.matchAll(/\bid="([^"]+)"/g)].map(m=>m[1]));
-  for(const [,id,href] of anchors) {
-    if(href.startsWith("#")) assert.ok(ids.has(href.slice(1)), "Broken section link: "+id);
-    else assert.equal(href, "marketplace.html?modality="+id);
-  }
-  assert.match(home, /data-graph-inspector/);
-  assert.match(home, /data-graph-title/);
-  assert.match(home, /data-graph-description/);
-  assert.match(home, /data-graph-link/);
-  assert.match(read("scripts/home-topology.js"), /function setSelected\(id\)/);
-});
-
-test("Three.js is lazy, reduces motion, and cleans up resources", () => {
-  const js=read("scripts/home-topology.js");
-  for(const feature of [
-    "IntersectionObserver", "ResizeObserver", "prefers-reduced-motion",
-    "visibilitychange","document.visibilityState","webglcontextlost",
-    "requestAnimationFrame","cancelAnimationFrame","renderer.dispose()",
-    "matchMedia", "pagehide", "env.dispose()"
-  ]) assert.ok(js.includes(feature),feature);
-  assert.match(js,/import\(THREE_URL\)/);
-  assert.match(js,/import\(THREE_FALLBACK_URL\)/);
-  assert.match(js,/three@0\.171\.0\/build\/three\.module\.js/);
-  assert.match(js,/const canRun=\(\)=>!disposed && !reduced\.matches/);
-  assert.match(js,/Math\.min\(window\.devicePixelRatio\|\|1,narrow\?1\.3:1\.65\)/);
-  assert.match(js,/mobile\.matches\?1000\/24:1000\/30/);
-  assert.match(js,/scene\.traverse/);
-  const {execFileSync}=require("node:child_process");
-  assert.doesNotThrow(()=>execFileSync(process.execPath,
-    ["--check",path.join(root,"scripts/home-topology.js")]));
-});
-
-test("responsive architecture keeps useful model and infrastructure controls visible", () => {
-  assert.match(css,/\.ip-architecture-stage \{position:relative;height:490px;/);
-  assert.match(css,/\.ip-architecture-layers \{[\s\S]*?grid-template-columns:/);
-  assert.match(css,/\.ip-architecture-layer-links a:focus-visible/);
-  assert.match(css,/@media \(max-width:700px\)/);
-  assert.match(css,/\.ip-architecture-layer-links \{[\s\S]*?overflow-x:auto;/);
-  assert.match(css,/\.ip-architecture-stage \{height:clamp\(380px,101vw,490px\);\}/);
-  assert.match(css,/\.ip-architecture-webgl \{display:block;/);
-  assert.match(css,/\.ip-architecture\.has-webgl \.ip-architecture-fallback \{opacity:0;\}/);
-  assert.match(css,/:root\[data-theme="dark"\] \.ip-architecture/);
-  assert.match(css,/@media \(prefers-reduced-motion:reduce\)/);
-  assert.doesNotMatch(css,/\.lp-topology/);
-});
-
 test("quickstart precedes pricing and retains all example panels", () => {
   assert.match(home, /class="lp-closing lp-quickstart" id="quickstart"/);
   assert.match(home, /class="lp-code lp-quickstart-workbench"/);
-  assert.match(home, /class="ip-architecture"/);
-  assert.match(home, /<script type="module" src="scripts\/home-topology\.js"><\/script>/);
+  assert.match(home, /class="lp-flow-demo"/);
+  assert.match(home, /<script defer src="scripts\/home-flow\.js"><\/script>/);
   assert.equal([...home.matchAll(/data-example-panel=/g)].length,8);
   assert.ok(home.indexOf('id="quickstart"') < home.indexOf('id="pricing"'));
-});
-
-test("active paths are meaningful and context loss restores accessible fallback", () => {
-  const js = read("scripts/home-topology.js");
-  assert.match(js, /setSelected\(mobile\.matches\?"text":"agents"\)/);
-  assert.match(js, /const RELATIONS=\[/);
-  assert.match(js, /const onContextLost=e=>\{e\.preventDefault\(\);destroy\(\);onFailure\?\.\(\);\};/);
-  assert.match(js, /shell\.dataset\.fallback="context-lost"/);
-  assert.match(js, /foil\.material\.opacity=themeDark\?\.07:\.055/);
-});
-
-test("mobile keeps only one capability layer visible at a time", () => {
-  const js=read("scripts/home-topology.js");
-  assert.match(home, /class="ip-architecture-layer-switch" role="tablist"/);
-  assert.match(home, /data-graph-tab="models" aria-controls="ip-layer-models"/);
-  assert.match(home, /data-graph-tab="services" aria-controls="ip-layer-services"/);
-  assert.match(js, /function activateLayer\(which\)/);
-  assert.match(js, /modelLayer\.hidden=mobile\.matches && chosen==="services"/);
-  assert.match(js, /serviceLayer\.hidden=mobile\.matches && chosen==="models"/);
-  assert.match(js, /ArrowLeft/);
-  assert.match(js, /ArrowRight/);
-  assert.match(js, /mobile\.addEventListener\?\.\("change",onViewportChange\)/);
-  assert.match(css, /\.ip-architecture-layer\[hidden\] \{display:none!important;\}/);
-});
-
-test("graph rotation remains readable after extreme input and can reset", () => {
-  const js=read("scripts/home-topology.js");
-  assert.match(js,/const MAX_YAW=\.20,MAX_PITCH=\.105/);
-  assert.match(js,/inputYaw=clamp\(drag\.baseYaw\+dx\*\.0042,MAX_YAW\)/);
-  assert.match(js,/inputPitch=clamp\(drag\.basePitch\+dy\*\.0032,MAX_PITCH\)/);
-  assert.match(js,/const yaw=clamp\(inputYaw\+pointerTilt\.x\*\.055\+Math\.sin\(time\*\.48\)\*\.025,MAX_YAW\)/);
-  assert.match(js,/graph\.rotation\.set\(/);
-  assert.match(js,/velocity\.multiplyScalar\(Math\.exp\(-delta\*12\)\)/);
-  assert.match(js,/function resetView\(\)/);
-  assert.match(js,/stage\.dataset\.graphYaw=graph\.rotation\.y\.toFixed\(3\)/);
-  assert.match(home,/data-graph-reset/);
-  assert.match(css,/\.ip-architecture:not\(\.has-webgl\) \.ip-architecture-reset \{display:none;\}/);
-  assert.doesNotMatch(js,/targetRotation\.premultiply|graph\.quaternion\.slerp/);
-  assert.match(js,/logoGroup\.scale\.setScalar\(narrow\?1\.52:1\.12\)/);
 });
 
 test("product actions are real prominent buttons and deploy links resolve to its console", () => {
@@ -528,29 +398,6 @@ test("continuous atmospheric canvas is real scroll-linked weather, not cropped s
   assert.doesNotMatch(css,/\.lp-weather-rail--left|\.lp-weather-rail--right/);
 });
 
-test("hero mark has neutral opalescent glass, not a blue metallic fill", () => {
-  const js=read("scripts/home-topology.js");
-  assert.match(js,/color:0xe4e1e7,roughness:\.052,metalness:0/);
-  assert.match(js,/transmission:\.96,thickness:1\.05,ior:1\.48/);
-  assert.match(js,/iridescence:\.47,iridescenceIOR:1\.34/);
-  assert.match(js,/attenuationColor:new THREE\.Color\(0xe2dce7\)/);
-  assert.match(js,/glass\.color\.setHex\(themeDark\?0xd9d5df:0xeae6ee\)/);
-  assert.match(js,/foil\.material\.opacity=themeDark\?\.07:\.055/);
-  assert.doesNotMatch(js,/color:0xc4d5e2|attenuationColor:new THREE\.Color\(0xb4c9dc\)/);
-  assert.match(js,/const MARK_VERTICES = \[/);
-  assert.match(js,/const MAX_YAW=\.20,MAX_PITCH=\.105/);
-});
-
-test("lightning mark uses translucent front glass and rounded reflective side glass", () => {
-  const js=read("scripts/home-topology.js");
-  assert.match(js,/bevelSize:\.115/);
-  assert.match(js,/bevelThickness:\.145,bevelSegments:9/);
-  assert.match(js,/const edgeGlass=new THREE\.MeshPhysicalMaterial\(/);
-  assert.match(js,/const body=new THREE\.Mesh\(logoGeometry,\[glass,edgeGlass\]\)/);
-  assert.match(js,/edgeGlass\.color\.setHex\(themeDark\?0xb4afbd:0xc8c2ce\)/);
-});
-
-
 test("atmosphere tuning keeps cloud motion calm while preserving readable weather", () => {
   const js=read("scripts/home-weather.js");
   assert.match(js,/depth:near\?\.13:\.05/);
@@ -696,4 +543,18 @@ test("homepage leads with scale and keeps complex exploration below the catalog"
   assert.ok(home.indexOf('id="lp-topology"') > home.indexOf('id="quickstart"'));
   assert.ok(home.indexOf('class="lp-integration-compare"') > home.indexOf('id="quickstart"'));
   assert.match(read("scripts/home-product-preview.js"), /available\.size\.toLocaleString/);
+});
+
+ test("workflow demo replaces the decorative WebGL topology", () => {
+  const js = read("scripts/home-flow.js");
+  assert.match(home, /AI Infrastructure and Models<br \/><em>One unified platform<\/em>/);
+  assert.doesNotMatch(home, /ip-architecture-stage|scripts\/home-topology\.js/);
+  for (const key of ["support","media","deploy"]) assert.ok(home.includes('data-flow="'+key+'"'));
+  assert.equal((home.match(/data-flow-step=/g)||[]).length,3);
+  assert.match(home,/Illustrative workflow, not a live request/);
+  assert.match(js,/selectStep/);
+  assert.match(js,/selectFlow/);
+  assert.match(css,/\.lp-flow-controls button:focus-visible/);
+  assert.match(css,/prefers-reduced-motion:reduce[^\n]*lp-flow-connector/);
+  assert.doesNotMatch(js,/fetch\(|WebGL|THREE/);
 });
