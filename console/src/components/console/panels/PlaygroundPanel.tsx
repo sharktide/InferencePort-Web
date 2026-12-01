@@ -77,12 +77,15 @@ export default function PlaygroundPanel({ session, apiBase, theme = "light" }: P
   const workspace = useOptionalOrgContext();
   const orgSlug = workspace?.activeSlug;
   const workspaceReady = workspace?.workspaceReady ?? true;
+  const workspaceError = workspace?.workspaceError;
+  const refreshWorkspace = workspace?.refresh;
   const [loadedModels, setLoadedModels] = useState<any[]>([]);
   const [modelsOwner, setModelsOwner] = useState("");
   const modelOwner = [apiBase, session?.access_token ?? "", source, orgSlug ?? "", workspaceReady].join(":");
   const models = useMemo(() => modelsOwner === modelOwner ? loadedModels : [], [modelsOwner, modelOwner, loadedModels]);
   const modelRequest = useRef<AbortController | null>(null);
   const [modelsState, setModelsState] = useState<"loading" | "ready" | "error">("loading");
+  const [aliasesPending, setAliasesPending] = useState(false);
   const [initialModel, setInitialModel] = useState<string | undefined>();
 
   const applyLaunch = useCallback((candidate: unknown) => {
@@ -147,7 +150,11 @@ export default function PlaygroundPanel({ session, apiBase, theme = "light" }: P
     const controller = new AbortController();
     modelRequest.current = controller;
     setModelsState("loading");
-    if (!workspaceReady) return;
+    setAliasesPending(false);
+    if (!workspaceReady) {
+      if (workspaceError) setModelsState("error");
+      return;
+    }
     try {
       const headers: Record<string, string> = {};
       if (session?.access_token) headers.Authorization = `Bearer ${session.access_token}`;
@@ -155,11 +162,21 @@ export default function PlaygroundPanel({ session, apiBase, theme = "light" }: P
       const d = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error("models");
       const publicModels: any[] = (Array.isArray(d) ? d : Array.isArray(d.data) ? d.data : []).filter((m: any) => m.is_ready !== false);
+      if (controller.signal.aborted) return;
+      const discoverAliases = source !== "gen" && !!session?.access_token;
+      setAliasesPending(discoverAliases);
+      setLoadedModels(publicModels);
+      setModelsOwner(modelOwner);
+      setModelsState("ready");
       const aliases: any[] = [];
       if (source !== "gen" && session?.access_token) {
+        const aliasController = new AbortController();
+        const abortAliases = () => aliasController.abort();
+        controller.signal.addEventListener("abort", abortAliases, { once: true });
+        const timeout = setTimeout(abortAliases, 5000);
         try {
           const aliasHeaders = { ...headers, ...(orgSlug ? { "X-InferencePort-Org": orgSlug } : {}) };
-          const response = await fetch(apiBase + "/v1/model-aliases/available", { headers: aliasHeaders, cache: "no-store", signal: controller.signal });
+          const response = await fetch(apiBase + "/v1/model-aliases/available", { headers: aliasHeaders, cache: "no-store", signal: aliasController.signal });
           if (response.ok) {
             const payload = await response.json();
             for (const alias of Array.isArray(payload?.aliases) ? payload.aliases : []) {
@@ -170,23 +187,28 @@ export default function PlaygroundPanel({ session, apiBase, theme = "light" }: P
             }
           }
         } catch { /* Older backend or unavailable aliases: public catalog remains usable. */ }
+        finally {
+          clearTimeout(timeout);
+          controller.signal.removeEventListener("abort", abortAliases);
+        }
       }
       if (controller.signal.aborted) return;
       setLoadedModels([...publicModels, ...aliases]);
       setModelsOwner(modelOwner);
+      setAliasesPending(false);
       setModelsState("ready");
     } catch {
       if (controller.signal.aborted) return;
       setModelsState("error");
     }
-  }, [apiBase, session?.access_token, source, modelOwner, orgSlug, workspaceReady]);
+  }, [apiBase, session?.access_token, source, modelOwner, orgSlug, workspaceReady, workspaceError]);
 
   useEffect(() => { void loadModels(); return () => modelRequest.current?.abort(); }, [loadModels]);
   useEffect(() => {
-    if (modelsOwner === modelOwner && modelsState === "ready" && initialModel && !models.some((m) => slug(m) === initialModel || m?.id === initialModel || m?.name === initialModel)) {
+    if (modelsOwner === modelOwner && modelsState === "ready" && !aliasesPending && initialModel && !models.some((m) => slug(m) === initialModel || m?.id === initialModel || m?.name === initialModel)) {
       setInitialModel(undefined);
     }
-  }, [modelsOwner, modelOwner, modelsState, models, initialModel]);
+  }, [modelsOwner, modelOwner, modelsState, models, initialModel, aliasesPending]);
 
   const choose = (next: Mode) => {
     setMode(next);
@@ -260,9 +282,11 @@ export default function PlaygroundPanel({ session, apiBase, theme = "light" }: P
         })}
         <span className={styles.railSpacer} />
         {modelsState === "error" && (
-          <button type="button" className={styles.retry} onClick={loadModels}>Models failed to load · Retry</button>
+          <button type="button" className={styles.retry} onClick={() => { if (!workspaceReady && refreshWorkspace) void refreshWorkspace(); else void loadModels(); }}>Models failed to load · Retry</button>
         )}
       </nav>
+
+      {workspaceError && !workspaceReady && <p role="alert" className={styles.sub}>{workspaceError}</p>}
 
       {/* Studios stay mounted once opened so chats, drafts and running jobs survive tab switches */}
       <div className={styles.studios}>
