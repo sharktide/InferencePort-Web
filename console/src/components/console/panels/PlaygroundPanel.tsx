@@ -10,6 +10,7 @@ import { Segmented, cx } from "../playground/ui";
 import type { ApiPrefix, StudioProps } from "../playground/types";
 import ContextChip from "../ContextChip";
 import { slug } from "../playground/models";
+import { useOptionalOrgContext } from "../OrgContext";
 
 interface Props { config: any; session: any; apiBase: string; theme?: "light" | "dark"; }
 
@@ -73,9 +74,12 @@ export default function PlaygroundPanel({ session, apiBase, theme = "light" }: P
   const [mode, setMode] = useState<Mode>("text");
   const [source, setSource] = useState<"p2g" | "gen">("p2g");
   const [visited, setVisited] = useState<Mode[]>(["text"]);
+  const workspace = useOptionalOrgContext();
+  const orgSlug = workspace?.activeSlug;
+  const workspaceReady = workspace?.workspaceReady ?? true;
   const [loadedModels, setLoadedModels] = useState<any[]>([]);
   const [modelsOwner, setModelsOwner] = useState("");
-  const modelOwner = [apiBase, session?.access_token ?? "", source].join(":");
+  const modelOwner = [apiBase, session?.access_token ?? "", source, orgSlug ?? "", workspaceReady].join(":");
   const models = useMemo(() => modelsOwner === modelOwner ? loadedModels : [], [modelsOwner, modelOwner, loadedModels]);
   const modelRequest = useRef<AbortController | null>(null);
   const [modelsState, setModelsState] = useState<"loading" | "ready" | "error">("loading");
@@ -143,21 +147,39 @@ export default function PlaygroundPanel({ session, apiBase, theme = "light" }: P
     const controller = new AbortController();
     modelRequest.current = controller;
     setModelsState("loading");
+    if (!workspaceReady) return;
     try {
       const headers: Record<string, string> = {};
       if (session?.access_token) headers.Authorization = `Bearer ${session.access_token}`;
       const r = await fetch(`${apiBase}/${source === "gen" ? "gen" : "v1"}/models`, { headers, signal: controller.signal });
       const d = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error("models");
+      const publicModels: any[] = (Array.isArray(d) ? d : Array.isArray(d.data) ? d.data : []).filter((m: any) => m.is_ready !== false);
+      const aliases: any[] = [];
+      if (source !== "gen" && session?.access_token) {
+        try {
+          const aliasHeaders = { ...headers, ...(orgSlug ? { "X-InferencePort-Org": orgSlug } : {}) };
+          const response = await fetch(apiBase + "/v1/model-aliases/available", { headers: aliasHeaders, cache: "no-store", signal: controller.signal });
+          if (response.ok) {
+            const payload = await response.json();
+            for (const alias of Array.isArray(payload?.aliases) ? payload.aliases : []) {
+              const target = publicModels.find(m => m.id === alias.target_model);
+              if (target && typeof alias.model === "string" && !publicModels.some(m => m.id === alias.model)) {
+                aliases.push({ ...target, id: alias.model, name: alias.model + " → " + target.id, aliases: [], resolved_model: target.id });
+              }
+            }
+          }
+        } catch { /* Older backend or unavailable aliases: public catalog remains usable. */ }
+      }
       if (controller.signal.aborted) return;
-      setLoadedModels((Array.isArray(d) ? d : Array.isArray(d.data) ? d.data : []).filter((m: any) => m.is_ready !== false));
+      setLoadedModels([...publicModels, ...aliases]);
       setModelsOwner(modelOwner);
       setModelsState("ready");
     } catch {
       if (controller.signal.aborted) return;
       setModelsState("error");
     }
-  }, [apiBase, session?.access_token, source, modelOwner]);
+  }, [apiBase, session?.access_token, source, modelOwner, orgSlug, workspaceReady]);
 
   useEffect(() => { void loadModels(); return () => modelRequest.current?.abort(); }, [loadModels]);
   useEffect(() => {

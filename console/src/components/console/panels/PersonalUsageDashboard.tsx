@@ -192,7 +192,7 @@ export default function PersonalUsageDashboard({ session, apiBase }: Props) {
                   <tbody>
                     {recent.slice(0, showRows).map((entry, index) => (
                       <tr key={(entry.id || "entry") + "-" + index}>
-                        <th scope="row">{usageResource(entry)}</th>
+                        <th scope="row">{typeof entry.metadata?.requested_model_alias === "string" ? entry.metadata.requested_model_alias + " → " + usageResource(entry) : usageResource(entry)}</th>
                         <td>{SERVICE_NAMES[usageService(entry)]}</td>
                         <td>{creditsLabel(Math.max(0, -Number(entry.delta_credits || 0)))}</td>
                         <td>{entry.units == null ? "—" : countLabel(entry.units)} {entry.unit_label || ""}</td>

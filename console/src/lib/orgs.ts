@@ -336,7 +336,7 @@ export function createOrgApi(apiBase: string, getToken: () => string | undefined
       const token = getToken();
       const headers = new Headers(init.headers);
       if (token) headers.set("Authorization", "Bearer " + token);
-      if (path.startsWith("/v1/buckets")) headers.set(ORG_HEADER, slug);
+      if (path.startsWith("/v1/buckets") || path.startsWith("/v1/model-aliases")) headers.set(ORG_HEADER, slug);
       const response = await fetch(apiBase.replace(/\/$/, "") + path, { ...init, headers, cache: "no-store", signal: AbortSignal.timeout(30000) });
       const data = await response.json().catch(() => ({}));
       if (!response.ok) throw new OrgApiError(errorDetail(data) || "HTTP " + response.status, response.status);
