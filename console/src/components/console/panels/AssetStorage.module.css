@@ -64,3 +64,9 @@
 .policyState > span[data-enabled="true"] { background: var(--accent); }
 @media(max-width: 520px) { .mediaGrid { grid-template-columns: repeat(2,minmax(0,1fr)); } .settingRow { flex-wrap: wrap; gap: .75rem; } .settingCopy { flex-basis: calc(100% - 60px); } .settingRow button { margin-left: 50px; } .footer { justify-content: stretch; } .footer button { flex: 1 1 0; min-width: 0; } .footer button.save { min-width: 0; } }
 @media(prefers-reduced-motion: reduce) { .track, .track::after, .chevron { transition: none; } }
+
+.aliasRow { display:flex; align-items:center; gap:.75rem; padding:.75rem 0; border-bottom:1px solid var(--border); min-width:0; }
+.aliasRow .settingCopy { overflow-wrap:anywhere; }
+.aliasActions { display:flex; gap:.4rem; flex-shrink:0; }
+.aliasActions button { width:auto; min-width:64px; }
+@media (max-width:480px) { .aliasRow { align-items:flex-start; flex-direction:column; } }
