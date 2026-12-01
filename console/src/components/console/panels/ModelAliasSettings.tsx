@@ -29,7 +29,6 @@ export default function ModelAliasSettings({ call, onClose }: { call: AssetCall;
   useEffect(() => {
     const seq = ++epoch.current;
     setData(null); setError(""); setMode("list");
-    setBusy(false); pending.current = false;
     call(PATH).then((value: Data) => {
       if (!Array.isArray(value?.aliases) || !Array.isArray(value?.targets)) throw new Error("Invalid alias settings response.");
       if (seq === epoch.current) setData(value);
@@ -37,28 +36,30 @@ export default function ModelAliasSettings({ call, onClose }: { call: AssetCall;
     return () => { ++epoch.current; };
   }, [call, retry]);
   function edit(next: "create" | "edit" | "delete", alias?: Alias) {
+    if (pending.current) return;
     setError(""); setName(alias?.name || ""); setTarget(alias?.target_model || ""); setFilter(""); setMode(next);
   }
   async function save() {
     if (pending.current || !data || mode === "list") return;
-    if (nameError(name)) { setError(nameError(name)); return; }
+    if (mode !== "delete" && nameError(name)) { setError(nameError(name)); return; }
     if (mode !== "delete" && !data.targets.some(t => t.id === target)) { setError("Select an eligible target model."); return; }
     const seq = epoch.current;
     pending.current = true; setBusy(true); setError("");
     try {
       const method = mode === "create" ? "POST" : mode === "edit" ? "PUT" : "DELETE";
       await call(PATH + "/item?" + new URLSearchParams({ name }).toString(), { method, ...(mode === "delete" ? {} : { headers: { "Content-Type": "application/json" }, body: JSON.stringify({ target_model: target }) }) });
-      if (seq !== epoch.current) return;
+      // Refresh even if the session changed while the write was in flight.
       setRetry(n => n + 1);
     } catch (e) {
       if (seq === epoch.current) setError(e instanceof Error ? e.message : "Unable to save model alias.");
     } finally {
-      if (seq === epoch.current) { pending.current = false; setBusy(false); }
+      pending.current = false;
+      setBusy(false);
     }
   }
   const footer = <div className={ui.footer}>
     <button type="button" className="ghost" disabled={busy} onClick={mode === "list" ? onClose : () => { setMode("list"); setError(""); }}>{mode === "list" ? "Done" : "Cancel"}</button>
-    {mode === "list" && data && <button type="button" className={ui.save} onClick={() => edit("create")}>Create alias</button>}
+    {mode === "list" && data && <button type="button" className={ui.save} disabled={busy} onClick={() => edit("create")}>Create alias</button>}
     {mode !== "list" && <button type="button" className={ui.save} disabled={busy || (mode !== "delete" && (!!nameError(name) || !data?.targets.some(t => t.id === target)))} onClick={() => void save()}>{busy ? "Saving…" : mode === "delete" ? "Delete alias" : "Save alias"}</button>}
   </div>;
   const matches = data?.targets.filter(t => t.id === target || (t.name + " " + t.id + " " + t.modality).toLowerCase().includes(filter.toLowerCase())) || [];
@@ -69,7 +70,7 @@ export default function ModelAliasSettings({ call, onClose }: { call: AssetCall;
           {data.aliases.length === 0 && <p className={ui.hint}>No aliases yet. Create a stable model ID to change its target without updating your application.</p>}
           {data.aliases.map(alias => <div className={ui.aliasRow} key={alias.name}>
             <div className={ui.settingCopy}><strong>{alias.model}</strong><p>{alias.target_model}{!data.targets.some(t => t.id === alias.target_model) ? " · Unavailable" : ""}</p></div>
-            <div className={ui.aliasActions}><button type="button" className="ghost" onClick={() => edit("edit", alias)}>Edit</button><button type="button" className="ghost" onClick={() => edit("delete", alias)}>Delete</button></div>
+            <div className={ui.aliasActions}><button type="button" className="ghost" disabled={busy} onClick={() => edit("edit", alias)}>Edit</button><button type="button" className="ghost" disabled={busy} onClick={() => edit("delete", alias)}>Delete</button></div>
           </div>)}
         </>}
         {(mode === "create" || mode === "edit") && <>
