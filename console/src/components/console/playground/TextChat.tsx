@@ -11,41 +11,23 @@ import type { StudioProps } from "./types";
 import { assertOk, fileToDataUrl, jsonHeaders, uid } from "./api";
 import { accepts, slug, textModels } from "./models";
 import { Advanced, Button, ErrorNote, Field, IconButton, ModelSelect, Range, Segmented, cx } from "./ui";
+import { useModal } from "../../Modal";
+import {
+  MAX_THREADS,
+  clearThreads,
+  deleteLegacyHistory,
+  hasLegacyHistory,
+  importLegacyThreads,
+  loadThreads,
+  saveThreads,
+  scopeKey,
+  type ChatMsg,
+  type Stats,
+  type StorageFailure,
+  type Thread,
+} from "../../../lib/playgroundChatStorage";
 
 /* ---------- Types ---------- */
-
-type Role = "user" | "assistant";
-
-interface Stats {
-  promptTokens?: number;
-  /** Real count from usage, or a rough estimate when the server sent none. */
-  completionTokens: number;
-  estimated: boolean;
-  ms: number;
-  tps?: number;
-}
-
-interface ChatMsg {
-  id: string;
-  role: Role;
-  content: string;
-  /** Data URLs for vision input. Held in memory only, never persisted. */
-  images?: string[];
-  /** Number of images that were attached; kept after a reload so the message still explains itself. */
-  imageCount?: number;
-  reasoning?: string;
-  stats?: Stats;
-  status?: "streaming" | "done" | "stopped";
-}
-
-interface Thread {
-  id: string;
-  title: string;
-  updatedAt: number;
-  model: string;
-  system: string;
-  messages: ChatMsg[];
-}
 
 interface Cfg {
   model: string;
@@ -76,8 +58,6 @@ type Block =
 
 /* ---------- Constants ---------- */
 
-const STORE_KEY = "playground-chats-v1";
-const MAX_THREADS = 30;
 const MAX_IMAGES = 4;
 const MAX_IMAGE_BYTES = 10 * 1024 * 1024;
 const DEFAULT_TEMPERATURE = 1;
@@ -122,73 +102,6 @@ async function copyText(text: string): Promise<boolean> {
     return true;
   } catch {
     return false;
-  }
-}
-
-/* ---------- Persistence (localStorage, every access guarded) ---------- */
-
-function toMsg(v: unknown): ChatMsg | null {
-  if (!v || typeof v !== "object") return null;
-  const m = v as Partial<ChatMsg>;
-  const role = m.role;
-  if (typeof m.id !== "string" || typeof m.content !== "string") return null;
-  if (role !== "user" && role !== "assistant") return null;
-  return {
-    id: m.id,
-    role,
-    content: m.content,
-    reasoning: typeof m.reasoning === "string" ? m.reasoning : undefined,
-    imageCount: typeof m.imageCount === "number" ? m.imageCount : undefined,
-    stats: m.stats,
-    status: m.status === "streaming" ? "stopped" : m.status,
-  };
-}
-
-function toThread(v: unknown): Thread | null {
-  if (!v || typeof v !== "object") return null;
-  const t = v as Partial<Thread>;
-  if (typeof t.id !== "string" || typeof t.title !== "string" || typeof t.updatedAt !== "number") return null;
-  if (!Array.isArray(t.messages)) return null;
-  return {
-    id: t.id,
-    title: t.title,
-    updatedAt: t.updatedAt,
-    model: typeof t.model === "string" ? t.model : "",
-    system: typeof t.system === "string" ? t.system : "",
-    messages: t.messages.map(toMsg).filter((m): m is ChatMsg => m !== null),
-  };
-}
-
-function loadThreads(): Thread[] {
-  try {
-    const raw = window.localStorage.getItem(STORE_KEY);
-    if (!raw) return [];
-    const list: unknown = (JSON.parse(raw) as { threads?: unknown } | null)?.threads;
-    if (!Array.isArray(list)) return [];
-    return list.map(toThread).filter((t): t is Thread => t !== null).sort(byRecent).slice(0, MAX_THREADS);
-  } catch {
-    return [];
-  }
-}
-
-function saveThreads(threads: Thread[]) {
-  try {
-    const clean = [...threads]
-      .sort(byRecent)
-      .filter((t) => t.messages.length > 0)
-      .slice(0, MAX_THREADS)
-      .map((t) => ({
-        ...t,
-        // Image data URLs are large and sensitive; persist only how many there were.
-        messages: t.messages.map(({ images, ...m }) => ({
-          ...m,
-          imageCount: images?.length ?? m.imageCount,
-          status: m.status === "streaming" ? ("stopped" as const) : m.status,
-        })),
-      }));
-    window.localStorage.setItem(STORE_KEY, JSON.stringify({ threads: clean }));
-  } catch {
-    /* Storage full or blocked: the conversation still works in memory. */
   }
 }
 
@@ -504,12 +417,34 @@ function StatsLine({ stats }: { stats: Stats }) {
 
 /* ---------- Component ---------- */
 
-export default function TextChat({ session, apiBase, apiPrefix, models, initialModel }: StudioProps) {
+/* History belongs to the signed-in account. Keying the studio by the account UUID means an
+   account switch unmounts every piece of chat state at once (threads, drafts, attachments,
+   selection, an in-flight completion) and the next account can only hydrate its own storage.
+   A token refresh keeps the same UUID, so it resets nothing. */
+export default function TextChat(props: StudioProps) {
+  const accountId =
+    typeof props.session?.user?.id === "string" && props.session.user.id ? props.session.user.id : null;
+  return <TextChatSession key={accountId ?? "unauthenticated"} {...props} accountId={accountId} />;
+}
+
+function TextChatSession({
+  session,
+  apiBase,
+  apiPrefix,
+  models,
+  initialModel,
+  accountId,
+}: StudioProps & { accountId: string | null }) {
+  const modal = useModal();
   const list = useMemo(() => textModels(models), [models]);
 
-  const [threads, setThreads] = useState<Thread[]>([]);
+  /* Hydration is synchronous, so the first render already holds the saved history and can
+     never overwrite it with an empty list. Saves stay off until that commit has finished. */
+  const [threads, setThreads] = useState<Thread[]>(() => loadThreads(accountId));
   const [activeId, setActiveId] = useState<string | null>(null);
-  const [loaded, setLoaded] = useState(false);
+  const [hydrated, setHydrated] = useState(false);
+  const [storageError, setStorageError] = useState<StorageFailure | null>(null);
+  const [legacy, setLegacy] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [input, setInput] = useState("");
@@ -529,6 +464,7 @@ export default function TextChat({ session, apiBase, apiPrefix, models, initialM
   const taRef = useRef<HTMLTextAreaElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);
   const abortRef = useRef<AbortController | null>(null);
+  const epochRef = useRef(0);
   const pinnedRef = useRef(true);
 
   /* Model: fall back to the first text model when nothing valid is picked. */
@@ -554,17 +490,43 @@ export default function TextChat({ session, apiBase, apiPrefix, models, initialM
   const maxTokens = parseMaxTokens(maxTokensText);
   const cfg: Cfg = { model: effModel, system, temperature, topP, maxTokens, stream: stream === "on" };
 
-  /* Load saved threads once on mount, then persist when idle. */
   useEffect(() => {
-    setThreads(loadThreads());
-    setLoaded(true);
+    setHydrated(true);
+    setLegacy(hasLegacyHistory());
   }, []);
 
+  /* Persist only for the account this instance was created for, and only once hydrated. */
   useEffect(() => {
-    if (loaded && !busy) saveThreads(threads);
-  }, [threads, busy, loaded]);
+    if (!hydrated || busy || !accountId) return;
+    const result = saveThreads(accountId, threads);
+    setStorageError(result.ok ? null : (result.failure ?? "blocked"));
+  }, [threads, busy, hydrated, accountId]);
 
-  useEffect(() => () => abortRef.current?.abort(), []);
+  /* Work that outlives this scope must never land in the next one. */
+  useEffect(
+    () => () => {
+      epochRef.current += 1;
+      abortRef.current?.abort();
+    },
+    [],
+  );
+
+  /* A clear-history action in another tab drops the history here too. Ordinary updates are
+     not mirrored mid-session, so two tabs cannot overwrite each other's latest snapshot. */
+  useEffect(() => {
+    if (!accountId) return;
+    const key = scopeKey(accountId);
+    const onStorage = (event: StorageEvent) => {
+      if (event.key !== key || event.newValue !== null) return;
+      epochRef.current += 1;
+      abortRef.current?.abort();
+      setThreads([]);
+      setActiveId(null);
+      setEditing(null);
+    };
+    window.addEventListener("storage", onStorage);
+    return () => window.removeEventListener("storage", onStorage);
+  }, [accountId]);
 
   /* Keep the view pinned to the bottom while streaming, unless the user scrolled up. */
   useEffect(() => {
@@ -599,11 +561,15 @@ export default function TextChat({ session, apiBase, apiPrefix, models, initialM
   const run = useCallback(
     async (threadId: string, history: ChatMsg[], conf: Cfg) => {
       const aid = uid();
+      const epoch = epochRef.current;
+      /* Drops every update from this completion once the account scope or epoch moved on. */
+      const update = (fn: (ts: Thread[]) => Thread[]) =>
+        setThreads((ts) => (epochRef.current === epoch ? fn(ts) : ts));
       const ctrl = new AbortController();
       abortRef.current = ctrl;
       setBusy(true);
       setError(null);
-      setThreads((ts) =>
+      update((ts) =>
         mapThread(ts, threadId, (t) => ({
           ...t,
           model: conf.model,
@@ -621,7 +587,7 @@ export default function TextChat({ session, apiBase, apiPrefix, models, initialM
         timer = undefined;
         const t = text;
         const r = think;
-        setThreads((ts) => mapMsg(ts, threadId, aid, (m) => ({ ...m, content: t, reasoning: r || undefined })));
+        update((ts) => mapMsg(ts, threadId, aid, (m) => ({ ...m, content: t, reasoning: r || undefined })));
       };
 
       const started = performance.now();
@@ -647,7 +613,7 @@ export default function TextChat({ session, apiBase, apiPrefix, models, initialM
           ms,
           tps: ms > 0 && completionTokens > 0 ? completionTokens / (ms / 1000) : undefined,
         };
-        setThreads((ts) =>
+        update((ts) =>
           mapMsg(ts, threadId, aid, (m) => ({ ...m, content: text, reasoning: think || undefined, status: "done", stats })),
         );
       } catch (e) {
@@ -655,7 +621,7 @@ export default function TextChat({ session, apiBase, apiPrefix, models, initialM
         if (ctrl.signal.aborted) {
           const t = text;
           const r = think;
-          setThreads((ts) =>
+          update((ts) =>
             mapThread(ts, threadId, (th) => ({
               ...th,
               messages: th.messages.flatMap((m): ChatMsg[] => {
@@ -667,7 +633,7 @@ export default function TextChat({ session, apiBase, apiPrefix, models, initialM
           );
         } else {
           // Drop the empty placeholder; the user turn stays so it can be retried.
-          setThreads((ts) => mapThread(ts, threadId, (th) => ({ ...th, messages: th.messages.filter((m) => m.id !== aid) })));
+          update((ts) => mapThread(ts, threadId, (th) => ({ ...th, messages: th.messages.filter((m) => m.id !== aid) })));
           setError(e instanceof Error ? e.message : "The request failed.");
         }
       } finally {
@@ -765,6 +731,57 @@ export default function TextChat({ session, apiBase, apiPrefix, models, initialM
       setActiveId(null);
       setEditing(null);
     }
+  };
+
+  /* Deletes only this account's saved history. Signing out never removes anything. */
+  const clearHistory = async () => {
+    if (!accountId || busy) return;
+    const ok = await modal.confirm(
+      "Delete every chat saved for this account in this browser? Other accounts keep their own history. This cannot be undone.",
+      "Clear chat history",
+    );
+    if (!ok) return;
+    epochRef.current += 1;
+    abortRef.current?.abort();
+    const result = clearThreads(accountId);
+    if (!result.ok) setStorageError(result.failure ?? "blocked");
+    setThreads([]);
+    setActiveId(null);
+    setEditing(null);
+    setError(null);
+    setInput("");
+    setImages([]);
+  };
+
+  /* The older key records no owner, so importing is an explicit, informed choice. */
+  const importLegacy = async () => {
+    if (!accountId || busy) return;
+    const ok = await modal.confirm(
+      "Chats saved by an older version of the Playground record no owner, so we cannot verify they are yours. Importing copies them into this account's history and removes the ownerless copy. Only continue if you believe they are yours.",
+      "Import older chats?",
+    );
+    if (!ok) return;
+    const result = importLegacyThreads(accountId);
+    if (!result.ok) {
+      setStorageError(result.failure ?? "blocked");
+      return;
+    }
+    setLegacy(false);
+    setThreads(loadThreads(accountId));
+  };
+
+  const deleteLegacy = async () => {
+    const ok = await modal.confirm(
+      "Delete the ownerless chats saved by an older version of the Playground from this browser? This cannot be undone.",
+      "Delete older chats?",
+    );
+    if (!ok) return;
+    const result = deleteLegacyHistory();
+    if (!result.ok) {
+      setStorageError(result.failure ?? "blocked");
+      return;
+    }
+    setLegacy(false);
   };
 
   const addFiles = async (files: File[]) => {
@@ -919,7 +936,38 @@ export default function TextChat({ session, apiBase, apiPrefix, models, initialM
         <Advanced>
           <div className={s.advStack}>
             <div className={s.history}>
-              <span className={shared.label}>History</span>
+              <div className={s.historyHead}>
+                <span className={shared.label}>History</span>
+                {accountId && (
+                  <button
+                    type="button"
+                    className={s.clearHistory}
+                    onClick={() => void clearHistory()}
+                    disabled={busy || threads.length === 0}
+                  >
+                    Clear history
+                  </button>
+                )}
+              </div>
+
+              {legacy && (
+                <div className={s.legacy}>
+                  <p className={s.quietHint}>
+                    An older Playground version saved chats in this browser without recording an owner. They stay
+                    hidden until you choose. Importing copies them into this account and cannot be undone;
+                    ownership cannot be verified.
+                  </p>
+                  <div className={s.legacyActions}>
+                    <Button variant="ghost" onClick={() => void importLegacy()} disabled={!accountId || busy}>
+                      Import into this account
+                    </Button>
+                    <Button variant="ghost" onClick={() => void deleteLegacy()} disabled={busy}>
+                      Delete them
+                    </Button>
+                  </div>
+                </div>
+              )}
+
               <div className={s.threadList} role="list">
                 {sorted.map((t) => (
                   <div key={t.id} role="listitem" className={cx(s.threadRow, t.id === activeId && s.threadActive)}>
@@ -937,7 +985,12 @@ export default function TextChat({ session, apiBase, apiPrefix, models, initialM
                   </div>
                 ))}
               </div>
-              {sorted.length === 0 && <p className={s.quietHint}>Saved in this browser.</p>}
+              {sorted.length === 0 && (
+                <p className={s.quietHint}>
+                  Saved in this browser for your account. Not encrypted: anyone using this browser profile can read
+                  these chats.
+                </p>
+              )}
             </div>
 
             <Field label="System prompt">
@@ -1020,6 +1073,16 @@ export default function TextChat({ session, apiBase, apiPrefix, models, initialM
                 {active && lastIsUser && !busy && (
                   <Button variant="ghost" icon="arrow-clockwise" onClick={retry}>Retry</Button>
                 )}
+              </div>
+            )}
+
+            {storageError && (
+              <div className={s.errorRow}>
+                <ErrorNote onDismiss={() => setStorageError(null)}>
+                  {storageError === "quota"
+                    ? "This browser's storage is full, so chat history could not be saved. This conversation will be lost on reload; delete some chats to make room."
+                    : "This browser blocked local storage, so chat history could not be saved. This conversation will be lost on reload."}
+                </ErrorNote>
               </div>
             )}
 

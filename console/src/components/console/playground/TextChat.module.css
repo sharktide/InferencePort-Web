@@ -425,6 +425,31 @@
 }
 .advStack { display: flex; flex-direction: column; gap: 0.9rem; }
 .history { display: flex; flex-direction: column; gap: 0.35rem; }
+.historyHead { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
+.clearHistory {
+  min-height: 0;
+  padding: 0.1rem 0.35rem;
+  color: var(--muted);
+  font-family: var(--sans);
+  font-size: 0.7rem;
+  background: none;
+  border: none;
+  border-radius: var(--r-0);
+  cursor: pointer;
+  transition: color var(--d-fast), background var(--d-fast);
+}
+.clearHistory:hover { color: var(--text); background: var(--surface-2); }
+.clearHistory:disabled { opacity: 0.5; cursor: not-allowed; background: none; }
+.clearHistory:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
+.legacy {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  padding: 0.5rem;
+  border: 1px dashed var(--border-strong, var(--border));
+  border-radius: var(--r-0);
+}
+.legacyActions { display: flex; flex-wrap: wrap; gap: 0.35rem; }
 .threadList {
   display: flex;
   flex-direction: column;
