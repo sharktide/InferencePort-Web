@@ -36,7 +36,7 @@
           <div class="ipai-inline-stats">
             <div><strong>4</strong><span>Compute profiles</span></div>
             <div><strong>256K</strong><span>Configured context window</span></div>
-            <div><strong>20</strong><span>Maximum calls / request, Ultra</span></div>
+            
           </div>
         </div>
         <div class="ipai-system" aria-label="Illustration of adaptive compute: request triage leads to specialist reasoning, verification, multi-model synthesis, and a validated response" role="img">
@@ -44,15 +44,15 @@
           <div class="ipai-system-stack">
             <div class="ipai-node ipai-node-input"><small>01 / Input</small><strong>Request</strong><span>Messages · context · constraints</span></div>
             <div class="ipai-spine"></div>
-            <div class="ipai-node ipai-node-core"><small>02 / Policy</small><strong>Signals → triage → compute planner</strong><span>Domain · difficulty · budget · confidence</span></div>
+            <div class="ipai-node ipai-node-core"><small>02 / Policy</small><strong>Adaptive intelligence engine</strong><span>Task-aware computation</span></div>
             <div class="ipai-branch" aria-hidden="true"><i></i><i></i><i></i></div>
             <div class="ipai-system-roles">
               <div><small>Low complexity</small><strong>Specialist</strong><span>Direct inference</span></div>
-              <div class="ipai-role-highlight"><small>Uncertain</small><strong>Cross-check</strong><span>Verify / vote</span></div>
-              <div><small>Multi-part</small><strong>Orchestrate</strong><span>Propose / synthesize</span></div>
+              <div class="ipai-role-highlight"><small>Uncertain</small><strong>Cross-check</strong><span>Independent review</span></div>
+              <div><small>Multi-part</small><strong>Orchestrate</strong><span>Collaborative reasoning</span></div>
             </div>
             <div class="ipai-spine"></div>
-            <div class="ipai-node ipai-node-output"><small>03 / Output</small><strong>Validated response</strong><span>Answer · metered usage</span></div>
+            <div class="ipai-node ipai-node-output"><small>03 / Output</small><strong>Response</strong><span>Answer · metered usage</span></div>
           </div>
           <p class="ipai-system-foot">Illustrative paths. Helix selects a strategy per request; not all stages run every time.</p>
         </div>
@@ -63,7 +63,7 @@
       <div class="wrap">
         <div class="ipai-section-head">
           <div class="ipai-overline">01 / Measured performance</div>
-          <div><h2 id="ipai-bench-title">Strong results, with the evidence attached.</h2><p>Our October 19, 2026 evaluation measured deployed, budget-constrained IPAI-3 Max configurations. These are <strong>sample results</strong>, not full-suite scores or head-to-head superiority claims.</p></div>
+          <div><h2 id="ipai-bench-title">Intelligence, measured.</h2><p>Selected results from our internal IPAI-3 Max evaluations across science, programming and mathematical reasoning.</p></div>
         </div>
         <div class="ipai-results">
           <article class="ipai-result ipai-result-primary">
@@ -71,33 +71,24 @@
             <div class="ipai-result-value">94.03<span>%</span></div>
             <div class="ipai-meter" role="img" aria-label="63 of 67 attempted questions correct"><span style="width:94.03%"></span></div>
             <p>Graduate-level science reasoning · 63 of 67 attempted questions correct; 10 of 77 planned questions unattempted.</p>
-            <div class="ipai-result-foot">95% Wilson CI 85.63–97.65% · $0.512842 reported backend cost</div>
+            <div class="ipai-result-foot">Internal evaluation · attempted-item accuracy</div>
           </article>
           <article class="ipai-result">
             <div class="ipai-result-label">HumanEval · Max baseline</div>
             <div class="ipai-result-value">20<span>/20</span></div>
             <div class="ipai-meter" role="img" aria-label="20 of 20 sampled programming tasks passed"><span style="width:100%"></span></div>
             <p>20 sampled executable programming tasks passed official assertions.</p>
-            <div class="ipai-result-foot">Small sample; not a full HumanEval result or frontier SWE benchmark</div>
+            <div class="ipai-result-foot">Internal evaluation · sampled tasks</div>
           </article>
           <article class="ipai-result">
             <div class="ipai-result-label">GSM8K · Max grading audit</div>
             <div class="ipai-result-value">20<span>/20</span></div>
             <div class="ipai-meter" role="img" aria-label="20 of 20 math answers correct after formatting audit"><span style="width:100%"></span></div>
-            <p>Original numeric parser: 18/20. A later Markdown-format audit identified the correct numeric answers in the two other outputs, without new inference.</p>
+            <p>20 sampled math problems answered correctly after a formatting audit.</p>
             <div class="ipai-result-foot">100% after formatting audit; original parser: 18/20 (90%)</div>
           </article>
         </div>
-        <div class="ipai-followup">
-          <div><span class="ipai-followup-label">GPQA baseline / original release</span><strong>92 of 100 <span>(92%)</span></strong></div>
-          <p>A fixed 77-question follow-up stopped after 67 attempted items because the remaining budget could not reserve another request. Ten were unattempted. This is a different model release and cohort; the score must not be pooled with or treated as an apples-to-apples improvement over the 92/100 baseline.</p>
-        </div>
-        <div class="ipai-method">
-          <h3>What these numbers actually measure</h3>
-          <p>The GPQA baseline used a frozen Max deployment, temperature 0, a $0.06 estimated backend allocation per request, and a predefined 100-item sample from a public GPQA Diamond mirror. Budget governance selected the <strong>verification cascade</strong> rather than unrestricted Max voting. One timed-out request counted as incorrect; failed items were not retried or replaced. HumanEval and GSM8K each used 20 sampled items. These figures are not full-benchmark aggregates, and the mirror's identity with the gated GPQA dataset was not independently attested.</p>
-          <p>Scores from other labs, different samples, and differing inference conditions are not directly comparable. We have not established superiority over another frontier model or a matched cost-per-answer advantage. Confidence intervals reflect sampling uncertainty, not all evaluation limitations.</p>
-          <a href="https://github.com/sharktide/InferencePort-Lightning/blob/main/serverless/workers/ipai-3/eval/reports/2026-10-19/README.md" target="_blank" rel="noopener noreferrer">Read methodology, raw outcome summaries and reproducibility details <span aria-hidden="true">↗</span></a>
-        </div>
+        <div class="ipai-method"><h3>Evaluation notes</h3><p>Internal evaluations, October 2026. Results reflect selected samples, not full benchmark suites. GPQA Diamond: 63/67 attempted in a follow-up (10 unattempted); original run 92/100. HumanEval: 20/20 sampled tasks. GSM8K: 20/20 after formatting audit (original automated grading 18/20).</p></div>
       </div>
     </section>
 
@@ -105,7 +96,7 @@
       <div class="wrap">
         <div class="ipai-section-head">
           <div class="ipai-overline">02 / Helix architecture</div>
-          <div><h2 id="ipai-architecture-title">One request. A strategy built around it.</h2><p>Helix is not a static model selector. It chooses the kind of computation a task needs, then executes that strategy across specialized models with an explicit cost ceiling.</p></div>
+          <div><h2 id="ipai-architecture-title">One request. A strategy built around it.</h2><p>Helix is not a static model selector. It chooses the kind of computation a task needs, then executes that strategy across specialized models with efficiency in mind.</p></div>
         </div>
         <div class="ipai-demo">
           <div class="ipai-demo-header"><div><span class="ipai-demo-kicker">INTERACTIVE ARCHITECTURE EXPLORER</span><h3>See how strategy changes with complexity.</h3></div><div class="ipai-demo-tag">Simulated examples · no live inference</div></div>
@@ -116,18 +107,15 @@
           </div>
           <div class="ipai-demo-content">
             <div class="ipai-demo-prompt"><small>EXAMPLE INPUT</small><p id="ipai-scenario-prompt">Summarize a short paragraph in two sentences.</p><div class="ipai-demo-meta"><span id="ipai-scenario-domain">Language / low difficulty</span><span id="ipai-scenario-budget">Minimal compute</span></div></div>
-            <div class="ipai-demo-detail"><small>ILLUSTRATIVE EXECUTION PATH</small><ol id="ipai-scenario-path" aria-live="polite"><li>Classify request</li><li>Choose specialist</li><li>Generate response</li></ol><p id="ipai-scenario-explanation">The direct path answers uncomplicated requests without unnecessary independent model calls.</p></div>
+            <div class="ipai-demo-detail"><small>ILLUSTRATIVE EXECUTION PATH</small><ol id="ipai-scenario-path" aria-live="polite"><li>Understand request</li><li>Respond</li></ol><p id="ipai-scenario-explanation">Straightforward tasks receive efficient responses.</p></div>
           </div>
         </div>
         <div class="ipai-technical-grid">
-          <article><span>01</span><h3>Signal extraction &amp; triage</h3><p>Structural cues, context requirements, domain signals and optional lightweight semantic triage estimate task difficulty before spending on the answer.</p></article>
-          <article><span>02</span><h3>Cross-family verification</h3><p>A specialist drafts an answer; an independent model family checks it. For closed-form work, escalation may independently re-solve rather than inherit a flawed draft.</p></article>
-          <article><span>03</span><h3>Adaptive consensus</h3><p>Multiple reasoning samples are reliability-weighted. Sampling expands on disagreement and ends early when more votes cannot change the outcome.</p></article>
-          <article><span>04</span><h3>Mixture &amp; adjudication</h3><p>Diverse models propose parallel solutions. Agreement can avoid an additional fusion call; disagreement triggers independent adjudication.</p></article>
-          <article><span>05</span><h3>Multi-agent decomposition</h3><p>A planner assigns dependent subtasks to specialized workers, then synthesizes and selectively critiques the combined result.</p></article>
-          <article><span>06</span><h3>Executable verification</h3><p>Programming candidates can be evaluated against examples and generated tests in isolated execution sessions, incorporating observed behavior into selection and repair.</p></article>
+          <article><span>01</span><h3>Adaptive reasoning</h3><p>Helix adjusts computational effort to the complexity of the request.</p></article>
+          <article><span>02</span><h3>Independent verification</h3><p>Multiple perspectives help improve reliability on demanding tasks.</p></article>
+          <article><span>03</span><h3>Collaborative intelligence</h3><p>Specialized models work together on complex reasoning and programming problems.</p></article>
         </div>
-        <div class="ipai-budget"><strong>The budget is part of the intelligence.</strong><p>Each variant caps internal inference spend and call count. Before additional stages, Helix estimates remaining cost and can shrink ensembles, reduce output limits or choose a cheaper strategy. This means difficult requests can receive more scrutiny without giving every prompt the same expensive execution path.</p></div>
+        <div class="ipai-budget"><strong>Intelligence without unnecessary computation.</strong><p>Our proprietary Helix architecture balances response quality, latency and efficiency across the IPAI-3 family.</p></div>
       </div>
     </section>
 
@@ -135,13 +123,13 @@
       <div class="wrap">
         <div class="ipai-section-head">
           <div class="ipai-overline">03 / Model family</div>
-          <div><h2 id="ipai-variants-title">Four profiles. One adaptive foundation.</h2><p>Choose a model based on latency, computational depth and the complexity of your workload. Limits below are architectural ceilings, not promises that every request will use every stage.</p></div>
+          <div><h2 id="ipai-variants-title">Four profiles. One adaptive foundation.</h2><p>Choose a model based on latency, computational depth and the complexity of your workload. </p></div>
         </div>
         <div class="ipai-variant-grid">
-          <article><small>LOW LATENCY</small><h3>Flash</h3><p>Direct specialist inference with a verification-and-escalation path for harder prompts.</p><div class="ipai-variant-stat">6 <span>max internal calls</span></div><code>ipai-3-flash</code></article>
-          <article><small>BALANCED</small><h3>Pro</h3><p>Cross-checked cascades and multi-model synthesis for requests that benefit from extra reasoning.</p><div class="ipai-variant-stat">8 <span>max internal calls</span></div><code>ipai-3-pro</code></article>
-          <article class="ipai-variant-featured"><small>HIGH INTELLIGENCE</small><h3>Max</h3><p>Cross-family ensembles, self-consistency, and multi-agent planning for complex work.</p><div class="ipai-variant-stat">16 <span>max internal calls</span></div><code>ipai-3-max</code></article>
-          <article><small>MAXIMUM COMPUTE</small><h3>Ultra</h3><p>The deepest Helix profile, with broad reasoning panels, orchestration and critique.</p><div class="ipai-variant-stat">20 <span>max internal calls</span></div><code>ipai-3-ultra</code></article>
+          <article><small>LOW LATENCY</small><h3>Flash</h3><p>Fast responses for everyday tasks.</p><code>ipai-3-flash</code></article>
+          <article><small>BALANCED</small><h3>Pro</h3><p>Balanced intelligence for everyday reasoning and development.</p><code>ipai-3-pro</code></article>
+          <article class="ipai-variant-featured"><small>HIGH INTELLIGENCE</small><h3>Max</h3><p>Advanced reasoning for complex technical work.</p><code>ipai-3-max</code></article>
+          <article><small>MAXIMUM COMPUTE</small><h3>Ultra</h3><p>Our most capable profile for demanding tasks.</p><code>ipai-3-ultra</code></article>
         </div>
       </div>
     </section>
@@ -161,7 +149,7 @@
       {"role": "user", "content": "Design a reliable job queue."}
     ]
   }'</code></pre><p id="ipai-copy-status" role="status" aria-live="polite"></p></div>
-        <div class="ipai-dev-links"><a href="/console/">Open the developer console <span aria-hidden="true">↗</span></a><a href="/marketplace.html">Explore the model catalog <span aria-hidden="true">↗</span></a><a href="https://github.com/sharktide/InferencePort-Lightning/blob/main/serverless/workers/ipai-3/ARCHITECTURE.md" target="_blank" rel="noopener noreferrer">Architecture reference <span aria-hidden="true">↗</span></a></div>
+        <div class="ipai-dev-links"><a href="/console/">Open the developer console <span aria-hidden="true">↗</span></a><a href="/marketplace.html">Explore the model catalog <span aria-hidden="true">↗</span></a></div>
       </div>
     </section>
   </main>
