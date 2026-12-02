@@ -34,12 +34,13 @@ class IpNavbar extends HTMLElement {
 		<div class="ipn-panel" id="ipn-panel">
 			<ul class="ipn-links">
 				<li class="ipn-item">
-					<button class="ipn-link ipn-dd${on("platform", "install", "lightning", "shield", "solutions", "ipx", "tools", "decision")}" type="button" aria-expanded="false">Products ${CARET}</button>
+					<button class="ipn-link ipn-dd${on("platform", "install", "lightning", "shield", "solutions", "ipx", "tools", "decision", "ipai-3")}" type="button" aria-expanded="false">Products ${CARET}</button>
 					<div class="ipn-menu">
 						<div class="ipn-mega">
 							<div class="ipn-col"><h5>Build</h5>
 								${mi("/index.html#api","api","c-api","Pay-to-Go API","One API for models and media.")}
 								${mi("/decision.html","api","c-api","Decision Models","Classify and score typed questions with probabilities.", "decision")}
+								${mi("/ipai-3.html","chat","c-chat","IPAI-3","Adaptive intelligence powered by Helix.", "ipai-3")}
 								${mi("/index.html#agents","agents","c-console","Managed Agents","Host and call your own agents.", "agents")}
 								${mi("/index.html#council","council","c-console","Council MCP","Model answers reviewed by a council.", "council")}
 								${mi("/ipx.html","cli","c-api","ipx CLI","Use the platform from terminal and CI.", "ipx")}
