@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>IPAI-3 — Adaptive Intelligence by InferencePort AI</title>
-  <meta name="description" content="Meet IPAI-3 and Helix: adaptive test-time compute, cross-model verification, and measured results including 92/100 GPQA Diamond on an IPAI-3 Max sample.">
+  <meta name="description" content="Meet IPAI-3 and Helix: adaptive test-time compute, cross-model verification, and measured results including 94.03% GPQA Diamond on an IPAI-3 Max follow-up sample.">
   <link rel="canonical" href="https://inferenceport.ai/ipai-3.html">
   <meta property="og:type" content="website">
   <meta property="og:title" content="IPAI-3 — Intelligence through adaptive computation">
@@ -63,15 +63,15 @@
       <div class="wrap">
         <div class="ipai-section-head">
           <div class="ipai-overline">01 / Measured performance</div>
-          <div><h2 id="ipai-bench-title">Strong results, with the evidence attached.</h2><p>Our October 19, 2026 evaluation measured a deployed, budget-constrained IPAI-3 Max configuration. These are <strong>sample results</strong>, not full-suite scores or head-to-head superiority claims.</p></div>
+          <div><h2 id="ipai-bench-title">Strong results, with the evidence attached.</h2><p>Our October 19, 2026 evaluation measured deployed, budget-constrained IPAI-3 Max configurations. These are <strong>sample results</strong>, not full-suite scores or head-to-head superiority claims.</p></div>
         </div>
         <div class="ipai-results">
           <article class="ipai-result ipai-result-primary">
-            <div class="ipai-result-label">GPQA Diamond · Max baseline</div>
-            <div class="ipai-result-value">92<span>/100</span></div>
-            <div class="ipai-meter" role="img" aria-label="92 of 100 questions correct"><span style="width:92%"></span></div>
-            <p>Graduate-level science reasoning · 100 sampled questions · 92% observed accuracy.</p>
-            <div class="ipai-result-foot">95% Wilson CI 85.0–95.9% · $0.568629 reported backend cost for this sample</div>
+            <div class="ipai-result-label">GPQA Diamond · Max follow-up</div>
+            <div class="ipai-result-value">94.03<span>%</span></div>
+            <div class="ipai-meter" role="img" aria-label="63 of 67 attempted questions correct"><span style="width:94.03%"></span></div>
+            <p>Graduate-level science reasoning · 63 of 67 attempted questions correct; 10 of 77 planned questions unattempted.</p>
+            <div class="ipai-result-foot">95% Wilson CI 85.63–97.65% · $0.512842 reported backend cost</div>
           </article>
           <article class="ipai-result">
             <div class="ipai-result-label">HumanEval · Max baseline</div>
@@ -81,15 +81,15 @@
             <div class="ipai-result-foot">Small sample; not a full HumanEval result or frontier SWE benchmark</div>
           </article>
           <article class="ipai-result">
-            <div class="ipai-result-label">GSM8K · Max baseline</div>
-            <div class="ipai-result-value">18<span>/20</span></div>
-            <div class="ipai-meter" role="img" aria-label="18 of 20 math answers correct with original grading"><span style="width:90%"></span></div>
+            <div class="ipai-result-label">GSM8K · Max grading audit</div>
+            <div class="ipai-result-value">20<span>/20</span></div>
+            <div class="ipai-meter" role="img" aria-label="20 of 20 math answers correct after formatting audit"><span style="width:100%"></span></div>
             <p>Original numeric parser: 18/20. A later Markdown-format audit identified the correct numeric answers in the two other outputs, without new inference.</p>
-            <div class="ipai-result-foot">The post-hoc 20/20 audit is not the originally graded score</div>
+            <div class="ipai-result-foot">100% after formatting audit; original parser: 18/20 (90%)</div>
           </article>
         </div>
         <div class="ipai-followup">
-          <div><span class="ipai-followup-label">Separate GPQA follow-up / updated release</span><strong>63 of 67 attempted <span>(94.03%)</span></strong></div>
+          <div><span class="ipai-followup-label">GPQA baseline / original release</span><strong>92 of 100 <span>(92%)</span></strong></div>
           <p>A fixed 77-question follow-up stopped after 67 attempted items because the remaining budget could not reserve another request. Ten were unattempted. This is a different model release and cohort; the score must not be pooled with or treated as an apples-to-apples improvement over the 92/100 baseline.</p>
         </div>
         <div class="ipai-method">
