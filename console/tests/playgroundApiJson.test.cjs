@@ -63,11 +63,18 @@ test("an explicit signal overrides init.signal", async () => {
   assert.equal(seen.signal, explicit.signal);
 });
 
-test("an omitted signal stays absent instead of becoming undefined-overridden", async () => {
-  let seen = { signal: "not-called" };
+test("an omitted signal stays absent instead of becoming an own undefined property", async () => {
+  let seen = null;
   fetchImpl = async (_url, init) => { seen = init; return okJson({ ok: true }); };
   await apiJson({ apiBase: "https://api.test" }, "/v1/me", { method: "GET" });
-  assert.equal(seen.signal, undefined);
+  assert.equal(Object.prototype.hasOwnProperty.call(seen, "signal"), false);
+});
+
+test("an explicit undefined signal is treated as omitted", async () => {
+  let seen = null;
+  fetchImpl = async (_url, init) => { seen = init; return okJson({ ok: true }); };
+  await apiJson({ apiBase: "https://api.test" }, "/v1/me", { method: "GET", signal: undefined });
+  assert.equal(Object.prototype.hasOwnProperty.call(seen, "signal"), false);
 });
 
 test("returns parsed JSON and the response headers", async () => {
@@ -93,6 +100,8 @@ test("204 and 205 are explicit empty successes", async () => {
     fetchImpl = async () => textual("", status);
     const out = await apiJson({ apiBase: "https://api.test" }, "/v1/me");
     assert.equal(out.data, null);
+    /* Pollers need the status to reject an empty body as an invalid job response. */
+    assert.equal(out.status, status);
   }
 });
 
@@ -120,4 +129,61 @@ test("AbortError before the response is rethrown, not wrapped", async () => {
 test("AbortError while reading the body is rethrown, not wrapped", async () => {
   fetchImpl = async () => ({ ok: true, status: 200, headers: headersOf(), text: async () => { throw abortError(); } });
   await assert.rejects(apiJson({ apiBase: "https://api.test" }, "/v1/me"), (error) => error.name === "AbortError");
+});
+
+test("blank error bodies fall back to the HTTP status", async () => {
+  const blanks = [
+    "   ",
+    "\n\t",
+    "{}",
+    JSON.stringify({ detail: "" }),
+    JSON.stringify({ detail: "   " }),
+    JSON.stringify({ error: { message: "  " } }),
+    JSON.stringify({ detail: [""] }),
+  ];
+  for (const body of blanks) {
+    fetchImpl = async () => textual(body, 400);
+    await assert.rejects(apiJson({ apiBase: "https://api.test" }, "/v1/text"), /HTTP 400/);
+  }
+});
+
+test("structured error bodies still surface their content", async () => {
+  fetchImpl = async () => textual(JSON.stringify({ detail: { code: "rate_limited", retry_after: 30 } }), 429);
+  await assert.rejects(apiJson({ apiBase: "https://api.test" }, "/v1/text"), /rate_limited/);
+
+  fetchImpl = async () => textual(JSON.stringify({ detail: [{ loc: ["body", "model"], msg: "field required" }] }), 422);
+  await assert.rejects(apiJson({ apiBase: "https://api.test" }, "/v1/text"), /field required/);
+});
+
+test("a failed error-body read keeps the HTTP status", async () => {
+  fetchImpl = async () => ({
+    ok: false,
+    status: 502,
+    headers: headersOf(),
+    text: async () => { throw new Error("socket hang up"); },
+  });
+  await assert.rejects(apiJson({ apiBase: "https://api.test" }, "/v1/text"), /HTTP 502/);
+});
+
+test("a failed body read on a success response is reported with the status", async () => {
+  fetchImpl = async () => ({
+    ok: true,
+    status: 200,
+    headers: headersOf(),
+    text: async () => { throw new Error("socket hang up"); },
+  });
+  await assert.rejects(
+    apiJson({ apiBase: "https://api.test" }, "/v1/me"),
+    /HTTP 200: the server returned an unreadable response/,
+  );
+});
+
+test("AbortError while reading a failed response body still propagates", async () => {
+  fetchImpl = async () => ({
+    ok: false,
+    status: 500,
+    headers: headersOf(),
+    text: async () => { throw abortError(); },
+  });
+  await assert.rejects(apiJson({ apiBase: "https://api.test" }, "/v1/text"), (error) => error.name === "AbortError");
 });

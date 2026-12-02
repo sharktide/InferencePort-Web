@@ -325,23 +325,28 @@ export default function ThreeDStudio(props: StudioProps) {
     if (!p) return;
     const { ctrl } = p;
     try {
-      const { data: r } = await apiJson(
+      const { data: r, status } = await apiJson(
         propsRef.current,
         `/v1/3d/jobs/${encodeURIComponent(serverId)}`,
         { headers: bearer(propsRef.current.session) },
         ctrl.signal,
       );
       if (ctrl.signal.aborted) return;
+      /* A 204/205 body carries no status: polling it again would keep the job pending forever. */
+      if (!r || typeof r !== "object") {
+        failJob(id, `The 3D service returned an invalid job status (HTTP ${status}).`);
+        return;
+      }
       p.failures = 0;
-      if (r?.status === "completed") {
+      if (r.status === "completed") {
         finishJob(id, r);
         return;
       }
-      if (r?.status === "failed") {
+      if (r.status === "failed") {
         failJob(id, errorMessage({ error: r.error }, "3D generation job failed."));
         return;
       }
-      patchJob(id, { statusText: `Job ${r?.status || "running"}` });
+      patchJob(id, { statusText: `Job ${r.status || "running"}` });
       schedulePoll(id, serverId);
     } catch (e) {
       if (ctrl.signal.aborted) return;
