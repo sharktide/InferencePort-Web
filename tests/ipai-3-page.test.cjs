@@ -18,9 +18,9 @@ test("IPAI-3 has a discoverable standalone page", () => {
 });
 
 test("Benchmark claims preserve sample sizes and avoid a false 96% claim", () => {
-  assert.match(html, /92<span>\/100<\/span>/);
+  assert.match(html, /94\.03<span>%<\/span>/);
   assert.match(html, /20<span>\/20<\/span>/);
-  assert.match(html, /18<span>\/20<\/span>/);
+  assert.match(html, /original parser: 18\/20/);
   assert.match(html, /63 of 67 attempted/);
   assert.match(html, /different model release and cohort/);
   assert.match(html, /not full-benchmark aggregates/);
