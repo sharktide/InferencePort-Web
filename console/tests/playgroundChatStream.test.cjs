@@ -25,10 +25,11 @@ vm.runInNewContext(compiled, {
   Math,
   Promise,
   setTimeout,
+  clearTimeout,
   TextDecoder,
   TextEncoder,
 });
-const { requestChatCompletion, InterruptedStreamError, INTERRUPTED_STREAM_MESSAGE } = moduleContext.exports;
+const { requestChatCompletion, InterruptedStreamError, INTERRUPTED_STREAM_MESSAGE, STALLED_STREAM_MESSAGE } = moduleContext.exports;
 
 const URL_BASE = "https://api.test/v1/chat/completions";
 const encoder = new TextEncoder();
@@ -221,4 +222,101 @@ test("an HTTP error still surfaces the API message", async () => {
     requestChatCompletion(URL_BASE, {}, {}, new AbortController().signal, () => {}),
     /Insufficient credits/,
   );
+});
+
+test("a finish_reason settles the call even when the provider keeps the stream open", async () => {
+  const live = liveStream();
+  fetchImpl = async () => live.response;
+  const deltas = [];
+  const promise = requestChatCompletion(
+    URL_BASE, {}, {}, new AbortController().signal,
+    (delta) => deltas.push(delta),
+    { finishGraceMs: 20 },
+  );
+  live.push('data: {"choices":[{"delta":{"content":"done"}}]}\n\n');
+  await idle();
+  live.push('data: {"choices":[{"delta":{},"finish_reason":"stop"}],"usage":{"prompt_tokens":2,"completion_tokens":1}}\n\n');
+  const usage = await promise;
+  assert.equal(deltas.map((delta) => delta.content).join(""), "done");
+  assert.equal(usage.promptTokens, 2);
+  assert.equal(usage.completionTokens, 1);
+});
+
+test("a usage frame that trails the finish_reason is still captured", async () => {
+  const live = liveStream();
+  fetchImpl = async () => live.response;
+  const promise = requestChatCompletion(
+    URL_BASE, {}, {}, new AbortController().signal, () => {},
+    { finishGraceMs: 120 },
+  );
+  live.push('data: {"choices":[{"delta":{"content":"ok"},"finish_reason":"stop"}]}\n\n');
+  await idle();
+  live.push('data: {"choices":[],"usage":{"prompt_tokens":3,"completion_tokens":7}}\n\n');
+  const usage = await promise;
+  assert.equal(usage.promptTokens, 3);
+  assert.equal(usage.completionTokens, 7);
+});
+
+test("a transport failure after the finish_reason is not reported as an interruption", async () => {
+  const live = liveStream();
+  fetchImpl = async () => live.response;
+  const promise = requestChatCompletion(URL_BASE, {}, {}, new AbortController().signal, () => {});
+  live.push('data: {"choices":[{"delta":{"content":"done"},"finish_reason":"stop"}]}\n\n');
+  await idle();
+  live.fail(new Error("socket hang up"));
+  const usage = await promise;
+  assert.equal(usage.promptTokens, undefined);
+  assert.equal(usage.completionTokens, undefined);
+});
+
+test("a stream that stops sending data is interrupted instead of hanging", async () => {
+  const live = liveStream();
+  fetchImpl = async () => live.response;
+  const promise = requestChatCompletion(
+    URL_BASE, {}, {}, new AbortController().signal, () => {},
+    { idleTimeoutMs: 20 },
+  );
+  live.push('data: {"choices":[{"delta":{"content":"Hel"}}]}\n\n');
+  let caught = null;
+  await promise.catch((error) => { caught = error; });
+  assert.ok(caught instanceof InterruptedStreamError);
+  assert.equal(caught.message, STALLED_STREAM_MESSAGE);
+  assert.equal(live.response.body.locked, false);
+});
+
+test("an error frame with plain text keeps the provider's message", async () => {
+  fetchImpl = async () => streamResponse(['event: error\ndata: upstream overloaded\n\n']);
+  await assert.rejects(
+    requestChatCompletion(URL_BASE, {}, {}, new AbortController().signal, () => {}),
+    (error) => error.message === "upstream overloaded" && !(error instanceof InterruptedStreamError),
+  );
+});
+
+test("an error frame with a top-level message keeps the provider's message", async () => {
+  fetchImpl = async () => streamResponse(['event: error\ndata: {"message":"model not found"}\n\n']);
+  await assert.rejects(
+    requestChatCompletion(URL_BASE, {}, {}, new AbortController().signal, () => {}),
+    /model not found/,
+  );
+});
+
+test("a later usage chunk cannot overwrite payg-usage counts", async () => {
+  const { usage } = await run([
+    'data: {"choices":[{"delta":{"content":"hi"}}]}\n\n',
+    'event: payg-usage\ndata: {"payg_input_tokens":9,"payg_output_tokens":5}\n\n',
+    'data: {"choices":[],"usage":{"prompt_tokens":4,"completion_tokens":2}}\n\n',
+    "data: [DONE]\n\n",
+  ]);
+  assert.equal(usage.promptTokens, 9);
+  assert.equal(usage.completionTokens, 5);
+});
+
+test("a usage chunk with missing fields keeps the confirmed counts", async () => {
+  const { usage } = await run([
+    'event: payg-usage\ndata: {"payg_input_tokens":9,"payg_output_tokens":5}\n\n',
+    'data: {"choices":[],"usage":{"prompt_tokens":4}}\n\n',
+    "data: [DONE]\n\n",
+  ]);
+  assert.equal(usage.promptTokens, 9);
+  assert.equal(usage.completionTokens, 5);
 });

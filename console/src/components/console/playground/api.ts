@@ -50,6 +50,25 @@ export interface ChatUsage {
 export const INTERRUPTED_STREAM_MESSAGE =
   "The connection ended before the response finished. The partial reply was kept.";
 
+export const STALLED_STREAM_MESSAGE =
+  "The response stopped sending data, so the request was ended. The partial reply was kept.";
+
+/** How long a read may take before the stream is treated as stalled. */
+const DEFAULT_IDLE_TIMEOUT_MS = 30_000;
+/**
+ * After a finish_reason the reply is already complete; this bounds how long we
+ * wait for a trailing usage frame before returning, so an idle connection can
+ * never leave the caller waiting for a response that has arrived.
+ */
+const DEFAULT_FINISH_GRACE_MS = 1_000;
+
+export interface ChatStreamOptions {
+  /** Override the no-data deadline (tests use a small value). */
+  idleTimeoutMs?: number;
+  /** Override the post-finish_reason wait for trailing usage. */
+  finishGraceMs?: number;
+}
+
 /**
  * A stream that stopped before the provider finished: transport EOF without the
  * terminal marker, or a read failure. `usage` carries only counts the provider
@@ -74,6 +93,58 @@ function usageOf(usage: { prompt_tokens?: number; completion_tokens?: number } |
   return { promptTokens: usage?.prompt_tokens, completionTokens: usage?.completion_tokens };
 }
 
+/** Pull the provider's message out of an error payload of any shape. */
+function providerMessage(payload: unknown): string | undefined {
+  if (typeof payload === "string") return payload.trim().slice(0, 500) || undefined;
+  if (!payload || typeof payload !== "object") return undefined;
+  const body = payload as Record<string, unknown>;
+  const nested = body.error;
+  if (typeof nested === "string" && nested.trim()) return nested.trim();
+  if (nested && typeof nested === "object") {
+    const inner = (nested as Record<string, unknown>).message;
+    if (typeof inner === "string" && inner.trim()) return inner.trim();
+  }
+  for (const key of ["message", "detail"]) {
+    const value = body[key];
+    if (typeof value === "string" && value.trim()) return value.trim();
+  }
+  return undefined;
+}
+
+/** An `event: error` frame may hold JSON or plain text; both keep the provider's cause. */
+function errorFrameMessage(data: string): string | undefined {
+  try {
+    return providerMessage(JSON.parse(data));
+  } catch {
+    return data.trim().slice(0, 500) || undefined;
+  }
+}
+
+type ReadOutcome =
+  | { kind: "chunk"; chunk: ReadableStreamReadResult<Uint8Array> }
+  | { kind: "timeout" }
+  | { kind: "error"; error: unknown };
+
+/** One read, bounded by `ms`, so a half-open connection cannot hang the caller. */
+async function readWithDeadline(
+  reader: ReadableStreamDefaultReader<Uint8Array>,
+  ms: number,
+): Promise<ReadOutcome> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const deadline = new Promise<ReadOutcome>((resolve) => {
+    timer = setTimeout(() => resolve({ kind: "timeout" }), ms);
+  });
+  try {
+    const read: Promise<ReadOutcome> = reader.read().then(
+      (chunk): ReadOutcome => ({ kind: "chunk", chunk }),
+      (error): ReadOutcome => ({ kind: "error", error }),
+    );
+    return await Promise.race([read, deadline]);
+  } finally {
+    if (timer !== undefined) clearTimeout(timer);
+  }
+}
+
 /**
  * POSTs a chat completion and reports deltas. Handles SSE and plain JSON responses.
  *
@@ -89,7 +160,10 @@ export async function requestChatCompletion(
   payload: unknown,
   signal: AbortSignal,
   onDelta: (delta: ChatDelta) => void,
+  options: ChatStreamOptions = {},
 ): Promise<ChatUsage> {
+  const idleTimeoutMs = options.idleTimeoutMs ?? DEFAULT_IDLE_TIMEOUT_MS;
+  const finishGraceMs = options.finishGraceMs ?? DEFAULT_FINISH_GRACE_MS;
   const r = await fetch(url, { method: "POST", headers: jsonHeaders(session), body: JSON.stringify(payload), signal });
   await assertOk(r);
 
@@ -136,6 +210,12 @@ export async function requestChatCompletion(
       return true;
     }
 
+    /* An explicit error frame ends the stream. Checked before JSON parsing so a
+       plain-text or `message`-only payload still surfaces the provider's cause. */
+    if (eventName === "error") {
+      throw new Error(errorFrameMessage(data) ?? "The stream failed.");
+    }
+
     let event: any;
     try {
       event = JSON.parse(data);
@@ -143,10 +223,9 @@ export async function requestChatCompletion(
       return false; /* a partial or non-JSON frame is not a completion signal */
     }
 
-    /* An explicit error frame ends the stream; keep the provider's message. */
-    if (eventName === "error" || event?.error) {
-      const error = event?.error;
-      throw new Error(typeof error === "string" ? error : error?.message || "The stream failed.");
+    /* Some providers report the failure inside a normal data frame. */
+    if (event?.error) {
+      throw new Error(providerMessage(event) ?? "The stream failed.");
     }
 
     /* P2G sends its token counts in a separate payg-usage event. */
@@ -161,7 +240,12 @@ export async function requestChatCompletion(
     if (content) onDelta({ content });
     const reasoning = delta.reasoning_content ?? delta.reasoning;
     if (typeof reasoning === "string" && reasoning) onDelta({ reasoning });
-    if (event?.usage) Object.assign(usage, usageOf(event.usage));
+    /* Fill only counts the provider has not already confirmed: a trailing usage
+       chunk must never blank or override P2G's payg-usage numbers. */
+    if (event?.usage) {
+      if (typeof event.usage.prompt_tokens === "number" && usage.promptTokens === undefined) usage.promptTokens = event.usage.prompt_tokens;
+      if (typeof event.usage.completion_tokens === "number" && usage.completionTokens === undefined) usage.completionTokens = event.usage.completion_tokens;
+    }
     if (typeof choice?.finish_reason === "string" && choice.finish_reason) sawFinishReason = true;
 
     eventName = "";
@@ -169,21 +253,32 @@ export async function requestChatCompletion(
   };
 
   /* A user abort is rethrown untouched; anything else becomes an interruption. */
-  const interrupted = (cause: unknown) =>
+  const interrupted = (cause: unknown): unknown =>
     signal.aborted ? cause : new InterruptedStreamError(INTERRUPTED_STREAM_MESSAGE, { ...usage }, { cause });
+
+  const abortReason = (): unknown =>
+    signal.reason instanceof Error
+      ? signal.reason
+      : Object.assign(new Error("The request was aborted."), { name: "AbortError" });
 
   try {
     for (;;) {
-      let done: boolean;
-      let value: Uint8Array | undefined;
-      try {
-        const chunk = await reader.read();
-        done = chunk.done;
-        value = chunk.value;
-      } catch (error) {
-        throw interrupted(error);
+      /* A finished reply only waits briefly for trailing usage; an unfinished one
+         is abandoned once it stops sending data. Both keep the caller moving. */
+      const outcome = await readWithDeadline(reader, sawFinishReason ? finishGraceMs : idleTimeoutMs);
+
+      if (outcome.kind === "timeout") {
+        if (signal.aborted) throw abortReason();
+        if (sawDone || sawFinishReason) return usage;
+        throw new InterruptedStreamError(STALLED_STREAM_MESSAGE, { ...usage });
       }
-      if (done) break;
+      if (outcome.kind === "error") {
+        /* The reply already finished; a late transport failure cannot unsend it. */
+        if (sawDone || sawFinishReason) return usage;
+        throw interrupted(outcome.error);
+      }
+      if (outcome.chunk.done) break;
+      const value = outcome.chunk.value;
       if (value) buffer += decoder.decode(value, { stream: true });
 
       let newline = buffer.indexOf("\n");

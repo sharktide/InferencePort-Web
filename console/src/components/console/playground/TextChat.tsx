@@ -9,6 +9,10 @@ import shared from "./Playground.module.css";
 import s from "./TextChat.module.css";
 import type { StudioProps } from "./types";
 import { fileToDataUrl, InterruptedStreamError, requestChatCompletion, uid } from "./api";
+import {
+  hasRetainableReply, interruptedStats, retryTargetIndex, shouldClearBusy, streamEndDecision,
+  type StreamEnd,
+} from "./chatRunLifecycle";
 import { accepts, slug, textModels } from "./models";
 import { Advanced, Button, ErrorNote, Field, IconButton, ModelSelect, Range, Segmented, cx } from "./ui";
 
@@ -36,6 +40,8 @@ interface ChatMsg {
   reasoning?: string;
   stats?: Stats;
   status?: "streaming" | "done" | "stopped";
+  /** Persisted with the message: the reply was cut off and can be retried. */
+  interrupted?: boolean;
 }
 
 interface Thread {
@@ -131,6 +137,7 @@ function toMsg(v: unknown): ChatMsg | null {
     imageCount: typeof m.imageCount === "number" ? m.imageCount : undefined,
     stats: m.stats,
     status: m.status === "streaming" ? "stopped" : m.status,
+    interrupted: m.interrupted === true ? true : undefined,
   };
 }
 
@@ -423,8 +430,6 @@ export default function TextChat({ session, apiBase, apiPrefix, models, initialM
   const [loaded, setLoaded] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  /* Set when a response was cut off mid-stream, so it can offer a retry. */
-  const [interruptedId, setInterruptedId] = useState<string | null>(null);
   const [input, setInput] = useState("");
   const [images, setImages] = useState<string[]>([]);
   const [modelPick, setModelPick] = useState("");
@@ -462,7 +467,8 @@ export default function TextChat({ session, apiBase, apiPrefix, models, initialM
       break;
     }
   }
-  const interruptedIndex = interruptedId ? messages.findIndex((m) => m.id === interruptedId) : -1;
+  /* A trailing interrupted reply keeps its retry action across reloads and thread switches. */
+  const interruptedIndex = retryTargetIndex(messages);
   const lastIsUser = messages.length > 0 && messages[messages.length - 1].role === "user";
   const canSend = !busy && (input.trim().length > 0 || images.length > 0);
   const maxTokens = parseMaxTokens(maxTokensText);
@@ -511,7 +517,7 @@ export default function TextChat({ session, apiBase, apiPrefix, models, initialM
 
   /* Runs one completion for a thread. `history` must end with the user turn. */
   const run = useCallback(
-    async (threadId: string, history: ChatMsg[], conf: Cfg) => {
+    async (threadId: string, history: ChatMsg[], conf: Cfg, supersedes?: ChatMsg) => {
       const aid = uid();
       const ctrl = new AbortController();
       abortRef.current = ctrl;
@@ -523,7 +529,10 @@ export default function TextChat({ session, apiBase, apiPrefix, models, initialM
           model: conf.model,
           system: conf.system,
           updatedAt: Date.now(),
-          messages: [...history, { id: aid, role: "assistant", content: "", status: "streaming" }],
+          /* A retry leaves the reply it replaces in place until the new one has something to show. */
+          messages: supersedes
+            ? [...history, supersedes, { id: aid, role: "assistant", content: "", status: "streaming" }]
+            : [...history, { id: aid, role: "assistant", content: "", status: "streaming" }],
         })),
       );
 
@@ -536,6 +545,35 @@ export default function TextChat({ session, apiBase, apiPrefix, models, initialM
         const t = text;
         const r = think;
         setThreads((ts) => mapMsg(ts, threadId, aid, (m) => ({ ...m, content: t, reasoning: r || undefined })));
+      };
+
+      /* Applies the end-of-run rules: what survives, and whether a retry is offered. */
+      const settle = (end: StreamEnd, streamed: { stats?: Stats } = {}) => {
+        const decision = streamEndDecision(end, {
+          hasContent: hasRetainableReply({ text, reasoning: think, stats: streamed.stats }),
+          hasStats: Boolean(streamed.stats),
+          supersedes: Boolean(supersedes),
+        });
+        setThreads((ts) =>
+          mapThread(ts, threadId, (t) => {
+            const kept = decision.keepSuperseded || !supersedes
+              ? t.messages
+              : t.messages.filter((m) => m.id !== supersedes.id);
+            const messages = decision.keepNew
+              ? kept.map((m): ChatMsg => (m.id === aid
+                ? {
+                  ...m,
+                  content: text,
+                  reasoning: think || undefined,
+                  ...(streamed.stats ? { stats: streamed.stats } : {}),
+                  status: end === "completed" ? "done" : "stopped",
+                  interrupted: decision.interrupted || undefined,
+                }
+                : m))
+              : kept.filter((m) => m.id !== aid);
+            return { ...t, messages };
+          }),
+        );
       };
 
       const started = performance.now();
@@ -561,58 +599,25 @@ export default function TextChat({ session, apiBase, apiPrefix, models, initialM
           ms,
           tps: ms > 0 && completionTokens > 0 ? completionTokens / (ms / 1000) : undefined,
         };
-        setThreads((ts) =>
-          mapMsg(ts, threadId, aid, (m) => ({ ...m, content: text, reasoning: think || undefined, status: "done", stats })),
-        );
+        settle("completed", { stats });
       } catch (e) {
         if (timer !== undefined) clearTimeout(timer);
         const ms = performance.now() - started;
         if (ctrl.signal.aborted) {
           /* The user stopped this run: that is a deliberate stop, not a failure. */
-          const t = text;
-          const r = think;
-          setThreads((ts) =>
-            mapThread(ts, threadId, (th) => ({
-              ...th,
-              messages: th.messages.flatMap((m): ChatMsg[] => {
-                if (m.id !== aid) return [m];
-                if (!t && !r) return [];
-                return [{ ...m, content: t, reasoning: r || undefined, status: "stopped" }];
-              }),
-            })),
-          );
+          settle("aborted");
         } else if (e instanceof InterruptedStreamError) {
           /* Keep the partial reply, but never present an estimate as confirmed usage. */
-          const t = text;
-          const r = think;
-          const confirmed = e.usage.completionTokens;
-          const stats: Stats | undefined = confirmed === undefined ? undefined : {
-            promptTokens: e.usage.promptTokens,
-            completionTokens: confirmed,
-            estimated: false,
-            ms,
-            tps: ms > 0 && confirmed > 0 ? confirmed / (ms / 1000) : undefined,
-          };
-          setThreads((ts) =>
-            mapThread(ts, threadId, (th) => ({
-              ...th,
-              messages: th.messages.flatMap((m): ChatMsg[] => {
-                if (m.id !== aid) return [m];
-                if (!t && !r) return [];
-                return [{ ...m, content: t, reasoning: r || undefined, status: "stopped", stats }];
-              }),
-            })),
-          );
-          if (t || r) setInterruptedId(aid);
+          settle("interrupted", { stats: interruptedStats(e.usage, ms) });
           setError(e.message);
         } else {
-          // Drop the empty placeholder; the user turn stays so it can be retried.
-          setThreads((ts) => mapThread(ts, threadId, (th) => ({ ...th, messages: th.messages.filter((m) => m.id !== aid) })));
+          /* Drop only the placeholder; an interrupted reply it was replacing is restored. */
+          settle("failed");
           setError(e instanceof Error ? e.message : "The request failed.");
         }
       } finally {
         /* Only the request that still owns the abort controller may clear busy state. */
-        if (abortRef.current === ctrl) {
+        if (shouldClearBusy(ctrl, abortRef.current)) {
           abortRef.current = null;
           setBusy(false);
         }
@@ -659,7 +664,8 @@ export default function TextChat({ session, apiBase, apiPrefix, models, initialM
 
   const regenerate = (i: number) => {
     if (!active || busy || i <= 0) return;
-    void run(active.id, messages.slice(0, i), cfg);
+    /* The replaced reply stays visible and survives a failed retry. */
+    void run(active.id, messages.slice(0, i), cfg, messages[i]);
   };
 
   const saveEdit = (i: number) => {
@@ -829,7 +835,7 @@ export default function TextChat({ session, apiBase, apiPrefix, models, initialM
         {m.stats && <StatsLine stats={m.stats} />}
         {m.status === "stopped" && (
           <div className={s.hint}>
-            {m.id === interruptedId ? "Response interrupted before it finished · partial reply kept" : "Stopped"}
+            {m.interrupted ? "Response interrupted before it finished · partial reply kept" : "Stopped"}
           </div>
         )}
 
