@@ -8,7 +8,7 @@ import Icon from "../../Icon";
 import shared from "./Playground.module.css";
 import s from "./TextChat.module.css";
 import type { StudioProps } from "./types";
-import { assertOk, fileToDataUrl, jsonHeaders, uid } from "./api";
+import { fileToDataUrl, InterruptedStreamError, requestChatCompletion, uid } from "./api";
 import { accepts, slug, textModels } from "./models";
 import { Advanced, Button, ErrorNote, Field, IconButton, ModelSelect, Range, Segmented, cx } from "./ui";
 
@@ -54,16 +54,6 @@ interface Cfg {
   topP: number;
   maxTokens: number | null;
   stream: boolean;
-}
-
-interface Usage {
-  promptTokens?: number;
-  completionTokens?: number;
-}
-
-interface Delta {
-  content?: string;
-  reasoning?: string;
 }
 
 type Block =
@@ -194,16 +184,6 @@ function saveThreads(threads: Thread[]) {
 
 /* ---------- Streaming client ---------- */
 
-function textOf(v: unknown): string {
-  if (typeof v === "string") return v;
-  if (Array.isArray(v)) return v.map((p: { text?: unknown }) => (typeof p?.text === "string" ? p.text : "")).join("");
-  return "";
-}
-
-function usageOf(u: { prompt_tokens?: number; completion_tokens?: number } | undefined): Usage {
-  return { promptTokens: u?.prompt_tokens, completionTokens: u?.completion_tokens };
-}
-
 function buildPayload(cfg: Cfg, history: ChatMsg[]): Record<string, unknown> {
   const messages: unknown[] = [];
   if (cfg.system.trim()) messages.push({ role: "system", content: cfg.system.trim() });
@@ -225,75 +205,6 @@ function buildPayload(cfg: Cfg, history: ChatMsg[]): Record<string, unknown> {
   if (cfg.topP !== DEFAULT_TOP_P) body.top_p = cfg.topP;
   if (cfg.maxTokens) body.max_tokens = cfg.maxTokens;
   return body;
-}
-
-/** POSTs a chat completion and reports deltas. Handles SSE and plain JSON responses. */
-async function requestCompletion(
-  url: string,
-  session: StudioProps["session"],
-  payload: Record<string, unknown>,
-  signal: AbortSignal,
-  onDelta: (d: Delta) => void,
-): Promise<Usage> {
-  const r = await fetch(url, { method: "POST", headers: jsonHeaders(session), body: JSON.stringify(payload), signal });
-  await assertOk(r);
-  const usage: Usage = {};
-  const ct = r.headers.get("content-type") ?? "";
-
-  if (!ct.includes("text/event-stream")) {
-    const d = await r.json().catch(() => ({}));
-    const msg = d?.choices?.[0]?.message ?? {};
-    const content = textOf(msg.content);
-    const reasoning = msg.reasoning_content ?? msg.reasoning;
-    if (content) onDelta({ content });
-    if (typeof reasoning === "string" && reasoning) onDelta({ reasoning });
-    return usageOf(d?.usage);
-  }
-
-  if (!r.body) throw new Error("The server returned an empty response.");
-  const reader = r.body.getReader();
-  const decoder = new TextDecoder();
-  let buffer = "";
-
-  /** Returns true when the stream signals completion. */
-  const handle = (raw: string): boolean => {
-    const line = raw.trim();
-    if (!line.startsWith("data:")) return false;
-    const data = line.slice(5).trim();
-    if (!data) return false;
-    if (data === "[DONE]") return true;
-    let j: any;
-    try {
-      j = JSON.parse(data);
-    } catch {
-      return false;
-    }
-    if (j?.error) throw new Error(typeof j.error === "string" ? j.error : j.error?.message || "The stream failed.");
-    const delta = j?.choices?.[0]?.delta ?? {};
-    const content = textOf(delta.content);
-    if (content) onDelta({ content });
-    const reasoning = delta.reasoning_content ?? delta.reasoning;
-    if (typeof reasoning === "string" && reasoning) onDelta({ reasoning });
-    if (j?.usage) Object.assign(usage, usageOf(j.usage));
-    return false;
-  };
-
-  for (;;) {
-    const { done, value } = await reader.read();
-    if (done) break;
-    buffer += decoder.decode(value, { stream: true });
-    const lines = buffer.split("\n");
-    buffer = lines.pop() ?? "";
-    for (const line of lines) {
-      if (handle(line)) {
-        await reader.cancel().catch(() => undefined);
-        return usage;
-      }
-    }
-  }
-  buffer += decoder.decode();
-  for (const line of buffer.split("\n")) if (handle(line)) break;
-  return usage;
 }
 
 /* ---------- Markdown (hand-written, builds React nodes only) ---------- */
@@ -512,6 +423,8 @@ export default function TextChat({ session, apiBase, apiPrefix, models, initialM
   const [loaded, setLoaded] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  /* Set when a response was cut off mid-stream, so it can offer a retry. */
+  const [interruptedId, setInterruptedId] = useState<string | null>(null);
   const [input, setInput] = useState("");
   const [images, setImages] = useState<string[]>([]);
   const [modelPick, setModelPick] = useState("");
@@ -549,6 +462,7 @@ export default function TextChat({ session, apiBase, apiPrefix, models, initialM
       break;
     }
   }
+  const interruptedIndex = interruptedId ? messages.findIndex((m) => m.id === interruptedId) : -1;
   const lastIsUser = messages.length > 0 && messages[messages.length - 1].role === "user";
   const canSend = !busy && (input.trim().length > 0 || images.length > 0);
   const maxTokens = parseMaxTokens(maxTokensText);
@@ -626,7 +540,7 @@ export default function TextChat({ session, apiBase, apiPrefix, models, initialM
 
       const started = performance.now();
       try {
-        const usage = await requestCompletion(
+        const usage = await requestChatCompletion(
           `${apiBase}${apiPrefix}/chat/completions`,
           session,
           buildPayload(conf, history),
@@ -652,7 +566,9 @@ export default function TextChat({ session, apiBase, apiPrefix, models, initialM
         );
       } catch (e) {
         if (timer !== undefined) clearTimeout(timer);
+        const ms = performance.now() - started;
         if (ctrl.signal.aborted) {
+          /* The user stopped this run: that is a deliberate stop, not a failure. */
           const t = text;
           const r = think;
           setThreads((ts) =>
@@ -665,14 +581,41 @@ export default function TextChat({ session, apiBase, apiPrefix, models, initialM
               }),
             })),
           );
+        } else if (e instanceof InterruptedStreamError) {
+          /* Keep the partial reply, but never present an estimate as confirmed usage. */
+          const t = text;
+          const r = think;
+          const confirmed = e.usage.completionTokens;
+          const stats: Stats | undefined = confirmed === undefined ? undefined : {
+            promptTokens: e.usage.promptTokens,
+            completionTokens: confirmed,
+            estimated: false,
+            ms,
+            tps: ms > 0 && confirmed > 0 ? confirmed / (ms / 1000) : undefined,
+          };
+          setThreads((ts) =>
+            mapThread(ts, threadId, (th) => ({
+              ...th,
+              messages: th.messages.flatMap((m): ChatMsg[] => {
+                if (m.id !== aid) return [m];
+                if (!t && !r) return [];
+                return [{ ...m, content: t, reasoning: r || undefined, status: "stopped", stats }];
+              }),
+            })),
+          );
+          if (t || r) setInterruptedId(aid);
+          setError(e.message);
         } else {
           // Drop the empty placeholder; the user turn stays so it can be retried.
           setThreads((ts) => mapThread(ts, threadId, (th) => ({ ...th, messages: th.messages.filter((m) => m.id !== aid) })));
           setError(e instanceof Error ? e.message : "The request failed.");
         }
       } finally {
-        if (abortRef.current === ctrl) abortRef.current = null;
-        setBusy(false);
+        /* Only the request that still owns the abort controller may clear busy state. */
+        if (abortRef.current === ctrl) {
+          abortRef.current = null;
+          setBusy(false);
+        }
       }
     },
     [apiBase, apiPrefix, session],
@@ -884,7 +827,11 @@ export default function TextChat({ session, apiBase, apiPrefix, models, initialM
         )}
 
         {m.stats && <StatsLine stats={m.stats} />}
-        {m.status === "stopped" && <div className={s.hint}>Stopped</div>}
+        {m.status === "stopped" && (
+          <div className={s.hint}>
+            {m.id === interruptedId ? "Response interrupted before it finished · partial reply kept" : "Stopped"}
+          </div>
+        )}
 
         <div className={cx(s.actions, isUser && s.actionsEnd)}>
           <IconButton
@@ -1019,6 +966,9 @@ export default function TextChat({ session, apiBase, apiPrefix, models, initialM
                 <ErrorNote onDismiss={() => setError(null)}>{error}</ErrorNote>
                 {active && lastIsUser && !busy && (
                   <Button variant="ghost" icon="arrow-clockwise" onClick={retry}>Retry</Button>
+                )}
+                {interruptedIndex >= 0 && !busy && (
+                  <Button variant="ghost" icon="arrow-clockwise" onClick={() => regenerate(interruptedIndex)}>Retry response</Button>
                 )}
               </div>
             )}
