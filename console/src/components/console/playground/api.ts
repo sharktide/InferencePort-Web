@@ -119,13 +119,27 @@ export async function apiJson(p: Pick<StudioProps, "apiBase">, path: string, ini
   }
 }
 
+/**
+ * The wording `assertOk` has always produced. It is kept apart from `errorMessage`
+ * so the stricter apiJson formatting cannot change messages for callers this change
+ * did not touch.
+ */
+function unchangedErrorMessage(body: any, fallback: string): string {
+  if (!body) return fallback;
+  if (typeof body === "string") return body.slice(0, 500) || fallback;
+  const e = body.detail ?? body.error ?? body.message;
+  if (typeof e === "string") return e;
+  if (e && typeof e === "object") return e.message || JSON.stringify(e).slice(0, 500);
+  return fallback;
+}
+
 /** Throws a clean Error for a non-ok Response, whatever the body type. */
 export async function assertOk(r: Response): Promise<Response> {
   if (r.ok) return r;
   const text = await r.text().catch(() => "");
   let body: any = text;
   try { body = JSON.parse(text); } catch { /* raw text */ }
-  throw new Error(errorMessage(body, `HTTP ${r.status}`));
+  throw new Error(unchangedErrorMessage(body, `HTTP ${r.status}`));
 }
 
 export function fileToDataUrl(file: File | Blob): Promise<string> {

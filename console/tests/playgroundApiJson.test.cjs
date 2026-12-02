@@ -19,7 +19,7 @@ vm.runInNewContext(compiled, {
   JSON,
   Error,
 });
-const { apiJson } = moduleContext.exports;
+const { apiJson, assertOk } = moduleContext.exports;
 
 const headersOf = (values = {}) => ({
   get: (key) => values[String(key).toLowerCase()] ?? null,
@@ -188,4 +188,32 @@ test("AbortError while reading a failed response body still propagates", async (
     text: async () => { throw abortError(); },
   });
   await assert.rejects(apiJson({ apiBase: "https://api.test" }, "/v1/text"), (error) => error.name === "AbortError");
+});
+
+/* assertOk belongs to callers outside this change, so its wording must not drift. */
+const responseOf = (status, text) => ({ ok: status >= 200 && status < 300, status, text: async () => text });
+
+test("assertOk passes an ok response through untouched", async () => {
+  const response = responseOf(200, "{}");
+  assert.equal(await assertOk(response), response);
+});
+
+test("assertOk keeps its previous error wording for blank and padded bodies", async () => {
+  await assert.rejects(assertOk(responseOf(400, "   ")), (error) => error.message === "   ");
+  await assert.rejects(assertOk(responseOf(400, JSON.stringify({ detail: "" }))), (error) => error.message === "");
+  await assert.rejects(assertOk(responseOf(400, JSON.stringify({ detail: "  padded  " }))), (error) => error.message === "  padded  ");
+  await assert.rejects(assertOk(responseOf(500, "")), (error) => error.message === "HTTP 500");
+  /* A list-shaped detail was already rendered as JSON text before this change. */
+  await assert.rejects(
+    assertOk(responseOf(422, JSON.stringify({ detail: [{ loc: ["body"], msg: "field required" }] }))),
+    (error) => error.message === '[{"loc":["body"],"msg":"field required"}]',
+  );
+});
+
+test("assertOk bounds plain text and reads nested messages", async () => {
+  await assert.rejects(assertOk(responseOf(503, "x".repeat(5000))), (error) => error.message.length === 500);
+  await assert.rejects(
+    assertOk(responseOf(502, JSON.stringify({ error: { message: "upstream down" } }))),
+    (error) => error.message === "upstream down",
+  );
 });
