@@ -18,9 +18,15 @@ import {
   deleteLegacyHistory,
   hasLegacyHistory,
   importLegacyThreads,
+  legacyImportEligible,
   loadThreads,
+  loadThreadsState,
+  mergeThreadLists,
+  parseStoredRecord,
+  rememberAccount,
   saveThreads,
   scopeKey,
+  serializeThreads,
   type ChatMsg,
   type Stats,
   type StorageFailure,
@@ -440,11 +446,16 @@ function TextChatSession({
 
   /* Hydration is synchronous, so the first render already holds the saved history and can
      never overwrite it with an empty list. Saves stay off until that commit has finished. */
-  const [threads, setThreads] = useState<Thread[]>(() => loadThreads(accountId));
+  const [initial] = useState(() => loadThreadsState(accountId));
+  const [threads, setThreads] = useState<Thread[]>(initial.threads);
   const [activeId, setActiveId] = useState<string | null>(null);
   const [hydrated, setHydrated] = useState(false);
   const [storageError, setStorageError] = useState<StorageFailure | null>(null);
+  /* A read failure is not an empty history: show it, and never persist over the record. */
+  const [loadBlocked, setLoadBlocked] = useState(() => !!accountId && !initial.ok);
   const [legacy, setLegacy] = useState(false);
+  /* Ownerless history may only be claimed while this browser has held one account. */
+  const [legacyImportable, setLegacyImportable] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [input, setInput] = useState("");
@@ -466,6 +477,14 @@ function TextChatSession({
   const abortRef = useRef<AbortController | null>(null);
   const epochRef = useRef(0);
   const pinnedRef = useRef(true);
+  const threadsRef = useRef(threads);
+  threadsRef.current = threads;
+  const busyRef = useRef(busy);
+  busyRef.current = busy;
+  /* Signature of the last successful write: an unchanged render must not write again. */
+  const savedSigRef = useRef(JSON.stringify(serializeThreads(initial.threads)));
+  /* Thread ids this tab knows about; ids that disappear locally were deleted here. */
+  const savedIdsRef = useRef(new Set(initial.threads.map((t) => t.id)));
 
   /* Model: fall back to the first text model when nothing valid is picked. */
   const effModel = list.some((m) => slug(m) === modelPick) ? modelPick : (list[0] ? slug(list[0]) : "") || "";
@@ -493,14 +512,30 @@ function TextChatSession({
   useEffect(() => {
     setHydrated(true);
     setLegacy(hasLegacyHistory());
-  }, []);
+    if (!accountId) return;
+    rememberAccount(accountId);
+    setLegacyImportable(legacyImportEligible(accountId).eligible);
+  }, [accountId]);
 
-  /* Persist only for the account this instance was created for, and only once hydrated. */
+  /* Persist only for the account this instance was created for, once hydrated, once the
+     stored copy was readable, and only when the snapshot actually changed. `saveThreads`
+     merges with whatever is stored, so a tab that lagged behind cannot replace newer
+     chats written by another tab, and its own deletions travel as tombstones. */
   useEffect(() => {
-    if (!hydrated || busy || !accountId) return;
-    const result = saveThreads(accountId, threads);
-    setStorageError(result.ok ? null : (result.failure ?? "blocked"));
-  }, [threads, busy, hydrated, accountId]);
+    if (!hydrated || busy || !accountId || !initial.ok) return;
+    const sig = JSON.stringify(serializeThreads(threads));
+    if (sig === savedSigRef.current) return;
+    const ids = new Set(threads.map((t) => t.id));
+    const removed = [...savedIdsRef.current].filter((id) => !ids.has(id));
+    const result = saveThreads(accountId, threads, undefined, removed);
+    if (!result.ok) {
+      setStorageError(result.failure ?? "blocked");
+      return;
+    }
+    savedSigRef.current = sig;
+    savedIdsRef.current = ids;
+    setStorageError(null);
+  }, [threads, busy, hydrated, accountId, initial]);
 
   /* Work that outlives this scope must never land in the next one. */
   useEffect(
@@ -511,18 +546,29 @@ function TextChatSession({
     [],
   );
 
-  /* A clear-history action in another tab drops the history here too. Ordinary updates are
-     not mirrored mid-session, so two tabs cannot overwrite each other's latest snapshot. */
+  /* Another tab wrote this account's record. Adopt its newer threads and deletions rather
+     than ignoring them, so this tab never saves a stale snapshot over the newer history.
+     An in-flight completion is left alone; it merges on its next save. */
   useEffect(() => {
     if (!accountId) return;
     const key = scopeKey(accountId);
     const onStorage = (event: StorageEvent) => {
-      if (event.key !== key || event.newValue !== null) return;
-      epochRef.current += 1;
-      abortRef.current?.abort();
-      setThreads([]);
-      setActiveId(null);
-      setEditing(null);
+      if (event.key !== key) return;
+      if (event.newValue === null) {
+        epochRef.current += 1;
+        abortRef.current?.abort();
+        savedIdsRef.current = new Set();
+        savedSigRef.current = JSON.stringify(serializeThreads([]));
+        setThreads([]);
+        setActiveId(null);
+        setEditing(null);
+        return;
+      }
+      if (busyRef.current) return;
+      const remote = parseStoredRecord(event.newValue);
+      const merged = mergeThreadLists(threadsRef.current, remote.threads, remote.deleted);
+      savedIdsRef.current = new Set(merged.map((t) => t.id));
+      setThreads(merged);
     };
     window.addEventListener("storage", onStorage);
     return () => window.removeEventListener("storage", onStorage);
@@ -736,15 +782,23 @@ function TextChatSession({
   /* Deletes only this account's saved history. Signing out never removes anything. */
   const clearHistory = async () => {
     if (!accountId || busy) return;
+    const epoch = epochRef.current;
     const ok = await modal.confirm(
       "Delete every chat saved for this account in this browser? Other accounts keep their own history. This cannot be undone.",
       "Clear chat history",
     );
-    if (!ok) return;
+    /* The answer belongs to the account that asked; a switch or unmount invalidates it. */
+    if (!ok || epochRef.current !== epoch) return;
     epochRef.current += 1;
     abortRef.current?.abort();
     const result = clearThreads(accountId);
-    if (!result.ok) setStorageError(result.failure ?? "blocked");
+    if (!result.ok) {
+      /* The saved copy is still there, so the chats must stay visible and the reason be exact. */
+      setError("This browser did not delete the saved chats, so they are still here. Allow local storage for this site and try again.");
+      return;
+    }
+    savedIdsRef.current = new Set();
+    savedSigRef.current = JSON.stringify(serializeThreads([]));
     setThreads([]);
     setActiveId(null);
     setEditing(null);
@@ -756,26 +810,41 @@ function TextChatSession({
   /* The older key records no owner, so importing is an explicit, informed choice. */
   const importLegacy = async () => {
     if (!accountId || busy) return;
+    const epoch = epochRef.current;
     const ok = await modal.confirm(
       "Chats saved by an older version of the Playground record no owner, so we cannot verify they are yours. Importing copies them into this account's history and removes the ownerless copy. Only continue if you believe they are yours.",
       "Import older chats?",
     );
-    if (!ok) return;
+    if (!ok || epochRef.current !== epoch) return;
     const result = importLegacyThreads(accountId);
     if (!result.ok) {
-      setStorageError(result.failure ?? "blocked");
+      if (result.refused === "ownership") {
+        setError("These older chats cannot be imported: this browser has been used with a different account, so they cannot be attributed to this one.");
+      } else if (result.refused === "claim") {
+        setError("Another tab is importing these older chats. Try again in a moment.");
+      } else {
+        setStorageError(result.failure ?? "blocked");
+      }
       return;
     }
-    setLegacy(false);
-    setThreads(loadThreads(accountId));
+    const restored = loadThreads(accountId);
+    savedIdsRef.current = new Set(restored.map((t) => t.id));
+    savedSigRef.current = JSON.stringify(serializeThreads(restored));
+    setThreads(restored);
+    /* Threads beyond the saved-history cap stay ownerless, so the notice must stay too. */
+    setLegacy(result.remaining > 0);
+    if (result.remaining > 0) {
+      setError(`${result.imported} older chat${result.imported === 1 ? "" : "s"} imported. ${result.remaining} did not fit within the saved-history limit and stay in the ownerless copy.`);
+    }
   };
 
   const deleteLegacy = async () => {
+    const epoch = epochRef.current;
     const ok = await modal.confirm(
       "Delete the ownerless chats saved by an older version of the Playground from this browser? This cannot be undone.",
       "Delete older chats?",
     );
-    if (!ok) return;
+    if (!ok || epochRef.current !== epoch) return;
     const result = deleteLegacyHistory();
     if (!result.ok) {
       setStorageError(result.failure ?? "blocked");
@@ -957,8 +1026,14 @@ function TextChatSession({
                     hidden until you choose. Importing copies them into this account and cannot be undone;
                     ownership cannot be verified.
                   </p>
+                  {!legacyImportable && (
+                    <p className={s.quietHint}>
+                      This browser has been used with another account, so these chats cannot be attributed to
+                      this one. They can only be deleted.
+                    </p>
+                  )}
                   <div className={s.legacyActions}>
-                    <Button variant="ghost" onClick={() => void importLegacy()} disabled={!accountId || busy}>
+                    <Button variant="ghost" onClick={() => void importLegacy()} disabled={!accountId || busy || !legacyImportable}>
                       Import into this account
                     </Button>
                     <Button variant="ghost" onClick={() => void deleteLegacy()} disabled={busy}>
@@ -1073,6 +1148,15 @@ function TextChatSession({
                 {active && lastIsUser && !busy && (
                   <Button variant="ghost" icon="arrow-clockwise" onClick={retry}>Retry</Button>
                 )}
+              </div>
+            )}
+
+            {loadBlocked && (
+              <div className={s.errorRow}>
+                <ErrorNote onDismiss={() => setLoadBlocked(false)}>
+                  Saved chats could not be read from this browser, so this session starts empty and nothing is
+                  overwritten. Reload to try again once local storage is allowed.
+                </ErrorNote>
               </div>
             )}
 

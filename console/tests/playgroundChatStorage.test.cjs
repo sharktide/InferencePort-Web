@@ -16,11 +16,16 @@ const {
   LEGACY_STORE_KEY,
   scopeKey,
   loadThreads,
+  loadThreadsState,
   saveThreads,
   clearThreads,
   hasLegacyHistory,
   importLegacyThreads,
   deleteLegacyHistory,
+  mergeThreadLists,
+  parseStoredRecord,
+  rememberAccount,
+  legacyImportEligible,
 } = moduleContext.exports;
 
 function memoryStorage(initial = {}) {
@@ -204,4 +209,151 @@ test("clearing history deletes one account and leaves the others alone", () => {
   assert.equal(store.getItem(scopeKey("user-a")), null);
   assert.equal(loadThreads("user-a", store).length, 0);
   assert.equal(loadThreads("user-b", store).map((t) => t.id).join(","), "b");
+});
+
+/* ---------- Cross-tab reconciliation ---------- */
+
+test("a stale tab merges instead of replacing newer stored chats", () => {
+  const store = memoryStorage();
+  saveThreads("user-a", [thread("a1")], store);
+  const staleTab = loadThreads("user-a", store); /* this tab hydrated before the other wrote */
+  saveThreads("user-a", [thread("b1")], store); /* another tab saves its own work */
+  const result = saveThreads("user-a", staleTab, store); /* the stale tab writes its snapshot */
+  assert.equal(result.ok, true);
+  assert.equal(loadThreads("user-a", store).map((t) => t.id).sort().join(","), "a1,b1");
+});
+
+test("a deletion survives another tab saving the deleted thread back", () => {
+  const store = memoryStorage();
+  saveThreads("user-a", [thread("keep"), thread("gone")], store);
+  saveThreads("user-a", [thread("keep")], store, ["gone"]); /* deliberate deletion here */
+  assert.equal(loadThreads("user-a", store).map((t) => t.id).join(","), "keep");
+
+  /* A tab that never saw the deletion writes its older snapshot; the thread must stay gone. */
+  saveThreads("user-a", [thread("keep"), thread("gone")], store);
+  assert.equal(loadThreads("user-a", store).map((t) => t.id).join(","), "keep");
+});
+
+test("a thread re-created after its deletion is not killed by the old tombstone", () => {
+  const store = memoryStorage();
+  saveThreads("user-a", [thread("x")], store);
+  saveThreads("user-a", [], store, ["x"]);
+  saveThreads("user-a", [thread("x", { updatedAt: Date.now() + 1000 })], store);
+  assert.equal(loadThreads("user-a", store).map((t) => t.id).join(","), "x");
+});
+
+test("merge keeps the newest copy of a thread and applies deletions", () => {
+  const local = [thread("x", { updatedAt: 10, title: "old" })];
+  const remote = [thread("x", { updatedAt: 20, title: "new" }), thread("y", { updatedAt: 5 })];
+  assert.equal(mergeThreadLists(local, remote).map((t) => t.title).sort().join(","), "Thread y,new");
+  assert.equal(mergeThreadLists(remote, local, { x: 30 }).map((t) => t.id).join(","), "y");
+  assert.equal(mergeThreadLists(remote, local, { x: 15 }).map((t) => t.id).sort().join(","), "x,y");
+});
+
+test("older account records without tombstones still load", () => {
+  const store = memoryStorage();
+  store.setItem(scopeKey("user-a"), JSON.stringify({ version: 2, threads: [thread("a")] }));
+  const record = parseStoredRecord(store.getItem(scopeKey("user-a")));
+  assert.deepEqual(record.threads.map((t) => t.id).join(","), "a");
+  assert.equal(Object.keys(record.deleted).length, 0);
+});
+
+/* ---------- Unreadable records are never overwritten ---------- */
+
+test("a failed read is reported and nothing is written", () => {
+  const writes = [];
+  const store = {
+    getItem: () => { throw deniedError; },
+    setItem: (key) => writes.push(key),
+    removeItem: () => {},
+  };
+  assert.equal(loadThreadsState("user-a", store).ok, false);
+  assert.equal(loadThreadsState("user-a", store).threads.length, 0);
+  assert.equal(loadThreads("user-a", store).length, 0);
+
+  const saved = saveThreads("user-a", [thread("a")], store);
+  assert.equal(saved.ok, false);
+  assert.equal(writes.length, 0);
+});
+
+test("a readable empty account is distinguishable from a failed read", () => {
+  const store = memoryStorage();
+  const state = loadThreadsState("user-a", store);
+  assert.equal(state.ok, true);
+  assert.equal(state.threads.length, 0);
+});
+
+/* ---------- Legacy import: overflow, cleanup, ownership, claim ---------- */
+
+test("import keeps legacy threads that do not fit within the cap", () => {
+  const store = memoryStorage();
+  const full = Array.from({ length: MAX_THREADS }, (_, i) => thread(`acct${i}`, { updatedAt: 5000 + i }));
+  saveThreads("user-a", full, store);
+  const orphans = Array.from({ length: 5 }, (_, i) => thread(`old${i}`, { updatedAt: i }));
+  store.setItem(LEGACY_STORE_KEY, JSON.stringify({ threads: orphans }));
+
+  const result = importLegacyThreads("user-a", store);
+  assert.equal(result.ok, true);
+  assert.equal(result.imported, 0);
+  assert.equal(result.remaining, 5);
+  assert.equal(hasLegacyHistory(store), true);
+  assert.deepEqual(
+    JSON.parse(store.getItem(LEGACY_STORE_KEY)).threads.map((t) => t.id).sort(),
+    ["old0", "old1", "old2", "old3", "old4"],
+  );
+  assert.equal(loadThreads("user-a", store).length, MAX_THREADS);
+});
+
+test("import reports a legacy copy it could not remove", () => {
+  const store = memoryStorage({ [LEGACY_STORE_KEY]: JSON.stringify({ threads: [thread("old")] }) });
+  const remove = store.removeItem;
+  store.removeItem = (key) => {
+    if (key === LEGACY_STORE_KEY) throw deniedError;
+    remove(key);
+  };
+
+  const result = importLegacyThreads("user-a", store);
+  assert.equal(result.ok, false);
+  assert.equal(result.imported, 1);
+  assert.equal(result.failure, "blocked");
+  assert.equal(hasLegacyHistory(store), true);
+  assert.equal(loadThreads("user-a", store).length, 1);
+});
+
+test("an ownerless copy cannot be claimed while another tab holds the claim", () => {
+  const store = memoryStorage({ [LEGACY_STORE_KEY]: JSON.stringify({ threads: [thread("old")] }) });
+  store.setItem("playground-chats-v1:claim", JSON.stringify({ accountId: "user-z", at: Date.now() }));
+
+  const result = importLegacyThreads("user-a", store);
+  assert.equal(result.ok, false);
+  assert.equal(result.refused, "claim");
+  assert.equal(hasLegacyHistory(store), true);
+  assert.equal(loadThreads("user-a", store).length, 0);
+});
+
+test("a second account on this browser cannot claim ownerless history", () => {
+  const store = memoryStorage({ [LEGACY_STORE_KEY]: JSON.stringify({ threads: [thread("old")] }) });
+  rememberAccount("user-a", store);
+  rememberAccount("user-b", store);
+
+  assert.equal(legacyImportEligible("user-b", store).eligible, false);
+  assert.equal(legacyImportEligible("user-b", store).reason, "multiple-accounts");
+
+  const result = importLegacyThreads("user-b", store);
+  assert.equal(result.ok, false);
+  assert.equal(result.refused, "ownership");
+  assert.equal(hasLegacyHistory(store), true);
+  assert.equal(loadThreads("user-b", store).length, 0);
+});
+
+test("the only account on this browser may recover the ownerless copy", () => {
+  const store = memoryStorage({ [LEGACY_STORE_KEY]: JSON.stringify({ threads: [thread("old")] }) });
+  rememberAccount("user-a", store);
+  assert.equal(legacyImportEligible("user-a", store).eligible, true);
+
+  const result = importLegacyThreads("user-a", store);
+  assert.equal(result.ok, true);
+  assert.equal(result.imported, 1);
+  assert.equal(result.remaining, 0);
+  assert.equal(hasLegacyHistory(store), false);
 });
