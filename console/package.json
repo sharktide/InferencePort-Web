@@ -12,7 +12,8 @@
     "test:buckets:layout": "node tests/buckets/e2e.cjs --layout",
     "buckets:dev": "node tests/buckets/e2e.cjs --serve",
     "test:rewards": "node tests/rewards/e2e.cjs",
-    "test:usage": "node --test tests/usageAnalytics.test.cjs tests/usageChartData.test.cjs"
+    "test:usage": "node --test tests/usageAnalytics.test.cjs tests/usageChartData.test.cjs",
+    "test:playground": "node --test tests/playgroundChatStorage.test.cjs"
   },
   "dependencies": {
     "@google/model-viewer": "^4.3.1",

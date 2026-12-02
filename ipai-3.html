@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>IPAI-3 — Adaptive Intelligence by InferencePort AI</title>
+  <meta name="description" content="Meet IPAI-3 and Helix: adaptive test-time compute, cross-model verification, and measured results including 94.03% GPQA Diamond on an IPAI-3 Max follow-up sample.">
+  <link rel="canonical" href="https://inferenceport.ai/ipai-3.html">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="IPAI-3 — Intelligence through adaptive computation">
+  <meta property="og:description" content="Meet Helix, the adaptive intelligence engine behind IPAI-3. Explore the architecture, model family, and documented evaluation results.">
+  <meta property="og:url" content="https://inferenceport.ai/ipai-3.html">
+  <link rel="icon" href="img/favicon.ico">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles/shared.css">
+  <link rel="stylesheet" href="styles/site.css">
+  <link rel="stylesheet" href="styles/ipai-3.css">
+  <script src="scripts/theme.js"></script>
+  <script src="components/ip-navbar.js"></script>
+  <script src="components/ip-footer.js"></script>
+  <script src="scripts/ipai-3.js" defer></script>
+</head>
+<body class="ipai-page">
+  <ip-navbar active="ipai-3"></ip-navbar>
+  <main id="main">
+    <section class="ipai-hero" aria-labelledby="ipai-title">
+      <div class="wrap ipai-hero-grid">
+        <div class="ipai-intro">
+          <div class="ipai-eyebrow"><span class="ipai-indicator"></span> InferencePort research / IPAI-3</div>
+          <h1 id="ipai-title">Intelligence through <span>adaptive computation.</span></h1>
+          <p>IPAI-3 is a family of compound AI systems built on Helix—our adaptive inference architecture that decides when to reason, verify, collaborate, or execute code. Compute follows the problem, not a fixed model.</p>
+          <div class="ipai-actions">
+            <a class="ipai-action-primary" href="/console/">Try IPAI-3 in the console <span aria-hidden="true">↗</span></a>
+            <a class="ipai-action-secondary" href="#architecture">Explore Helix <span aria-hidden="true">↓</span></a>
+          </div>
+          <div class="ipai-inline-stats">
+            <div><strong>4</strong><span>Compute profiles</span></div>
+            <div><strong>256K</strong><span>Configured context window</span></div>
+            
+          </div>
+        </div>
+        <div class="ipai-system" aria-label="Illustration of adaptive compute: request triage leads to specialist reasoning, verification, multi-model synthesis, and a validated response" role="img">
+          <div class="ipai-system-top"><span>HELIX / ADAPTIVE INFERENCE</span><span class="ipai-live-dot">ARCHITECTURE</span></div>
+          <div class="ipai-system-stack">
+            <div class="ipai-node ipai-node-input"><small>01 / Input</small><strong>Request</strong><span>Messages · context · constraints</span></div>
+            <div class="ipai-spine"></div>
+            <div class="ipai-node ipai-node-core"><small>02 / Policy</small><strong>Adaptive intelligence engine</strong><span>Task-aware computation</span></div>
+            <div class="ipai-branch" aria-hidden="true"><i></i><i></i><i></i></div>
+            <div class="ipai-system-roles">
+              <div><small>Low complexity</small><strong>Specialist</strong><span>Direct inference</span></div>
+              <div class="ipai-role-highlight"><small>Uncertain</small><strong>Cross-check</strong><span>Independent review</span></div>
+              <div><small>Multi-part</small><strong>Orchestrate</strong><span>Collaborative reasoning</span></div>
+            </div>
+            <div class="ipai-spine"></div>
+            <div class="ipai-node ipai-node-output"><small>03 / Output</small><strong>Response</strong><span>Answer · metered usage</span></div>
+          </div>
+          <p class="ipai-system-foot">Illustrative paths. Helix selects a strategy per request; not all stages run every time.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="ipai-section" id="benchmarks" aria-labelledby="ipai-bench-title">
+      <div class="wrap">
+        <div class="ipai-section-head">
+          <div class="ipai-overline">01 / Measured performance</div>
+          <div><h2 id="ipai-bench-title">Intelligence, measured.</h2><p>Selected results from our internal IPAI-3 Max evaluations across science, programming and mathematical reasoning.</p></div>
+        </div>
+        <div class="ipai-results">
+          <article class="ipai-result ipai-result-primary">
+            <div class="ipai-result-label">GPQA Diamond · Max follow-up</div>
+            <div class="ipai-result-value">94.03<span>%</span></div>
+            <div class="ipai-meter" role="img" aria-label="63 of 67 attempted questions correct"><span style="width:94.03%"></span></div>
+            <p>Graduate-level science reasoning · 63 of 67 attempted questions correct; 10 of 77 planned questions unattempted.</p>
+            <div class="ipai-result-foot">Internal evaluation · attempted-item accuracy</div>
+          </article>
+          <article class="ipai-result">
+            <div class="ipai-result-label">HumanEval · Max baseline</div>
+            <div class="ipai-result-value">20<span>/20</span></div>
+            <div class="ipai-meter" role="img" aria-label="20 of 20 sampled programming tasks passed"><span style="width:100%"></span></div>
+            <p>20 sampled executable programming tasks passed official assertions.</p>
+            <div class="ipai-result-foot">Internal evaluation · sampled tasks</div>
+          </article>
+          <article class="ipai-result">
+            <div class="ipai-result-label">GSM8K · Max grading audit</div>
+            <div class="ipai-result-value">20<span>/20</span></div>
+            <div class="ipai-meter" role="img" aria-label="20 of 20 math answers correct after formatting audit"><span style="width:100%"></span></div>
+            <p>20 sampled math problems answered correctly after a formatting audit.</p>
+            <div class="ipai-result-foot">100% after formatting audit; original parser: 18/20 (90%)</div>
+          </article>
+        </div>
+        <div class="ipai-method"><h3>Evaluation notes</h3><p>Internal evaluations, October 2026. Results reflect selected samples, not full benchmark suites. GPQA Diamond: 63/67 attempted in a follow-up (10 unattempted); original run 92/100. HumanEval: 20/20 sampled tasks. GSM8K: 20/20 after formatting audit (original automated grading 18/20).</p></div>
+      </div>
+    </section>
+
+    <section class="ipai-section ipai-section-alt" id="architecture" aria-labelledby="ipai-architecture-title">
+      <div class="wrap">
+        <div class="ipai-section-head">
+          <div class="ipai-overline">02 / Helix architecture</div>
+          <div><h2 id="ipai-architecture-title">One request. A strategy built around it.</h2><p>Helix is not a static model selector. It chooses the kind of computation a task needs, then executes that strategy across specialized models with efficiency in mind.</p></div>
+        </div>
+        <div class="ipai-demo">
+          <div class="ipai-demo-header"><div><span class="ipai-demo-kicker">INTERACTIVE ARCHITECTURE EXPLORER</span><h3>See how strategy changes with complexity.</h3></div><div class="ipai-demo-tag">Simulated examples · no live inference</div></div>
+          <div class="ipai-demo-options" role="group" aria-label="Choose example task complexity">
+            <button type="button" class="is-active" data-ipai-scenario="simple" aria-pressed="true">Simple request</button>
+            <button type="button" data-ipai-scenario="reasoning" aria-pressed="false">Reasoning task</button>
+            <button type="button" data-ipai-scenario="complex" aria-pressed="false">Complex project</button>
+          </div>
+          <div class="ipai-demo-content">
+            <div class="ipai-demo-prompt"><small>EXAMPLE INPUT</small><p id="ipai-scenario-prompt">Summarize a short paragraph in two sentences.</p><div class="ipai-demo-meta"><span id="ipai-scenario-domain">Language / low difficulty</span><span id="ipai-scenario-budget">Minimal compute</span></div></div>
+            <div class="ipai-demo-detail"><small>ILLUSTRATIVE EXECUTION PATH</small><ol id="ipai-scenario-path" aria-live="polite"><li>Understand request</li><li>Respond</li></ol><p id="ipai-scenario-explanation">Straightforward tasks receive efficient responses.</p></div>
+          </div>
+        </div>
+        <div class="ipai-technical-grid">
+          <article><span>01</span><h3>Adaptive reasoning</h3><p>Helix adjusts computational effort to the complexity of the request.</p></article>
+          <article><span>02</span><h3>Independent verification</h3><p>Multiple perspectives help improve reliability on demanding tasks.</p></article>
+          <article><span>03</span><h3>Collaborative intelligence</h3><p>Specialized models work together on complex reasoning and programming problems.</p></article>
+        </div>
+        <div class="ipai-budget"><strong>Intelligence without unnecessary computation.</strong><p>Our proprietary Helix architecture balances response quality, latency and efficiency across the IPAI-3 family.</p></div>
+      </div>
+    </section>
+
+    <section class="ipai-section" id="variants" aria-labelledby="ipai-variants-title">
+      <div class="wrap">
+        <div class="ipai-section-head">
+          <div class="ipai-overline">03 / Model family</div>
+          <div><h2 id="ipai-variants-title">Four profiles. One adaptive foundation.</h2><p>Choose a model based on latency, computational depth and the complexity of your workload. </p></div>
+        </div>
+        <div class="ipai-variant-grid">
+          <article><small>LOW LATENCY</small><h3>Flash</h3><p>Fast responses for everyday tasks.</p><code>ipai-3-flash</code></article>
+          <article><small>BALANCED</small><h3>Pro</h3><p>Balanced intelligence for everyday reasoning and development.</p><code>ipai-3-pro</code></article>
+          <article class="ipai-variant-featured"><small>HIGH INTELLIGENCE</small><h3>Max</h3><p>Advanced reasoning for complex technical work.</p><code>ipai-3-max</code></article>
+          <article><small>MAXIMUM COMPUTE</small><h3>Ultra</h3><p>Our most capable profile for demanding tasks.</p><code>ipai-3-ultra</code></article>
+        </div>
+      </div>
+    </section>
+
+    <section class="ipai-section ipai-section-alt" id="developers" aria-labelledby="ipai-dev-title">
+      <div class="wrap">
+        <div class="ipai-section-head">
+          <div class="ipai-overline">04 / Built for developers</div>
+          <div><h2 id="ipai-dev-title">An intelligence system behind a familiar API.</h2><p>Use IPAI-3 through the InferencePort OpenAI-compatible chat endpoint. Switch compute profiles by changing the model ID, without rebuilding your application.</p></div>
+        </div>
+        <div class="ipai-code"><div class="ipai-code-head"><span>Example / curl</span><button type="button" id="ipai-copy">Copy code</button></div><pre><code id="ipai-code">curl https://api.inferenceport.ai/v1/chat/completions \
+  -H "Authorization: Bearer $INFERENCEPORT_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "model": "ipai-3-pro",
+    "messages": [
+      {"role": "user", "content": "Design a reliable job queue."}
+    ]
+  }'</code></pre><p id="ipai-copy-status" role="status" aria-live="polite"></p></div>
+        <div class="ipai-dev-links"><a href="/console/">Open the developer console <span aria-hidden="true">↗</span></a><a href="/marketplace.html">Explore the model catalog <span aria-hidden="true">↗</span></a></div>
+      </div>
+    </section>
+  </main>
+  <ip-footer></ip-footer>
+</body>
+</html>
