@@ -79,6 +79,21 @@ export function streamEndDecision(end: StreamEnd, input: StreamEndInput): Stream
   return { keepNew: false, keepSuperseded: input.supersedes, interrupted: false };
 }
 
+/** Replace one thread in a list, leaving every other thread untouched. */
+export function mapThread<T extends { id: string }>(threads: T[], id: string, fn: (t: T) => T): T[] {
+  return threads.map((t) => (t.id === id ? fn(t) : t));
+}
+
+/** Replace one message inside one thread, leaving other messages and threads untouched. */
+export function mapMsg<T extends { id: string; messages: M[] }, M extends { id: string }>(
+  threads: T[],
+  threadId: string,
+  msgId: string,
+  fn: (m: M) => M,
+): T[] {
+  return mapThread(threads, threadId, (t) => ({ ...t, messages: t.messages.map((m) => (m.id === msgId ? fn(m) : m)) }));
+}
+
 /** Only the run that still owns the abort controller may clear the busy flag. */
 export function shouldClearBusy(owner: unknown, current: unknown): boolean {
   return owner === current;

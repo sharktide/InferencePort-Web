@@ -10,7 +10,7 @@ import s from "./TextChat.module.css";
 import type { StudioProps } from "./types";
 import { fileToDataUrl, InterruptedStreamError, requestChatCompletion, uid } from "./api";
 import {
-  hasRetainableReply, interruptedStats, retryTargetIndex, shouldClearBusy, streamEndDecision,
+  hasRetainableReply, interruptedStats, mapMsg, mapThread, retryTargetIndex, shouldClearBusy, streamEndDecision,
   type StreamEnd,
 } from "./chatRunLifecycle";
 import { accepts, slug, textModels } from "./models";
@@ -97,14 +97,6 @@ function titleOf(text: string, imageCount: number): string {
   const t = text.replace(/\s+/g, " ").trim();
   if (!t) return imageCount ? "Image message" : "New chat";
   return t.length > 48 ? `${t.slice(0, 47)}…` : t;
-}
-
-function mapThread(ts: Thread[], id: string, fn: (t: Thread) => Thread): Thread[] {
-  return ts.map((t) => (t.id === id ? fn(t) : t));
-}
-
-function mapMsg(ts: Thread[], threadId: string, msgId: string, fn: (m: ChatMsg) => ChatMsg): Thread[] {
-  return mapThread(ts, threadId, (t) => ({ ...t, messages: t.messages.map((m) => (m.id === msgId ? fn(m) : m)) }));
 }
 
 function parseMaxTokens(text: string): number | null {

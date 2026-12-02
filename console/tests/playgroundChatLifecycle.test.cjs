@@ -20,6 +20,8 @@ vm.runInNewContext(compiled, { exports: moduleContext.exports, module: moduleCon
 const {
   hasRetainableReply,
   interruptedStats,
+  mapMsg,
+  mapThread,
   retryTargetIndex,
   shouldClearBusy,
   streamEndDecision,
@@ -126,4 +128,72 @@ test("only the run that owns the abort controller clears busy", () => {
   assert.equal(shouldClearBusy(controller, controller), true);
   assert.equal(shouldClearBusy(controller, {}), false);
   assert.equal(shouldClearBusy(controller, null), false);
+});
+
+/* ---------- Caller behaviour: a run in one thread while the user reads another ---------- */
+
+const threadA = () => ({
+  id: "a",
+  title: "First chat",
+  updatedAt: 1,
+  messages: [
+    { id: "u-a", role: "user", content: "first" },
+    { id: "r-a", role: "assistant", content: "", status: "streaming" },
+  ],
+});
+
+const threadB = () => ({
+  id: "b",
+  title: "Second chat",
+  updatedAt: 2,
+  messages: [
+    { id: "u-b", role: "user", content: "second" },
+    { id: "r-b", role: "assistant", content: "finished", status: "done" },
+  ],
+});
+
+test("an in-flight run keeps updating its own thread after the user switches away", () => {
+  const start = [threadA(), threadB()];
+  /* Tokens keep arriving for thread A while the user is looking at thread B. */
+  const streamed = mapMsg(start, "a", "r-a", (m) => ({ ...m, content: "partial reply" }));
+  assert.equal(streamed[0].messages[1].content, "partial reply");
+  /* The thread on screen and its finished reply are not touched at all. */
+  assert.equal(streamed[1], start[1]);
+  assert.equal(streamed[0].messages[0], start[0].messages[0]);
+});
+
+test("an interrupted run settles in its own thread when the user switched away", () => {
+  const start = [threadA(), threadB()];
+  const decision = plain(streamEndDecision("interrupted", { hasContent: true, hasStats: false, supersedes: false }));
+  assert.deepEqual(decision, { keepNew: true, keepSuperseded: false, interrupted: true });
+
+  const settled = mapMsg(start, "a", "r-a", (m) => ({
+    ...m,
+    content: "partial reply",
+    status: "stopped",
+    interrupted: decision.interrupted || undefined,
+  }));
+
+  /* The interrupted reply keeps its retry action in its own thread... */
+  assert.equal(settled[0].messages[1].interrupted, true);
+  assert.equal(retryTargetIndex(settled[0].messages), 1);
+  /* ...while the thread the user switched to is unchanged and offers no retry. */
+  assert.equal(settled[1], start[1]);
+  assert.equal(retryTargetIndex(settled[1].messages), -1);
+});
+
+test("a second run in another thread keeps the busy flag after the first one ends", () => {
+  const firstRun = {};
+  const secondRun = {};
+  /* The user started a run in thread B, so thread A finishing late must not clear busy. */
+  assert.equal(shouldClearBusy(firstRun, secondRun), false);
+  assert.equal(shouldClearBusy(secondRun, secondRun), true);
+});
+
+test("mapThread rewrites only the named thread", () => {
+  const start = [threadA(), threadB()];
+  const next = mapThread(start, "b", (t) => ({ ...t, title: "Renamed", updatedAt: 3 }));
+  assert.equal(next[0], start[0]);
+  assert.equal(next[1].title, "Renamed");
+  assert.equal(next[1].messages, start[1].messages);
 });
