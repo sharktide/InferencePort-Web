@@ -18,12 +18,44 @@ export function errorMessage(body: any, fallback: string): string {
   return fallback;
 }
 
-/** fetch + JSON with API error unwrapping. Throws Error(message). */
+/**
+ * fetch + JSON with API error unwrapping. Throws Error(message).
+ *
+ * Cancellation belongs to the caller: an explicit `signal` wins, otherwise the one
+ * already in `init` is forwarded unchanged. AbortError from the request or from the
+ * body read is rethrown untouched so callers can tell cancellation from failure.
+ *
+ * The body is read once. A 204/205 is an explicit empty success and yields
+ * `data: null`; any other successful response must carry valid JSON, so an empty or
+ * malformed body throws instead of silently becoming `{}`. Non-2xx responses use the
+ * JSON error detail when there is one, otherwise bounded plain text, and always keep
+ * the HTTP status in the fallback.
+ */
 export async function apiJson(p: Pick<StudioProps, "apiBase">, path: string, init: RequestInit = {}, signal?: AbortSignal) {
-  const r = await fetch(`${p.apiBase}${path}`, { ...init, signal });
-  const d = await r.json().catch(() => ({}));
-  if (!r.ok) throw new Error(errorMessage(d, `HTTP ${r.status}`));
-  return { data: d, headers: r.headers };
+  const requestSignal = signal ?? init.signal ?? undefined;
+  const r = await fetch(`${p.apiBase}${path}`, { ...init, signal: requestSignal });
+  const text = await r.text();
+  const headers = r.headers;
+
+  if (!r.ok) {
+    let body: unknown = text;
+    try {
+      body = JSON.parse(text);
+    } catch {
+      /* Plain text stays as-is; errorMessage bounds it. */
+    }
+    throw new Error(errorMessage(body, `HTTP ${r.status}`));
+  }
+
+  if (r.status === 204 || r.status === 205) return { data: null, headers };
+
+  const trimmed = text.trim();
+  if (!trimmed) throw new Error(`HTTP ${r.status}: the server returned an empty response.`);
+  try {
+    return { data: JSON.parse(trimmed), headers };
+  } catch {
+    throw new Error(`HTTP ${r.status}: the server returned a malformed JSON response.`);
+  }
 }
 
 /** Throws a clean Error for a non-ok Response, whatever the body type. */
