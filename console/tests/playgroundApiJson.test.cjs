@@ -83,6 +83,8 @@ test("returns parsed JSON and the response headers", async () => {
   const out = await apiJson({ apiBase: "https://api.test" }, "/v1/me");
   assert.equal(out.data.value, 42);
   assert.equal(out.headers, headers);
+  /* The caller-facing result shape stays `{data, headers}`; no status is added. */
+  assert.deepEqual(Object.keys(out).sort(), ["data", "headers"]);
 });
 
 test("rejects malformed JSON on a successful response", async () => {
@@ -100,8 +102,8 @@ test("204 and 205 are explicit empty successes", async () => {
     fetchImpl = async () => textual("", status);
     const out = await apiJson({ apiBase: "https://api.test" }, "/v1/me");
     assert.equal(out.data, null);
-    /* Pollers need the status to reject an empty body as an invalid job response. */
-    assert.equal(out.status, status);
+    /* An empty success keeps the documented result shape; callers reject `data: null`. */
+    assert.deepEqual(Object.keys(out).sort(), ["data", "headers"]);
   }
 });
 

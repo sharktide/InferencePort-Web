@@ -325,7 +325,7 @@ export default function ThreeDStudio(props: StudioProps) {
     if (!p) return;
     const { ctrl } = p;
     try {
-      const { data: r, status } = await apiJson(
+      const { data: r } = await apiJson(
         propsRef.current,
         `/v1/3d/jobs/${encodeURIComponent(serverId)}`,
         { headers: bearer(propsRef.current.session) },
@@ -334,7 +334,7 @@ export default function ThreeDStudio(props: StudioProps) {
       if (ctrl.signal.aborted) return;
       /* A 204/205 body carries no status: polling it again would keep the job pending forever. */
       if (!r || typeof r !== "object") {
-        failJob(id, `The 3D service returned an invalid job status (HTTP ${status}).`);
+        failJob(id, "The 3D service returned an empty job status.");
         return;
       }
       p.failures = 0;

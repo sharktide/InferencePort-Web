@@ -57,6 +57,12 @@ export function errorMessage(body: any, fallback: string): string {
   return fallback;
 }
 
+/** The result shape every caller already relies on: no extra response fields. */
+export interface ApiJsonResult {
+  data: any;
+  headers: Headers;
+}
+
 /**
  * fetch + JSON with API error unwrapping. Throws Error(message).
  *
@@ -65,14 +71,14 @@ export function errorMessage(body: any, fallback: string): string {
  * body read is rethrown untouched so callers can tell cancellation from failure.
  *
  * The body is read once. A 204/205 is an explicit empty success and yields
- * `data: null` with the status preserved; any other successful response must carry
- * valid JSON, so an empty or malformed body throws instead of silently becoming `{}`.
+ * `data: null`; any other successful response must carry valid JSON, so an empty or
+ * malformed body throws instead of silently becoming `{}`.
  * Non-2xx responses use the JSON error detail when there is one, otherwise bounded
  * plain text, and always keep the HTTP status in the fallback, even when the body
  * cannot be read at all. Callers that poll jobs can therefore reject an empty body
  * instead of treating it as progress.
  */
-export async function apiJson(p: Pick<StudioProps, "apiBase">, path: string, init: RequestInit = {}, signal?: AbortSignal) {
+export async function apiJson(p: Pick<StudioProps, "apiBase">, path: string, init: RequestInit = {}, signal?: AbortSignal): Promise<ApiJsonResult> {
   const requestSignal = signal ?? init.signal ?? undefined;
   /* An omitted signal stays absent rather than becoming an own `signal: undefined` property. */
   const options: RequestInit = { ...init };
@@ -102,12 +108,12 @@ export async function apiJson(p: Pick<StudioProps, "apiBase">, path: string, ini
     throw new Error(errorMessage(body, `HTTP ${r.status}`));
   }
 
-  if (r.status === 204 || r.status === 205) return { data: null, headers, status: r.status };
+  if (r.status === 204 || r.status === 205) return { data: null, headers };
 
   const trimmed = text.trim();
   if (!trimmed) throw new Error(`HTTP ${r.status}: the server returned an empty response.`);
   try {
-    return { data: JSON.parse(trimmed), headers, status: r.status };
+    return { data: JSON.parse(trimmed), headers };
   } catch {
     throw new Error(`HTTP ${r.status}: the server returned a malformed JSON response.`);
   }

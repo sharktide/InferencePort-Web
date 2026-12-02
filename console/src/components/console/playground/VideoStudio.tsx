@@ -197,11 +197,11 @@ function VideoWorkspace({ session, apiBase, models, initialModel }: StudioProps)
     if (!entry) return;
     const { signal } = entry.ac;
     try {
-      const { data, status: httpStatus } = await apiJson(live.current, `/v1/videos/${encodeURIComponent(jobId)}`, { headers: bearer(live.current.session) }, signal);
+      const { data } = await apiJson(live.current, `/v1/videos/${encodeURIComponent(jobId)}`, { headers: bearer(live.current.session) }, signal);
       if (!ctrl.current.has(id)) return;
       /* A 204/205 body carries no status: polling it again would keep the job queued forever. */
       if (!data || typeof data !== "object") {
-        failJob(id, `The video service returned an invalid job status (HTTP ${httpStatus}).`);
+        failJob(id, "The video service returned an empty job status.");
         return;
       }
       const status = String(data.status ?? "queued");
