@@ -10,8 +10,8 @@ import s from "./TextChat.module.css";
 import type { StudioProps } from "./types";
 import { fileToDataUrl, InterruptedStreamError, requestChatCompletion, uid } from "./api";
 import {
-  hasRetainableReply, interruptedStats, mapMsg, mapThread, retryTargetIndex, shouldClearBusy, streamEndDecision,
-  type StreamEnd,
+  errorForThread, hasRetainableReply, interruptedStats, mapMsg, mapThread, retryTargetIndex, shouldClearBusy,
+  streamEndDecision, type StreamEnd,
 } from "./chatRunLifecycle";
 import { accepts, slug, textModels } from "./models";
 import { Advanced, Button, ErrorNote, Field, IconButton, ModelSelect, Range, Segmented, cx } from "./ui";
@@ -421,7 +421,8 @@ export default function TextChat({ session, apiBase, apiPrefix, models, initialM
   const [activeId, setActiveId] = useState<string | null>(null);
   const [loaded, setLoaded] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  /* An error from a run belongs to the thread that produced it; local form errors have no thread. */
+  const [error, setError] = useState<{ message: string; threadId?: string } | null>(null);
   const [input, setInput] = useState("");
   const [images, setImages] = useState<string[]>([]);
   const [modelPick, setModelPick] = useState("");
@@ -461,6 +462,8 @@ export default function TextChat({ session, apiBase, apiPrefix, models, initialM
   }
   /* A trailing interrupted reply keeps its retry action across reloads and thread switches. */
   const interruptedIndex = retryTargetIndex(messages);
+  /* A late failure from a thread the user switched away from must not show in the open one. */
+  const visibleError = errorForThread(error, activeId);
   const lastIsUser = messages.length > 0 && messages[messages.length - 1].role === "user";
   const canSend = !busy && (input.trim().length > 0 || images.length > 0);
   const maxTokens = parseMaxTokens(maxTokensText);
@@ -601,11 +604,11 @@ export default function TextChat({ session, apiBase, apiPrefix, models, initialM
         } else if (e instanceof InterruptedStreamError) {
           /* Keep the partial reply, but never present an estimate as confirmed usage. */
           settle("interrupted", { stats: interruptedStats(e.usage, ms) });
-          setError(e.message);
+          setError({ message: e.message, threadId });
         } else {
           /* Drop only the placeholder; an interrupted reply it was replacing is restored. */
           settle("failed");
-          setError(e instanceof Error ? e.message : "The request failed.");
+          setError({ message: e instanceof Error ? e.message : "The request failed.", threadId });
         }
       } finally {
         /* Only the request that still owns the abort controller may clear busy state. */
@@ -621,7 +624,7 @@ export default function TextChat({ session, apiBase, apiPrefix, models, initialM
   const send = (text: string, imgs: string[]): boolean => {
     if (busy || (!text.trim() && imgs.length === 0)) return false;
     if (imgs.length && !canAttach) {
-      setError("This model cannot read images. Remove them or choose a vision model.");
+      setError({ message: "This model cannot read images. Remove them or choose a vision model." });
       return false;
     }
     const user: ChatMsg = { id: uid(), role: "user", content: text.trim(), images: imgs.length ? imgs : undefined };
@@ -712,24 +715,24 @@ export default function TextChat({ session, apiBase, apiPrefix, models, initialM
     const pics = files.filter((f) => f.type.startsWith("image/"));
     if (!pics.length) return;
     if (!canAttach) {
-      setError("The selected model cannot read images. Choose a vision model to attach images.");
+      setError({ message: "The selected model cannot read images. Choose a vision model to attach images." });
       return;
     }
     const room = MAX_IMAGES - images.length;
     if (room <= 0 || pics.length > room) {
-      setError(`Up to ${MAX_IMAGES} images per message.`);
+      setError({ message: `Up to ${MAX_IMAGES} images per message.` });
       return;
     }
     const big = pics.find((f) => f.size > MAX_IMAGE_BYTES);
     if (big) {
-      setError(`"${big.name}" is larger than 10 MB.`);
+      setError({ message: `"${big.name}" is larger than 10 MB.` });
       return;
     }
     try {
       const urls = await Promise.all(pics.map((f) => fileToDataUrl(f)));
       setImages((prev) => [...prev, ...urls].slice(0, MAX_IMAGES));
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Could not read that image.");
+      setError({ message: e instanceof Error ? e.message : "Could not read that image." });
     }
   };
 
@@ -959,9 +962,9 @@ export default function TextChat({ session, apiBase, apiPrefix, models, initialM
               </button>
             )}
 
-            {error && (
+            {visibleError && (
               <div className={s.errorRow}>
-                <ErrorNote onDismiss={() => setError(null)}>{error}</ErrorNote>
+                <ErrorNote onDismiss={() => setError(null)}>{visibleError}</ErrorNote>
                 {active && lastIsUser && !busy && (
                   <Button variant="ghost" icon="arrow-clockwise" onClick={retry}>Retry</Button>
                 )}

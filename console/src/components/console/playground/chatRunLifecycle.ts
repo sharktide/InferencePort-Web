@@ -94,6 +94,20 @@ export function mapMsg<T extends { id: string; messages: M[] }, M extends { id: 
   return mapThread(threads, threadId, (t) => ({ ...t, messages: t.messages.map((m) => (m.id === msgId ? fn(m) : m)) }));
 }
 
+/**
+ * Which error the chat shows: a run's error only in the thread it came from, so a
+ * late failure cannot appear in the thread the user switched to. Errors without a
+ * thread (form validation) always show.
+ */
+export function errorForThread(
+  error: { message: string; threadId?: string } | null,
+  activeThreadId: string | null,
+): string | null {
+  if (!error) return null;
+  if (!error.threadId) return error.message;
+  return error.threadId === activeThreadId ? error.message : null;
+}
+
 /** Only the run that still owns the abort controller may clear the busy flag. */
 export function shouldClearBusy(owner: unknown, current: unknown): boolean {
   return owner === current;

@@ -18,6 +18,7 @@ const compiled = ts.transpileModule(source, {
 const moduleContext = { exports: {} };
 vm.runInNewContext(compiled, { exports: moduleContext.exports, module: moduleContext, Object, Boolean });
 const {
+  errorForThread,
   hasRetainableReply,
   interruptedStats,
   mapMsg,
@@ -188,6 +189,18 @@ test("a second run in another thread keeps the busy flag after the first one end
   /* The user started a run in thread B, so thread A finishing late must not clear busy. */
   assert.equal(shouldClearBusy(firstRun, secondRun), false);
   assert.equal(shouldClearBusy(secondRun, secondRun), true);
+});
+
+test("a run's error stays in its own thread", () => {
+  assert.equal(errorForThread({ message: "stream interrupted", threadId: "a" }, "a"), "stream interrupted");
+  /* The user switched to thread B before the failure arrived: nothing is shown there. */
+  assert.equal(errorForThread({ message: "stream interrupted", threadId: "a" }, "b"), null);
+  assert.equal(errorForThread({ message: "stream interrupted", threadId: "a" }, null), null);
+});
+
+test("form errors without a thread are always shown", () => {
+  assert.equal(errorForThread({ message: "Pick a vision model" }, "a"), "Pick a vision model");
+  assert.equal(errorForThread(null, "a"), null);
 });
 
 test("mapThread rewrites only the named thread", () => {
