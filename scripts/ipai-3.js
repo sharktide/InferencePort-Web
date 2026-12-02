@@ -6,22 +6,22 @@
       prompt: "Summarize a short paragraph in two sentences.",
       domain: "Language / low difficulty",
       budget: "Minimal compute",
-      path: ["Classify request", "Choose specialist", "Generate response"],
-      explanation: "The direct path answers uncomplicated requests without unnecessary independent model calls."
+      path: ["Understand request", "Respond"],
+      explanation: "Straightforward tasks receive efficient responses."
     },
     reasoning: {
       prompt: "Work through a multi-step probability problem and justify the result.",
       domain: "Math / verification",
       budget: "Selective escalation",
-      path: ["Classify difficulty", "Draft solution", "Independent verifier", "Escalate if needed"],
-      explanation: "A second model family checks the reasoning. If the answer appears unreliable, Helix can re-solve or adjudicate instead of simply trusting the draft."
+      path: ["Understand", "Reason", "Review"],
+      explanation: "Demanding reasoning tasks benefit from additional review."
     },
     complex: {
       prompt: "Design a queue worker, implement it, and evaluate failure recovery.",
       domain: "Programming / multi-part",
       budget: "More test-time compute",
-      path: ["Plan subtasks", "Specialist workers", "Synthesize", "Test and critique"],
-      explanation: "A planning stage breaks the work into dependent parts. Models collaborate and code candidates may be checked against executable tests."
+      path: ["Understand", "Collaborate", "Review", "Respond"],
+      explanation: "Complex projects benefit from collaborative intelligence and verification."
     }
   };
   const buttons = Array.from(document.querySelectorAll("[data-ipai-scenario]"));
