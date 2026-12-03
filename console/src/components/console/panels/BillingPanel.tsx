@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import styles from "./Panel.module.css";
 import billingStyles from "./BillingPanel.module.css";
 import { useModal } from "../../Modal";
@@ -29,6 +29,8 @@ export default function BillingPanel({ config, session, apiBase }: BillingPanelP
   const [packs] = useState<any[]>(config?.billing?.packs || []);
   const [tierConfig, setTierConfig] = useState<any>(null);
   const [showAllPacks, setShowAllPacks] = useState(false);
+  const [checkoutPack, setCheckoutPack] = useState<string | null>(null);
+  const checkoutPending = useRef(false);
   const [deployments, setDeployments] = useState<any[]>([]);
 
   const DEFAULT_PACK_IDS = new Set(["pack_10", "pack_50", "pack_100", "pack_200"]);
@@ -146,15 +148,32 @@ export default function BillingPanel({ config, session, apiBase }: BillingPanelP
               <div className={billingStyles.packUsd}>${Number(p.amountUsd).toFixed(2)} USD</div>
               <button
                 className={billingStyles.packBtn}
-                disabled={!p.stripePaymentLink}
-                onClick={() => {
-                  if (!session?.user?.email) return void modal.alert("Sign in first.");
-                  const url = new URL(p.stripePaymentLink);
-                  url.searchParams.set("prefilled_email", session.user.email);
-                  window.location.href = url.toString();
+                disabled={!p.id || checkoutPack !== null}
+                aria-busy={checkoutPack === p.id}
+                onClick={async () => {
+                  if (checkoutPending.current) return;
+                  if (!session?.access_token) return void modal.alert("Sign in first.");
+                  checkoutPending.current = true;
+                  setCheckoutPack(p.id);
+                  try {
+                    const data = await fj("/v1/credits/checkout", {
+                      method: "POST",
+                      headers: authH(),
+                      body: JSON.stringify({ pack_id: p.id }),
+                    });
+                    const url = new URL(data.url);
+                    if (url.protocol !== "https:" || url.hostname !== "checkout.stripe.com") {
+                      throw new Error("Unexpected checkout address.");
+                    }
+                    window.location.assign(url.toString());
+                  } catch (error) {
+                    checkoutPending.current = false;
+                    setCheckoutPack(null);
+                    await modal.alert(error instanceof Error ? error.message : "Unable to start checkout.");
+                  }
                 }}
               >
-                {!p.stripePaymentLink ? "Link pending" : "Add credits"}
+                {checkoutPack === p.id ? "Opening checkout…" : !p.id ? "Unavailable" : "Add credits"}
               </button>
             </div>
           ))}
