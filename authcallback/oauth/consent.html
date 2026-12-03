@@ -84,32 +84,6 @@
         radial-gradient(90% 80% at 100% 0%, rgba(245, 196, 0, 0.10) 0%, transparent 60%);
     }
 
-    .connect-eyebrow {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.45rem;
-      margin-bottom: 1.25rem;
-      padding: 0.3rem 0.7rem;
-      border: 1px solid var(--border);
-      border-radius: 999px;
-      background: var(--surface);
-      font-family: var(--mono);
-      font-size: 0.64rem;
-      font-weight: 600;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-      color: var(--muted);
-    }
-
-    .connect-eyebrow::before {
-      content: "";
-      width: 5px;
-      height: 5px;
-      border-radius: 50%;
-      background: #16a34a;
-      box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.16);
-    }
-
     .connect-visual {
       display: flex;
       align-items: center;
@@ -378,6 +352,17 @@
     .authorize-actions {
       display: grid;
       gap: 0.5rem;
+    }
+
+    /* Approve and Deny sit side by side on the consent view. */
+    #consent-view .authorize-actions {
+      grid-template-columns: 1fr auto;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    #consent-view .authorize-actions .btn-deny {
+      padding-inline: 1.35rem;
     }
 
     .authorize-actions button {
@@ -948,8 +933,6 @@
     <!-- Consent view (shown when authenticated and authorization details are loaded) -->
     <div id="consent-view" class="authorize-card" style="display:none;">
       <div class="connect-hero">
-        <div class="connect-eyebrow">Authorization request</div>
-
         <div class="connect-visual">
           <div class="connect-node">
             <img src="assets/logo.png" alt="InferencePort AI" />
