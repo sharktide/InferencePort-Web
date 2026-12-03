@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { registerOAuthClient, registrationPayload, type OAuthClientType, type OAuthRegistration } from "../../../../lib/oauthRegistration";
+import { registerOAuthClient, registrationPayload, type OAuthClientType, type OAuthRegistration } from "../../../lib/oauthRegistration";
 import styles from "./Panel.module.css";
 import ui from "./AuthorizedAppsPanel.module.css";
 
