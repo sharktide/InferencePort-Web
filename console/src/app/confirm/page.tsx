@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import { createClient } from "@supabase/supabase-js";
 import styles from "./page.module.css";
 
 export default function ConfirmPage() {
@@ -24,10 +25,23 @@ export default function ConfirmPage() {
 
     (async () => {
       try {
-        const res = await fetch(`${apiBase}/v1/stripe/reconcile/${sessionId}`);
+        const endpoint = `${apiBase}/v1/stripe/reconcile/${encodeURIComponent(sessionId)}`;
+        // Legacy Payment Links remain accessible without signing in.
+        // The API requires authentication for new private personal receipts.
+        let res = await fetch(endpoint, { cache: "no-store" });
+        if (res.status === 401) {
+          const configResponse = await fetch(`${apiBase}/v1/config`);
+          if (!configResponse.ok) throw new Error("Unable to load sign-in configuration.");
+          const cfg = await configResponse.json();
+          const client = createClient(cfg.supabase.url, cfg.supabase.publishableKey, { auth: { persistSession: true } });
+          const { data: { session } } = await client.auth.getSession();
+          if (session?.access_token) {
+            res = await fetch(endpoint, { headers: { Authorization: `Bearer ${session.access_token}` }, cache: "no-store" });
+          }
+        }
         const json = await res.json();
-        if (!json.ok) {
-          setError("Unable to load payment details.");
+        if (!res.ok || !json.ok) {
+          setError(json.payment_status === "unpaid" ? "Payment is still processing. Credits will be added when it settles." : res.status === 401 ? "Sign in to view payment details." : "Unable to load payment details.");
         } else {
           setData(json);
         }
@@ -54,15 +68,9 @@ export default function ConfirmPage() {
             <img src="/console/assets/logo.png" alt="InferencePort AI Logo" className={styles.brandImg} />
             <div className={styles.brandName}>InferencePort AI</div>
           </div>
-          {!error.includes("session") && (
-            <div className={styles.checkmark}>
-              <svg viewBox="0 0 24 24" className={styles.checkmarkSvg}>
-                <path d="M5 12.5 10 17 20 7" />
-              </svg>
-            </div>
-          )}
+          
         </div>
-        <h2 className={styles.heading}>{error.includes("session") ? "Missing session" : "Payment confirmed"}</h2>
+        <h2 className={styles.heading}>{error.includes("session") ? "Missing session" : error.includes("processing") ? "Payment pending" : "Payment status unavailable"}</h2>
         <p style={{ color: "var(--muted)" }}>{error}</p>
         <div className={styles.btnRow}>
           <a href="/console/" className={styles.btnLink}>Return to dashboard</a>
