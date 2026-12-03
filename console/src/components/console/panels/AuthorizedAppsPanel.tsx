@@ -4,6 +4,7 @@ import Icon from "../../Icon";
 import { useState, useEffect, useCallback } from "react";
 import styles from "./Panel.module.css";
 import panelStyles from "./AuthorizedAppsPanel.module.css";
+import OAuthRegistrationModal from "./OAuthRegistrationModal";
 
 interface Props { session: any; config: any; apiBase: string; supabase: any; }
 
@@ -58,6 +59,7 @@ export default function AuthorizedAppsPanel({ session, config, apiBase, supabase
   const [error, setError] = useState("");
   const [search, setSearch] = useState("");
   const [revokeTarget, setRevokeTarget] = useState<any>(null);
+  const [registrationOpen, setRegistrationOpen] = useState(false);
   const [usingRpcFallback, setUsingRpcFallback] = useState(false);
 
   const fj = async (path: string, opts: RequestInit = {}) => { const r = await fetch(`${apiBase}${path}`, opts); const d = await r.json().catch(() => ({})); if (!r.ok) throw new Error(d.detail || d.error || `HTTP ${r.status}`); return d; };
@@ -139,7 +141,10 @@ export default function AuthorizedAppsPanel({ session, config, apiBase, supabase
   return (
     <div className={`${styles.panel} ${styles.active} ${panelStyles.panel}`}>
       <section className={`${styles.card} ${styles.wide}`}>
-        <h2>Authorized applications</h2>
+        <div className={panelStyles.registrationHeader}>
+          <h2>Authorized applications</h2>
+          <button type="button" onClick={() => setRegistrationOpen(true)} disabled={!config?.supabase?.url || !config?.supabase?.publishableKey}>Register OAuth app</button>
+        </div>
         <div className={styles.oauthWarning}><span className={styles.oauthWarningIcon} aria-hidden="true"><Icon name="warning" /></span><p>Applications with access to your account can act according to the permissions you&apos;ve granted. Revoke access for apps you no longer trust.</p></div>
         <div className={styles.oauthToolbar}><input type="search" placeholder="Search authorized applications..." aria-label="Search authorized applications" value={search} onChange={(e) => setSearch(e.target.value)} style={{ maxWidth: 340 }} /></div>
 
@@ -181,6 +186,7 @@ export default function AuthorizedAppsPanel({ session, config, apiBase, supabase
           ))}
         </div>
       </section>
+      {registrationOpen && <OAuthRegistrationModal config={config} onClose={() => setRegistrationOpen(false)} />}
       {revokeTarget && (
         <div className={styles.oauthModalOverlay} role="dialog" aria-modal="true" aria-labelledby="oauth-revoke-modal-title" onClick={(e) => { if (e.target === e.currentTarget) setRevokeTarget(null); }}>
           <div className={`${styles.oauthModal} ${styles.card}`}>
