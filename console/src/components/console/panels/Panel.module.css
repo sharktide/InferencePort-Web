@@ -364,3 +364,10 @@ details[open] > .shieldConfigSummary::before { transform: rotate(45deg); }
 .modelProviderDomain { color: var(--muted); font-size: .72rem; line-height: 1.25; overflow-wrap: anywhere; }
 .modelProviderExternal { color: var(--muted); flex: 0 0 auto; }
 .modelProviderSrOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+.modelFilterRow { display: flex; align-items: flex-start; flex-wrap: wrap; gap: .65rem; margin-bottom: 1.25rem; }
+.modelFilterRow .tabs { margin-bottom: 0; }
+.modelFeaturedTab { border: 1px solid var(--border); min-height: 38px; background: var(--surface-2); }
+.modelFeaturedTab.active { color: var(--text); background: var(--surface); border-color: var(--border-strong); }
+.modelCatalogGroup + .modelCatalogGroup { margin-top: 1.5rem; }
+.modelCatalogGroupTitle { font-size: 1rem; font-weight: 600; margin: 0 0 .75rem; }

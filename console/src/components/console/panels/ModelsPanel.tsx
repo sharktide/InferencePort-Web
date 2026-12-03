@@ -85,7 +85,7 @@ export default function ModelsPanel({ session, apiBase, theme = "light" }: Props
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [query, setQuery] = useState("");
-  const [modality, setModality] = useState<"all" | Mode>("all");
+  const [modality, setModality] = useState<"featured" | "all" | Mode>("all");
   const [selected, setSelected] = useState<any | null>(null);
   const [priceRange, setPriceRange] = useState("all");
   const [priceSort, setPriceSort] = useState<"default" | "asc" | "desc">("default");
@@ -155,10 +155,14 @@ export default function ModelsPanel({ session, apiBase, theme = "light" }: Props
   const visibleModels = useMemo(() => {
     const needle = query.trim().toLowerCase();
     if (catalogOwner !== owner) return [];
-    const filtered = models.filter((model) => (modality === "all" || getMode(model, source) === modality) && (!needle || [model?.name, model?.id, model?.upstream_id, model?.description, model?.publisher_url, modelType(model), model?.owned_by]
+    const filtered = models.filter((model) => (modality === "featured" ? model?.featured === true : modality === "all" || getMode(model, source) === modality) && (!needle || [model?.name, model?.id, model?.upstream_id, model?.description, model?.publisher_url, modelType(model), model?.owned_by]
         .filter(Boolean).join(" ").toLowerCase().includes(needle)) &&
       (source !== "p2g" || matchesModelPriceRange(modelStartingPrice(model), priceRange)));
-    return source === "p2g" && priceSort !== "default" ? [...filtered].sort((a, b) => compareModelPrice(a, b, priceSort)) : filtered;
+    if (modality === "featured" && priceSort === "default") {
+      const rank = (model: any) => Number.isFinite(model.featured_rank) ? model.featured_rank : Number.MAX_SAFE_INTEGER;
+      return filtered.sort((a, b) => rank(a) - rank(b));
+    }
+    return source === "p2g" && (priceSort === "asc" || priceSort === "desc") ? [...filtered].sort((a, b) => compareModelPrice(a, b, priceSort)) : filtered;
   }, [models, query, modality, priceRange, priceSort, source, catalogOwner, owner]);
 
   const price = (model: any) => {
@@ -180,29 +184,35 @@ export default function ModelsPanel({ session, apiBase, theme = "light" }: Props
       <section className={`${styles.card} ${styles.wide}`}>
         <div className={styles.heading}>Models</div>
         <div className={styles.tabs} role="tablist" aria-label="Model API source">
-          {(["p2g", "gen"] as const).map((value) => <button key={value} type="button" role="tab" aria-selected={source === value} className={`playground-tab ${styles.playgroundTab} ${source === value ? styles.active : ""}`} onClick={() => { if (value !== source) { setSource(value); setModality("all"); setSelected(null); } }}>{value === "p2g" ? "P2G API" : "Gen API"}</button>)}
+          {(["p2g", "gen"] as const).map((value) => <button key={value} type="button" role="tab" aria-selected={source === value} className={`playground-tab ${styles.playgroundTab} ${source === value ? styles.active : ""}`} onClick={() => { if (value !== source) { setSource(value); if (value === "gen" && (priceSort === "asc" || priceSort === "desc")) setPriceSort("default"); setModality("all"); setSelected(null); } }}>{value === "p2g" ? "P2G API" : "Gen API"}</button>)}
         </div>
         <input type="search" placeholder="Search models by name, slug or publisher..." aria-label="Search models" value={query} onChange={(event) => setQuery(event.target.value)} className={styles.modelSearch} />
-        <div className={styles.tabs} role="group" aria-label="Filter models by modality">
+        <div className={styles.modelFilterRow} role="group" aria-label="Filter models by modality">
+          <div className={styles.tabs}>
           {MODALITY_TABS.map(({ value, label }) => (
             <button key={value} type="button" aria-pressed={modality === value} className={`playground-tab ${styles.playgroundTab} ${modality === value ? styles.active : ""}`} onClick={() => setModality(value)}>{label}</button>
           ))}
+          </div>
+          <button type="button" aria-pressed={modality === "featured"} className={`${styles.playgroundTab} ${styles.modelFeaturedTab} ${modality === "featured" ? styles.active : ""}`} onClick={() => setModality("featured")}>Featured</button>
         </div>
         <div className={styles.modelPriceControls}>
           <label>Starting price<select value={priceRange} onChange={(event) => setPriceRange(event.target.value)} disabled={source !== "p2g"}>
             <option value="all">All prices</option><option value="zero">$0 rate</option><option value="lt1">Under $1</option><option value="1to5">$1–$5</option><option value="5to20">$5–$20</option><option value="gte20">$20+</option>
           </select></label>
-          <label>Sort by<select value={priceSort} onChange={(event) => setPriceSort(event.target.value as "default" | "asc" | "desc")} disabled={source !== "p2g"}>
-            <option value="default">Default order</option><option value="asc">Price: low to high</option><option value="desc">Price: high to low</option>
+          <label>Sort by<select value={priceSort} onChange={(event) => setPriceSort(event.target.value as typeof priceSort)}>
+            <option value="default">Default order</option><option value="asc" disabled={source !== "p2g"}>Price: low to high</option><option value="desc" disabled={source !== "p2g"}>Price: high to low</option>
           </select></label>
         </div>
         <p className={styles.modelPriceHint}>{source === "p2g" ? "Uses the lowest published list rate per model (before rewards). Billing units vary by modality; models without prices sort last and are excluded from price ranges." : "Gen API uses credit multipliers rather than comparable USD model rates. Price controls are available for P2G API."}</p>
         <p className={`${styles.muted} ${styles.modelCount}`} aria-live="polite">{loading ? "Loading models…" : error || visibleModels.length + " model" + (visibleModels.length === 1 ? "" : "s")}</p>
         {!session && <p className={`${styles.muted} ${styles.tiny}`}>Sign in to view your available models and use Playground.</p>}
         {error && <button type="button" className="ghost" onClick={() => void loadModels()}>Retry models</button>}
-        <div className={styles.modelsGrid}>
-          {!loading && !error && visibleModels.length === 0 && <p className={styles.muted}>No matching models.</p>}
-          {visibleModels.map((model, index) => {
+        {!loading && !error && visibleModels.length === 0 && <p className={styles.muted}>No matching models.</p>}
+        {(modality === "featured" ? MODALITY_TABS.filter(tab => tab.value !== "all").map(tab => ({ label: tab.label, models: visibleModels.filter(model => getMode(model, "p2g") === tab.value) })).filter(group => group.models.length > 0) : [{ label: "", models: visibleModels }]).map(group => (
+          <div key={group.label || "all"} className={styles.modelCatalogGroup}>
+            {group.label && <h3 className={styles.modelCatalogGroupTitle}>{group.label}</h3>}
+            <div className={styles.modelsGrid}>
+          {group.models.map((model, index) => {
             const id = modelId(model);
             const mode = getMode(model, source);
             return <article className={styles.modelCard} key={(id || "model") + "-" + index} role="button" tabIndex={0} aria-label={`Open ${displayName(model)} details`} aria-haspopup="dialog" onClick={() => setSelected(model)} onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); setSelected(model); } }}>
@@ -219,7 +229,9 @@ export default function ModelsPanel({ session, apiBase, theme = "light" }: Props
 
             </article>;
           })}
-        </div>
+            </div>
+          </div>
+        ))}
       </section>
 
       {selected && catalogOwner === owner && <div className={styles.modelDetailOverlay} onClick={() => setSelected(null)}>

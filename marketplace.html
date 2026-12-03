@@ -533,6 +533,8 @@
 				</label>
 				<label for="price-sort">Sort by
 					<select id="price-sort">
+						<option value="featured" selected>Featured</option>
+						<option value="featured-only">Featured only</option>
 						<option value="default">Default order</option>
 						<option value="asc">Price: low to high</option>
 						<option value="desc">Price: high to low</option>
@@ -571,7 +573,7 @@
 		const permittedModalities = new Set(["text", "image", "video", "audio", "3d", "embedding", "realtime", "decision", "local"]);
 		let activeFilter = permittedModalities.has(requestedModality) ? requestedModality : "all";
 		let priceRange = "all";
-		let priceSort = "default";
+		let priceSort = "featured";
 		const MODELS_PER_PAGE = 24;
 		let currentPage = 1;
 		let filteredModels = [];
@@ -995,7 +997,15 @@
 			if (priceRange !== "all") {
 				allModels = allModels.filter(({ type, data }) => type === "cloud" && matchesPriceRange(modelStartingPrice(data)));
 			}
-			if (priceSort !== "default") {
+			if (priceSort === "featured-only") {
+				allModels = allModels.filter(({ type, data }) => type === "cloud" && data.featured === true);
+			}
+			if (priceSort === "featured" || priceSort === "featured-only") {
+				allModels.sort((a, b) => {
+					const rank = ({ type, data }) => type === "cloud" && data.featured === true && Number.isFinite(data.featured_rank) ? data.featured_rank : Number.MAX_SAFE_INTEGER;
+					return rank(a) - rank(b);
+				});
+			} else if (priceSort !== "default") {
 				allModels.sort((a, b) => {
 					const priceA = a.type === "cloud" ? modelStartingPrice(a.data) : null;
 					const priceB = b.type === "cloud" ? modelStartingPrice(b.data) : null;
@@ -1090,9 +1100,9 @@
 			const onlyLocal = activeFilter === "local";
 			if (onlyLocal) {
 				priceRange = "all";
-				priceSort = "default";
+				priceSort = "featured";
 				document.getElementById("price-range").value = "all";
-				document.getElementById("price-sort").value = "default";
+				document.getElementById("price-sort").value = "featured";
 			}
 			document.getElementById("price-range").disabled = onlyLocal;
 			document.getElementById("price-sort").disabled = onlyLocal;
@@ -1103,9 +1113,9 @@
 		document.getElementById("clear-filters").addEventListener("click", () => {
 			document.getElementById("search-models").value = "";
 			priceRange = "all";
-			priceSort = "default";
+			priceSort = "featured";
 			document.getElementById("price-range").value = "all";
-			document.getElementById("price-sort").value = "default";
+			document.getElementById("price-sort").value = "featured";
 			const allTab = document.querySelector('.filter-tab[data-filter="all"]');
 			document.querySelectorAll(".filter-tab").forEach((t) => { t.classList.toggle("active", t === allTab); t.setAttribute("aria-pressed", String(t === allTab)); });
 			activeFilter = "all";
