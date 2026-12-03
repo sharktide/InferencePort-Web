@@ -391,14 +391,16 @@
       cursor: not-allowed;
     }
 
-    .authorize-actions .btn-deny {
+    #consent-view .authorize-actions .btn-deny,
+    [data-theme="dark"] #consent-view .authorize-actions .btn-deny {
       background: transparent;
       border: 1px solid transparent;
       color: var(--muted);
       font-weight: 500;
     }
 
-    .authorize-actions .btn-deny:hover {
+    #consent-view .authorize-actions .btn-deny:hover,
+    [data-theme="dark"] #consent-view .authorize-actions .btn-deny:hover {
       border-color: transparent;
       background: rgba(224, 49, 80, 0.06);
       color: var(--danger);
