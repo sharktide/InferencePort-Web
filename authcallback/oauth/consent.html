@@ -61,98 +61,197 @@
       color: var(--muted);
     }
 
-    .app-identity {
-      display: flex;
-      align-items: center;
-      gap: 0.85rem;
-      padding: 1rem 1.1rem;
-      background: var(--surface-2);
-      border: 1.5px solid var(--border);
-      border-radius: 12px;
-      margin-bottom: 1.25rem;
-    }
-
-    .app-icon {
-      width: 40px;
-      height: 40px;
-      border-radius: 10px;
-      background: linear-gradient(135deg, var(--accent-2) 0%, var(--accent) 100%);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-family: var(--mono);
-      font-size: 1rem;
-      font-weight: 700;
-      color: #fff;
-      flex-shrink: 0;
+    /* ── CONSENT / CONNECT ─────────────────────────────── */
+    #consent-view {
+      max-width: 500px;
+      padding: 0;
       overflow: hidden;
     }
 
-    .app-icon img {
+    .connect-hero {
+      position: relative;
+      padding: 2rem 2rem 1.5rem;
+      text-align: center;
+      border-bottom: 1px solid var(--border);
+      background:
+        radial-gradient(120% 120% at 50% 0%, rgba(26, 107, 255, 0.10) 0%, transparent 68%),
+        radial-gradient(90% 80% at 100% 0%, rgba(245, 196, 0, 0.18) 0%, transparent 60%);
+    }
+
+    [data-theme="dark"] .connect-hero {
+      background:
+        radial-gradient(120% 120% at 50% 0%, rgba(74, 144, 255, 0.14) 0%, transparent 68%),
+        radial-gradient(90% 80% at 100% 0%, rgba(245, 196, 0, 0.10) 0%, transparent 60%);
+    }
+
+    .connect-visual {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.7rem;
+      margin-bottom: 1.2rem;
+    }
+
+    .connect-node {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 54px;
+      height: 54px;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      background: var(--surface);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .connect-node img {
       width: 100%;
       height: 100%;
       object-fit: cover;
     }
 
-    .app-info {
-      min-width: 0;
+    .connect-node.is-app {
+      border-color: transparent;
+      background: linear-gradient(135deg, var(--accent-2) 0%, var(--accent) 100%);
+      font-family: var(--mono);
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: #fff;
     }
 
-    .app-name {
-      font-weight: 600;
-      font-size: 0.95rem;
+    .connect-bridge {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .connect-bridge span {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--border);
+    }
+
+    .connect-bridge span:nth-child(2) {
+      background: var(--muted);
+      opacity: 0.55;
+    }
+
+    .connect-title {
+      font-family: var(--sans);
+      font-size: 1.15rem;
+      font-weight: 500;
+      line-height: 1.45;
+      letter-spacing: -0.01em;
       color: var(--text);
     }
 
-    .app-domain {
-      font-family: var(--mono);
-      font-size: 0.75rem;
+    .connect-title strong {
+      font-weight: 700;
+    }
+
+    .connect-sub {
+      margin-top: 0.4rem;
+      font-size: 0.85rem;
+      line-height: 1.5;
       color: var(--muted);
-      word-break: break-all;
     }
 
-    .scope-section {
-      margin-bottom: 1.25rem;
+    .connect-domain {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      max-width: 100%;
+      margin-top: 0.9rem;
+      padding: 0.3rem 0.65rem;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      background: var(--surface);
+      font-family: var(--mono);
+      font-size: 0.7rem;
+      color: var(--muted);
     }
 
-    .scope-section h2 {
-      font-size: 0.72rem;
+    .connect-domain[hidden] {
+      display: none;
+    }
+
+    .connect-domain svg {
+      flex-shrink: 0;
+      opacity: 0.6;
+    }
+
+    .connect-domain span {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .connect-body {
+      padding: 1.5rem 2rem 1.75rem;
+    }
+
+    .section-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.6rem;
+      margin-bottom: 0.65rem;
+      font-size: 0.7rem;
       font-weight: 600;
       text-transform: uppercase;
-      letter-spacing: 0.08em;
+      letter-spacing: 0.09em;
       color: var(--muted);
-      margin-bottom: 0.65rem;
+    }
+
+    .section-count {
+      padding: 0.12rem 0.45rem;
+      border: 1px solid rgba(26, 107, 255, 0.18);
+      border-radius: 999px;
+      background: rgba(26, 107, 255, 0.07);
+      font-family: var(--mono);
+      font-size: 0.64rem;
+      letter-spacing: 0.04em;
+      color: var(--accent);
+      text-transform: none;
     }
 
     .scope-list {
       display: grid;
-      gap: 0.5rem;
+      gap: 0.45rem;
     }
 
     .scope-item {
       display: flex;
       align-items: flex-start;
       gap: 0.7rem;
-      padding: 0.75rem 0.9rem;
+      padding: 0.7rem 0.8rem;
+      border: 1px solid var(--border);
+      border-radius: 11px;
       background: var(--surface-2);
-      border: 1.5px solid var(--border);
-      border-radius: 10px;
+      transition: border-color 0.15s;
+    }
+
+    .scope-item:hover {
+      border-color: var(--muted);
     }
 
     .scope-icon {
-      width: 28px;
-      height: 28px;
-      border-radius: 8px;
       display: flex;
       align-items: center;
       justify-content: center;
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
       font-size: 0.85rem;
       flex-shrink: 0;
-      margin-top: 0.1rem;
+      margin-top: 0.05rem;
     }
 
     .scope-icon.billing {
-      background: rgba(245, 158, 11, 0.12);
+      background: rgba(245, 158, 11, 0.14);
       color: #b45309;
     }
 
@@ -162,59 +261,114 @@
     }
 
     .scope-icon.profile {
-      background: rgba(20, 184, 166, 0.10);
+      background: rgba(20, 184, 166, 0.12);
       color: #0f766e;
     }
+
+    [data-theme="dark"] .scope-icon.billing { color: #fbbf24; }
+    [data-theme="dark"] .scope-icon.profile { color: #2dd4bf; }
 
     .scope-text {
       display: flex;
       flex-direction: column;
       gap: 0.15rem;
+      min-width: 0;
     }
 
     .scope-name {
       font-weight: 600;
-      font-size: 0.88rem;
+      font-size: 0.85rem;
       color: var(--text);
     }
 
     .scope-desc {
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       color: var(--muted);
-      line-height: 1.4;
+      line-height: 1.45;
     }
 
-    .warning-box {
-      padding: 0.85rem 1rem;
-      background: rgba(245, 158, 11, 0.06);
-      border: 1.5px solid rgba(245, 158, 11, 0.25);
-      border-radius: 10px;
-      margin-bottom: 1.25rem;
-      font-size: 0.82rem;
-      color: #92700a;
-      line-height: 1.5;
+    .scope-key {
+      align-self: flex-start;
+      margin-top: 0.15rem;
+      padding: 0.05rem 0.3rem;
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      background: var(--surface);
+      font-family: var(--mono);
+      font-size: 0.66rem;
+      color: var(--muted);
     }
 
-    [data-theme="dark"] .warning-box {
-      color: #f5c400;
-      background: rgba(245, 158, 11, 0.08);
-      border-color: rgba(245, 158, 11, 0.2);
+    .redirect-uri-display {
+      display: flex;
+      align-items: baseline;
+      gap: 0.5rem;
+      margin-top: 1rem;
+      padding-top: 0.85rem;
+      border-top: 1px dashed var(--border);
     }
 
-    .warning-box strong {
-      display: block;
-      margin-bottom: 0.2rem;
-      font-weight: 700;
+    .redirect-uri-label {
+      flex-shrink: 0;
+      font-size: 0.64rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+    }
+
+    .redirect-uri-value {
+      min-width: 0;
+      font-family: var(--mono);
+      font-size: 0.7rem;
+      color: var(--text);
+      word-break: break-all;
+    }
+
+    .trust-note {
+      display: flex;
+      gap: 0.65rem;
+      margin: 1.25rem 0;
+      padding: 0.8rem 0.9rem;
+      border: 1px dashed var(--border);
+      border-radius: 11px;
+      background: var(--surface);
+      font-size: 0.77rem;
+      line-height: 1.55;
+      color: var(--muted);
+    }
+
+    .trust-note svg {
+      flex-shrink: 0;
+      margin-top: 2px;
+      opacity: 0.55;
+    }
+
+    .trust-note strong {
+      color: var(--text);
+      font-weight: 600;
     }
 
     .authorize-actions {
-      display: flex;
-      gap: 0.65rem;
+      display: grid;
+      gap: 0.5rem;
+    }
+
+    /* Approve and Deny sit side by side on the consent view. */
+    #consent-view .authorize-actions {
+      grid-template-columns: 1fr auto;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    #consent-view .authorize-actions .btn-deny {
+      padding-inline: 1.35rem;
     }
 
     .authorize-actions button {
-      flex: 1;
-      padding: 0.8rem 1rem;
+      width: 100%;
+      padding: 0.82rem 1rem;
+      font-size: 0.88rem;
     }
 
     .authorize-actions button[disabled] {
@@ -222,34 +376,99 @@
       cursor: not-allowed;
     }
 
-    .btn-deny {
-      background: var(--surface-2);
-      color: var(--text);
-      border: 1.5px solid var(--border);
+    #consent-view .authorize-actions .btn-deny,
+    [data-theme="dark"] #consent-view .authorize-actions .btn-deny {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--muted);
+      font-weight: 500;
     }
 
-    .btn-deny:hover {
-      border-color: var(--danger);
+    #consent-view .authorize-actions .btn-deny:hover,
+    [data-theme="dark"] #consent-view .authorize-actions .btn-deny:hover {
+      border-color: transparent;
+      background: rgba(224, 49, 80, 0.06);
       color: var(--danger);
-      background: rgba(224, 49, 80, 0.04);
+      box-shadow: none;
+      transform: none;
+    }
+
+    .inline-alert {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+      padding: 0.7rem 0.85rem;
+      border: 1px solid rgba(224, 49, 80, 0.25);
+      border-radius: 10px;
+      background: rgba(224, 49, 80, 0.07);
+      font-size: 0.8rem;
+      line-height: 1.45;
+      color: var(--danger);
+      text-align: left;
+    }
+
+    .inline-alert::before {
+      content: "!";
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--danger);
+      color: #fff;
+      font-size: 0.62rem;
+      font-weight: 700;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .consent-footnote {
+      margin-top: 1.1rem;
+      font-size: 0.72rem;
+    }
+
+    .consent-footnote a {
+      color: var(--text);
+      font-weight: 600;
+      text-decoration: underline;
+      text-decoration-color: var(--border);
+      text-underline-offset: 2px;
+    }
+
+    .consent-footnote a:hover {
+      color: var(--accent);
+      text-decoration-color: currentColor;
+    }
+
+    .legal-line {
+      display: block;
+      margin-top: 0.4rem;
+      font-size: 0.67rem;
+      opacity: 0.75;
+    }
+
+    @media (max-width: 560px) {
+      .connect-hero { padding: 1.6rem 1.25rem 1.35rem; }
+      .connect-body { padding: 1.25rem 1.25rem 1.5rem; }
     }
 
     .user-chip {
       display: flex;
       align-items: center;
       gap: 0.6rem;
-      padding: 0.6rem 0.85rem;
-      background: var(--surface-2);
-      border: 1.5px solid var(--border);
-      border-radius: 10px;
       margin-bottom: 1.25rem;
-      font-size: 0.85rem;
+      padding: 0.55rem 0.75rem;
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      background: var(--surface-2);
       color: var(--text);
     }
 
     .user-chip-avatar {
-      width: 26px;
-      height: 26px;
+      width: 28px;
+      height: 28px;
       border-radius: 50%;
       background: linear-gradient(135deg, var(--accent-2) 0%, var(--accent) 100%);
       display: flex;
@@ -262,7 +481,23 @@
       flex-shrink: 0;
     }
 
+    .user-chip-body {
+      display: flex;
+      flex-direction: column;
+      gap: 0.05rem;
+      min-width: 0;
+    }
+
+    .user-chip-label {
+      font-size: 0.64rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--muted);
+    }
+
     .user-chip-email {
+      font-size: 0.82rem;
       font-weight: 500;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -685,9 +920,8 @@
           Continue
         </button>
 
-        <button
-          id="switch-account-btn"
-          class="btn-deny">
+                <button id="switch-account-btn"
+          class="ghost btn-deny">
           Switch account
         </button>
       </div>
@@ -698,50 +932,63 @@
     </div>
     <!-- Consent view (shown when authenticated and authorization details are loaded) -->
     <div id="consent-view" class="authorize-card" style="display:none;">
-      <div class="authorize-header">
-        <img src="assets/logo.png" alt="InferencePort AI" />
-        <h1 id="consent-title">Authorize Application</h1>
-        <p>This application wants to access your account.</p>
-      </div>
+      <div class="connect-hero">
+        <div class="connect-visual">
+          <div class="connect-node">
+            <img src="assets/logo.png" alt="InferencePort AI" />
+          </div>
+          <div class="connect-bridge" aria-hidden="true"><span></span><span></span><span></span></div>
+          <div class="connect-node is-app" id="app-icon">?</div>
+        </div>
 
-      <div class="user-chip">
-        <div class="user-chip-avatar" id="user-avatar">?</div>
-        <span class="user-chip-email" id="user-email"></span>
-      </div>
+        <h1 class="connect-title" id="consent-title"><strong id="app-name">Third-party application</strong> wants to connect to your InferencePort AI account</h1>
+        <p class="connect-sub">Review what it can access before you continue.</p>
 
-      <div class="app-identity">
-        <div class="app-icon" id="app-icon">?</div>
-        <div class="app-info">
-          <div class="app-name" id="app-name">Third-Party App</div>
-          <div class="app-domain" id="app-domain"></div>
+        <div class="connect-domain" id="connect-domain" hidden>
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          <span id="app-domain"></span>
         </div>
       </div>
 
-      <div class="redirect-uri-display" style="display:none; margin-bottom:1.25rem;">
-        <span style="font-size:0.72rem; font-weight:600; text-transform:uppercase; letter-spacing:0.08em; color:var(--muted); display:block; margin-bottom:0.35rem;">Redirect URI</span>
-        <span id="redirect-uri" style="font-family:var(--mono); font-size:0.78rem; color:var(--text); word-break:break-all;"></span>
-      </div>
+      <div class="connect-body">
+        <div class="user-chip">
+          <div class="user-chip-avatar" id="user-avatar">?</div>
+          <div class="user-chip-body">
+            <span class="user-chip-label">Signed in as</span>
+            <span class="user-chip-email" id="user-email"></span>
+          </div>
+        </div>
 
-      <div class="scope-section">
-        <h2>This application will be able to:</h2>
-        <div class="scope-list" id="scope-list"></div>
-      </div>
+        <div class="scope-section">
+          <div class="section-label">
+            <span>This app will be able to</span>
+            <span class="section-count" id="scope-count">0</span>
+          </div>
+          <div class="scope-list" id="scope-list"></div>
+        </div>
 
-      <div class="warning-box">
-        <strong>Warning</strong>
-        Only grant access to applications you trust. You can revoke access at any time from your account settings.
-      </div>
+        <div class="redirect-uri-display" style="display:none;">
+          <span class="redirect-uri-label">Redirects to</span>
+          <span class="redirect-uri-value" id="redirect-uri"></span>
+        </div>
 
-      <div class="authorize-actions">
-        <button type="button" class="btn-deny" id="deny-btn">Deny</button>
-        <button type="button" id="allow-btn">Approve</button>
-      </div>
+        <div class="trust-note">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          <div>
+            Only continue if you recognize <strong id="trust-domain">this application</strong>. You can revoke access at any time.
+          </div>
+        </div>
 
-      <p class="footer-text">
-        By clicking Approve, you authorize this application to access your data as described above.
-        <br />You can revoke access at any time from the <a href="/console">Developer Console</a>.
-        &copy; 2026 InferencePort LLC. InferencePort AI&trade; is a trademark of InferencePort LLC. All rights reserved.
-      </p>
+        <div class="authorize-actions">
+          <button type="button" id="allow-btn">Approve &amp; connect</button>
+          <button type="button" class="ghost btn-deny" id="deny-btn">Deny</button>
+        </div>
+
+        <p class="footer-text consent-footnote">
+          You can revoke this access at any time from the <a href="/console">Developer Console</a>.
+          <span class="legal-line">&copy; 2026 InferencePort LLC. InferencePort AI&trade; is a trademark of InferencePort LLC. All rights reserved.</span>
+        </p>
+      </div>
     </div>
   </main>
 
@@ -787,14 +1034,16 @@
     const consentView = document.getElementById("consent-view");
     const errorMessage = document.getElementById("error-message");
     const scopeList = document.getElementById("scope-list");
+    const scopeCountEl = document.getElementById("scope-count");
     const appIconEl = document.getElementById("app-icon");
     const appNameEl = document.getElementById("app-name");
     const appDomainEl = document.getElementById("app-domain");
+    const connectDomainEl = document.getElementById("connect-domain");
+    const trustDomainEl = document.getElementById("trust-domain");
     const userEmailEl = document.getElementById("user-email");
     const userAvatarEl = document.getElementById("user-avatar");
     const allowBtn = document.getElementById("allow-btn");
     const denyBtn = document.getElementById("deny-btn");
-    const consentTitle = document.getElementById("consent-title");
     const redirectUriEl = document.getElementById("redirect-uri");
     const accountView = document.getElementById("account-view");
     const chooserEmail = document.getElementById("chooser-email");
@@ -874,7 +1123,9 @@
       userAvatarEl.textContent = email ? email[0].toUpperCase() : "?";
 
       const client = details?.client || {};
-      appNameEl.textContent = client.name || "Third-party application";
+      const appName = client.name || "Third-party application";
+      appNameEl.textContent = appName;
+      document.title = `Authorize ${appName} — InferencePort AI`;
 
       if (client.icon) {
         appIconEl.innerHTML = `<img src="${client.icon}" alt="" />`;
@@ -892,8 +1143,8 @@
         }
       }
       appDomainEl.textContent = domain;
-
-      consentTitle.textContent = `Authorize ${client.name || "Application"}`;
+      connectDomainEl.hidden = !domain;
+      trustDomainEl.textContent = domain || "this application";
 
       if (details?.redirect_url) {
         redirectUriEl.textContent = details.redirect_url;
@@ -908,49 +1159,75 @@
       const ALWAYS_SHOW_SCOPES = ["p2g:deduct", "gen:subscription"];
       const scopeSet = new Set(requestedScopes);
 
-      requestedScopes.forEach((s) => {
-        const info = SCOPE_MAP[s];
+      function appendScope(scope, unknown = false) {
+        const info = SCOPE_MAP[scope];
         const item = document.createElement("div");
         item.className = "scope-item";
+
+        const icon = document.createElement("div");
+        icon.className = `scope-icon ${info?.icon || "identity"}`;
+        icon.innerHTML = info?.symbol || "&#x2753;";
+
+        const text = document.createElement("div");
+        text.className = "scope-text";
+
+        const name = document.createElement("span");
+        name.className = "scope-name";
+        name.textContent = info?.name || scope;
+
+        const desc = document.createElement("span");
+        desc.className = "scope-desc";
+        desc.textContent = info?.description || "";
+
+        text.append(name);
+        if (info?.description) text.append(desc);
+
         if (info) {
-          item.innerHTML = `
-            <div class="scope-icon ${info.icon}">${info.symbol}</div>
-            <div class="scope-text">
-              <span class="scope-name">${info.name}</span>
-              <span class="scope-desc">${info.description}</span>
-            </div>
-          `;
-        } else {
-          item.innerHTML = `
-            <div class="scope-icon identity">&#x2753;</div>
-            <div class="scope-text">
-              <span class="scope-name">${s}</span>
-              <span class="scope-desc">Additional permission</span>
-            </div>
-          `;
+          const key = document.createElement("span");
+          key.className = "scope-key";
+          key.textContent = scope;
+          text.append(key);
+        } else if (unknown) {
+          const descEl = document.createElement("span");
+          descEl.className = "scope-desc";
+          descEl.textContent = "Additional permission requested by this application";
+          text.append(descEl);
         }
+
+        item.append(icon, text);
         scopeList.appendChild(item);
-      });
+      }
+
+      requestedScopes.forEach((s) => appendScope(s, true));
 
       ALWAYS_SHOW_SCOPES.forEach((s) => {
         if (scopeSet.has(s)) return;
-        const info = SCOPE_MAP[s];
-        if (!info) return;
-        const item = document.createElement("div");
-        item.className = "scope-item";
-        item.innerHTML = `
-          <div class="scope-icon ${info.icon}">${info.symbol}</div>
-          <div class="scope-text">
-            <span class="scope-name">${info.name}</span>
-            <span class="scope-desc">${info.description}</span>
-          </div>
-        `;
-        scopeList.appendChild(item);
+        if (!SCOPE_MAP[s]) return;
+        appendScope(s);
       });
+
+      scopeCountEl.textContent = String(scopeList.children.length);
     }
 
     function showToast(msg) {
-      alert(msg);
+      const visibleView =
+        [consentView, accountView, loginView].find(
+          (view) => view && view.style.display !== "none"
+        ) || consentView;
+      if (!visibleView) return;
+
+      let alertEl = visibleView.querySelector(".inline-alert");
+      if (!alertEl) {
+        alertEl = document.createElement("div");
+        alertEl.className = "inline-alert";
+        alertEl.setAttribute("role", "alert");
+        const host = visibleView.querySelector(".connect-body") || visibleView;
+        host.prepend(alertEl);
+      }
+      alertEl.textContent = msg;
+
+      clearTimeout(showToast.timer);
+      showToast.timer = setTimeout(() => alertEl?.remove(), 8000);
     }
 
     function setButtonsBusy(busy) {
