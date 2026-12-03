@@ -85,7 +85,7 @@ export default function ModelsPanel({ session, apiBase, theme = "light" }: Props
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [query, setQuery] = useState("");
-  const [modality, setModality] = useState<"featured" | "all" | Mode>("featured");
+  const [modality, setModality] = useState<"featured" | "all" | Mode>("all");
   const [selected, setSelected] = useState<any | null>(null);
   const [priceRange, setPriceRange] = useState("all");
   const [priceSort, setPriceSort] = useState<"default" | "asc" | "desc">("default");
@@ -184,16 +184,16 @@ export default function ModelsPanel({ session, apiBase, theme = "light" }: Props
       <section className={`${styles.card} ${styles.wide}`}>
         <div className={styles.heading}>Models</div>
         <div className={styles.tabs} role="tablist" aria-label="Model API source">
-          {(["p2g", "gen"] as const).map((value) => <button key={value} type="button" role="tab" aria-selected={source === value} className={`playground-tab ${styles.playgroundTab} ${source === value ? styles.active : ""}`} onClick={() => { if (value !== source) { setSource(value); if (value === "gen" && (priceSort === "asc" || priceSort === "desc")) setPriceSort("default"); setModality("featured"); setSelected(null); } }}>{value === "p2g" ? "P2G API" : "Gen API"}</button>)}
+          {(["p2g", "gen"] as const).map((value) => <button key={value} type="button" role="tab" aria-selected={source === value} className={`playground-tab ${styles.playgroundTab} ${source === value ? styles.active : ""}`} onClick={() => { if (value !== source) { setSource(value); if (value === "gen" && (priceSort === "asc" || priceSort === "desc")) setPriceSort("default"); setModality("all"); setSelected(null); } }}>{value === "p2g" ? "P2G API" : "Gen API"}</button>)}
         </div>
         <input type="search" placeholder="Search models by name, slug or publisher..." aria-label="Search models" value={query} onChange={(event) => setQuery(event.target.value)} className={styles.modelSearch} />
         <div className={styles.modelFilterRow} role="group" aria-label="Filter models by modality">
-          <button type="button" aria-pressed={modality === "featured"} className={`${styles.playgroundTab} ${styles.modelFeaturedTab} ${modality === "featured" ? styles.active : ""}`} onClick={() => setModality("featured")}>Featured</button>
           <div className={styles.tabs}>
           {MODALITY_TABS.map(({ value, label }) => (
             <button key={value} type="button" aria-pressed={modality === value} className={`playground-tab ${styles.playgroundTab} ${modality === value ? styles.active : ""}`} onClick={() => setModality(value)}>{label}</button>
           ))}
           </div>
+          <button type="button" aria-pressed={modality === "featured"} className={`${styles.playgroundTab} ${styles.modelFeaturedTab} ${modality === "featured" ? styles.active : ""}`} onClick={() => setModality("featured")}>Featured</button>
         </div>
         <div className={styles.modelPriceControls}>
           <label>Starting price<select value={priceRange} onChange={(event) => setPriceRange(event.target.value)} disabled={source !== "p2g"}>
