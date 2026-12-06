@@ -2229,3 +2229,43 @@
 .lp-integration-benefits dd { color:var(--text-body); font-size:.85rem; line-height:1.55; margin:0; }
 .lp-integration-benefit > p:last-child { color:var(--text-muted); font-size:.83rem; }
 @media(max-width:760px) { .lp-integration-benefits { grid-template-columns:1fr; gap:12px; } }
+
+/* Brand artwork is independent of the product navigation. */
+.lp-hero .lp-hero-grid {display:grid;grid-template-columns:minmax(0, 1fr) minmax(220px, .36fr);column-gap:clamp(20px,3vw,48px);row-gap:0;align-items:center;}
+.lp-hero .lp-hero-copy h1 {font-size:clamp(2.5rem,4.4vw,4.6rem);}
+.lp-hero-mark {position:relative;aspect-ratio:1;max-height:340px;width:100%;color:#aaa2b2;isolation:isolate;pointer-events:auto;}
+.lp-hero-mark::before {content:"";position:absolute;inset:5%;background:radial-gradient(ellipse,rgba(252,215,4,.10),transparent 70%);pointer-events:none;}
+.lp-hero-mark svg,.lp-hero-mark canvas {position:absolute;inset:0;width:100%;height:100%;display:block;}
+.lp-hero-mark svg {padding:5%;transition:opacity .25s;}
+.lp-hero-mark[data-rendered="true"] svg {opacity:0;}
+.lp-hero .lp-hero-metrics {grid-column:1/-1;}
+:root:not([data-theme="dark"]) .lp-hero-mark {color:#908995;}
+@media(max-width:900px){.lp-hero .lp-hero-grid {grid-template-columns:1fr;}.lp-hero-mark {display:none;}}
+@media(prefers-reduced-motion:reduce){.lp-hero-mark svg {transition:none;}}
+/* Compact architecture comparison: not a simulated request sequence. */
+.lp-compare-visual .lp-integration-heading p {margin-top:8px;}
+.lp-compare-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(24px,5vw,64px);margin:24px 0;}
+.lp-compare-column {display:flex;flex-direction:column;align-items:stretch;min-width:0;border-top:1px solid var(--border);padding-top:14px;}
+.lp-compare-unified {border-top:2px solid #c3a219;padding-top:13px;}
+.lp-compare-column h4 {margin:0 0 18px;color:var(--ink);font-size:1rem;}
+.lp-compare-app {align-self:center;padding:12px 24px;border:1px solid var(--border);background:var(--bg-alt);border-radius:4px;color:var(--ink);font-weight:650;text-align:center;}
+.lp-compare-branch {height:28px;width:1px;background:var(--border);align-self:center;position:relative;}
+.lp-compare-column:not(.lp-compare-unified) .lp-compare-branch::after {content:"";position:absolute;bottom:0;left:0;width:1px;height:9px;background:var(--text-muted);animation:lp-compare-pulse 2.8s ease-in-out infinite;}
+.lp-compare-unified .lp-compare-branch {background:#c3a219;}
+.lp-compare-unified .lp-compare-branch::after {content:"";position:absolute;left:-1px;width:3px;height:8px;background:#fcd704;animation:lp-compare-pulse 2.8s ease-in-out infinite;}
+@keyframes lp-compare-pulse {0%{transform:translateY(-16px);opacity:0;}35%{opacity:1;}100%{transform:translateY(16px);opacity:0;}}
+.lp-compare-services {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;list-style:none;padding:0;margin:0;}
+.lp-compare-services li {display:flex;justify-content:center;align-items:center;text-align:center;min-height:45px;border:1px solid var(--border);border-radius:3px;background:var(--bg-alt);font-size:.85rem;color:var(--ink);padding:8px;}
+.lp-compare-separate {position:relative;margin-top:12px;flex:1;align-content:center;}
+.lp-compare-separate::before {content:"";position:absolute;top:-12px;left:24%;right:24%;height:12px;border:1px solid var(--border);border-bottom:0;}
+.lp-compare-platform {border:1px solid #c3a219;border-radius:5px;padding:14px;background:var(--bg-alt);}
+.lp-compare-brand {display:flex;align-items:center;gap:8px;font-weight:700;color:var(--ink);margin-bottom:12px;}
+.lp-compare-brand svg {width:19px;height:19px;color:#c3a219;}
+.lp-compare-platform .lp-compare-services li {background:var(--bg);}
+.lp-compare-services a {color:var(--ink);display:block;width:100%;}
+.lp-compare-services a:hover,.lp-compare-services a:focus-visible {text-decoration:underline;text-decoration-color:#c3a219;text-underline-offset:4px;}
+.lp-compare-plane {border-top:1px solid var(--border);margin-top:12px;padding-top:10px;text-align:center;font-size:.75rem;color:var(--text-muted);}
+.lp-compare-column > p {font-size:.85rem;color:var(--text-muted);margin:14px 0 0;}
+.lp-compare-visual .lp-integration-note {font-size:.75rem;margin-top:14px;}
+@media(max-width:700px){.lp-compare-grid {grid-template-columns:1fr;}.lp-compare-separate {flex:none;}}
+@media(prefers-reduced-motion:reduce){.lp-compare-branch::after {animation:none!important;}}

@@ -30,17 +30,10 @@ async function checkScene(page,name) {
   await page.goto(BASE+"/",{waitUntil:"domcontentloaded"});
   const shell=page.locator("#lp-topology");
   await shell.scrollIntoViewIfNeeded();
-  await page.locator("[data-flow=media]").click();
-  assert.match(await shell.locator("[data-flow-output]").innerText(),/Generated image/);
-  await shell.locator("[data-flow-step='1']").click();
-  assert.match(await shell.locator("[data-flow-detail-title]").innerText(),/unified API/);
-  assert.equal(await shell.locator("[data-flow-link]").getAttribute("href"),"#api");
-  await shell.locator("[data-flow=deploy]").click();
-  assert.match(await shell.locator("[data-flow-input]").innerText(),/open model/);
-  await shell.locator("[data-flow-step='2']").click();
-  assert.equal(await shell.locator("[data-flow-link]").getAttribute("href"),"#console");
-  await shell.locator("[data-flow=support]").click();
-  assert.match(await shell.locator("[data-flow-detail-title]").innerText(),/AI Shield/);
+  assert.equal(await shell.locator(".lp-compare-services li").count(),12);
+  assert.equal(await shell.locator('a[href="#api"]').count(),1);
+  assert.equal(await page.locator(".lp-hero-mark svg").count(),1);
+  assert.match(await page.locator(".lp-hero-metrics").innerText(),/1.2B/);
   await shell.screenshot({path:path.join(screenshots,name+"-light.png")});
   await page.locator(".lp-hero").screenshot({path:path.join(screenshots,name+"-full-hero.png")});
   await page.evaluate(()=>document.documentElement.setAttribute("data-theme","dark"));
@@ -285,8 +278,8 @@ async function checkWeather(browser) {
     await reducedPage.locator("#lp-topology").scrollIntoViewIfNeeded();
     await reducedPage.waitForTimeout(300);
     assert.equal(await reducedPage.locator("#lp-topology canvas").count(),0);
-    await reducedPage.locator("[data-flow=media]").click();
-    assert.match(await reducedPage.locator("[data-flow-output]").innerText(),/Generated image/);
+    assert.equal(await reducedPage.locator(".lp-hero-mark canvas").count(),0);
+    assert.equal(await reducedPage.locator("#lp-topology .lp-compare-services li").count(),12);
     await reducedPage.locator("#lp-topology").screenshot({
       path:path.join(screenshots,"mobile-reduced-motion.png")
     });
@@ -306,17 +299,15 @@ async function checkWeather(browser) {
       const safariShell=safariPage.locator("#lp-topology");
       await safariShell.scrollIntoViewIfNeeded();
       await safariPage.waitForTimeout(1200);
-      assert.equal(await safariPage.locator("[data-flow-step]").count(),3);
+      assert.equal(await safariShell.locator(".lp-compare-services li").count(),12);
       await safariShell.screenshot({path:path.join(screenshots,"mobile-webkit.png")});
-      await safariPage.locator("[data-flow=media]").click();
-      await safariPage.locator("[data-flow-step='1']").click();
-      assert.match(await safariPage.locator("[data-flow-detail-title]").innerText(),/unified API/);
+      assert.equal(await safariShell.locator('a[href="#api"]').count(),1);
       assert.deepEqual(safariErrors,[],"WebKit page errors");
       await safari.close();
     }finally{
       await webkitBrowser.close();
     }
-    console.log("Browser E2E checks passed: Chromium desktop/mobile workflow; WebKit mobile layout, interaction and reduced-motion.");
+    console.log("Browser E2E checks passed: Chromium desktop/mobile comparison; WebKit mobile layout and reduced-motion.");
   }finally{
     await browser.close();
   }
