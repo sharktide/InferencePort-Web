@@ -12,7 +12,7 @@ module.exports = async function workspace(browser, url) {
   const oldPending = new Promise(resolve => { releaseOld = resolve; });
   const oldSeen = new Promise(resolve => { oldStarted = resolve; });
   let delayOld = false;
-  await page.addInitScript(() => localStorage.setItem('console-org', 'acme'));
+  await page.addInitScript(() => localStorage.setItem('console-org:11111111-1111-4111-8111-111111111111', 'acme'));
   await page.route('https://localhost:58080/**', async route => {
     const req = route.request();
     const pathname = new URL(req.url()).pathname;
