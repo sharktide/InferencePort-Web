@@ -2276,3 +2276,18 @@
 .lp-compare-table td a:focus-visible {outline:2px solid #c3a219;outline-offset:4px;}
 .lp-compare-table td span {display:block;color:var(--text-body);font-size:.93rem;line-height:1.45;margin-top:3px;}
 @media(max-width:630px){.lp-compare-table th,.lp-compare-table td {padding:13px 8px;}.lp-compare-table th:first-child {width:24%;}.lp-compare-table thead th,.lp-compare-table tbody th,.lp-compare-table td strong,.lp-compare-table td a,.lp-compare-table td span {font-size:.875rem;}}
+
+/* Brand-specific signal artwork, not a second interactive interface. */
+.lp-hero .lp-hero-grid {position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.36fr);column-gap:clamp(18px,2.8vw,40px);row-gap:0;align-items:center;}
+.lp-hero .lp-hero-copy h1 {font-size:clamp(2.5rem,4.1vw,4.6rem);}
+.lp-hero .lp-hero-copy > p {max-width:730px;}
+.lp-hero-signature {color:#a0aabb;max-width:340px;width:100%;justify-self:end;position:relative;pointer-events:none;}
+.lp-hero-signature svg {display:block;width:100%;height:auto;overflow:visible;}
+.lp-hero-signature::before {content:"";position:absolute;inset:8%;background:radial-gradient(ellipse,rgba(252,215,4,.10),transparent 72%);pointer-events:none;}
+:root:not([data-theme="dark"]) .lp-hero-signature {color:#657383;}
+.lp-hero .lp-hero-metrics {grid-column:1/-1;}
+.lp .lp-more-head {display:block;}
+.lp .lp-stack-heading {grid-template-columns:1fr;}
+.lp .lp-products-intro {grid-template-columns:1fr;}
+.lp .lp-catalog-grid {margin-bottom:20px;}
+@media(max-width:1000px){.lp-hero .lp-hero-grid {display:block;}.lp-hero-signature {display:none;}.lp-hero .lp-hero-copy h1 {font-size:clamp(2.5rem,5.5vw,5rem);}}

@@ -54,6 +54,22 @@
               <a class="lp-button lp-button-outline" href="marketplace.html">Browse models <span aria-hidden="true">↗</span></a>
             </div>
           </div>
+          <div class="lp-hero-signature" aria-hidden="true">
+            <svg viewBox="0 0 380 300" focusable="false">
+              <defs>
+                <linearGradient id="lp-signal-gradient"><stop stop-color="currentColor" stop-opacity=".18"/><stop offset=".52" stop-color="#c3a219" stop-opacity=".9"/><stop offset="1" stop-color="currentColor" stop-opacity=".3"/></linearGradient>
+                <linearGradient id="lp-signature-face" x1="0" y1="0" x2=".8" y2="1"><stop stop-color="#fcd704" stop-opacity=".25"/><stop offset="1" stop-color="currentColor" stop-opacity=".035"/></linearGradient>
+              </defs>
+              <g class="lp-signature-grid" fill="none" stroke="currentColor" stroke-opacity=".12"><path d="M190 12 367 150 190 288 13 150Z"/><path d="M190 36 336 150 190 264 44 150Z"/><path d="M190 60 305 150 190 240 75 150Z"/></g>
+              <g fill="none" stroke="url(#lp-signal-gradient)" stroke-width="1.3" stroke-linejoin="round">
+                <path d="M8 51H61L112 102H168M8 79H43L94 130H150M8 107H65L101 143H150M8 135H82L105 158H150M8 163H82L105 181H143M8 191H65L101 215H150M8 219H43L94 244H143M8 247H61L112 260H151"/>
+                <path d="M207 72H256L302 36H372M207 117H277L315 96H372M206 174H277L315 204H372M192 226H256L302 264H372"/>
+              </g>
+              <g fill="currentColor" opacity=".55"><circle cx="8" cy="51" r="2.5"/><circle cx="8" cy="79" r="2.5"/><circle cx="8" cy="107" r="2.5"/><circle cx="8" cy="135" r="2.5"/><circle cx="8" cy="163" r="2.5"/><circle cx="8" cy="191" r="2.5"/><circle cx="8" cy="219" r="2.5"/><circle cx="8" cy="247" r="2.5"/></g>
+              <g fill="#c3a219"><rect x="369" y="33" width="6" height="6"/><rect x="369" y="93" width="6" height="6"/><rect x="369" y="201" width="6" height="6"/><rect x="369" y="261" width="6" height="6"/></g>
+              <g transform="translate(51,-1) scale(.435)"><path d="M320 45h145L352 233h121L183 580l105-252H183z" transform="translate(12 8)" fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".22" stroke-width="4"/><path d="M320 45h145L352 233h121L183 580l105-252H183z" fill="url(#lp-signature-face)" stroke="#c3a219" stroke-width="3.5"/></g>
+            </svg>
+          </div>
             <dl class="lp-hero-metrics" aria-label="Platform scale">
               <div><dt data-home-model-count>500+</dt><dd>AI models</dd></div>
               <div><dt>8</dt><dd>Model modalities</dd></div>
@@ -93,29 +109,29 @@
     <section class="lp-section lp-products" id="products" aria-labelledby="lp-products-title">
       <div class="lp-wrap">
         <div class="lp-products-intro">
-          <div><h2 id="lp-products-title">One platform, four connected layers.</h2><p>Start with model inference. Add infrastructure, cybersecurity and management capabilities as your application grows.</p></div>
+          <div><h2 id="lp-products-title">One platform, four connected layers.</h2></div>
 
         </div>
 
         <div class="lp-platform-layers">
           <div class="lp-platform-layer">
             <h3>Inference</h3>
-            <p>Access models across providers and eight modalities through the same API. Explore models and their pricing before integrating.</p>
+            <p>Access eight model modalities through one API.</p>
             <div><a href="#api">Model API</a><a href="#catalog">Model catalog</a></div>
           </div>
           <div class="lp-platform-layer">
             <h3>Infrastructure</h3>
-            <p>Run agents, deploy open models and store application assets without assembling a separate infrastructure stack.</p>
+            <p>Run agents, deploy open models and store assets.</p>
             <div><a href="#agents">Agents</a><a href="#deploy">Deployments</a><a href="#buckets">Buckets</a></div>
           </div>
           <div class="lp-platform-layer">
             <h3>Cybersecurity</h3>
-            <p>Protect your applications with AI Shield. Detect fraudulent sign-ups, suspicious account activity, harmful content and attempts to manipulate AI models through prompt injection.</p>
+            <p>Detect account abuse, harmful content and prompt injection with AI Shield.</p>
             <div><a href="#shield">AI Shield</a></div>
           </div>
           <div class="lp-platform-layer">
             <h3>Control plane</h3>
-            <p>Manage API access, usage, budgets and team permissions in a shared workspace. Work through the console or your preferred developer tools.</p>
+            <p>Manage usage, budgets, API keys and team permissions.</p>
             <div><a href="#console">Console</a><a href="#organizations">Organizations</a><a href="#cli">Developer tools</a></div>
           </div>
         </div>
@@ -125,13 +141,12 @@
   <section class="lp-closing lp-quickstart" id="quickstart" aria-labelledby="lp-quickstart-title"><div class="lp-wrap" id="api">
     <div class="lp-quickstart-heading">
       <div><h2 id="lp-quickstart-title">Inference across providers.</h2></div>
-      <div class="lp-quickstart-summary"><p>Compare published input and output rates for text models. The same API key also supports images, video, audio, 3D, embeddings, realtime and decisions.</p><div class="lp-actions"><a class="lp-button lp-button-dark" href="/console">Get an API key ↗</a><a class="lp-button lp-button-clear" href="https://docs.inferenceport.ai/en/latest/api/p2g-api.html">Read the API docs ↗</a></div></div>
+      <div class="lp-quickstart-summary"><p>One API key for eight modalities. Compare text model list rates in USD per million tokens.</p><div class="lp-actions"><a class="lp-button lp-button-dark" href="/console">Get an API key ↗</a><a class="lp-button lp-button-clear" href="https://docs.inferenceport.ai/en/latest/api/p2g-api.html">Read the API docs ↗</a></div></div>
     </div>
     <div class="lp-catalog-head" id="catalog"><h3>Featured text models</h3><a href="marketplace.html">View model library ↗</a></div>
     <div class="lp-catalog-grid" data-home-models aria-live="polite">
       <p class="lp-catalog-status">Loading published model rates… <a href="marketplace.html">Open the full catalog</a></p>
     </div>
-    <p class="lp-catalog-note">Published list rates in USD per million tokens, before account-specific rewards. Other charges may apply.</p>
     <details class="lp-api-examples" id="api-examples">
       <summary>API request examples <span>8 modalities</span></summary>
           <div class="lp-api-routing" aria-label="Model switching example">
@@ -271,7 +286,7 @@ asyncio.run(main())</code></pre></div>
         </section>
         <div class="lp-stack-heading">
           <div><h2 id="lp-stack-title">Infrastructure for your AI applications</h2></div>
-          <p>Configure each service independently, then connect it from your application through documented APIs and standard clients.</p>
+          
         </div>
         <article class="lp-proof-agent" id="agents" aria-labelledby="lp-agents-title">
           <div class="lp-proof-copy">
@@ -294,7 +309,7 @@ asyncio.run(main())</code></pre></div>
               <div class="lp-preview-choice"><span>Request billing</span><div><b>Caller pays</b><span>Owner pays</span></div></div>
             </div>
             <div class="lp-agent-journey" aria-label="Agent setup workflow"><span><b>1</b> Configure</span><span><b>2</b> Connect tools</span><span><b>3</b> Call via API</span></div>
-            <p class="lp-preview-caption">Illustrative control layout · agent_id: support-bot · model, system_prompt, visibility, payer and mcp_servers are creation fields.</p>
+            <p class="lp-preview-caption">Illustrative control layout</p>
           </div>
         </article>
         <div class="lp-proof-pair">
@@ -376,7 +391,6 @@ asyncio.run(main())</code></pre></div>
 }</code></pre>
             <div class="lp-shield-demo-outcome">
               <div><span>Recommended action</span><strong>Block · Review the reasons</strong></div>
-              <p>Use structured signals to drive the next step in your sign-up, request or moderation flow.</p>
             </div>
             <div class="lp-shield-actions" aria-label="Possible security actions"><span>Allow</span><span>Challenge</span><span>Review</span><span>Rate limit</span><span class="lp-shield-actions-selected">Block</span></div>
           </div>
@@ -420,7 +434,7 @@ asyncio.run(main())</code></pre></div>
 
     <section class="lp-section lp-more" aria-labelledby="lp-more-title">
       <div class="lp-wrap">
-        <div class="lp-more-head"><h2 id="lp-more-title">Access the platform your way</h2><p>Use the same platform from your editor, terminal, browser or desktop. Select a preview to see how each interface works.</p></div>
+        <div class="lp-more-head"><h2 id="lp-more-title">Access the platform your way</h2></div>
         <div class="lp-tools-workspace" data-tools-workspace>
           <div class="lp-tools-list">
             <article class="lp-tool-entry" id="council">
@@ -452,11 +466,10 @@ asyncio.run(main())</code></pre></div>
                   <div><span>beam-1.0-501b-a23b</span><p>Look for operational risks and locking.</p></div>
                 </div>
                 <div class="lp-council-stage-heading"><b>02</b><strong>Cross-review</strong></div>
-                <div class="lp-council-review-note">The models critique each other’s answers and identify disagreements.</div>
                 <div class="lp-council-stage-heading"><b>03</b><strong>Judge synthesis</strong></div>
                 <div class="lp-council-synthesis">Compare the answers and flag unresolved risks before recommending a rollout.</div>
               </div>
-              <p class="lp-council-example-note">Illustrative review with catalog model IDs; available council and judge models depend on tier and configuration. Not live output.</p>
+              <p class="lp-council-example-note">Illustrative review · Not live output.</p>
             </div>
 <div id="lp-tool-preview-cli" data-tool-preview="cli" class="lp-ecosystem-visual lp-cli-visual">
               <div class="lp-cli-terminal" aria-label="Example ipx CLI commands">
@@ -502,7 +515,7 @@ asyncio.run(main())</code></pre></div>
 
     <section class="lp-section lp-pricing" id="pricing" aria-labelledby="lp-pricing-title">
       <div class="lp-wrap lp-pricing-layout">
-        <div><h2 id="lp-pricing-title">One account, transparent pricing.</h2><p>Model requests, hosted infrastructure and chat subscriptions are different products. Your console tracks charges by service.</p><a href="pricing.html" class="lp-standalone-link">View all pricing ↗</a></div>
+        <div><h2 id="lp-pricing-title">One account, transparent pricing.</h2><a href="pricing.html" class="lp-standalone-link">View all pricing ↗</a></div>
         <div class="lp-pricing-rows">
           <a href="marketplace.html"><span>MODEL API</span><div><strong>Model-specific usage</strong><small>Pay-to-Go credit wallet, model rates and per-request metering.</small></div><b aria-hidden="true">↗</b></a>
           <a href="/console/deploy"><span>DEPLOYMENTS</span><div><strong>Deployment fee + usage</strong><small>Monthly deployment charge with separate inference costs.</small></div><b aria-hidden="true">↗</b></a>
