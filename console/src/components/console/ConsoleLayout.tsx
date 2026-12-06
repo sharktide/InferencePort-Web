@@ -335,17 +335,17 @@ function ConsoleFrame({
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     const slug = params.get("org");
-    if (!slug) return;
-    if (SLUG_RE.test(slug)) setActiveSlug(slug.toLowerCase());
+    if (!slug || !session) return;
+    if (SLUG_RE.test(slug)) setActiveSlug(slug.toLowerCase(), true);
     params.delete("org");
     const query = params.toString();
     window.history.replaceState(window.history.state, "", `${window.location.pathname}${query ? `?${query}` : ""}${window.location.hash}`);
-  }, [setActiveSlug]);
+  }, [setActiveSlug, session]);
 
   /* Encode the currently selected organization into shareable organization section URLs.
      This is separate from the existing legacy ?org= landing behavior. */
   useEffect(() => {
-    if (!session || !orgs) return;
+    if (!session || !orgs || !workspaceReady) return;
     const params = new URLSearchParams(window.location.search);
     const desired = isOrgSection(activeTab) ? activeSlug : null;
     if (desired === params.get("workspace")) return;
@@ -353,14 +353,14 @@ function ConsoleFrame({
     else params.delete("workspace");
     const query = params.toString();
     window.history.replaceState(window.history.state, "", `${window.location.pathname}${query ? `?${query}` : ""}${window.location.hash}`);
-  }, [session, orgs, activeTab, activeSlug]);
+  }, [session, orgs, activeTab, activeSlug, workspaceReady]);
 
   /* Wait for the organization list before judging a section: a stored org tab is valid only if that org is active */
   useEffect(() => {
     if (!session) return; /* Keep the requested route until sign-in; render AccountPanel below. */
-    if (!orgs) return;
+    if (!orgs || !workspaceReady) return;
     if (!tabAvailable(activeTab, activeOrg)) setActiveTab(defaultTab(activeOrg));
-  }, [session, orgs, activeOrg, activeTab, setActiveTab]);
+  }, [session, orgs, activeOrg, activeTab, setActiveTab, workspaceReady]);
 
   /* Record an actual visit, once per account. This is a UX preference only. */
   const modelVisitPending = useRef<string | null>(null);
