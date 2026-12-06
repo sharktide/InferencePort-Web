@@ -30,89 +30,29 @@ async function checkScene(page,name) {
   await page.goto(BASE+"/",{waitUntil:"domcontentloaded"});
   const shell=page.locator("#lp-topology");
   await shell.scrollIntoViewIfNeeded();
-  await page.waitForFunction(()=>{
-    const element=document.querySelector("#lp-topology");
-    return element?.classList.contains("has-webgl")||element?.dataset.fallback;
-  },null,{timeout:30000});
-  const status=await shell.evaluate(el=>({
-    webgl:el.classList.contains("has-webgl"),
-    fallback:el.dataset.fallback||null,
-    nodes:el.querySelectorAll("[data-graph-node]").length,
-    canvas:el.querySelectorAll("canvas.ip-architecture-webgl").length
-  }));
-  assert.equal(status.webgl,true,name+" did not render Three.js: "+JSON.stringify(status));
-  assert.equal(status.nodes,14,name+" missing capability links");
-  assert.equal(status.canvas,1,name+" missing rendered canvas");
-  await page.locator("#lp-topology").screenshot({
-    path:path.join(screenshots,name+"-light.png")
-  });
-  // Full-section capture catches layout integration mistakes that a cropped
-  // scene screenshot misses (hero positioning, spacing, and headline overlap).
-  await page.locator(".lp-hero").screenshot({
-    path:path.join(screenshots,name+"-full-hero.png")
-  });
+  assert.equal(await shell.locator(".lp-compare-table tbody tr").count(),6);
+  assert.equal(await shell.locator('a[href="#api"]').count(),1);
+  assert.equal(await page.locator(".lp-hero-mark svg").count(),1);
+  assert.match(await page.locator(".lp-hero-metrics").innerText(),/1.2B/);
+  assert.equal(await page.locator(".lp-hero .lp-hero-mark").count(),0);
+  assert.equal(await page.locator(".lp-hero-signature > svg").count(),1);
+  assert.equal(await page.locator(".lp-hero-rings ellipse").count(),4);
+  assert.equal(await page.locator(".lp-hero-signature").getAttribute("aria-hidden"),"true");
+  assert.equal(await page.locator("#api-examples .lp-api-routing").isVisible(),false);
+  await page.locator("#api-examples > summary").click();
+  await page.locator("[data-route-model=claude-sonnet-5]").click();
+  assert.equal(await page.locator("[data-route-id]").innerText(),"claude-sonnet-5");
+  assert.equal(await page.locator("[data-route-name]").innerText(),"Claude");
+  assert.equal(await page.locator("[data-route-model=claude-sonnet-5]").getAttribute("aria-pressed"),"true");
+  assert.match(await page.locator(".lp-route-request").innerText(),/POST \/v1\/chat\/completions/);
+  await page.locator("[data-route-model=deepseek-v4.1-flash-1017]").click();
+  await page.locator("#api-examples > summary").click();
+  await shell.scrollIntoViewIfNeeded();
+  await shell.screenshot({path:path.join(screenshots,name+"-light.png")});
+  await page.locator(".lp-hero").screenshot({path:path.join(screenshots,name+"-full-hero.png")});
   await page.evaluate(()=>document.documentElement.setAttribute("data-theme","dark"));
-  await page.waitForTimeout(300);
-  await page.locator("#lp-topology").screenshot({
-    path:path.join(screenshots,name+"-dark.png")
-  });
+  await shell.screenshot({path:path.join(screenshots,name+"-dark.png")});
   await page.evaluate(()=>document.documentElement.setAttribute("data-theme","light"));
-
-  // The graph interaction must explain a real capability and highlight its link.
-  if(name==="mobile") {
-    await page.getByRole("tab",{name:"Infrastructure"}).click();
-    assert.equal(await page.locator("#ip-layer-models").isVisible(),false);
-    assert.equal(await page.locator("#ip-layer-services").isVisible(),true);
-    assert.match(await page.locator("[data-graph-title]").innerText(),/Managed agents/);
-  }
-  const bucket=page.locator('[data-graph-node="buckets"]');
-  await bucket.scrollIntoViewIfNeeded();
-  if(name==="mobile") {
-    await bucket.click();
-  }else{
-    await bucket.hover();
-  }
-  assert.match(await page.locator("[data-graph-title]").innerText(),/Buckets/);
-  assert.match(await page.locator("[data-graph-description]").innerText(),/S3-compatible/);
-  assert.equal(await bucket.getAttribute("aria-current"),"true");
-  assert.equal(await page.locator("[data-graph-link]").getAttribute("href"),"#buckets");
-  await shell.screenshot({path:path.join(screenshots,name+"-buckets-selected.png")});
-
-  // A full two-axis drag must keep WebGL live and allow pointer rotation.
-  const canvas=page.locator("canvas.ip-architecture-webgl");
-  const region=await canvas.boundingBox();
-  assert.ok(region,"WebGL canvas did not have a bounding box");
-  await page.mouse.move(region.x+region.width*.54,region.y+region.height*.48);
-  await page.mouse.down();
-  await page.mouse.move(region.x+region.width*.17,region.y+region.height*.78,{steps:10});
-  await page.mouse.up();
-  assert.equal(await shell.evaluate(el=>el.classList.contains("has-webgl")),true);
-  // Deliberately repeat large drags to reproduce the user-reported upside-down
-  // scene. The product/network map must never rotate beyond safe angles.
-  for(let i=0;i<3;i++){
-    await page.mouse.move(region.x+region.width*.15,region.y+region.height*.20);
-    await page.mouse.down();
-    await page.mouse.move(region.x+region.width*.90,region.y+region.height*.85,{steps:10});
-    await page.mouse.up();
-  }
-  await page.waitForTimeout(250);
-  const tilt=await page.locator(".ip-architecture-stage").evaluate(el=>({
-    yaw:Number(el.dataset.graphYaw),pitch:Number(el.dataset.graphPitch)
-  }));
-  assert.ok(Number.isFinite(tilt.yaw)&&Number.isFinite(tilt.pitch),
-    name+" missing 3D scene diagnostics");
-  assert.ok(Math.abs(tilt.yaw)<=.205&&Math.abs(tilt.pitch)<=.11,
-    name+" graph flipped under repeated drag: "+JSON.stringify(tilt));
-  await page.locator("#lp-topology").screenshot({
-    path:path.join(screenshots,name+"-extreme-drag-bounded.png")
-  });
-  await page.getByRole("button",{name:"Reset 3D view"}).click();
-  await page.waitForTimeout(900);
-  const resetTilt=await page.locator(".ip-architecture-stage").evaluate(el=>({
-    yaw:Number(el.dataset.graphYaw),pitch:Number(el.dataset.graphPitch)
-  }));
-  assert.ok(Math.abs(resetTilt.yaw)<.10&&Math.abs(resetTilt.pitch)<.065,
-    name+" reset view failed: "+JSON.stringify(resetTilt));
 
   // Catch theme-specific illegible panels (such as pale text on a pale
   // surface), which can pass structural tests but fail a real screenshot QA.
@@ -232,16 +172,7 @@ async function checkScene(page,name) {
   }));
   assert.ok(measurements.documentWidth<=measurements.viewportWidth+2,
     name+" introduces horizontal overflow "+JSON.stringify(measurements));
-  // Simulate the WebGL context-loss event and verify that the live scene
-  // clears while all the meaningful links and SVG remain available.
-  await page.locator("canvas.ip-architecture-webgl").evaluate(canvas=>{
-    canvas.dispatchEvent(new Event("webglcontextlost",{cancelable:true}));
-  });
-  await page.waitForFunction(()=>{
-    const el=document.querySelector("#lp-topology");
-    return el?.dataset.fallback==="context-lost" && !el.classList.contains("has-webgl");
-  });
-  assert.equal(await page.locator("#lp-topology [data-graph-node]").count(),14);
+  assert.equal(await shell.locator("canvas").count(),0);
 
 }
 
@@ -333,11 +264,7 @@ async function checkWeather(browser) {
 
 (async()=>{
   const browser=await chromium.launch({
-    headless:true,
-    args:[
-      "--enable-webgl","--use-gl=angle","--use-angle=swiftshader",
-      "--enable-unsafe-swiftshader","--ignore-gpu-blocklist"
-    ]
+    headless:true
   });
   try {
     const desktop=await browser.newContext({
@@ -364,12 +291,9 @@ async function checkWeather(browser) {
     await reducedPage.goto(BASE+"/",{waitUntil:"domcontentloaded"});
     await reducedPage.locator("#lp-topology").scrollIntoViewIfNeeded();
     await reducedPage.waitForTimeout(300);
-    assert.equal(await reducedPage.locator("#lp-topology").evaluate(
-      el=>el.classList.contains("has-webgl")),false,"Reduced motion started WebGL");
-    assert.equal(await reducedPage.locator("#lp-topology canvas").count(),0,
-      "Reduced-motion fallback should not allocate WebGL");
-    assert.equal(await reducedPage.locator("#lp-topology [data-graph-node]").count(),14,
-      "Reduced-motion fallback must preserve all navigation links");
+    assert.equal(await reducedPage.locator("#lp-topology canvas").count(),0);
+    assert.equal(await reducedPage.locator(".lp-hero-mark canvas").count(),0);
+    assert.equal(await reducedPage.locator("#lp-topology .lp-compare-table tbody tr").count(),6);
     await reducedPage.locator("#lp-topology").screenshot({
       path:path.join(screenshots,"mobile-reduced-motion.png")
     });
@@ -389,18 +313,15 @@ async function checkWeather(browser) {
       const safariShell=safariPage.locator("#lp-topology");
       await safariShell.scrollIntoViewIfNeeded();
       await safariPage.waitForTimeout(1200);
-      assert.equal(await safariPage.locator("[data-graph-node]").count(),14);
+      assert.equal(await safariShell.locator(".lp-compare-table tbody tr").count(),6);
       await safariShell.screenshot({path:path.join(screenshots,"mobile-webkit.png")});
-      await safariPage.getByRole("tab",{name:"Infrastructure"}).click();
-      assert.match(await safariPage.locator("[data-graph-title]").innerText(),/Managed agents/);
-      await safariPage.locator('[data-graph-node="shield"]').click();
-      assert.match(await safariPage.locator("[data-graph-title]").innerText(),/Shield/);
+      assert.equal(await safariShell.locator('a[href="#api"]').count(),1);
       assert.deepEqual(safariErrors,[],"WebKit page errors");
       await safari.close();
     }finally{
       await webkitBrowser.close();
     }
-    console.log("Browser E2E checks passed: Chromium desktop/mobile WebGL; WebKit mobile layout, interaction and reduced-motion.");
+    console.log("Browser E2E checks passed: Chromium desktop/mobile comparison; WebKit mobile layout and reduced-motion.");
   }finally{
     await browser.close();
   }
