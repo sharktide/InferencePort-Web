@@ -53,10 +53,22 @@
               <a class="lp-button lp-button-primary" href="/console">Open console <span aria-hidden="true">↗</span></a>
               <a class="lp-button lp-button-outline" href="marketplace.html">Browse models <span aria-hidden="true">↗</span></a>
             </div>
-            <div class="lp-hero-meta"><span>Free to get started</span><span>Usage-based billing</span><span>Built-in security tools</span></div>
           </div>
-          <div class="lp-hero-mark" aria-hidden="true">
+          <div class="lp-hero-routing" aria-label="Model switching example">
+            <h2>Switch models. Keep the same API.</h2>
+            <div class="lp-route-visual">
+              <div class="lp-route-node">Your app</div><span class="lp-route-line" aria-hidden="true"></span>
+              <div class="lp-hero-mark" aria-hidden="true">
             <svg class="lp-mark-fallback" viewBox="0 0 656 625" focusable="false"><defs><linearGradient id="lp-mark-glass" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#e7e3eb" stop-opacity=".65"/><stop offset=".55" stop-color="#a9a2b3" stop-opacity=".12"/><stop offset="1" stop-color="#fcd704" stop-opacity=".35"/></linearGradient></defs><path d="M320 45h145L352 233h121L183 580l105-252H183z" transform="translate(12 6)" fill="#a49bab" fill-opacity=".24"/><path d="M320 45h145L352 233h121L183 580l105-252H183z" fill="url(#lp-mark-glass)" stroke="currentColor" stroke-width="5"/></svg>
+              </div>
+              <span class="lp-route-line" aria-hidden="true"></span><div class="lp-route-node lp-route-destination" data-route-name>DeepSeek</div>
+            </div>
+            <div class="lp-route-request" aria-live="polite"><code>POST /v1/chat/completions</code><code>"model": "<span data-route-id>deepseek-v4.1-flash-1017</span>"</code></div>
+            <div class="lp-route-options" role="group" aria-label="Choose an example model" hidden>
+              <button type="button" data-route-model="deepseek-v4.1-flash-1017" aria-pressed="true">DeepSeek</button>
+              <button type="button" data-route-model="claude-sonnet-5" aria-pressed="false">Claude</button>
+              <button type="button" data-route-model="beam-1.0-501b-a23b" aria-pressed="false">Beam</button>
+            </div>
           </div>
             <dl class="lp-hero-metrics" aria-label="Platform scale">
               <div><dt data-home-model-count>500+</dt><dd>AI models</dd></div>
@@ -240,41 +252,22 @@ asyncio.run(main())</code></pre></div>
 
     <section class="lp-section lp-stack" id="platform-details" aria-labelledby="lp-stack-title">
       <div class="lp-wrap">
-        <section class="lp-integration-compare lp-compare-visual" id="lp-topology" aria-labelledby="lp-integration-title">
+        <section class="lp-integration-compare lp-compare-editorial" id="lp-topology" aria-labelledby="lp-integration-title">
           <div class="lp-integration-heading">
             <h3 id="lp-integration-title">What it takes to run an AI application</h3>
-            <p>Less integration work. More time to build.</p>
+            <p>Fewer integrations. Less maintenance. One workspace.</p>
           </div>
-          <div class="lp-compare-grid">
-            <div class="lp-compare-column">
-              <h4>Traditional infrastructure</h4>
-              <div class="lp-compare-app">Your application</div>
-              <div class="lp-compare-branch" aria-hidden="true"></div>
-              <ul class="lp-compare-services lp-compare-separate">
-                <li>Content moderation</li><li>Model API</li><li>Agent runtime</li><li>Cloud storage</li><li>Model hosting</li><li>Usage reporting</li>
-              </ul>
-              <p>Separate integrations, credentials and billing.</p>
-            </div>
-            <div class="lp-compare-column lp-compare-unified">
-              <h4>With InferencePort</h4>
-              <div class="lp-compare-app">Your application</div>
-              <div class="lp-compare-branch" aria-hidden="true"></div>
-              <div class="lp-compare-platform">
-                <div class="lp-compare-brand"><svg viewBox="0 0 656 625" aria-hidden="true"><path d="M320 45h145L352 233h121L183 580l105-252H183z" fill="currentColor"/></svg>InferencePort</div>
-                <ul class="lp-compare-services">
-                  <li><a href="#shield">AI Shield</a></li><li><a href="#api">Model API</a></li><li><a href="#agents">Managed agents</a></li><li><a href="#buckets">Buckets</a></li><li><a href="#deploy">Deployments</a></li><li><a href="#organizations">Usage &amp; access</a></li>
-                </ul>
-                <div class="lp-compare-plane">Shared billing · Analytics · Access controls</div>
-              </div>
-              <p>Integrated services. One shared workspace.</p>
-            </div>
-          </div>
-          <dl class="lp-integration-benefits">
-            <div><dt>Fewer integrations</dt><dd>One API for hundreds of models.</dd></div>
-            <div><dt>Less maintenance</dt><dd>Managed agents and model hosting.</dd></div>
-            <div><dt>Simpler management</dt><dd>Track spending and team access in one place.</dd></div>
-          </dl>
-          <p class="lp-integration-note">Your application controls the workflow and calls each service as needed. Buckets uses separate S3 credentials.</p>
+          <table class="lp-compare-table">
+            <thead><tr><th scope="col">Capability</th><th scope="col">Example multi-provider stack</th><th scope="col">With InferencePort</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Security</th><td><strong>Amazon Bedrock Guardrails</strong><span>Separate moderation integration</span></td><td><a href="#shield">AI Shield</a><span>Security tools in your workspace</span></td></tr>
+              <tr><th scope="row">Inference</th><td><strong>OpenRouter</strong><span>Separate model API and billing</span></td><td><a href="#api">Unified model API</a><span>Hundreds of models, eight modalities</span></td></tr>
+              <tr><th scope="row">Agents</th><td><strong>Custom agent backend</strong><span>Build and maintain a runtime</span></td><td><a href="#agents">Managed agents</a><span>Configure, publish and call agents</span></td></tr>
+              <tr><th scope="row">Storage</th><td><strong>Azure Blob Storage</strong><span>Separate storage account</span></td><td><a href="#buckets">InferencePort Buckets</a><span>S3-compatible storage</span></td></tr>
+              <tr><th scope="row">Hosting</th><td><strong>Self-managed model server</strong><span>Provision and maintain compute</span></td><td><a href="#deploy">Model deployments</a><span>Deploy open models on demand</span></td></tr>
+              <tr><th scope="row">Management</th><td><strong>Custom usage reporting</strong><span>Reconcile spending across services</span></td><td><a href="#organizations">Organizations &amp; usage</a><span>Shared billing and team controls</span></td></tr>
+            </tbody>
+          </table>
         </section>
         <div class="lp-stack-heading">
           <div><h2 id="lp-stack-title">Infrastructure for your AI applications</h2></div>

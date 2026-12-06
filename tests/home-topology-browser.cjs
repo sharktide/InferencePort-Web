@@ -30,10 +30,17 @@ async function checkScene(page,name) {
   await page.goto(BASE+"/",{waitUntil:"domcontentloaded"});
   const shell=page.locator("#lp-topology");
   await shell.scrollIntoViewIfNeeded();
-  assert.equal(await shell.locator(".lp-compare-services li").count(),12);
+  assert.equal(await shell.locator(".lp-compare-table tbody tr").count(),6);
   assert.equal(await shell.locator('a[href="#api"]').count(),1);
   assert.equal(await page.locator(".lp-hero-mark svg").count(),1);
   assert.match(await page.locator(".lp-hero-metrics").innerText(),/1.2B/);
+  await page.locator("[data-route-model=claude-sonnet-5]").click();
+  assert.equal(await page.locator("[data-route-id]").innerText(),"claude-sonnet-5");
+  assert.equal(await page.locator("[data-route-name]").innerText(),"Claude");
+  assert.equal(await page.locator("[data-route-model=claude-sonnet-5]").getAttribute("aria-pressed"),"true");
+  assert.match(await page.locator(".lp-route-request").innerText(),/POST \/v1\/chat\/completions/);
+  await page.locator("[data-route-model=deepseek-v4.1-flash-1017]").click();
+  await shell.scrollIntoViewIfNeeded();
   await shell.screenshot({path:path.join(screenshots,name+"-light.png")});
   await page.locator(".lp-hero").screenshot({path:path.join(screenshots,name+"-full-hero.png")});
   await page.evaluate(()=>document.documentElement.setAttribute("data-theme","dark"));
@@ -279,7 +286,7 @@ async function checkWeather(browser) {
     await reducedPage.waitForTimeout(300);
     assert.equal(await reducedPage.locator("#lp-topology canvas").count(),0);
     assert.equal(await reducedPage.locator(".lp-hero-mark canvas").count(),0);
-    assert.equal(await reducedPage.locator("#lp-topology .lp-compare-services li").count(),12);
+    assert.equal(await reducedPage.locator("#lp-topology .lp-compare-table tbody tr").count(),6);
     await reducedPage.locator("#lp-topology").screenshot({
       path:path.join(screenshots,"mobile-reduced-motion.png")
     });
@@ -299,7 +306,7 @@ async function checkWeather(browser) {
       const safariShell=safariPage.locator("#lp-topology");
       await safariShell.scrollIntoViewIfNeeded();
       await safariPage.waitForTimeout(1200);
-      assert.equal(await safariShell.locator(".lp-compare-services li").count(),12);
+      assert.equal(await safariShell.locator(".lp-compare-table tbody tr").count(),6);
       await safariShell.screenshot({path:path.join(screenshots,"mobile-webkit.png")});
       assert.equal(await safariShell.locator('a[href="#api"]').count(),1);
       assert.deepEqual(safariErrors,[],"WebKit page errors");

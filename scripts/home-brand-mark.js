@@ -1,7 +1,16 @@
-/** Decorative glass brand mark. The inline SVG remains available without WebGL. */
+/** Local model-switching example with a glass brand mark and SVG fallback. */
 (() => {
   const host=document.querySelector(".lp-hero-mark");
   if(!host)return;
+  const demo=host.closest(".lp-hero-routing");
+  const options=demo.querySelector(".lp-route-options");
+  const buttons=[...options.querySelectorAll("[data-route-model]")];
+  const name=demo.querySelector("[data-route-name]"),id=demo.querySelector("[data-route-id]");
+  for(const button of buttons){button.addEventListener("click",()=>{
+    buttons.forEach(item=>item.setAttribute("aria-pressed",String(item===button)));
+    name.textContent=button.textContent.trim();id.textContent=button.dataset.routeModel;
+  });}
+  options.hidden=false;
   const reduced=matchMedia("(prefers-reduced-motion: reduce)");
   const narrow=matchMedia("(max-width: 900px)");
   let visible=false,loading=false,sceneState=null,failed=false;

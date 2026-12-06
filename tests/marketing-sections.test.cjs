@@ -220,7 +220,7 @@ test("pricing keeps distinct API, deployment, storage, and subscription billing"
 test("quickstart precedes pricing and retains all example panels", () => {
   assert.match(home, /class="lp-closing lp-quickstart" id="quickstart"/);
   assert.match(home, /class="lp-code lp-quickstart-workbench"/);
-  assert.match(home, /class="lp-compare-grid"/);
+  assert.match(home, /class="lp-compare-table"/);
   assert.match(home, /<script defer src="scripts\/home-brand-mark\.js"><\/script>/);
   assert.equal([...home.matchAll(/data-example-panel=/g)].length,8);
   assert.ok(home.indexOf('id="quickstart"') < home.indexOf('id="pricing"'));
@@ -480,9 +480,10 @@ test("six recognizable marks are grouped as customers and startup-program member
 
 test("visual comparison preserves product links and integration boundaries", () => {
   const comparison = home.slice(home.indexOf('id="lp-topology"'),home.indexOf('class="lp-stack-heading"'));
-  for (const term of ["Traditional infrastructure","With InferencePort","Fewer integrations","Less maintenance","Simpler management","Buckets uses separate S3 credentials"]) assert.ok(comparison.includes(term),term);
+  for (const term of ["Example multi-provider stack","With InferencePort","Fewer integrations","Less maintenance","Amazon Bedrock Guardrails","OpenRouter","Azure Blob Storage"]) assert.ok(comparison.includes(term),term);
   for (const target of ["shield","api","agents","buckets","deploy","organizations"]) assert.ok(comparison.includes('href="#'+target+'"'),target);
-  assert.equal((comparison.match(/<li>/g)||[]).length,12);
+  assert.equal((comparison.match(/<th scope="row">/g)||[]).length,6);
+  assert.doesNotMatch(comparison,/lp-integration-note|lp-compare-services|separate S3 credentials/);
   assert.doesNotMatch(comparison,/data-flow-|POST \/|<code>/);
   assert.match(home,/One account, transparent pricing\./);
   const council = home.slice(home.indexOf('id="lp-tool-preview-council"'), home.indexOf('id="lp-tool-preview-cli"'));
@@ -532,17 +533,20 @@ test("homepage leads with scale and keeps complex exploration below the catalog"
   for (const term of ["OpenAI-compatible API", "500+", "8</dt>", "1k+", "1.2B", "Tokens processed daily", "data-home-model-count"]) assert.ok(hero.includes(term), term);
   assert.doesNotMatch(hero, /id="lp-topology"/);
   assert.ok(home.indexOf('id="lp-topology"') > home.indexOf('id="quickstart"'));
-  assert.ok(home.indexOf('class="lp-integration-compare lp-compare-visual"') > home.indexOf('id="quickstart"'));
+  assert.ok(home.indexOf('class="lp-integration-compare lp-compare-editorial"') > home.indexOf('id="quickstart"'));
   assert.match(read("scripts/home-product-preview.js"), /available\.size\.toLocaleString/);
 });
 
-test("brand mark is decorative, exact and motion-aware", () => {
+test("brand mark illustrates switching models through one endpoint", () => {
   const js=read("scripts/home-brand-mark.js");
   assert.match(home,/AI Infrastructure and Models<br \/><em>One unified platform<\/em>/);
   assert.match(home,/class="lp-hero-mark" aria-hidden="true"/);
   assert.match(home,/M320 45h145L352 233h121L183 580l105-252H183z/);
   assert.doesNotMatch(home,/data-flow-step|data-flow="|scripts\/home-flow\.js/);
   assert.match(js,/ExtrudeGeometry/);
+  assert.match(home,/Switch models\. Keep the same API\./);
+  assert.equal((home.match(/data-route-model=/g)||[]).length,3);
+  assert.match(js,/id\.textContent=button\.dataset\.routeModel/);
   assert.match(js,/prefers-reduced-motion/);
   assert.match(js,/IntersectionObserver/);
   assert.match(css,/prefers-reduced-motion:reduce/);
