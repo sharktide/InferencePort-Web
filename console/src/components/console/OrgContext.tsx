@@ -13,8 +13,11 @@ const SLUG_RE = /^[a-z0-9-]{1,40}$/i;
 
 function readSharedWorkspace(): string | null {
   const params = new URLSearchParams(window.location.search);
-  const slug = params.get("org") ?? params.get(WORKSPACE_PARAM);
-  return slug && SLUG_RE.test(slug) ? slug.toLowerCase() : null;
+  for (const key of ["org", WORKSPACE_PARAM]) {
+    const slug = params.get(key);
+    if (slug && SLUG_RE.test(slug)) return slug.toLowerCase();
+  }
+  return null;
 }
 /* The header only matters where usage is billed or the org wallet is shown. Read-only lookups (models, agents) stay
    header-free so an exhausted org budget or a role that cannot spend never breaks them. */
@@ -130,13 +133,25 @@ export function OrgProvider({ session, apiBase, children }: { session: any; apiB
      Explicit links remain unresolved until the user chooses a different workspace. */
   useEffect(() => {
     if (!requested || selection.explicit || !orgs || orgsToken !== token || activeOrg) return;
-    if (readStored(userId) === requested) writeStored(userId, null);
+    // Do not mutate shared storage during automatic recovery: another tab may
+    // have chosen a newer preference. Only explicit user choices write storage.
     setSelection({ slug: null, explicit: false });
-  }, [requested, selection.explicit, orgs, orgsToken, token, activeOrg, userId]);
+  }, [requested, selection.explicit, orgs, orgsToken, token, activeOrg]);
 
   const setActiveSlug = useCallback((slug: string | null, explicitLink = false) => {
     setSelection({ slug, explicit: slug !== null && explicitLink });
-    if (!explicitLink) writeStored(userId, slug);
+    if (!explicitLink) {
+      writeStored(userId, slug);
+      // A manual selection supersedes any pending deep link, including on reload.
+      const params = new URLSearchParams(window.location.search);
+      if (params.has("org") || params.has(WORKSPACE_PARAM)) {
+        params.delete("org");
+        params.delete(WORKSPACE_PARAM);
+        if (slug) params.set(WORKSPACE_PARAM, slug);
+        const query = params.toString();
+        window.history.replaceState(window.history.state, "", `${window.location.pathname}${query ? `?${query}` : ""}${window.location.hash}`);
+      }
+    }
   }, [userId]);
 
   /* Add the org header to API requests while an org is active. Restored on cleanup. */
