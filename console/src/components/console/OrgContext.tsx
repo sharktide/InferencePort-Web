@@ -32,7 +32,7 @@ export interface OrgContextValue {
   /** Set when the organization list could not be loaded; call refresh() to retry. */
   listError: string | null;
   /** Switch context. Pass null for the personal account. */
-  setActiveSlug: (slug: string | null) => void;
+  setActiveSlug: (slug: string | null, explicitLink?: boolean) => void;
   refresh: () => Promise<void>;
   api: OrgApi;
 }
@@ -129,13 +129,13 @@ export function OrgProvider({ session, apiBase, children }: { session: any; apiB
      Explicit links remain unresolved until the user chooses a different workspace. */
   useEffect(() => {
     if (!requested || selection.explicit || !orgs || orgsToken !== token || activeOrg) return;
-    writeStored(userId, null);
+    if (readStored(userId) === requested) writeStored(userId, null);
     setSelection({ slug: null, explicit: false });
   }, [requested, selection.explicit, orgs, orgsToken, token, activeOrg, userId]);
 
-  const setActiveSlug = useCallback((slug: string | null) => {
-    setSelection({ slug, explicit: slug !== null });
-    writeStored(userId, slug);
+  const setActiveSlug = useCallback((slug: string | null, explicitLink = false) => {
+    setSelection({ slug, explicit: slug !== null && explicitLink });
+    if (!explicitLink) writeStored(userId, slug);
   }, [userId]);
 
   /* Add the org header to API requests while an org is active. Restored on cleanup. */
