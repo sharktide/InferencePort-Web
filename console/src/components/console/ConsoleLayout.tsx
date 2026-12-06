@@ -276,7 +276,7 @@ export default function ConsoleLayout() {
   }
 
   return (
-    <OrgProvider session={session} apiBase={apiBase}>
+    <OrgProvider key={session?.user.id ?? "signed-out"} session={session} apiBase={apiBase}>
       <ConsoleFrame
         config={config}
         session={session}
@@ -415,7 +415,7 @@ function ConsoleFrame({
 
   return (
     <div className={styles.consoleWrapper}>
-      {session && supabase && orgs !== null && workspaceReady && !activeOrg && !invitationLanding.current && !isOrgSection(activeTab) && (
+      {session && supabase && workspaceReady && !activeOrg && !invitationLanding.current && !isOrgSection(activeTab) && (
         <WelcomeOnboarding key={session.user.id} session={session} supabase={supabase} navigate={navigateTab} activeTab={activeTab} />
       )}
       <TopBar

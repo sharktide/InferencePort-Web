@@ -50,14 +50,18 @@ export function useOptionalOrgContext(): OrgContextValue | null {
   return useContext(OrgContext);
 }
 
-function readStored(): string | null {
-  try { return localStorage.getItem(STORAGE_KEY) || null; } catch { return null; }
+function readStored(userId: string | undefined): string | null {
+  if (!userId) return null;
+  try { return localStorage.getItem(`${STORAGE_KEY}:${userId}`) || null; } catch { return null; }
 }
-function writeStored(slug: string | null) {
-  try { slug ? localStorage.setItem(STORAGE_KEY, slug) : localStorage.removeItem(STORAGE_KEY); } catch { /* ignore */ }
+function writeStored(userId: string | undefined, slug: string | null) {
+  if (!userId) return;
+  const key = `${STORAGE_KEY}:${userId}`;
+  try { slug ? localStorage.setItem(key, slug) : localStorage.removeItem(key); } catch { /* ignore */ }
 }
 
 export function OrgProvider({ session, apiBase, children }: { session: any; apiBase: string; children: ReactNode }) {
+  const userId: string | undefined = session?.user?.id;
   const token: string | undefined = session?.access_token;
   const tokenRef = useRef<string | undefined>(token);
   tokenRef.current = token;
@@ -65,13 +69,17 @@ export function OrgProvider({ session, apiBase, children }: { session: any; apiB
 
   const [orgs, setOrgs] = useState<OrgSummary[] | null>(null);
   const [orgsToken, setOrgsToken] = useState<string | undefined>();
-  const [requested, setRequested] = useState<string | null>(() => (typeof window === "undefined" ? null : readSharedWorkspace() ?? readStored()));
+  const [selection, setSelection] = useState(() => {
+    const shared = typeof window === "undefined" ? null : readSharedWorkspace();
+    return { slug: shared ?? readStored(userId), explicit: shared !== null };
+  });
+  const requested = selection.slug;
 
   /* Browser history can restore a different organization's shared section link. */
   useEffect(() => {
     const onPopState = () => {
       const shared = readSharedWorkspace();
-      if (shared) setRequested(shared);
+      if (shared) setSelection({ slug: shared, explicit: true });
     };
     window.addEventListener("popstate", onPopState);
     return () => window.removeEventListener("popstate", onPopState);
@@ -117,10 +125,18 @@ export function OrgProvider({ session, apiBase, children }: { session: any; apiB
   const workspaceReady = !requested || activeOrg !== null;
   const workspaceError = requested && !activeOrg ? (listError || (orgsToken === token && orgs !== null ? "You no longer have access to the selected organization. Choose another workspace or use your personal workspace." : null)) : null;
 
+  /* Only discard a remembered preference after authoritative discovery succeeds.
+     Explicit links remain unresolved until the user chooses a different workspace. */
+  useEffect(() => {
+    if (!requested || selection.explicit || !orgs || orgsToken !== token || activeOrg) return;
+    writeStored(userId, null);
+    setSelection({ slug: null, explicit: false });
+  }, [requested, selection.explicit, orgs, orgsToken, token, activeOrg, userId]);
+
   const setActiveSlug = useCallback((slug: string | null) => {
-    setRequested(slug);
-    writeStored(slug);
-  }, []);
+    setSelection({ slug, explicit: slug !== null });
+    writeStored(userId, slug);
+  }, [userId]);
 
   /* Add the org header to API requests while an org is active. Restored on cleanup. */
   useEffect(() => {
