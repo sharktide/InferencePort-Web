@@ -35,7 +35,8 @@ async function checkScene(page,name) {
   assert.equal(await page.locator(".lp-hero-mark svg").count(),1);
   assert.match(await page.locator(".lp-hero-metrics").innerText(),/1.2B/);
   assert.equal(await page.locator(".lp-hero .lp-hero-mark").count(),0);
-  assert.equal(await page.locator(".lp-hero-signature svg").count(),1);
+  assert.equal(await page.locator(".lp-hero-signature > svg").count(),1);
+  assert.equal(await page.locator(".lp-hero-rings ellipse").count(),4);
   assert.equal(await page.locator(".lp-hero-signature").getAttribute("aria-hidden"),"true");
   assert.equal(await page.locator("#api-examples .lp-api-routing").isVisible(),false);
   await page.locator("#api-examples > summary").click();

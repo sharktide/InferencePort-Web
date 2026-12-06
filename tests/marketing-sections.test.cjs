@@ -533,6 +533,10 @@ test("homepage leads with scale and keeps complex exploration below the catalog"
   for (const term of ["OpenAI-compatible API", "500+", "8</dt>", "1k+", "1.2B", "Tokens processed daily", "data-home-model-count"]) assert.ok(hero.includes(term), term);
   assert.doesNotMatch(hero, /id="lp-topology"|lp-api-routing|lp-hero-mark|data-route-model/);
   assert.match(hero,/class="lp-hero-signature" aria-hidden="true"/);
+  assert.equal((hero.match(/<ellipse\b/g)||[]).length,4);
+  assert.match(hero,/rotate\(-12 160 75\)/);
+  assert.match(hero,/class="lp-hero-rings-mark"[^>]*fill="#fcd704"/);
+  assert.doesNotMatch(hero,/lp-signature-grid|lp-signal-gradient/);
   assert.doesNotMatch(home,/Configure each service independently|Select a preview to see|class="lp-catalog-note"/);
   assert.match(home,/text model list rates in USD per million tokens/);
   assert.ok(home.indexOf('class="lp-api-routing"') > home.indexOf('id="api-examples"'));
