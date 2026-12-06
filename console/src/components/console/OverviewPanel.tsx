@@ -45,26 +45,30 @@ export default function OverviewPanel({ session, apiBase, supabase }: Props) {
   const workspaceName = ctx?.activeOrg?.name ?? "Personal";
   return (
     <section className={styles.overview} aria-labelledby="overview-title">
-      <header className={styles.heading}>
-        <h2 id="overview-title">Overview</h2>
-        <p>Build with models, manage your resources, and keep track of spending.</p>
+      <header className={styles.header}>
+        <div className={styles.heading}>
+          <div className={styles.context}>
+            <Icon name="user-circle" size={16} aria-hidden="true" />
+            <span>{workspaceName} workspace</span>
+          </div>
+          <h2 id="overview-title">Overview</h2>
+          <p>Build with models, manage your resources, and keep track of spending.</p>
+        </div>
+        <div className={styles.actions}>
+          <button type="button" className="ghost" onClick={() => navigateConsole("api-key")}><Icon name="key" size={17} aria-hidden="true" /> Create API key</button>
+          <button type="button" onClick={() => navigateConsole("playground")}>Open Playground <span aria-hidden="true">→</span></button>
+        </div>
       </header>
-      <div className={styles.context}>
-        <Icon name="user-circle" size={18} aria-hidden="true" />
-        <span>Current workspace</span>
-        <strong>{workspaceName}</strong>
-      </div>
-      <div className={styles.actions}>
-        <button type="button" onClick={() => navigateConsole("playground")}>Open Playground</button>
-        <button type="button" className="ghost" onClick={() => navigateConsole("api-key")}>Create API key</button>
-      </div>
+      <div className={styles.dashboard}>
       {session && supabase && !ctx?.activeOrg && isOnboardingAccount(session.user.created_at) && <GettingStarted key={session.user.id} session={session} supabase={supabase} apiBase={apiBase} inferred={current?.inferred === true} balance={current?.balance} />}
       {token && <section className={styles.summary} aria-label="Account summary">
         {!current ? <p role="status">Loading account summary…</p> : current.error ? <div role="alert"><p>{current.error}</p><button className="ghost" onClick={() => setReload((value) => value + 1)}>Retry summary</button></div> : <>
-          <div><span>Available API credits</span><strong>{credits(current.balance)}</strong><button className="text-btn" onClick={() => navigateConsole("billing")}>Add credits</button></div>
-          <div><span>Credits used</span><strong>{credits(current.used)}</strong><button className="text-btn" onClick={() => navigateConsole("usage")}>View usage</button></div>
+          <div><span>Available API credits</span><strong>{credits(current.balance)}</strong><button type="button" className="ghost" onClick={() => navigateConsole("billing")}>Add credits <span aria-hidden="true">→</span></button></div>
+          <div><span>Credits used</span><strong>{credits(current.used)}</strong><button type="button" className="text-btn" onClick={() => navigateConsole("usage")}>View usage <span aria-hidden="true">→</span></button></div>
         </>}
       </section>}
+      </div>
+      <div className={styles.directoryHeading}><h3>Explore your workspace</h3><p>Everything you need to build and manage your applications.</p></div>
       <div className={styles.groups}>
         {LINKS.map(({ group, ids }) => (
           <section className={styles.group} key={group} aria-labelledby={`overview-${group.replaceAll(" ", "-")}`}>

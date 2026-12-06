@@ -66,3 +66,6 @@
     padding: 1rem;
   }
 }
+
+/* Overview adapts to the full available workspace; other panels retain their existing width. */
+.overviewContent { max-width:none; width:100%; }

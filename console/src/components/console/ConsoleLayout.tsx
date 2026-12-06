@@ -437,7 +437,7 @@ function ConsoleFrame({
           onTabChange={navigateTab}
           unclaimedRewards={unclaimedRewards}
         />
-        <main className={styles.consoleContent}>
+        <main className={`${styles.consoleContent}${activeTab === "overview" ? ` ${styles.overviewContent}` : ""}`}>
           {/* Rewards stays mounted after the first visit so switching tabs does not refetch or reset progress.
               Keep it outside the keyed workspace frame; session changes still clear its user-scoped state. */}
           <PersistentRewardsPanel
