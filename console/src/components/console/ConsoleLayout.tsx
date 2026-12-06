@@ -28,6 +28,7 @@ import BucketsPanel from "./panels/BucketsPanel";
 import McpPanel from "./panels/McpPanel";
 import OrganizationsPanel from "./panels/OrganizationsPanel";
 import OverviewPanel from "./OverviewPanel";
+import WelcomeOnboarding from "./WelcomeOnboarding";
 import PersistentRewardsPanel from "./PersistentRewardsPanel";
 import styles from "./ConsoleLayout.module.css";
 
@@ -326,7 +327,8 @@ function ConsoleFrame({
   unclaimedRewards,
   setUnclaimedRewards,
 }: FrameProps) {
-  const { orgs, activeSlug, activeOrg, listError, refresh, setActiveSlug } = useOrgContext();
+  const { orgs, activeSlug, activeOrg, workspaceReady, listError, refresh, setActiveSlug } = useOrgContext();
+  const invitationLanding = useRef(typeof window !== "undefined" && ["invite", "org_invite", "org", "workspace", "session_id"].some((key) => new URLSearchParams(window.location.search).has(key)));
 
   /* ?org=<slug> from a link: switch to that organization, then drop the param so a reload does not re-apply it */
   useEffect(() => {
@@ -400,6 +402,9 @@ function ConsoleFrame({
 
   return (
     <div className={styles.consoleWrapper}>
+      {session && supabase && orgs !== null && workspaceReady && !activeOrg && !invitationLanding.current && !isOrgSection(activeTab) && (
+        <WelcomeOnboarding key={session.user.id} session={session} supabase={supabase} navigate={navigateTab} activeTab={activeTab} />
+      )}
       <TopBar
         user={session?.user}
         onSignOut={() => supabase?.auth.signOut()}

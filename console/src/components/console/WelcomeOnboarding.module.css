@@ -1,0 +1,27 @@
+.dialog { margin:auto; width:min(600px, calc(100% - 32px)); max-height:calc(100dvh - 32px); overflow:auto; padding:28px; border:1px solid var(--border); border-radius:20px; color:var(--text); background:var(--surface); box-shadow:var(--shadow-lg); }
+.dialog::backdrop { background:var(--overlay); backdrop-filter:blur(5px); }
+.header,.brand,.footer,.footer>div { display:flex; align-items:center; gap:10px; }
+.header,.footer { justify-content:space-between; }
+.header { color:var(--muted); font-size:13px; }
+.brand { color:var(--text); font-weight:600; font-size:16px; }
+.brand svg { width:20px; height:26px; }
+.progress { display:flex; gap:6px; margin:18px 0 26px; }
+.progress span { flex:1; height:3px; border-radius:4px; background:var(--border); }
+.progress .filled { background:var(--gold); }
+.content { animation:enter 200ms ease-out; }
+.content h2 { font-size:clamp(24px,4vw,32px); margin:0 0 8px; letter-spacing:-.045em; }
+.content p { color:var(--text-2); margin-bottom:22px; }
+.art { color:var(--gold-ink); background:radial-gradient(ellipse,var(--gold-dim),transparent 70%); margin:0 auto 18px; max-width:340px; }
+.art svg { display:block; width:100%; }
+.choices { display:grid; gap:8px; }
+button.choice { width:100%; justify-content:space-between; text-align:left; white-space:normal; line-height:1.4; padding:14px 16px; border:1px solid transparent; background:var(--surface-2); color:var(--text); }
+button.choice:hover { background:var(--gold-dim); }
+button.choice[aria-pressed="true"] { border-color:var(--gold-border); background:var(--gold-dim); }
+.choice strong,.choice small { display:block; }
+.choice small { font-weight:400; color:var(--text-2); margin-top:3px; }
+.footer { border-top:1px solid var(--border); margin-top:26px; padding-top:18px; flex-wrap:wrap; }
+.error { color:var(--danger); margin-top:12px; font-size:13px; }
+button.replay { position:fixed; right:24px; bottom:24px; z-index:5; background:var(--surface); color:var(--text); border:1px solid var(--border); box-shadow:var(--shadow); }
+@keyframes enter { from { opacity:0; transform:translateY(5px); } to { opacity:1; transform:translateY(0); } }
+@media(max-width:480px) { .dialog { padding:18px; } .footer { gap:12px; } .footer>div { margin-left:auto; } }
+@media(prefers-reduced-motion:reduce) { .content { animation:none; } }
