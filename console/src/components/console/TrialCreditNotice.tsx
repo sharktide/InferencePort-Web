@@ -15,7 +15,9 @@ interface Props {
 
 const messages: Record<string, string> = {
   claimed: "Your $1 in promotional credits is ready to use.",
-  pending: "Card verification is still processing. Check again in a moment.",
+  pending: "Your payment method is still being verified. Bank verification may take longer; complete any instructions from Stripe and check again.",
+  verification_failed: "Payment method verification was canceled. You can try again.",
+  unsupported_payment_method: "This payment method is not eligible for trial credits.",
   card_already_used: "This payment method has already been used for a trial.",
   unsupported_card: "This payment method is not eligible for trial credits.",
   ineligible: "This account is no longer eligible for trial credits.",
@@ -44,7 +46,7 @@ export default function TrialCreditNotice({ session, apiBase, compact = false, o
 
   const reconcile = useCallback(async (id: string, signal?: AbortSignal) => {
     if (!/^cs_[a-zA-Z0-9_]+$/.test(id) || id.length > 200) {
-      setError("Invalid card verification reference."); return;
+      setError("Invalid payment method verification reference."); return;
     }
     setBusy(true); setError("");
     try {
@@ -98,7 +100,7 @@ export default function TrialCreditNotice({ session, apiBase, compact = false, o
       if (url.protocol !== "https:" || url.hostname !== "checkout.stripe.com") throw new Error("Unexpected verification address.");
       window.location.assign(url.href);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Unable to start card verification.");
+      setError(err instanceof Error ? err.message : "Unable to start payment method verification.");
       pending.current = false; setBusy(false);
     }
   }
@@ -108,14 +110,14 @@ export default function TrialCreditNotice({ session, apiBase, compact = false, o
     <aside className={styles.notice} aria-label="Trial credits">
       <div className={styles.symbol}><Icon name={result === "claimed" ? "check-circle" : "credit-card"} size={20} aria-hidden="true" /></div>
       <div className={styles.copy}>
-        <strong>{result === "claimed" ? "Trial credits claimed" : returnId ? "Card verification" : eligible ? "Start with $1 in free API credits" : "Trial credits"}</strong>
-        {eligible && !returnId && <p>Verify and save a card for future top-ups you choose to make. No purchase or automatic charges.</p>}
+        <strong>{result === "claimed" ? "Trial credits claimed" : returnId ? "Payment method verification" : eligible ? "Start with $1 in free API credits" : "Trial credits"}</strong>
+        {eligible && !returnId && <p>Verify and save a payment method for future top-ups you choose to make. No purchase or automatic charges.</p>}
         {busy && returnId && <p role="status">Checking verification…</p>}
         {result && <p role="status">{messages[result] || "Unable to confirm trial credits."}</p>}
         {error && <p role="alert" className={styles.error}>{error}</p>}
       </div>
       {returnId && !busy ? <button type="button" className="ghost" onClick={() => void reconcile(returnId)}>Check again</button>
-        : eligible && !returnId && result !== "claimed" ? <button type="button" className={compact ? "ghost" : undefined} disabled={busy} aria-busy={busy} onClick={() => compact ? navigateConsole("billing") : void start()}>{busy ? "Opening Stripe…" : compact ? "Claim credits" : "Verify card & claim $1"}</button> : null}
+        : eligible && !returnId && result !== "claimed" ? <button type="button" className={compact ? "ghost" : undefined} disabled={busy} aria-busy={busy} onClick={() => compact ? navigateConsole("billing") : void start()}>{busy ? "Opening Stripe…" : compact ? "Claim credits" : "Verify payment method & claim $1"}</button> : null}
     </aside>
   );
 }
