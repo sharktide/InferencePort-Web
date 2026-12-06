@@ -12,7 +12,8 @@ const WORKSPACE_PARAM = "workspace";
 const SLUG_RE = /^[a-z0-9-]{1,40}$/i;
 
 function readSharedWorkspace(): string | null {
-  const slug = new URLSearchParams(window.location.search).get(WORKSPACE_PARAM);
+  const params = new URLSearchParams(window.location.search);
+  const slug = params.get("org") ?? params.get(WORKSPACE_PARAM);
   return slug && SLUG_RE.test(slug) ? slug.toLowerCase() : null;
 }
 /* The header only matters where usage is billed or the org wallet is shown. Read-only lookups (models, agents) stay
