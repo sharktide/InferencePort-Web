@@ -5,8 +5,8 @@ import type { Session, SupabaseClient } from "@supabase/supabase-js";
 import { navigateConsole } from "./ContextSwitcher";
 import styles from "./GettingStarted.module.css";
 
-interface Props { session: Session; supabase: SupabaseClient; apiBase: string; inferred: boolean; }
-export default function GettingStarted({ session, supabase, apiBase, inferred }: Props) {
+interface Props { session: Session; supabase: SupabaseClient; apiBase: string; inferred: boolean; balance?: number; }
+export default function GettingStarted({ session, supabase, apiBase, inferred, balance }: Props) {
   const metadata = session.user.user_metadata;
   const [keyStatus, setKeyStatus] = useState<{ owner: string; created: boolean } | null>(null);
   const [hidden, setHidden] = useState(false);
@@ -16,6 +16,8 @@ export default function GettingStarted({ session, supabase, apiBase, inferred }:
   const created = metadata.console_first_key === true || (keyStatus?.owner === owner && keyStatus.created);
   const explored = metadata.console_models_explored === true;
   const used = metadata.console_first_inference === true || inferred;
+  // Existing promotional or earned credits also satisfy this step; no purchase is required.
+  const funded = metadata.console_first_credits === true || (balance !== undefined && balance > 0) || used;
   useEffect(() => {
     if (metadata.console_getting_started_hidden === true || metadata.console_first_key === true) return;
     const controller = new AbortController();
@@ -31,9 +33,10 @@ export default function GettingStarted({ session, supabase, apiBase, inferred }:
     if (hidden || metadata.console_getting_started_hidden === true) return;
     const patch: Record<string, boolean> = {};
     if (created && metadata.console_first_key !== true) patch.console_first_key = true;
+    if (funded && metadata.console_first_credits !== true) patch.console_first_credits = true;
     if (used && metadata.console_first_inference !== true) patch.console_first_inference = true;
     if (Object.keys(patch).length) void supabase.auth.updateUser({ data: patch }).catch(() => {});
-  }, [created, used, hidden, metadata.console_first_key, metadata.console_first_inference, metadata.console_getting_started_hidden, supabase]);
+  }, [created, used, funded, hidden, metadata.console_first_credits, metadata.console_first_key, metadata.console_first_inference, metadata.console_getting_started_hidden, supabase]);
   async function dismiss() {
     if (busy) return;
     setBusy(true); setError(false);
@@ -48,6 +51,7 @@ export default function GettingStarted({ session, supabase, apiBase, inferred }:
     { label: "Create your InferencePort account", done: true, tab: "" },
     { label: "Create your first API key", done: created, tab: "api-key" },
     { label: "Explore the model catalog", done: explored, tab: "models" },
+    { label: "Add API credits", done: funded, tab: "billing" },
     { label: "Make your first inference request", done: used, tab: "playground" },
   ];
   const completed = tasks.filter((task) => task.done).length;

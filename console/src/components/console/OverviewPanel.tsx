@@ -58,7 +58,7 @@ export default function OverviewPanel({ session, apiBase, supabase }: Props) {
         <button type="button" onClick={() => navigateConsole("playground")}>Open Playground</button>
         <button type="button" className="ghost" onClick={() => navigateConsole("api-key")}>Create API key</button>
       </div>
-      {session && supabase && !ctx?.activeOrg && isOnboardingAccount(session.user.created_at) && <GettingStarted key={session.user.id} session={session} supabase={supabase} apiBase={apiBase} inferred={current?.inferred === true} />}
+      {session && supabase && !ctx?.activeOrg && isOnboardingAccount(session.user.created_at) && <GettingStarted key={session.user.id} session={session} supabase={supabase} apiBase={apiBase} inferred={current?.inferred === true} balance={current?.balance} />}
       {token && <section className={styles.summary} aria-label="Account summary">
         {!current ? <p role="status">Loading account summary…</p> : current.error ? <div role="alert"><p>{current.error}</p><button className="ghost" onClick={() => setReload((value) => value + 1)}>Retry summary</button></div> : <>
           <div><span>Available API credits</span><strong>{credits(current.balance)}</strong><button className="text-btn" onClick={() => navigateConsole("billing")}>Add credits</button></div>
