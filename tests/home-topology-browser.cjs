@@ -34,12 +34,16 @@ async function checkScene(page,name) {
   assert.equal(await shell.locator('a[href="#api"]').count(),1);
   assert.equal(await page.locator(".lp-hero-mark svg").count(),1);
   assert.match(await page.locator(".lp-hero-metrics").innerText(),/1.2B/);
+  assert.equal(await page.locator(".lp-hero .lp-hero-mark").count(),0);
+  assert.equal(await page.locator("#api-examples .lp-api-routing").isVisible(),false);
+  await page.locator("#api-examples > summary").click();
   await page.locator("[data-route-model=claude-sonnet-5]").click();
   assert.equal(await page.locator("[data-route-id]").innerText(),"claude-sonnet-5");
   assert.equal(await page.locator("[data-route-name]").innerText(),"Claude");
   assert.equal(await page.locator("[data-route-model=claude-sonnet-5]").getAttribute("aria-pressed"),"true");
   assert.match(await page.locator(".lp-route-request").innerText(),/POST \/v1\/chat\/completions/);
   await page.locator("[data-route-model=deepseek-v4.1-flash-1017]").click();
+  await page.locator("#api-examples > summary").click();
   await shell.scrollIntoViewIfNeeded();
   await shell.screenshot({path:path.join(screenshots,name+"-light.png")});
   await page.locator(".lp-hero").screenshot({path:path.join(screenshots,name+"-full-hero.png")});

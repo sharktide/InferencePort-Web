@@ -2,7 +2,7 @@
 (() => {
   const host=document.querySelector(".lp-hero-mark");
   if(!host)return;
-  const demo=host.closest(".lp-hero-routing");
+  const demo=host.closest(".lp-api-routing");
   const options=demo.querySelector(".lp-route-options");
   const buttons=[...options.querySelectorAll("[data-route-model]")];
   const name=demo.querySelector("[data-route-name]"),id=demo.querySelector("[data-route-id]");
