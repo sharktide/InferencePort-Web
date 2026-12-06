@@ -28,6 +28,8 @@ import BucketsPanel from "./panels/BucketsPanel";
 import McpPanel from "./panels/McpPanel";
 import OrganizationsPanel from "./panels/OrganizationsPanel";
 import OverviewPanel from "./OverviewPanel";
+import WelcomeOnboarding from "./WelcomeOnboarding";
+import { isOnboardingAccount } from "../../lib/onboarding";
 import PersistentRewardsPanel from "./PersistentRewardsPanel";
 import styles from "./ConsoleLayout.module.css";
 
@@ -326,7 +328,8 @@ function ConsoleFrame({
   unclaimedRewards,
   setUnclaimedRewards,
 }: FrameProps) {
-  const { orgs, activeSlug, activeOrg, listError, refresh, setActiveSlug } = useOrgContext();
+  const { orgs, activeSlug, activeOrg, workspaceReady, listError, refresh, setActiveSlug } = useOrgContext();
+  const invitationLanding = useRef(typeof window !== "undefined" && ["invite", "org_invite", "org", "workspace", "session_id"].some((key) => new URLSearchParams(window.location.search).has(key)));
 
   /* ?org=<slug> from a link: switch to that organization, then drop the param so a reload does not re-apply it */
   useEffect(() => {
@@ -359,6 +362,18 @@ function ConsoleFrame({
     if (!tabAvailable(activeTab, activeOrg)) setActiveTab(defaultTab(activeOrg));
   }, [session, orgs, activeOrg, activeTab, setActiveTab]);
 
+  /* Record an actual visit, once per account. This is a UX preference only. */
+  const modelVisitPending = useRef<string | null>(null);
+  useEffect(() => {
+    if (!session || !supabase || activeTab !== "models" || !workspaceReady || activeOrg || orgs === null) return;
+    const user = session.user;
+    if (!isOnboardingAccount(user.created_at) || user.user_metadata.console_models_explored === true || modelVisitPending.current === user.id) return;
+    modelVisitPending.current = user.id;
+    void supabase.auth.updateUser({ data: { console_models_explored: true } }).then(({ error }) => {
+      if (error && modelVisitPending.current === user.id) modelVisitPending.current = null;
+    }).catch(() => { if (modelVisitPending.current === user.id) modelVisitPending.current = null; });
+  }, [session, supabase, activeTab, workspaceReady, activeOrg, orgs]);
+
   const renderSection = (tab: string): ReactNode => {
     /* The login UI uses the current URL as its OAuth return destination. */
     if (!session && tab !== "organizations" && tab !== "agents") {
@@ -377,7 +392,7 @@ function ConsoleFrame({
       return <LoadingState label="Loading workspace"/>;
     }
     const panelMap: Record<string, ReactNode> = {
-      overview: <OverviewPanel session={session} apiBase={apiBase} />,
+      overview: <OverviewPanel session={session} apiBase={apiBase} supabase={supabase} />,
       account: <AccountPanel config={config} session={session} supabase={supabase} />,
       settings: <SettingsPanel key={session?.user?.id ?? "signed-out"} session={session} apiBase={apiBase} />,
       billing: <BillingPanel config={config} session={session} apiBase={apiBase} />,
@@ -400,6 +415,9 @@ function ConsoleFrame({
 
   return (
     <div className={styles.consoleWrapper}>
+      {session && supabase && orgs !== null && workspaceReady && !activeOrg && !invitationLanding.current && !isOrgSection(activeTab) && (
+        <WelcomeOnboarding key={session.user.id} session={session} supabase={supabase} navigate={navigateTab} activeTab={activeTab} />
+      )}
       <TopBar
         user={session?.user}
         onSignOut={() => supabase?.auth.signOut()}
@@ -419,7 +437,7 @@ function ConsoleFrame({
           onTabChange={navigateTab}
           unclaimedRewards={unclaimedRewards}
         />
-        <main className={styles.consoleContent}>
+        <main className={`${styles.consoleContent}${activeTab === "overview" ? ` ${styles.overviewContent}` : ""}`}>
           {/* Rewards stays mounted after the first visit so switching tabs does not refetch or reset progress.
               Keep it outside the keyed workspace frame; session changes still clear its user-scoped state. */}
           <PersistentRewardsPanel

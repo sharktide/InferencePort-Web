@@ -1,0 +1,20 @@
+.section { background:var(--surface); border:1px solid var(--border); border-radius:var(--r-2); padding:1.15rem 1.3rem; display:grid; gap:.65rem; align-content:start; }
+.header { display:flex; justify-content:space-between; align-items:flex-start; gap:1rem; }
+.header h3 { margin:0 0 .25rem; font-size:1.1rem; }
+.header p { color:var(--muted); font-size:.85rem; }
+.progressRow { display:flex; align-items:center; gap:.75rem; color:var(--muted); font-size:.8rem; }
+.progressRow progress { flex:1; min-width:0; height:6px; appearance:none; border:0; border-radius:8px; background:var(--surface-2); overflow:hidden; color:var(--gold); }
+.progressRow progress::-webkit-progress-bar { background:var(--surface-2); }
+.progressRow progress::-webkit-progress-value { background:var(--gold); }
+.progressRow progress::-moz-progress-bar { background:var(--gold); }
+.tasks { display:grid; }
+.task { display:flex; align-items:center; min-height:40px; gap:.7rem; font-size:.9rem; }
+.task + .task { border-top:1px solid var(--border); }
+.task button { margin-left:auto; flex:none; padding:.4rem .5rem; min-height:36px; }
+.task > span:nth-child(2) { min-width:0; overflow-wrap:anywhere; }
+.header button { padding:.35rem .25rem; min-height:32px; }
+.checked,.pending { width:18px; height:18px; flex:none; border-radius:50%; display:grid; place-items:center; font-size:12px; }
+.checked { color:var(--success-ink); background:color-mix(in srgb,var(--success) 13%,transparent); }
+.pending { border:1px solid var(--border-strong); }
+.done { color:var(--muted); }
+@media(max-width:480px) { .section { padding:.9rem; } .progressRow { flex-wrap:wrap; } .task { font-size:.83rem; } }
