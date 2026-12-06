@@ -532,6 +532,7 @@ test("homepage leads with scale and keeps complex exploration below the catalog"
   const hero = home.slice(home.indexOf('class="lp-hero"'), home.indexOf('id="customers"'));
   for (const term of ["OpenAI-compatible API", "500+", "8</dt>", "1k+", "1.2B", "Tokens processed daily", "data-home-model-count"]) assert.ok(hero.includes(term), term);
   assert.doesNotMatch(hero, /id="lp-topology"|lp-api-routing|lp-hero-mark|data-route-model/);
+  assert.match(hero,/<h1 id="lp-title">AI Infrastructure and Models<br\s*\/?><em>(?:All in one|One) unified platform<\/em><\/h1>/);
   assert.match(hero,/class="lp-hero-signature" aria-hidden="true"/);
   assert.equal((hero.match(/<ellipse\b/g)||[]).length,4);
   assert.match(hero,/rotate\(-12 160 75\)/);
@@ -548,7 +549,6 @@ test("homepage leads with scale and keeps complex exploration below the catalog"
 
 test("brand mark illustrates switching models through one endpoint", () => {
   const js=read("scripts/home-brand-mark.js");
-  assert.match(home,/AI Infrastructure and Models<br \/><em>One unified platform<\/em>/);
   assert.match(home,/class="lp-hero-mark" aria-hidden="true"/);
   assert.match(home,/M320 45h145L352 233h121L183 580l105-252H183z/);
   assert.doesNotMatch(home,/data-flow-step|data-flow="|scripts\/home-flow\.js/);
