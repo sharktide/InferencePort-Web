@@ -4,6 +4,7 @@ import { useState, useEffect, useCallback, useRef } from "react";
 import styles from "./Panel.module.css";
 import billingStyles from "./BillingPanel.module.css";
 import { useModal } from "../../Modal";
+import TrialCreditNotice from "../TrialCreditNotice";
 
 interface BillingPanelProps { config: any; session: any; apiBase: string; }
 
@@ -70,7 +71,7 @@ export default function BillingPanel({ config, session, apiBase }: BillingPanelP
 
   const fmt = (v: string | null) => { if (!v) return "Never"; const d = new Date(v); return Number.isNaN(d.getTime()) ? v : d.toLocaleString(); };
 
-  const purchaseEntries = ledger.filter((e: any) => e.entry_type === "purchase" || e.delta_credits > 0);
+  const purchaseEntries = ledger.filter((e: any) => e.entry_type === "purchase");
   const lastPurchase = purchaseEntries.length > 0 ? purchaseEntries[0] : null;
   const totalPurchased = Number(wallet?.lifetime_credits_purchased || 0).toFixed(4);
 
@@ -97,6 +98,7 @@ export default function BillingPanel({ config, session, apiBase }: BillingPanelP
 
   return (
     <div className={`${styles.panel} ${styles.active}`}>
+      <TrialCreditNotice key={session.user.id} session={session} apiBase={apiBase} onClaimed={loadBillingData} />
       <section className={`${styles.card} ${styles.wide}`}>
         <div className={styles.heading}>Pay-as-you-go wallet</div>
         <p className={`${styles.muted} ${styles.tiny}`}>Prepaid credits for model API, storage, and hosting charges. These are separate from subscription plan allowances below.</p>

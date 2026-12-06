@@ -51,7 +51,7 @@ export default function GettingStarted({ session, supabase, apiBase, inferred, b
     { label: "Create your InferencePort account", done: true, tab: "" },
     { label: "Create your first API key", done: created, tab: "api-key" },
     { label: "Explore the model catalog", done: explored, tab: "models" },
-    { label: "Add API credits", done: funded, tab: "billing" },
+    { label: "Add or claim API credits", done: funded, tab: "billing" },
     { label: "Make your first inference request", done: used, tab: "playground" },
   ];
   const completed = tasks.filter((task) => task.done).length;
