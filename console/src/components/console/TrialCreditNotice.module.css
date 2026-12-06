@@ -1,0 +1,13 @@
+.notice {
+  display:flex; align-items:center; flex-wrap:wrap; gap:.85rem;
+  border:1px solid var(--border); border-radius:var(--r-2);
+  padding:.85rem 1rem; background:var(--surface); color:var(--text);
+  width:100%; min-width:0; box-sizing:border-box;
+}
+.symbol { display:grid; place-items:center; flex:none; width:2.25rem; height:2.25rem; border-radius:.65rem; background:rgba(252,215,4,.14); color:var(--text); }
+.copy { flex:1 1 13rem; min-width:0; display:grid; gap:.25rem; }
+.copy strong { font-size:.93rem; font-weight:600; }
+.copy p { margin:0; color:var(--text-2); font-size:.82rem; line-height:1.45; overflow-wrap:anywhere; }
+.copy .error { color:var(--text); }
+.notice button { flex:none; white-space:normal; }
+@media (max-width:480px) { .notice button { width:100%; } }
