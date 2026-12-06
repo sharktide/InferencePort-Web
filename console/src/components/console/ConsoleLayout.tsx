@@ -35,7 +35,6 @@ import styles from "./ConsoleLayout.module.css";
 
 /* Personal-only sections. In organization mode the org sections (and the work tabs) replace them. */
 const PERSONAL_ONLY_TABS = new Set(["overview", "billing", "rewards", "api-key", "usage", "authorized-apps", "settings"]);
-const SLUG_RE = /^[a-z0-9-]{1,40}$/i;
 
 /* Invitation and organization deep links must not be overridden by the models redirect below */
 function landsOnOrganizations(): boolean {
@@ -328,32 +327,24 @@ function ConsoleFrame({
   unclaimedRewards,
   setUnclaimedRewards,
 }: FrameProps) {
-  const { orgs, activeSlug, activeOrg, workspaceReady, listError, refresh, setActiveSlug } = useOrgContext();
+  const { orgs, activeSlug, activeOrg, workspaceReady, workspaceError, listError, refresh, setActiveSlug } = useOrgContext();
   const invitationLanding = useRef(typeof window !== "undefined" && ["invite", "org_invite", "org", "workspace", "session_id"].some((key) => new URLSearchParams(window.location.search).has(key)));
 
-  /* ?org=<slug> from a link: switch to that organization, then drop the param so a reload does not re-apply it */
+  /* The provider resolves explicit links at initialization and on popstate.
+     Keep their URL intact until resolution; normalize legacy links to workspace
+     only after membership is confirmed. Manual context changes clear old links. */
   useEffect(() => {
+    if (!session || !workspaceReady) return;
     const params = new URLSearchParams(window.location.search);
-    const slug = params.get("org");
-    if (!slug || !session) return;
-    if (SLUG_RE.test(slug)) setActiveSlug(slug.toLowerCase(), true);
+    const linked = params.has("org") || params.has("workspace");
+    const desired = activeSlug && (linked || isOrgSection(activeTab)) ? activeSlug : null;
+    if (!params.has("org") && desired === params.get("workspace")) return;
     params.delete("org");
-    const query = params.toString();
-    window.history.replaceState(window.history.state, "", `${window.location.pathname}${query ? `?${query}` : ""}${window.location.hash}`);
-  }, [setActiveSlug, session]);
-
-  /* Encode the currently selected organization into shareable organization section URLs.
-     This is separate from the existing legacy ?org= landing behavior. */
-  useEffect(() => {
-    if (!session || !orgs || !workspaceReady) return;
-    const params = new URLSearchParams(window.location.search);
-    const desired = isOrgSection(activeTab) ? activeSlug : null;
-    if (desired === params.get("workspace")) return;
     if (desired) params.set("workspace", desired);
     else params.delete("workspace");
     const query = params.toString();
     window.history.replaceState(window.history.state, "", `${window.location.pathname}${query ? `?${query}` : ""}${window.location.hash}`);
-  }, [session, orgs, activeTab, activeSlug, workspaceReady]);
+  }, [session, activeTab, activeSlug, workspaceReady]);
 
   /* Wait for the organization list before judging a section: a stored org tab is valid only if that org is active */
   useEffect(() => {
@@ -378,6 +369,16 @@ function ConsoleFrame({
     /* The login UI uses the current URL as its OAuth return destination. */
     if (!session && tab !== "organizations" && tab !== "agents") {
       return <AccountPanel config={config} session={session} supabase={supabase} />;
+    }
+    if (session && !workspaceReady) {
+      if (workspaceError) return (
+        <div className={styles.waiting} role="alert">
+          <p>{workspaceError}</p>
+          <button type="button" onClick={() => { void refresh(); }}>Retry</button>{" "}
+          <button type="button" onClick={() => { setActiveSlug(null); setActiveTab("overview"); }}>Use personal workspace</button>
+        </div>
+      );
+      return <LoadingState label="Loading workspace"/>;
     }
     if (isOrgSection(tab)) {
       if (activeOrg) return <OrgWorkspace section={tab} session={session} apiBase={apiBase} config={config} supabase={supabase} />;
@@ -441,14 +442,14 @@ function ConsoleFrame({
           {/* Rewards stays mounted after the first visit so switching tabs does not refetch or reset progress.
               Keep it outside the keyed workspace frame; session changes still clear its user-scoped state. */}
           <PersistentRewardsPanel
-            active={activeTab === "rewards"}
+            active={workspaceReady && activeTab === "rewards"}
             session={session}
             apiBase={apiBase}
             onUnclaimedCount={setUnclaimedRewards}
           />
           {/* Org pages are keyed by org so no data from another org stays on screen. Work tabs (playground etc.) are NOT
               remounted on a context switch: the org header changes per request, and people keep their prompt. */}
-          {(!session || activeTab !== "rewards") && (
+          {(!session || !workspaceReady || activeTab !== "rewards") && (
             <div key={WORK_TABS.has(activeTab) ? "work" : (orgs === null ? "init" : (activeSlug ?? "personal"))} className={styles.contextFrame}>
               {renderSection(activeTab)}
             </div>
