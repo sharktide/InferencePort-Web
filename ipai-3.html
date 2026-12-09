@@ -30,12 +30,12 @@
     <section class="ipai-hero" aria-labelledby="ipai-title">
       <div class="wrap ipai-hero-grid">
         <div class="ipai-intro">
-          <div class="ipai-eyebrow"><span class="ipai-indicator"></span> IPAI-3 / InferencePort AI</div>
-          <h1 id="ipai-title">Meet IPAI-3. <span>Reasoning that adapts.</span></h1>
-          <p>A family of compound AI systems powered by Helix. From a single model response to coordinated reasoning across multiple models, IPAI-3 adapts its computation to each request.</p>
+          <div class="ipai-eyebrow"><span class="ipai-indicator"></span> InferencePort Research / IPAI-3</div>
+          <h1 id="ipai-title">Introducing IPAI-3. <span>Adaptive test-time compute.</span></h1>
+          <p>Our research into adaptive inference brings together semantic triage, independent verification and multi-model reasoning in Helix, a compound AI architecture that allocates computation according to the problem.</p>
           <div class="ipai-actions">
             <a class="ipai-action-primary" href="/console/">Try IPAI-3 in the console <span aria-hidden="true">↗</span></a>
-            <a class="ipai-action-secondary" href="#architecture">Explore Helix <span aria-hidden="true">↓</span></a>
+            <a class="ipai-action-secondary" href="#benchmarks">View evaluations <span aria-hidden="true">↓</span></a>
           </div>
           <div class="ipai-inline-stats">
             <div><strong>4</strong><span>Compute profiles</span></div>
@@ -63,40 +63,26 @@
       </div>
     </section>
 
-    <section class="ipai-section ipai-workflow" aria-labelledby="ipai-workflow-title">
-      <div class="wrap"><div class="ipai-section-head"><div class="ipai-overline">In practice</div><div><h2 id="ipai-workflow-title">IPAI-3 in practice</h2><p>From repository analysis to multi-step coding workflows, IPAI-3 brings adaptive reasoning directly into developer tools.</p></div></div>
-        <figure><img src="/img/ipai-3-ide.webp" width="1622" height="970" loading="lazy" decoding="async" alt="IPAI-3 Flash in a coding agent interface, analyzing a repository and tracking tasks"><figcaption>IPAI-3 Flash · Repository analysis in a coding agent (presentation adapted from a real workflow).</figcaption></figure>
-      </div>
-    </section>
     <section class="ipai-section" id="benchmarks" aria-labelledby="ipai-bench-title">
       <div class="wrap">
         <div class="ipai-section-head">
           <div class="ipai-overline">01 / Measured performance</div>
           <div><h2 id="ipai-bench-title">IPAI-3 Max evaluation</h2><p>Measured reasoning performance across graduate-level science, programming and mathematics.</p></div>
         </div>
-        <div class="ipai-results">
-          <article class="ipai-result ipai-result-primary">
-            <div class="ipai-result-label">GPQA Diamond</div>
-            <div class="ipai-result-value">94.03<span>%</span></div>
-            <div class="ipai-meter" role="img" aria-label="63 of 67 attempted questions correct"><span style="width:94.03%"></span></div>
-            <p>Graduate-level science reasoning.</p>
-            <div class="ipai-result-foot">63 of 67 attempted · 10 unattempted</div>
-          </article>
-          <article class="ipai-result">
-            <div class="ipai-result-label">HumanEval</div>
-            <div class="ipai-result-value">20<span>/20</span></div>
-            <div class="ipai-meter" role="img" aria-label="20 of 20 sampled programming tasks passed"><span style="width:100%"></span></div>
-            <p>Executable programming tasks.</p>
-            <div class="ipai-result-foot">20 sampled tasks · official assertions</div>
-          </article>
-          <article class="ipai-result">
-            <div class="ipai-result-label">GSM8K</div>
-            <div class="ipai-result-value">20<span>/20</span></div>
-            <div class="ipai-meter" role="img" aria-label="20 of 20 math answers correct after formatting audit"><span style="width:100%"></span></div>
-            <p>Mathematical word problems.</p>
-            <div class="ipai-result-foot">20 sampled tasks · after formatting audit (18/20 originally)</div>
-          </article>
+        <div class="ipai-comparison">
+          <div class="ipai-comparison-head"><div><h3>GPQA Diamond</h3><p>Graduate-level science reasoning · accuracy (%)</p></div><div class="ipai-chart-legend"><span class="ipai-legend-own">InferencePort internal sample</span><span class="ipai-legend-ref">Published reference</span></div></div>
+          <div class="ipai-chart-axis" aria-hidden="true"><span>0</span><span>25</span><span>50</span><span>75</span><span>100%</span></div>
+          <ul class="ipai-chart-rows">
+            <li class="ipai-chart-row"><span class="ipai-chart-name">GPT-6 Astra</span><span class="ipai-chart-track" aria-hidden="true"><span style="--score:96%"></span></span><strong>96.0%</strong></li>
+            <li class="ipai-chart-row"><span class="ipai-chart-name">Gemini 3.8 Flash</span><span class="ipai-chart-track" aria-hidden="true"><span style="--score:95.3%"></span></span><strong>95.3%</strong></li>
+            <li class="ipai-chart-row"><span class="ipai-chart-name">GPT-5.6 Sol</span><span class="ipai-chart-track" aria-hidden="true"><span style="--score:94.6%"></span></span><strong>94.6%</strong></li>
+            <li class="ipai-chart-row ipai-chart-own"><span class="ipai-chart-name">IPAI-3 Max<small>Follow-up sample</small></span><span class="ipai-chart-track" aria-hidden="true"><span style="--score:94.03%"></span></span><strong>94.03%</strong></li>
+            <li class="ipai-chart-row"><span class="ipai-chart-name">Claude Fable 5.1</span><span class="ipai-chart-track" aria-hidden="true"><span style="--score:93.7%"></span></span><strong>93.7%</strong></li>
+            <li class="ipai-chart-row"><span class="ipai-chart-name">Claude Opus 5</span><span class="ipai-chart-track" aria-hidden="true"><span style="--score:93.7%"></span></span><strong>93.7%</strong></li>
+          </ul>
+          <p class="ipai-chart-note">IPAI-3 Max: 63 of 67 attempted; 10 unattempted. Reference scores from <a href="https://openai.com/index/gpt-6-astra/" target="_blank" rel="noopener noreferrer">OpenAI’s GPT-6 Astra evaluation report</a> (maximum across tested efforts). Different samples, compute budgets and evaluation environments: this is contextual comparison, not a matched leaderboard or evidence of superiority.</p>
         </div>
+        <div class="ipai-secondary-results"><article><h3>HumanEval</h3><p>Executable programming tasks</p><div class="ipai-sample-track"><span style="--score:100%"></span></div><strong>20/20</strong> <span>sampled tasks passed official assertions</span></article><article><h3>GSM8K</h3><p>Mathematical word problems</p><div class="ipai-sample-track"><span style="--score:100%"></span></div><strong>20/20</strong> <span>after formatting audit (18/20 originally)</span></article></div>
         <div class="ipai-eval-caption"><p>Selected internal IPAI-3 Max evaluations · October 2026</p><details class="ipai-notes ipai-eval-report"><summary>View full evaluation results <span aria-hidden="true">+</span></summary>
         <div class="ipai-eval-strip">
           <div><strong>92/100</strong><span>GPQA baseline</span></div>
@@ -157,6 +143,12 @@
           </article>
         </div>
         <details class="ipai-notes"><summary>Architecture details and trade-offs</summary><div><p>Helix is a compound inference system, not a single newly trained foundation model. Strategies include direct inference, draft-and-review cascades, parallel ensembles and multi-stage orchestration. Long-context readers can surface relevant evidence, while dependent subtasks can use earlier results.</p><p>Additional reasoning can increase latency and usage. Resource limits and deadlines can reduce optional stages; verification cannot guarantee correctness. Exact model assignments and routing policies are proprietary and may evolve.</p></div></details>
+      </div>
+    </section>
+
+    <section class="ipai-section ipai-workflow" aria-labelledby="ipai-workflow-title">
+      <div class="wrap"><div class="ipai-section-head"><div class="ipai-overline">In practice</div><div><h2 id="ipai-workflow-title">IPAI-3 in practice</h2><p>From repository analysis to multi-step coding workflows, IPAI-3 brings adaptive reasoning directly into developer tools.</p></div></div>
+        <figure><img src="/img/ipai-3-ide.webp" width="1622" height="970" loading="lazy" decoding="async" alt="IPAI-3 Flash in a coding agent interface, analyzing a repository and tracking tasks"><figcaption>IPAI-3 Flash · Repository analysis in a coding agent (presentation adapted from a real workflow).</figcaption></figure>
       </div>
     </section>
 
