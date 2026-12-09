@@ -26,10 +26,6 @@ for d in img styles components schemas scripts .well-known authcallback partners
   [ -d "$d" ] && cp -r "$d" dist/
 done
 
-# Publish the product screenshot used by the IPAI-3 page (not the entire QA screenshot directory).
-mkdir -p dist/screenshots/console
-cp screenshots/console/playground-text-1440.png dist/screenshots/console/
-
 # Copy Google verification file
 cp googlec1c18fb443d3acae.html dist/ 2>/dev/null || true
 
