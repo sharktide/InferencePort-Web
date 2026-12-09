@@ -14,6 +14,11 @@ on:
       - 'tests/marketing-sections.test.cjs'
       - 'tests/marketplace-providers.test.cjs'
       - 'scripts/marketplace-providers.js'
+      - 'scripts/marketplace-cards.js'
+      - 'scripts/ipai-*.js'
+      - 'styles/marketplace-cards.css'
+      - 'styles/ipai-3.css'
+      - 'tests/ipai-3-page.test.cjs'
       - '**/*.html'
       - '.github/workflows/site-theme.yml'
   push:
@@ -30,6 +35,11 @@ on:
       - 'tests/marketing-sections.test.cjs'
       - 'tests/marketplace-providers.test.cjs'
       - 'scripts/marketplace-providers.js'
+      - 'scripts/marketplace-cards.js'
+      - 'scripts/ipai-*.js'
+      - 'styles/marketplace-cards.css'
+      - 'styles/ipai-3.css'
+      - 'tests/ipai-3-page.test.cjs'
       - '**/*.html'
       - '.github/workflows/site-theme.yml'
 
@@ -46,4 +56,4 @@ jobs:
         with:
           node-version: '22'
       - name: Verify public site theme and feature sections
-        run: node --test tests/site-theme.test.cjs tests/marketing-sections.test.cjs tests/marketplace-providers.test.cjs
+        run: node --test tests/site-theme.test.cjs tests/marketing-sections.test.cjs tests/marketplace-providers.test.cjs tests/ipai-3-page.test.cjs

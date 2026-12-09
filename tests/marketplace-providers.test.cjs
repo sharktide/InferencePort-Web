@@ -6,6 +6,8 @@ const vm = require("node:vm");
 
 const source = fs.readFileSync(path.join(__dirname, "../scripts/marketplace-providers.js"), "utf8");
 const html = fs.readFileSync(path.join(__dirname, "../marketplace.html"), "utf8");
+const cards = fs.readFileSync(path.join(__dirname, "../scripts/marketplace-cards.js"), "utf8");
+const cardCss = fs.readFileSync(path.join(__dirname, "../styles/marketplace-cards.css"), "utf8");
 function harness(theme = "light") {
   function node(tag) {
     return { tag, children: [], attrs: {}, events: {}, textContent: "", append(...children) { this.children.push(...children); },
@@ -60,9 +62,9 @@ test("missing providers hide the strip; reject unsafe and router domains; dedupe
 });
 test("cloud cards insert disclosure immediately before Open console, local cards untouched", () => {
   assert.match(html, /scripts\/marketplace-providers\.js/);
-  assert.match(html, /createProviderDisclosure\(m\.providers\);\s*if \(disclosure\) card\.querySelector\("\.btn-console"\)\.before\(disclosure\)/);
+  assert.match(cards, /createProviderDisclosure\(m\.providers\);\s*if \(disclosure\) card\.querySelector\("\.btn-console"\)\.before\(disclosure\)/);
   assert.doesNotMatch(html.slice(html.indexOf("function renderLocalCard"), html.indexOf("function renderAll")), /createProviderDisclosure/);
-  assert.match(html, /querySelectorAll\("\.publisher-logo, \.provider-logo-image"\)/);
-  assert.match(html, /\.provider-logo \{ width: 23px; height: 23px;/);
-  assert.match(html, /prefers-reduced-motion: reduce/);
+  assert.match(cards, /querySelectorAll\("\.publisher-logo, \.provider-logo-image"\)/);
+  assert.match(cardCss, /\.provider-logo \{ width: 23px; height: 23px;/);
+  assert.match(cardCss, /prefers-reduced-motion: reduce/);
 });

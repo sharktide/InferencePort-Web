@@ -18,13 +18,17 @@ test("IPAI-3 has a discoverable standalone page", () => {
 });
 
 test("Benchmark claims preserve sample sizes and avoid a false 96% claim", () => {
-  assert.match(html, /94\.03<span>%<\/span>/);
-  assert.match(html, /20<span>\/20<\/span>/);
+  assert.match(html, /94\.03%/);
+  assert.match(html, /HumanEval sample<\/th><td>20\/20/);
   assert.match(html, /original automated grading 18\/20/);
   assert.match(html, /63 of 67 attempted/);
   assert.match(html, /10 unattempted/);
   assert.match(html, /not full benchmark suites/);
-  assert.doesNotMatch(html, /96% GPQA|96\/100/);
+  assert.match(html, /Different samples, compute budgets and evaluation environments/);
+  for (const name of ["GPT-6.2 Astra", "GPT-6.2 Sol", "Claude Sonnet 5.5", "Claude Opus 5.5"]) {
+    assert.ok(html.includes(name));
+  }
+  assert.match(html, /https:\/\/ai\.info\/tracker\/benchmarks\/gpqa-diamond/);
   assert.doesNotMatch(html, /github\.com\/sharktide\/InferencePort-Lightning|backend cost|max internal calls/i);
 });
 
@@ -47,4 +51,14 @@ test("Variant names are supported and page adapts to reduced screen widths", () 
   assert.match(css, /prefers-reduced-motion/);
   assert.match(html, /styles\/shared\.css/);
   assert.match(html, /scripts\/theme\.js/);
+});
+
+test("IPAI-3 IDE image is published by both deployment builds", () => {
+  const asset = "img/ipai-3-ide.webp";
+  assert.ok(fs.existsSync(path.join(root, asset)));
+  assert.ok(html.includes('src="/' + asset + '"'));
+  const shell = fs.readFileSync(path.join(root, "build.sh"), "utf8");
+  const powershell = fs.readFileSync(path.join(root, "build.ps1"), "utf8");
+  assert.match(shell, /for d in img\s/);
+  assert.match(powershell, /\$dirs = @\("img",/);
 });
