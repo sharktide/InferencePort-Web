@@ -186,3 +186,15 @@
   .ipai-figure { padding:18px; }
   .ipai-feature-copy h3 { max-width:none; }
 }
+
+.ipai-workflow figure { margin:0; }
+.ipai-workflow img { display:block; width:100%; height:auto; border:1px solid var(--border); border-radius:10px; }
+.ipai-workflow figcaption { color:var(--text-muted); font-size:.85rem; margin-top:12px; }
+.ipai-profile-labels { display:none; }
+.ipai-page #available-models { grid-template-columns:repeat(2,minmax(0,1fr)); }
+.ipai-page #available-models .model-value { overflow-wrap:anywhere; }
+.ipai-eval-table-wrap { overflow-x:auto; margin-top:28px; }
+.ipai-eval-table { border-collapse:collapse; width:100%; font-size:.9rem; text-align:left; }
+.ipai-eval-table caption { text-align:left; color:var(--text-muted); padding-bottom:12px; }
+.ipai-eval-table th,.ipai-eval-table td { padding:15px 12px; border-bottom:1px solid var(--border); white-space:nowrap; }
+@media(max-width:700px){ .ipai-page #available-models { grid-template-columns:minmax(0,1fr); } }
