@@ -88,7 +88,9 @@
             <div class="ipai-result-foot">100% after formatting audit; original parser: 18/20 (90%)</div>
           </article>
         </div>
-        <div class="ipai-method"><h3>Evaluation notes</h3><p>Internal evaluations, October 2026. Results reflect selected samples, not full benchmark suites. GPQA Diamond: 63/67 attempted in a follow-up (10 unattempted); original run 92/100. HumanEval: 20/20 sampled tasks. GSM8K: 20/20 after formatting audit (original automated grading 18/20).</p></div>
+        <div class="ipai-method"><h3>Evaluation methodology</h3><p>Internal evaluations, October 2026. Results reflect selected samples, not full benchmark suites. GPQA Diamond: 63/67 attempted in a follow-up (10 unattempted); original run 92/100. HumanEval: 20/20 sampled tasks. GSM8K: 20/20 after formatting audit (original automated grading 18/20).</p><p>Both GPQA cohorts used Max with an explicit compute budget and fixed request settings. Questions were selected before scoring, with no retries or replacements. The baseline and follow-up used different question subsets and releases, so their results cannot establish a causal improvement. The follow-up stopped when its evaluation budget was exhausted.</p><p>GPQA was graded against answer keys; HumanEval solutions were executed against official assertions; GSM8K used numeric answer matching. The formatting audit corrected extraction of two existing answers without generating new responses.</p></div>
+        <div class="ipai-followup"><div><span class="ipai-followup-label">GPQA Diamond · statistical uncertainty</span><strong>85.63–97.65% <span>95% interval</span></strong></div><p>The Wilson confidence interval describes uncertainty in the 67 attempted follow-up items, not performance on the entire dataset. One request timed out and counted as incorrect. These internal results are not an independent evaluation or a matched comparison with another model.</p></div>
+        <div class="ipai-followup"><div><span class="ipai-followup-label">GPQA Diamond · observed response latency</span><strong>27.9s <span>median</span></strong></div><p>The same follow-up recorded a 128.4-second 95th percentile. These measurements describe that specific budget-constrained evaluation, not a production latency guarantee. More demanding reasoning paths can take longer than direct inference.</p></div>
       </div>
     </section>
 
@@ -111,11 +113,18 @@
           </div>
         </div>
         <div class="ipai-technical-grid">
-          <article><span>01</span><h3>Adaptive reasoning</h3><p>Helix adjusts computational effort to the complexity of the request.</p></article>
-          <article><span>02</span><h3>Independent verification</h3><p>Multiple perspectives help improve reliability on demanding tasks.</p></article>
-          <article><span>03</span><h3>Collaborative intelligence</h3><p>Specialized models work together on complex reasoning and programming problems.</p></article>
+          <article><span>01</span><h3>Semantic triage</h3><p>Helix evaluates the request's domain, difficulty, answer type, conversation context and constraints. A five-level difficulty classification helps distinguish routine inference from problems that warrant deeper computation.</p></article>
+          <article><span>02</span><h3>Adaptive planning</h3><p>The planner selects an execution strategy within the chosen profile's compute allocation. Straightforward requests can use direct inference; more demanding tasks can trigger verification, independent reasoning or decomposition.</p></article>
+          <article><span>03</span><h3>Cross-family verification</h3><p>A separate model family can review a proposed answer for reasoning errors and unmet requirements. Depending on the task, Helix can refine the original draft or independently solve the problem again.</p></article>
+          <article><span>04</span><h3>Reliability-weighted consensus</h3><p>For suitable closed-form tasks, independent reasoning samples can be compared by their final answers. Agreement can avoid unnecessary synthesis, while conflicting conclusions may require further adjudication.</p></article>
+          <article><span>05</span><h3>Multi-model orchestration</h3><p>Complex requests with multiple deliverables can be decomposed into subtasks, assigned to specialized models and synthesized into a coherent response. Independent work can run concurrently where dependencies permit.</p></article>
+          <article><span>06</span><h3>Execution and constraint checks</h3><p>When the relevant execution service is available, candidate programs can be tested in an isolated environment. Supported formatting constraints can also be checked programmatically, rather than relying solely on a language model's judgment.</p></article>
+          <article><span>07</span><h3>Evidence-based long context</h3><p>For suitable document-heavy requests, specialized readers can extract relevant passages for synthesis. Evidence can help adjudicate conflicting interpretations instead of relying only on ungrounded summaries.</p></article>
+          <article><span>08</span><h3>Resource-aware execution</h3><p>Helix balances quality targets against available computation and response deadlines. Optional stages may be reduced or skipped when resources are constrained; not every request uses every capability.</p></article>
+          <article><span>09</span><h3>Response fidelity</h3><p>The final response aims to respect the requested answer format, from concise answers to structured output. Verification reduces certain failure modes but cannot guarantee factual accuracy or correctness.</p></article>
         </div>
-        <div class="ipai-budget"><strong>Intelligence without unnecessary computation.</strong><p>Our proprietary Helix architecture balances response quality, latency and efficiency across the IPAI-3 family.</p></div>
+        <div class="ipai-budget"><strong>Beyond a static model router.</strong><p>A conventional router selects a model to answer a request. Helix can instead choose a computation strategy: a direct answer, a draft-and-review cascade, a parallel reasoning ensemble or a coordinated multi-stage workflow. The underlying models provide reasoning capabilities; Helix coordinates how those capabilities are applied. This is a compound inference system, not a single newly trained foundation model.</p></div>
+        <div class="ipai-method"><h3>What adaptive test-time compute means</h3><p>Rather than assigning the same amount of reasoning to every prompt, IPAI-3 can allocate additional inference to difficult or ambiguous tasks. Independent candidate generation helps expose disagreement; verification and execution provide additional evidence where applicable. This trades additional latency and token usage for opportunities to improve answer quality. Exact routing policies and model assignments are proprietary and may evolve.</p></div>
       </div>
     </section>
 
@@ -126,10 +135,10 @@
           <div><h2 id="ipai-variants-title">Four profiles. One adaptive foundation.</h2><p>Choose a model based on latency, computational depth and the complexity of your workload. </p></div>
         </div>
         <div class="ipai-variant-grid">
-          <article><small>LOW LATENCY</small><h3>Flash</h3><p>Fast responses for everyday tasks.</p><code>ipai-3-flash</code></article>
-          <article><small>BALANCED</small><h3>Pro</h3><p>Balanced intelligence for everyday reasoning and development.</p><code>ipai-3-pro</code></article>
-          <article class="ipai-variant-featured"><small>HIGH INTELLIGENCE</small><h3>Max</h3><p>Advanced reasoning for complex technical work.</p><code>ipai-3-max</code></article>
-          <article><small>MAXIMUM COMPUTE</small><h3>Ultra</h3><p>Our most capable profile for demanding tasks.</p><code>ipai-3-ultra</code></article>
+          <article><small>LOW LATENCY</small><h3>Flash</h3><p>Prioritizes low latency for summarization, extraction, rewriting and routine conversational requests.</p><code>ipai-3-flash</code></article>
+          <article><small>BALANCED</small><h3>Pro</h3><p>A general-purpose profile for application development, analytical questions and everyday reasoning where additional verification can be useful.</p><code>ipai-3-pro</code></article>
+          <article class="ipai-variant-featured"><small>HIGH INTELLIGENCE</small><h3>Max</h3><p>Designed for challenging mathematics, technical analysis, programming and multi-step reasoning where deeper computation is worthwhile.</p><code>ipai-3-max</code></article>
+          <article><small>MAXIMUM COMPUTE</small><h3>Ultra</h3><p>The highest compute profile, intended for difficult, ambiguous or multi-part problems that justify additional reasoning effort.</p><code>ipai-3-ultra</code></article>
         </div>
       </div>
     </section>
@@ -149,6 +158,7 @@
       {"role": "user", "content": "Design a reliable job queue."}
     ]
   }'</code></pre><p id="ipai-copy-status" role="status" aria-live="polite"></p></div>
+        <div class="ipai-method"><h3>Integrating IPAI-3 into production</h3><p>Start with the profile suited to your workload and evaluate it on representative prompts. Streaming, function calling and structured output are supported in tested API scenarios; feature compatibility can depend on the request and execution path. Allow sufficient response time for multi-stage reasoning and monitor actual usage, latency and output quality. For critical workflows, validate outputs in your application before acting on them.</p></div>
         <div class="ipai-dev-links"><a href="/console/">Open the developer console <span aria-hidden="true">↗</span></a><a href="/marketplace.html">Explore the model catalog <span aria-hidden="true">↗</span></a></div>
       </div>
     </section>
