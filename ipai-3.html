@@ -72,31 +72,32 @@
       <div class="wrap">
         <div class="ipai-section-head">
           <div class="ipai-overline">01 / Measured performance</div>
-          <div><h2 id="ipai-bench-title">IPAI-3 Max evaluation</h2><p>Selected results from our internal IPAI-3 Max evaluations across science, programming and mathematical reasoning.</p></div>
+          <div><h2 id="ipai-bench-title">Built for difficult questions.</h2><p>IPAI-3 Max takes on graduate-level science, executable programming tasks and mathematical reasoning.</p></div>
         </div>
         <div class="ipai-results">
           <article class="ipai-result ipai-result-primary">
-            <div class="ipai-result-label">GPQA Diamond · Max follow-up</div>
+            <div class="ipai-result-label">GPQA Diamond</div>
             <div class="ipai-result-value">94.03<span>%</span></div>
             <div class="ipai-meter" role="img" aria-label="63 of 67 attempted questions correct"><span style="width:94.03%"></span></div>
-            <p>Graduate-level science reasoning · 63 of 67 attempted questions correct; 10 of 77 planned questions unattempted.</p>
-            <div class="ipai-result-foot">Internal evaluation · attempted-item accuracy</div>
+            <p>Graduate-level science reasoning.</p>
+            <div class="ipai-result-foot">63 of 67 attempted · 10 unattempted</div>
           </article>
           <article class="ipai-result">
-            <div class="ipai-result-label">HumanEval · Max baseline</div>
+            <div class="ipai-result-label">HumanEval</div>
             <div class="ipai-result-value">20<span>/20</span></div>
             <div class="ipai-meter" role="img" aria-label="20 of 20 sampled programming tasks passed"><span style="width:100%"></span></div>
-            <p>20 sampled executable programming tasks passed official assertions.</p>
-            <div class="ipai-result-foot">Internal evaluation · sampled tasks</div>
+            <p>Executable programming tasks.</p>
+            <div class="ipai-result-foot">20 sampled tasks · official assertions</div>
           </article>
           <article class="ipai-result">
-            <div class="ipai-result-label">GSM8K · Max grading audit</div>
+            <div class="ipai-result-label">GSM8K</div>
             <div class="ipai-result-value">20<span>/20</span></div>
             <div class="ipai-meter" role="img" aria-label="20 of 20 math answers correct after formatting audit"><span style="width:100%"></span></div>
-            <p>20 sampled math problems answered correctly after a formatting audit.</p>
-            <div class="ipai-result-foot">100% after formatting audit; original parser: 18/20 (90%)</div>
+            <p>Mathematical word problems.</p>
+            <div class="ipai-result-foot">20 sampled tasks · after formatting audit (18/20 originally)</div>
           </article>
         </div>
+        <div class="ipai-eval-caption"><p>Selected internal IPAI-3 Max evaluations · October 2026</p><details class="ipai-notes ipai-eval-report"><summary>View full evaluation results <span aria-hidden="true">+</span></summary>
         <div class="ipai-eval-strip">
           <div><strong>92/100</strong><span>GPQA baseline</span></div>
           <div><strong>85.63–97.65%</strong><span>Follow-up 95% confidence interval</span></div>
@@ -104,7 +105,8 @@
           <div><strong>128.4s</strong><span>Follow-up p95 latency</span></div>
         </div>
         <div class="ipai-eval-table-wrap"><table class="ipai-eval-table"><caption>October 2026 · recorded Max evaluation cohorts</caption><thead><tr><th scope="col">Evaluation</th><th scope="col">Correct / attempted</th><th scope="col">Median latency</th><th scope="col">p95 latency</th></tr></thead><tbody><tr><th scope="row">GPQA baseline</th><td>92/100</td><td>23.57s</td><td>82.69s</td></tr><tr><th scope="row">GPQA follow-up</th><td>63/67 (10 unattempted)</td><td>27.899s</td><td>128.370s</td></tr><tr><th scope="row">HumanEval sample</th><td>20/20</td><td>11.95s</td><td>41.77s</td></tr><tr><th scope="row">GSM8K sample</th><td>18/20 · 20/20 audited</td><td>8.17s</td><td>35.76s</td></tr></tbody></table></div>
-        <details class="ipai-notes"><summary>Evaluation methodology and limitations</summary><div><p>Internal evaluations, October 2026. Results reflect selected samples, not full benchmark suites. Max used a fixed compute allocation. The GPQA follow-up had 10 unattempted questions due to a budget stop; one timed-out request counted as incorrect. The Wilson interval applies only to attempted items.</p><p>Questions were selected before scoring, without retries or replacements. GPQA used answer keys, HumanEval official assertions, and GSM8K numeric matching (original automated grading 18/20; formatting audit 20/20 with no new inference). Different GPQA subsets and releases cannot establish causal improvement. No matched external-model comparison was conducted. Latencies are observed measurements, not production guarantees.</p></div></details>
+        <div class="ipai-eval-method"><h3>Methodology and limitations</h3><p>Internal evaluations, October 2026. Results reflect selected samples, not full benchmark suites. Max used a fixed compute allocation. The GPQA follow-up had 10 unattempted questions due to a budget stop; one timed-out request counted as incorrect. The Wilson interval applies only to attempted items.</p><p>Questions were selected before scoring, without retries or replacements. GPQA used answer keys, HumanEval official assertions, and GSM8K numeric matching (original automated grading 18/20; formatting audit 20/20 with no new inference). Different GPQA subsets and releases cannot establish causal improvement. No matched external-model comparison was conducted. Latencies are observed measurements, not production guarantees.</p></div>
+        </details></div>
       </div>
     </section>
 
