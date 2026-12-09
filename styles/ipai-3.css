@@ -246,3 +246,6 @@
 .ipai-secondary-results .ipai-sample-track { height:9px; margin:20px 0 12px; }
 .ipai-secondary-results article > span { font-size:.83rem; color:var(--text-muted); }
 @media(max-width:640px) { .ipai-chart-row { grid-template-columns: minmax(0,1fr) 58px; gap:5px 12px; } .ipai-chart-name { grid-column:1; } .ipai-chart-row strong { grid-column:2; grid-row:1; } .ipai-chart-track { grid-column:1/-1; grid-row:2; height:18px; } .ipai-chart-axis { margin:0 0 10px; } .ipai-secondary-results { grid-template-columns:1fr; gap:12px; } }
+
+/* Lead with our evaluated system, then provide the external reference, not a ranked leaderboard. */
+.ipai-chart-own { padding-bottom:16px; border-bottom:1px solid var(--border); margin-bottom:4px; }
