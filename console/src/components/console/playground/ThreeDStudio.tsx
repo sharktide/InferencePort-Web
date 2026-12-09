@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import Icon from "../../Icon";
+import SamMaskEditor from "./SamMaskEditor";
 import shared from "./Playground.module.css";
 import styles from "./ThreeDStudio.module.css";
 import { Advanced, Button, Dropzone, EmptyStage, ErrorNote, Field, IconButton, ModelSelect, Range, Segmented, cx } from "./ui";
@@ -53,6 +54,7 @@ const FALLBACK_MODELS = [
   { id: "sf3d", name: "SF3D" },
   { id: "trellis2", name: "Trellis 2" },
   { id: "asset-harvester", name: "Asset Harvester" },
+  { id: "sam-3d-objects", name: "Meta SAM 3D Objects" },
 ];
 
 const MODEL_HINTS: Record<string, string> = {
@@ -249,17 +251,23 @@ export default function ThreeDStudio(props: StudioProps) {
   const activeModel = catalog.some((m) => slug(m) === model) ? model : catalog[0] ? slug(catalog[0]) : "";
   const modelObj = catalog.find((m) => slug(m) === activeModel);
   const modelLabel = modelObj ? displayName(modelObj) : activeModel;
-  const needsPrompt = activeModel === "asset-harvester";
+  const isSam = /^(meta\/)?sam-3d-objects$/i.test(activeModel);
+  const needsPrompt = activeModel === "asset-harvester" || isSam;
+  const sourceKey = sourceMode === "upload" ? filePreview : url.trim();
+  const [samInput, setSamInput] = useState<{ source: string; image: string; mask: string } | null>(null);
+  const samReady = samInput?.source === sourceKey && !!samInput.mask;
+  useEffect(() => { setSamInput(null); }, [sourceKey, isSam]);
   const trimmedPrompt = prompt.trim();
 
   let blocker = "";
   if (preparing) blocker = "Preparing the image";
   else if (!session) blocker = "Sign in to generate 3D models.";
   else if (!activeModel) blocker = "No 3D model is available right now.";
-  else if (needsPrompt && !trimmedPrompt) blocker = "Add a prompt for Asset Harvester.";
+  else if (needsPrompt && !trimmedPrompt) blocker = "Add a prompt.";
   else if (sourceMode === "upload" && !file) blocker = "Add a source image.";
   else if (sourceMode === "url" && !url.trim()) blocker = "Add an image URL.";
   else if (sourceMode === "url" && !isImageSource(url)) blocker = "The URL must start with https:// or be an image data URI.";
+  else if (isSam && !samReady) blocker = "Upload or draw an object mask.";
   const canGenerate = !blocker;
 
   const completed = jobs.filter((j) => j.status === "completed");
@@ -361,7 +369,10 @@ export default function ThreeDStudio(props: StudioProps) {
     setFormError("");
     let dataUrl = url.trim();
     let thumb = dataUrl;
-    if (sourceMode === "upload" && file) {
+    if (isSam && samReady && samInput) {
+      dataUrl = samInput.image;
+      thumb = drawScaled(await loadImage(dataUrl), 160, true).toDataURL("image/jpeg", 0.8);
+    } else if (sourceMode === "upload" && file) {
       setPreparing(true);
       try {
         ({ dataUrl, thumb } = await prepareImage(file));
@@ -376,17 +387,20 @@ export default function ThreeDStudio(props: StudioProps) {
     const id = uid();
     const ctrl = new AbortController();
     pollers.current.set(id, { ctrl, failures: 0 });
-    const isHarvester = activeModel === "asset-harvester";
     const isTrellis = activeModel === "trellis2";
     const body: Record<string, unknown> = { model: activeModel, image_urls: [dataUrl] };
-    if (isHarvester) body.prompt = trimmedPrompt;
+    if (needsPrompt) body.prompt = trimmedPrompt;
+    if (isSam && samReady && samInput) {
+      body.mask_url = samInput.mask;
+      body.output_format = "glb";
+    }
     if (isTrellis) body.resolution = resolution;
 
     const job: Job = {
       id,
       model: activeModel,
       modelLabel,
-      prompt: isHarvester ? trimmedPrompt : undefined,
+      prompt: needsPrompt ? trimmedPrompt : undefined,
       resolution: isTrellis ? resolution : undefined,
       thumb,
       status: "submitting",
@@ -503,6 +517,7 @@ export default function ThreeDStudio(props: StudioProps) {
           )}
         </Field>
 
+        {isSam && <p className={styles.note}>Select the object to reconstruct in the mask editor. $0.02 per model.</p>}
         <Advanced>
           <div className={styles.advancedStack}>
             <label className={styles.check}>
@@ -554,6 +569,9 @@ export default function ThreeDStudio(props: StudioProps) {
       </aside>
 
       <section className={shared.stage} aria-label="3D viewer and jobs">
+        {isSam && sourceKey && (sourceMode === "upload" || isImageSource(sourceKey)) && (
+          <SamMaskEditor key={sourceKey} source={sourceKey} onChange={setSamInput} />
+        )}
         {active ? (
           <div className={styles.viewerCard}>
             <div className={styles.viewerHead}>
