@@ -198,3 +198,25 @@
 .ipai-eval-table caption { text-align:left; color:var(--text-muted); padding-bottom:12px; }
 .ipai-eval-table th,.ipai-eval-table td { padding:15px 12px; border-bottom:1px solid var(--border); white-space:nowrap; }
 @media(max-width:700px){ .ipai-page #available-models { grid-template-columns:minmax(0,1fr); } }
+
+/* Benchmark showcase: results first, research report on demand. */
+#benchmarks .ipai-section-head { margin-bottom: clamp(36px, 5vw, 64px); }
+#benchmarks .ipai-results { grid-template-columns: 1.24fr 1fr 1fr; gap: 24px; border: 0; background: transparent; }
+#benchmarks .ipai-result { border: 1px solid var(--border); border-radius: 12px; padding: clamp(24px, 3vw, 36px); }
+#benchmarks .ipai-result-primary { border-top: 3px solid var(--gold); }
+#benchmarks .ipai-result-label { font: 600 .95rem/1.4 inherit; font-family: inherit; font-weight: 600; color: var(--ink); }
+#benchmarks .ipai-result-value { margin: 26px 0 20px; font-size: clamp(3rem, 5.5vw, 5rem); }
+#benchmarks .ipai-result > p { font-size: 1rem; margin: 23px 0 28px; }
+#benchmarks .ipai-result-foot { font-size: .8rem; padding-top: 16px; }
+.ipai-eval-caption { margin-top: 24px; }
+.ipai-eval-caption > p { font-size: .85rem; color: var(--text-muted); margin: 0; }
+.ipai-eval-report { margin-top: 20px; border-top: 1px solid var(--border); }
+.ipai-eval-report > summary { display:flex; justify-content:space-between; align-items:center; gap:16px; list-style:none; font-size:1rem; padding:22px 0; }
+.ipai-eval-report > summary::-webkit-details-marker { display:none; }
+.ipai-eval-report > summary span { font-size:1.4rem; font-weight:400; }
+.ipai-eval-report[open] > summary span { transform:rotate(45deg); }
+.ipai-eval-report > div { max-width:none; padding-bottom:0; }
+.ipai-eval-report .ipai-eval-method { max-width:80ch; padding:24px 0; }
+.ipai-eval-method h3 { font-size:1rem; margin:0 0 16px; }
+@media(max-width:960px) { #benchmarks .ipai-results { grid-template-columns:1fr 1fr; gap:16px; } }
+@media(max-width:640px) { #benchmarks .ipai-results { grid-template-columns:1fr; } }
