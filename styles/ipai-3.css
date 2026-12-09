@@ -140,3 +140,49 @@
   .ipai-code pre { font-size: .72rem; padding: 17px; }
 }
 @media (prefers-reduced-motion: reduce) { .ipai-page * { scroll-behavior: auto; } }
+
+/* Editorial technical sections */
+.ipai-page .ipai-overline { letter-spacing: .015em; font-family: inherit; font-size: .86rem; font-weight: 600; }
+.ipai-page .ipai-intro h1 { max-width: 13ch; }
+.ipai-page .ipai-section-head h2 { letter-spacing: -.045em; }
+.ipai-eval-strip { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); border-bottom:1px solid var(--border); }
+.ipai-eval-strip > div { padding:24px 16px 24px 0; display:flex; flex-direction:column; gap:6px; }
+.ipai-eval-strip strong { font-size:clamp(1.2rem,2.3vw,1.8rem); color:var(--ink); letter-spacing:-.04em; }
+.ipai-eval-strip span { font-size:.82rem; color:var(--text-muted); line-height:1.5; }
+.ipai-notes { border-bottom:1px solid var(--border); margin-top:12px; }
+.ipai-notes summary { cursor:pointer; color:var(--ink); padding:18px 0; font-size:.92rem; font-weight:600; }
+.ipai-notes summary:focus-visible { outline:2px solid var(--gold); outline-offset:4px; }
+.ipai-notes > div { max-width:80ch; padding:0 0 16px; }
+.ipai-notes p { font-size:.9rem; line-height:1.7; margin:0 0 12px; }
+.ipai-editorial { margin-top:56px; }
+.ipai-feature { display:grid; grid-template-columns:minmax(0, .9fr) minmax(0,1.1fr); gap:clamp(28px,7vw,96px); align-items:center; padding:46px 0; border-top:1px solid var(--border); }
+.ipai-feature-reverse .ipai-feature-copy { order:2; }
+.ipai-feature-copy h3 { font-size:clamp(1.65rem,3vw,2.5rem); line-height:1.13; letter-spacing:-.045em; margin:0 0 16px; max-width:20ch; }
+.ipai-feature-copy p { font-size:1rem; line-height:1.75; max-width:48ch; margin:0; }
+.ipai-figure { min-width:0; padding:24px; background:var(--surface); border:1px solid var(--border); border-radius:8px; }
+.ipai-figure-title { display:flex; justify-content:space-between; gap:12px; font-size:.92rem; font-weight:600; color:var(--ink); margin-bottom:24px; }
+.ipai-figure-title span { font-size:.78rem; font-weight:400; color:var(--text-muted); }
+.ipai-scale { height:145px; display:flex; align-items:flex-end; gap:12px; border-bottom:1px solid var(--border); }
+.ipai-scale i { height:var(--level); flex:1; background:var(--gold-dim); border:1px solid var(--gold-border); border-bottom:0; border-radius:4px 4px 0 0; }
+.ipai-scale i:last-child { background:var(--gold); }
+.ipai-figure-axis { display:flex; justify-content:space-between; gap:10px; color:var(--text-muted); font-size:.8rem; padding-top:12px; }
+.ipai-candidates { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; }
+.ipai-candidates div,.ipai-decision,.ipai-answer { text-align:center; padding:12px 6px; border:1px solid var(--border); border-radius:4px; color:var(--ink); font-size:.82rem; }
+.ipai-converge { height:24px; width:67%; margin:auto; border:1px solid var(--gold-border); border-top:0; border-radius:0 0 4px 4px; position:relative; }
+.ipai-converge::after { content:""; width:1px; height:24px; background:var(--gold-border); position:absolute; left:50%; top:0; }
+.ipai-converge-single { border:0; }
+.ipai-decision { background:var(--gold-dim); border-color:var(--gold-border); }
+.ipai-answer { width:55%; margin:auto; }
+.ipai-checks > div:not(.ipai-figure-title) { display:flex; justify-content:space-between; align-items:baseline; gap:12px; padding:14px 0; border-top:1px solid var(--border); font-size:.84rem; }
+.ipai-checks strong { color:var(--ink); font-weight:600; }
+.ipai-checks span { color:var(--text-muted); text-align:right; }
+.ipai-api-features { display:flex; flex-wrap:wrap; gap:12px 24px; margin-top:24px; color:var(--ink); font-weight:600; font-size:.9rem; }
+.ipai-api-features span::before { content:"✓"; color:var(--gold-ink); margin-right:8px; }
+.ipai-api-note { max-width:72ch; font-size:.88rem; line-height:1.6; }
+@media(max-width:760px) {
+  .ipai-feature { grid-template-columns:1fr; padding:30px 0; gap:24px; }
+  .ipai-feature-reverse .ipai-feature-copy { order:0; }
+  .ipai-eval-strip { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .ipai-figure { padding:18px; }
+  .ipai-feature-copy h3 { max-width:none; }
+}
