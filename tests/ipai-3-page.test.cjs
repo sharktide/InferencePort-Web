@@ -19,7 +19,7 @@ test("IPAI-3 has a discoverable standalone page", () => {
 
 test("Benchmark claims preserve sample sizes and avoid a false 96% claim", () => {
   assert.match(html, /94\.03%/);
-  assert.match(html, /<strong>20\/20<\/strong>/);
+  assert.match(html, /HumanEval sample<\/th><td>20\/20/);
   assert.match(html, /original automated grading 18\/20/);
   assert.match(html, /63 of 67 attempted/);
   assert.match(html, /10 unattempted/);
