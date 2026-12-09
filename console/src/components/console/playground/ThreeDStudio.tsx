@@ -253,9 +253,9 @@ export default function ThreeDStudio(props: StudioProps) {
   const modelLabel = modelObj ? displayName(modelObj) : activeModel;
   const isSam = /^(meta\/)?sam-3d-objects$/i.test(activeModel);
   const needsPrompt = activeModel === "asset-harvester" || isSam;
-  const sourceKey = sourceMode === "upload" ? filePreview : url.trim();
-  const [samInput, setSamInput] = useState<{ source: string; image: string; mask: string } | null>(null);
-  const samReady = samInput?.source === sourceKey && !!samInput.mask;
+  const sourceKey = sourceMode === "upload" ? (file ? filePreview : "") : url.trim();
+  const [samInput, setSamInput] = useState<{ source: string; image: string; mask: string; thumb: string } | null>(null);
+  const samReady = !!samInput && samInput.source === sourceKey && !!samInput.mask && (sourceMode !== "upload" || !!file);
   useEffect(() => { setSamInput(null); }, [sourceKey, isSam]);
   const trimmedPrompt = prompt.trim();
 
@@ -371,7 +371,7 @@ export default function ThreeDStudio(props: StudioProps) {
     let thumb = dataUrl;
     if (isSam && samReady && samInput) {
       dataUrl = samInput.image;
-      thumb = drawScaled(await loadImage(dataUrl), 160, true).toDataURL("image/jpeg", 0.8);
+      thumb = samInput.thumb;
     } else if (sourceMode === "upload" && file) {
       setPreparing(true);
       try {
@@ -509,6 +509,7 @@ export default function ThreeDStudio(props: StudioProps) {
                   return;
                 }
                 setFormError("");
+                setSamInput(null);
                 setFile(f);
               }}
             />
@@ -540,7 +541,7 @@ export default function ThreeDStudio(props: StudioProps) {
                   aria-label="Image URL"
                   placeholder="https://... or data:image/..."
                   value={url}
-                  onChange={(e) => setUrl(e.target.value)}
+                  onChange={(e) => { setSamInput(null); setUrl(e.target.value); }}
                 />
                 {isImageSource(url) && (
                   <img className={styles.urlPreview} src={url.trim()} alt="Source preview" loading="lazy" referrerPolicy="no-referrer" />
