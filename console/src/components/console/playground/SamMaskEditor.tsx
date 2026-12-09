@@ -5,7 +5,7 @@ import type { PointerEvent } from "react";
 import shared from "./Playground.module.css";
 import styles from "./ThreeDStudio.module.css";
 
-type MaskInput = { source: string; image: string; mask: string };
+type MaskInput = { source: string; image: string; mask: string; thumb: string };
 
 function decode(src: string): Promise<HTMLImageElement> {
   return new Promise((resolve, reject) => {
@@ -27,6 +27,7 @@ export default function SamMaskEditor({ source, onChange }: {
   const history = useRef<ImageData[]>([]);
   const uploadVersion = useRef(0);
   const [image, setImage] = useState("");
+  const thumb = useRef("");
   const [size, setSize] = useState({ width: 0, height: 0 });
   const [brush, setBrush] = useState(24);
   const [erase, setErase] = useState(false);
@@ -53,6 +54,11 @@ export default function SamMaskEditor({ source, onChange }: {
       ctx.fillRect(0, 0, width, height);
       ctx.drawImage(img, 0, 0, width, height);
       setImage(c.toDataURL("image/jpeg", 0.95));
+      const preview = document.createElement("canvas");
+      preview.width = Math.max(1, Math.round(width * 160 / Math.max(width, height)));
+      preview.height = Math.max(1, Math.round(height * 160 / Math.max(width, height)));
+      preview.getContext("2d")?.drawImage(c, 0, 0, preview.width, preview.height);
+      thumb.current = preview.toDataURL("image/jpeg", 0.8);
       setSize({ width, height });
       setBusy(false);
     }).catch((e: Error) => {
@@ -86,7 +92,7 @@ export default function SamMaskEditor({ source, onChange }: {
       pixels.data[i + 3] = 255;
     }
     out.putImageData(pixels, 0, 0);
-    onChange(selected ? { source, image, mask: output.toDataURL("image/png") } : null);
+    onChange(selected ? { source, image, mask: output.toDataURL("image/png"), thumb: thumb.current } : null);
   };
   const paint = (e: PointerEvent<HTMLCanvasElement>) => {
     const ctx = context();
