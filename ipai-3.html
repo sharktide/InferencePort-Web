@@ -15,9 +15,13 @@
   <link rel="stylesheet" href="styles/shared.css">
   <link rel="stylesheet" href="styles/site.css">
   <link rel="stylesheet" href="styles/ipai-3.css">
+  <link rel="stylesheet" href="styles/marketplace-cards.css">
   <script src="scripts/theme.js"></script>
   <script src="components/ip-navbar.js"></script>
   <script src="components/ip-footer.js"></script>
+  <script src="scripts/marketplace-providers.js" defer></script>
+  <script src="scripts/marketplace-cards.js" defer></script>
+  <script src="scripts/ipai-marketplace.js" defer></script>
   <script src="scripts/ipai-3.js" defer></script>
 </head>
 <body class="ipai-page">
@@ -59,6 +63,11 @@
       </div>
     </section>
 
+    <section class="ipai-section ipai-workflow" aria-labelledby="ipai-workflow-title">
+      <div class="wrap"><div class="ipai-section-head"><div class="ipai-overline">In practice</div><div><h2 id="ipai-workflow-title">From prompt to application.</h2><p>Explore the actual InferencePort developer console and text playground.</p></div></div>
+        <figure><img src="screenshots/console/playground-text-1440.png" loading="lazy" alt="InferencePort text playground interface"><figcaption>InferencePort developer console · text playground</figcaption></figure>
+      </div>
+    </section>
     <section class="ipai-section" id="benchmarks" aria-labelledby="ipai-bench-title">
       <div class="wrap">
         <div class="ipai-section-head">
@@ -94,6 +103,7 @@
           <div><strong>27.9s</strong><span>Follow-up median latency</span></div>
           <div><strong>128.4s</strong><span>Follow-up p95 latency</span></div>
         </div>
+        <div class="ipai-eval-table-wrap"><table class="ipai-eval-table"><caption>October 2026 · recorded Max evaluation cohorts</caption><thead><tr><th scope="col">Evaluation</th><th scope="col">Correct / attempted</th><th scope="col">Median latency</th><th scope="col">p95 latency</th></tr></thead><tbody><tr><th scope="row">GPQA baseline</th><td>92/100</td><td>23.57s</td><td>82.69s</td></tr><tr><th scope="row">GPQA follow-up</th><td>63/67 (10 unattempted)</td><td>27.899s</td><td>128.370s</td></tr><tr><th scope="row">HumanEval sample</th><td>20/20</td><td>11.95s</td><td>41.77s</td></tr><tr><th scope="row">GSM8K sample</th><td>18/20 · 20/20 audited</td><td>8.17s</td><td>35.76s</td></tr></tbody></table></div>
         <details class="ipai-notes"><summary>Evaluation methodology and limitations</summary><div><p>Internal evaluations, October 2026. Results reflect selected samples, not full benchmark suites. Max used a fixed compute allocation. The GPQA follow-up had 10 unattempted questions due to a budget stop; one timed-out request counted as incorrect. The Wilson interval applies only to attempted items.</p><p>Questions were selected before scoring, without retries or replacements. GPQA used answer keys, HumanEval official assertions, and GSM8K numeric matching (original automated grading 18/20; formatting audit 20/20 with no new inference). Different GPQA subsets and releases cannot establish causal improvement. No matched external-model comparison was conducted. Latencies are observed measurements, not production guarantees.</p></div></details>
       </div>
     </section>
@@ -154,12 +164,10 @@
           <div class="ipai-overline">03 / Model family</div>
           <div><h2 id="ipai-variants-title">The IPAI-3 family</h2><p>Choose a model based on latency, computational depth and the complexity of your workload. </p></div>
         </div>
-        <div class="ipai-variant-grid">
-          <article><small>LOW LATENCY</small><h3>Flash</h3><p>Summarization, extraction and everyday inference.</p><code>ipai-3-flash</code></article>
-          <article><small>BALANCED</small><h3>Pro</h3><p>General-purpose applications and analytical tasks.</p><code>ipai-3-pro</code></article>
-          <article class="ipai-variant-featured"><small>HIGH INTELLIGENCE</small><h3>Max</h3><p>Advanced mathematics, code and technical reasoning.</p><code>ipai-3-max</code></article>
-          <article><small>MAXIMUM COMPUTE</small><h3>Ultra</h3><p>Demanding, ambiguous and multi-part problems.</p><code>ipai-3-ultra</code></article>
-        </div>
+        <div class="ipai-profile-labels"><span>Flash</span><span>Pro</span><span>Max</span><span>Ultra</span></div>
+        <div class="models-grid" id="available-models" aria-label="Live IPAI-3 marketplace listings"></div>
+        <p id="ipai-market-status" role="status">Loading marketplace listings…</p>
+        <a href="/marketplace.html#model-ipai-3-flash">Browse the full marketplace</a>
       </div>
     </section>
 
