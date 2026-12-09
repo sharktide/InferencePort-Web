@@ -11,7 +11,7 @@ module.exports = async function mutations(browser, url) {
     const seen = new Promise(resolve => { started = resolve; });
     const requests = [], requestKeys = [];
     let initiations = 0, issues = 0;
-    await page.addInitScript(() => localStorage.setItem('console-org', 'acme'));
+    await page.addInitScript(() => localStorage.setItem('console-org:11111111-1111-4111-8111-111111111111', 'acme'));
     const handler = async route => {
       const request = route.request(), target = new URL(request.url());
       const path = target.pathname, method = request.method();
