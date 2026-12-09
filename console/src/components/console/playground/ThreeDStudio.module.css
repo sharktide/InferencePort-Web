@@ -134,3 +134,18 @@
 @media (prefers-reduced-motion: reduce) {
   .progressBar { animation: none; }
 }
+
+/* SAM object selection */
+.maskEditor { display: flex; flex-direction: column; gap: .75rem; min-width: 0; }
+.maskEditor > strong { font-size: .95rem; color: var(--text); }
+.maskToolbar { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+.maskToolbar button, .maskToolbar label { font: 500 .8rem var(--sans); color: var(--text-2); }
+.maskToolbar button { background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--r-1); padding: .45rem .7rem; cursor: pointer; }
+.maskToolbar button[aria-pressed="true"] { border-color: var(--brand); color: var(--text); background: var(--brand-dim); }
+.maskToolbar button:disabled { opacity: .5; cursor: default; }
+.maskToolbar label { display: inline-flex; align-items: center; gap: .4rem; flex-wrap: wrap; }
+.maskToolbar input { max-width: 100%; accent-color: var(--brand); }
+.maskToolbar input[type="range"] { width: 90px; }
+.maskSurface { position: relative; align-self: center; width: fit-content; max-width: 100%; overflow: hidden; border-radius: var(--r-1); line-height: 0; }
+.maskSurface img { display: block; max-width: 100%; max-height: 60vh; width: auto; height: auto; }
+.maskSurface canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: .48; touch-action: none; cursor: crosshair; }
