@@ -48,3 +48,14 @@ test("Variant names are supported and page adapts to reduced screen widths", () 
   assert.match(html, /styles\/shared\.css/);
   assert.match(html, /scripts\/theme\.js/);
 });
+
+test("IPAI-3 product screenshot is included in both deployment builds", () => {
+  const asset = "screenshots/console/playground-text-1440.png";
+  assert.ok(fs.existsSync(path.join(root, asset)));
+  assert.ok(html.includes('src="/' + asset + '"'));
+  for (const build of ["build.sh", "build.ps1"]) {
+    const source = fs.readFileSync(path.join(root, build), "utf8");
+    assert.ok(source.includes(asset), build + " must publish the screenshot");
+    assert.ok(source.includes("dist/screenshots/console"), build + " must preserve the public path");
+  }
+});
