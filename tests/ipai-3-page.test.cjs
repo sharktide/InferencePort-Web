@@ -25,8 +25,10 @@ test("Benchmark claims preserve sample sizes and avoid a false 96% claim", () =>
   assert.match(html, /10 unattempted/);
   assert.match(html, /not full benchmark suites/);
   assert.match(html, /Different samples, compute budgets and evaluation environments/);
-  assert.match(html, /GPT-6 Astra/);
-  assert.match(html, /https:\/\/openai\.com\/index\/gpt-6-astra\//);
+  for (const name of ["GPT-6.2 Astra", "GPT-6.2 Sol", "Claude Sonnet 5.5", "Claude Opus 5.5"]) {
+    assert.ok(html.includes(name));
+  }
+  assert.match(html, /https:\/\/ai\.info\/tracker\/benchmarks\/gpqa-diamond/);
   assert.doesNotMatch(html, /github\.com\/sharktide\/InferencePort-Lightning|backend cost|max internal calls/i);
 });
 
