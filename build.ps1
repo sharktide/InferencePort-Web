@@ -42,10 +42,6 @@ foreach ($d in $dirs) {
     }
 }
 
-# Publish the product screenshot used by the IPAI-3 page.
-New-Item -ItemType Directory -Force -Path "dist/screenshots/console" | Out-Null
-Copy-Item "screenshots/console/playground-text-1440.png" "dist/screenshots/console/"
-
 # Copy Google verification file (ignore errors if not found)
 if (Test-Path "googlec1c18fb443d3acae.html") {
     Copy-Item "googlec1c18fb443d3acae.html" dist/
