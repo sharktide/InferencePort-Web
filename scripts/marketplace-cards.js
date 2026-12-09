@@ -271,6 +271,13 @@
 					</div>
 				`;
 
+			if (typeof m.description === "string" && m.description.trim()) {
+				const description = document.createElement("p");
+				description.className = "model-card-description";
+				description.textContent = m.description;
+				card.querySelector(".model-card-top").after(description);
+			}
+
 			const disclosure = window.InferencePortMarketplaceProviders.createProviderDisclosure(m.providers);
 			if (disclosure) card.querySelector(".btn-console").before(disclosure);
 			return card;
