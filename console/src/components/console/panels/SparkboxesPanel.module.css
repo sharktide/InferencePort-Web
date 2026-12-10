@@ -257,3 +257,29 @@
   .workspaceGuide,.detailSummary { grid-template-columns: minmax(0,1fr); gap: 1rem; }
   .workspaceGuide > div + div,.detailSummary > div + div { border-left: 0; padding-left: 0; padding-top: 1rem; border-top: 1px solid var(--border); }
 }
+
+/* Match the Featherless workspace: sibling surfaces with a purpose, not one
+   surface containing every feature. Use the shared segmented navigation. */
+.root .pageHeader { background: var(--surface); border: 1px solid var(--border); box-shadow: var(--shadow); padding: 1.75rem 2rem; gap: 1rem; }
+.root .navigationCard { padding-block: 1rem; }
+.root .workspaceTabs { margin: 0; }
+.root .workspaceTabs button { border: 0; min-height: 36px; background: transparent; color: var(--text-2); }
+.root .workspaceTabs button[aria-selected="true"] { color: var(--text); background: var(--surface); }
+.root .workspaceCard { gap: 1.5rem; }
+.workspaceCard .homeStats { border: 0; padding: .25rem 0; }
+.workspaceCard .workspaceGuide { padding: 0; border: 0; }
+.workspaceCard > .help { padding: 0; border: 0; }
+.workspaceCard .emptyDeployment { padding: .75rem 0; }
+.deploymentRow { background: var(--surface-2); }
+.deploymentRow .deploymentIcon { background: var(--surface); }
+.detailSections { display: grid; gap: 1.5rem; min-width: 0; }
+.detailSections > section { grid-column: auto; min-width: 0; }
+.detailSections .modelReference { border: 0; padding: 0; }
+.detailSections .facts { border: 0; padding: 0; }
+.detailSections .danger { border: 0; padding: 0; }
+@media(max-width:700px) {
+  .root .pageHeader { padding: 1.25rem; }
+  .root .navigationCard { padding: .85rem 1.25rem; }
+  .root .workspaceCard { gap: 1.25rem; }
+  .detailSections { gap: 1.25rem; }
+}
