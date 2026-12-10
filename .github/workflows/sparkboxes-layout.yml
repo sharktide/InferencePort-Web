@@ -1,0 +1,38 @@
+name: Sparkboxes browser layout
+on:
+  pull_request:
+    paths:
+      - "console/src/components/console/panels/SparkboxesPanel*"
+      - "console/src/components/console/panels/BucketDialog.tsx"
+      - "console/src/components/console/panels/BucketsPanel.module.css"
+      - "console/src/components/console/panels/Panel.module.css"
+      - "console/src/styles/**"
+      - "console/tests/sparkboxes/**"
+      - ".github/workflows/sparkboxes-layout.yml"
+  push:
+    branches: [main]
+    paths:
+      - "console/src/components/console/panels/SparkboxesPanel*"
+      - "console/src/components/console/panels/BucketDialog.tsx"
+      - "console/src/components/console/panels/BucketsPanel.module.css"
+      - "console/src/components/console/panels/Panel.module.css"
+      - "console/src/styles/**"
+      - "console/tests/sparkboxes/**"
+      - ".github/workflows/sparkboxes-layout.yml"
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: console
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: console/package-lock.json
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: node tests/sparkboxes/layout.cjs
