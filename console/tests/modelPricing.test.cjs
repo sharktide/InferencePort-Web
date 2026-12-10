@@ -25,7 +25,7 @@ const marketplaceExports = vm.runInNewContext([
   slice("function formatEmbeddingPrice(m) {", "function num(v) {"),
   slice("function num(v) {", "// Audio models bill on four different units"),
   slice("function formatAudioPrice(m) {", "function formatPrice(m) {"),
-  slice("function modelStartingPrice(m) {", "function matchesPriceRange(price) {"),
+  slice("function modelStartingPrice(m) {", "function escapeHtml(str) {"),
   "({ modelType, modelStartingPrice, formatModelPrice })",
 ].join("\n"), {});
 
