@@ -37,6 +37,7 @@ const {chromium}=require("@playwright/test");
           else {await route.fulfill({status:404,json:{detail:"Unknown fixture route"}});return;}
           await route.fulfill({json:data});
         });
+        await page.route(/^https:\/\/(raw\.githubusercontent\.com|huggingface\.co|onnxruntime\.ai|dpixehhdbtzsbckfektd\.supabase\.co)\//,route=>route.fulfill({contentType:"image/svg+xml",body:'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><circle cx="5" cy="5" r="4"/></svg>'}));
         await page.goto("http://127.0.0.1:"+server.address().port);
         await page.evaluate(t=>document.documentElement.dataset.theme=t,theme);
         await page.getByText("No Sparkboxes yet.",{exact:false}).waitFor();
@@ -59,6 +60,14 @@ const {chromium}=require("@playwright/test");
         assert.equal(await wizard.getAttribute("aria-modal"),"true");
         const cards=wizard.getByRole("button").filter({hasText:/GGUF|SafeTensors|ONNX/});
         assert.equal(await cards.count(),4);
+        const logoSources=await cards.evaluateAll(items=>items.flatMap(el=>Array.from(el.querySelectorAll("img")).map(img=>img.getAttribute("src"))));
+        assert(logoSources.some(src=>src.includes("llama-brand")&&src.includes("icon-light.svg")));
+        assert(logoSources.some(src=>src.includes("llama-brand")&&src.includes("icon-dark.svg")));
+        assert(logoSources.some(src=>src.includes("huggingface.co/front/assets/huggingface_logo.svg")));
+        assert(logoSources.some(src=>src.includes("sentence-transformers/main/docs/img/logo.svg")));
+        assert(logoSources.some(src=>src.includes("ORT_icon_for_light_bg.svg")));
+        assert(logoSources.some(src=>src.includes("ORT_icon_for_dark_bg.svg")));
+        for(const card of await cards.all())assert.equal(await card.locator("img:visible").count(),1,"Each runtime has exactly one visible theme-appropriate logo");
         for(const card of await cards.all()){
           const info=await card.evaluate(el=>{
             const b=el.getBoundingClientRect();
