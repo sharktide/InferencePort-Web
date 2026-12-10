@@ -7,6 +7,23 @@ import styles from "./ThreeDStudio.module.css";
 
 type MaskInput = { source: string; image: string; mask: string; thumb: string };
 
+export const SAM_UPLOAD_LIMIT = 5 * 1024 * 1024;
+const MAX_ORIGINAL_PIXELS = 16_777_216;
+const MAX_ORIGINAL_EDGE = 8192;
+
+function checkOriginal(img: HTMLImageElement) {
+  if (img.naturalWidth > MAX_ORIGINAL_EDGE || img.naturalHeight > MAX_ORIGINAL_EDGE ||
+      img.naturalWidth * img.naturalHeight > MAX_ORIGINAL_PIXELS) {
+    throw new Error("Image exceeds 8192 pixels per side or 16 megapixels. Resize before uploading.");
+  }
+}
+
+function checkEncoded(src: string) {
+  const encoded = src.split(",")[1] || "";
+  const bytes = Math.floor(encoded.length * 3 / 4) - (encoded.endsWith("==") ? 2 : encoded.endsWith("=") ? 1 : 0);
+  if (bytes > SAM_UPLOAD_LIMIT) throw new Error("Prepared image or mask exceeds 5 MiB.");
+}
+
 function decode(src: string): Promise<HTMLImageElement> {
   return new Promise((resolve, reject) => {
     const image = new Image();
@@ -41,6 +58,7 @@ export default function SamMaskEditor({ source, onChange }: {
     setBusy(true);
     decode(source).then((img) => {
       if (!alive) return;
+      checkOriginal(img);
       const scale = Math.min(1, 1536 / Math.max(img.naturalWidth, img.naturalHeight));
       const width = Math.round(img.naturalWidth * scale);
       const height = Math.round(img.naturalHeight * scale);
@@ -53,7 +71,9 @@ export default function SamMaskEditor({ source, onChange }: {
       ctx.fillStyle = "#fff";
       ctx.fillRect(0, 0, width, height);
       ctx.drawImage(img, 0, 0, width, height);
-      setImage(c.toDataURL("image/jpeg", 0.95));
+      const prepared = c.toDataURL("image/jpeg", 0.95);
+      checkEncoded(prepared);
+      setImage(prepared);
       const preview = document.createElement("canvas");
       preview.width = Math.max(1, Math.round(width * 160 / Math.max(width, height)));
       preview.height = Math.max(1, Math.round(height * 160 / Math.max(width, height)));
@@ -92,7 +112,14 @@ export default function SamMaskEditor({ source, onChange }: {
       pixels.data[i + 3] = 255;
     }
     out.putImageData(pixels, 0, 0);
-    onChange(selected ? { source, image, mask: output.toDataURL("image/png"), thumb: thumb.current } : null);
+    const mask = output.toDataURL("image/png");
+    try {
+      checkEncoded(mask);
+      onChange(selected ? { source, image, mask, thumb: thumb.current } : null);
+    } catch (e) {
+      onChange(null);
+      setError(e instanceof Error ? e.message : "Mask is too large.");
+    }
   };
   const paint = (e: PointerEvent<HTMLCanvasElement>) => {
     const ctx = context();
@@ -125,6 +152,8 @@ export default function SamMaskEditor({ source, onChange }: {
   };
   const upload = async (file: File) => {
     if (pointer.current !== null || busy) return;
+    if (file.size > SAM_UPLOAD_LIMIT) { setError("Mask upload must be at most 5 MiB."); return; }
+    if (file.type !== "image/png" && file.type !== "image/jpeg") { setError("Upload a PNG or JPEG mask."); return; }
     const version = ++uploadVersion.current;
     setError("");
     setBusy(true);
@@ -133,6 +162,7 @@ export default function SamMaskEditor({ source, onChange }: {
     try {
       const mask = await decode(url);
       if (version !== uploadVersion.current) return;
+      checkOriginal(mask);
       const original = await decode(source);
       if (version !== uploadVersion.current) return;
       if (!((mask.naturalWidth === original.naturalWidth && mask.naturalHeight === original.naturalHeight) ||
@@ -167,7 +197,7 @@ export default function SamMaskEditor({ source, onChange }: {
   return (
     <section className={styles.maskEditor} aria-label="Object mask editor">
       <strong>Object mask</strong>
-      <p className={shared.hint}>Paint the object or upload a black-and-white mask. White selects the object.</p>
+      <p className={shared.hint}>Paint the object or upload a black-and-white mask (5 MiB max). White selects the object. The prepared image and mask must be 256–1536 pixels per side.</p>
       {image && <>
         <div className={styles.maskToolbar}>
           <button type="button" aria-pressed={!erase} onClick={() => setErase(false)}>Brush</button>
