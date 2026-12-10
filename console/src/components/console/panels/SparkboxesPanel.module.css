@@ -334,3 +334,19 @@
 @media(max-width:700px) {
   .brandLogo.deploymentIcon { display: inline-grid; width: 30px; height: 30px; }
 }
+
+/* Compact product context belongs in the introduction, not at the foot of
+   the deployment list. Filters are controls, not their own content card. */
+.headerGuide { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 1.5rem; padding-top: 1rem; border-top: 1px solid var(--border); }
+.headerGuide > div { display: grid; gap: .35rem; align-content: start; min-width: 0; }
+.headerGuide > div > span { color: var(--text-2); font-size: .8125rem; }
+.headerGuide p, .headerGuide .lifecycleLine { font-size: .875rem; }
+.headerGuide strong { color: var(--text); font-weight: 600; }
+.headerGuide .lifecycleLine span { color: var(--text-2); }
+.pageHeader > .help { padding-top: .75rem; font-size: .8125rem; }
+.overviewFilters { display: grid; gap: .5rem; padding-top: 1rem; border-top: 1px solid var(--border); min-width: 0; }
+.overviewFilters > p { margin: 0; }
+@media(max-width:700px) {
+  .headerGuide { grid-template-columns: minmax(0,1fr); gap: 1rem; }
+  .overviewFilters { padding-top: .75rem; }
+}
