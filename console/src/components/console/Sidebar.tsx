@@ -32,7 +32,7 @@ interface NavGroup {
 const PERSONAL_GROUPS: { title: string; ids: string[] }[] = [
   { title: "", ids: ["overview"] },
   { title: "Build", ids: ["models", "playground", "api-key", "agents", "mcp"] },
-  { title: "Infrastructure", ids: ["deploy", "buckets", "shield"] },
+  { title: "Infrastructure", ids: ["deploy", "sparkboxes", "buckets", "shield"] },
   { title: "Manage", ids: ["usage", "billing", "organizations"] },
   { title: "Account", ids: ["account", "settings", "authorized-apps", "rewards"] },
   { title: "Integration guides", ids: ["gen-api", "payg-api"] },

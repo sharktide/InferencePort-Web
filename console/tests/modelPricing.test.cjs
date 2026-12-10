@@ -12,7 +12,7 @@ const compiled = ts.transpileModule(pricingSource, {
 const consoleExports = {};
 vm.runInNewContext(compiled, { exports: consoleExports, module: { exports: consoleExports } });
 
-const marketplaceHtml = fs.readFileSync(path.join(__dirname, "../../marketplace.html"), "utf8");
+const marketplaceHtml = fs.readFileSync(path.join(__dirname, "../../scripts/marketplace-cards.js"), "utf8") + "\n" + fs.readFileSync(path.join(__dirname, "../../marketplace.html"), "utf8");
 const slice = (startMarker, endMarker) => {
   const start = marketplaceHtml.indexOf(startMarker);
   const end = marketplaceHtml.indexOf(endMarker, start + startMarker.length);
@@ -25,7 +25,7 @@ const marketplaceExports = vm.runInNewContext([
   slice("function formatEmbeddingPrice(m) {", "function num(v) {"),
   slice("function num(v) {", "// Audio models bill on four different units"),
   slice("function formatAudioPrice(m) {", "function formatPrice(m) {"),
-  slice("function modelStartingPrice(m) {", "function matchesPriceRange(price) {"),
+  slice("function modelStartingPrice(m) {", "function escapeHtml(str) {"),
   "({ modelType, modelStartingPrice, formatModelPrice })",
 ].join("\n"), {});
 
