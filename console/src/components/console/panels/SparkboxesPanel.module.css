@@ -317,3 +317,20 @@
 @media(max-width:700px) {
   .modalWizard { gap: 1.25rem; }
 }
+
+/* Actual project marks, not invented letter icons. Keep the logo itself
+   unmodified and decorative when its name is already printed alongside. */
+.brandLogo { display: inline-grid; place-items: center; flex: 0 0 auto; width: 28px; height: 28px; min-width: 0; background: transparent; border: 0; }
+.brandLogo img { display: block; width: 100%; height: 100%; max-width: 100%; object-fit: contain; }
+.brandLogo .darkLogo { display: none; }
+:global([data-theme="dark"]) .brandLogo .lightLogo { display: none; }
+:global([data-theme="dark"]) .brandLogo .darkLogo { display: block; }
+.brandLogo:empty { display: none; }
+.headerLogo { width: 30px; height: 30px; }
+.emptyLogo { width: 42px; height: 42px; }
+.brandHeading { display: flex; align-items: center; gap: .65rem; }
+.brandLogo.deploymentIcon { display: inline-grid; width: 36px; height: 36px; background: transparent; }
+.brandLogo.runtimeMark { width: 42px; height: 42px; background: transparent; }
+@media(max-width:700px) {
+  .brandLogo.deploymentIcon { display: inline-grid; width: 30px; height: 30px; }
+}
