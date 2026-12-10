@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import Icon from "../../Icon";
-import SamMaskEditor from "./SamMaskEditor";
+import SamMaskEditor, { SAM_UPLOAD_LIMIT } from "./SamMaskEditor";
 import shared from "./Playground.module.css";
 import styles from "./ThreeDStudio.module.css";
 import { Advanced, Button, Dropzone, EmptyStage, ErrorNote, Field, IconButton, ModelSelect, Range, Segmented, cx } from "./ui";
@@ -262,6 +262,7 @@ export default function ThreeDStudio(props: StudioProps) {
   else if (sourceMode === "upload" && !file) blocker = "Add a source image.";
   else if (sourceMode === "url" && !url.trim()) blocker = "Add an image URL.";
   else if (sourceMode === "url" && !isImageSource(url)) blocker = "The URL must start with https:// or be an image data URI.";
+  else if (isSam && sourceMode === "upload" && file && file.size > SAM_UPLOAD_LIMIT) blocker = "SAM reference upload must be at most 5 MiB.";
   else if (isSam && !samReady) blocker = "Upload or draw an object mask.";
   const canGenerate = !blocker;
 
@@ -387,6 +388,7 @@ export default function ThreeDStudio(props: StudioProps) {
     if (isSam && samReady && samInput) {
       body.mask_url = samInput.mask;
       body.output_format = "glb";
+      body.n = 1;
     }
     if (isTrellis) body.resolution = resolution;
 
@@ -488,6 +490,10 @@ export default function ThreeDStudio(props: StudioProps) {
                   setFormError("That file is not an image.");
                   return;
                 }
+                if (isSam && f && f.size > SAM_UPLOAD_LIMIT) {
+                  setFormError("SAM reference upload must be at most 5 MiB.");
+                  return;
+                }
                 setFormError("");
                 setSamInput(null);
                 setFile(f);
@@ -498,7 +504,7 @@ export default function ThreeDStudio(props: StudioProps) {
           )}
         </Field>
 
-        {isSam && <p className={styles.note}>Select the object to reconstruct in the mask editor. $0.02 per model.</p>}
+        {isSam && <p className={styles.note}>Select the object to reconstruct in the mask editor. 5 MiB per upload; one GLB per job ($0.02).</p>}
         <Advanced>
           <div className={styles.advancedStack}>
             <label className={styles.check}>
@@ -550,7 +556,7 @@ export default function ThreeDStudio(props: StudioProps) {
       </aside>
 
       <section className={shared.stage} aria-label="3D viewer and jobs">
-        {isSam && sourceKey && (sourceMode === "upload" || isImageSource(sourceKey)) && (
+        {isSam && sourceKey && (sourceMode === "upload" ? !!file && file.size <= SAM_UPLOAD_LIMIT : isImageSource(sourceKey)) && (
           <SamMaskEditor key={sourceKey} source={sourceKey} onChange={setSamInput} />
         )}
         {active ? (
