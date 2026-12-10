@@ -30,6 +30,18 @@
     "sameAs": ["https://github.com/sharktide/inferenceport-web"]
   }
   </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "VideoObject",
+    "name": "One platform instead of a multi-vendor AI stack",
+    "description": "An illustrative 30-second comparison of a typical multi-vendor AI stack with InferencePort: one API key for eight modalities, managed agents, deployments, storage, security and billing.",
+    "thumbnailUrl": "https://inferenceport.ai/img/demo/home-demo-poster.jpg",
+    "contentUrl": "https://inferenceport.ai/img/demo/home-demo.mp4",
+    "uploadDate": "2026-12-10",
+    "duration": "PT31S"
+  }
+  </script>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles/shared.css" />
   <link rel="stylesheet" href="styles/landing.css" />
@@ -100,6 +112,37 @@
             </ul>
           </div>
         </section>
+      </div>
+    </section>
+
+    <section class="lp-section lp-demo" id="demo" aria-labelledby="lp-demo-title">
+      <div class="lp-wrap">
+        <div class="lp-demo-heading">
+          <h2 id="lp-demo-title">Watch one platform replace the vendor stack.</h2>
+          <div class="lp-demo-summary">
+            <p>A 30-second look at what changes when models, agents, deployments, storage, security and billing sit behind a single API key.</p>
+            <div class="lp-actions"><a class="lp-button lp-button-dark" href="/console">Get an API key <span aria-hidden="true">↗</span></a><a class="lp-button lp-button-clear" href="#lp-topology">Compare the full stack <span aria-hidden="true">↓</span></a></div>
+          </div>
+        </div>
+        <figure class="lp-demo-player" data-demo-video>
+          <video class="lp-demo-video" width="1920" height="1080" controls muted loop playsinline preload="none" poster="/img/demo/home-demo-poster.jpg" aria-describedby="lp-demo-caption">
+            <source src="/img/demo/home-demo.webm" type="video/webm" />
+            <source src="/img/demo/home-demo.mp4" type="video/mp4" />
+            <a href="/img/demo/home-demo.mp4">Download the 30-second InferencePort demo video</a>
+          </video>
+          <figcaption id="lp-demo-caption">Illustrative comparison of a typical multi-vendor setup and InferencePort. Not live output. The video has no audio.</figcaption>
+        </figure>
+        <details class="lp-demo-transcript">
+          <summary>Read the video as text</summary>
+          <ol>
+            <li><strong>The problem.</strong> A typical AI stack combines six separate services: a model API, moderation, an agent runtime, object storage, model hosting and usage reporting. That means six integrations, six API keys and six invoices.</li>
+            <li><strong>One platform.</strong> InferencePort brings the model API, managed agents, deployments, Buckets, AI Shield and organization controls together: one integration, one API key, one invoice.</li>
+            <li><strong>One endpoint.</strong> Switch between models such as DeepSeek, Claude and Beam by changing only the <code>model</code> string. The endpoint, API key and request shape stay the same.</li>
+            <li><strong>Eight modalities.</strong> Text, images, video, audio, 3D, embeddings, realtime and decisions all use the same base URL and API key.</li>
+            <li><strong>Built in.</strong> Security, agents, storage, hosting and spend management are part of the platform instead of separate services to integrate, run and reconcile.</li>
+            <li><strong>Get started.</strong> One platform. One key. One bill. Start at inferenceport.ai.</li>
+          </ol>
+        </details>
       </div>
     </section>
 
@@ -567,6 +610,7 @@ asyncio.run(main())</code></pre></div>
   })();
   </script>
   <script defer src="scripts/home-product-preview.js"></script>
+  <script defer src="scripts/home-demo-video.js"></script>
   <script defer src="scripts/home-brand-mark.js"></script>
   <script defer src="scripts/home-weather.js"></script>
 </body>

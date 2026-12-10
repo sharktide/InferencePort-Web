@@ -560,3 +560,27 @@ test("brand mark illustrates switching models through one endpoint", () => {
   assert.match(js,/IntersectionObserver/);
   assert.match(css,/prefers-reduced-motion:reduce/);
 });
+
+test("homepage demo clip follows the hero, ships real assets and is accessible", () => {
+  const hero = home.indexOf('class="lp-hero"');
+  const demo = home.indexOf('class="lp-section lp-demo" id="demo"');
+  const products = home.indexOf('class="lp-section lp-products" id="products"');
+  assert.ok(hero >= 0 && hero < demo && demo < products, "Expected Hero → Demo clip → Products");
+  const block = home.slice(demo, products);
+  const video = block.match(/<video\b[^>]*>/)[0];
+  for (const attr of ["controls", "muted", "loop", "playsinline", 'preload="none"', "poster="]) assert.ok(video.includes(attr), "video needs " + attr);
+  const files = [...block.matchAll(/(?:src|poster)="(\/img\/demo\/[^"]+)"/g)].map((m) => m[1]);
+  assert.ok(files.some((f) => f.endsWith(".mp4")) && files.some((f) => f.endsWith(".webm")) && files.some((f) => f.endsWith(".jpg")));
+  for (const f of files) assert.ok(fs.statSync(path.join(root, f)).size > 10000, f + " is missing or empty");
+  assert.match(block, /Illustrative comparison[^<]*Not live output/);
+  assert.match(block, /<details class="lp-demo-transcript">[\s\S]*<li>[\s\S]*<\/details>/);
+  assert.equal([...block.matchAll(/<li><strong>/g)].length, 6, "transcript covers all six scenes");
+  assert.match(block, /href="#lp-topology"/);
+  assert.ok(home.includes('id="lp-topology"'), "comparison link target exists");
+  assert.match(home, /scripts\/home-demo-video\.js/);
+  const js = read("scripts/home-demo-video.js");
+  assert.match(js, /prefers-reduced-motion: reduce/);
+  assert.match(js, /IntersectionObserver/);
+  assert.match(css, /\.lp-demo-video\s*\{[^}]*aspect-ratio:16\/9/);
+  assert.match(css, /:root\[data-theme="dark"\] \.lp-demo \.lp-button-clear/);
+});
