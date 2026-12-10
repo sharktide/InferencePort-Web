@@ -113,3 +113,40 @@
 }
 @media(max-width:360px) { .sizeGrid { grid-template-columns: minmax(0,1fr); } }
 @media(prefers-reduced-motion:reduce) { .spinner { animation: none; } .progressTrack span { transition: none; } }
+
+/* Workspace overview: shared console colors, compact status filters and
+   meaningful onboarding, with no fixed-width text or oversized hero. */
+.overviewHeader { display: grid; grid-template-columns: minmax(0,1.8fr) minmax(0,1fr); gap: 1.25rem; align-items: stretch; }
+.overviewIntro { display: grid; align-content: start; gap: .75rem; min-width: 0; }
+.eyebrow { color: var(--text-2); font-size: .75rem; font-weight: 600; letter-spacing: .025em; }
+.overviewIntro h2 { font-size: 1.45rem; line-height: 1.35; letter-spacing: -.025em; }
+.overviewIntro p { font-size: .875rem; max-width: 65ch; }
+.costSummary { display: grid; gap: .55rem; align-content: center; padding: 1rem 1.15rem; border: 1px solid var(--border); background: var(--surface-2); border-radius: var(--r-1); min-width: 0; }
+.costSummary > span { font-size: .8125rem; color: var(--text-2); }
+.costSummary > strong { font-size: 1.65rem; line-height: 1.25; font-variant-numeric: tabular-nums; }
+.costSummary > strong span { font-size: .8125rem; font-weight: 400; color: var(--text-2); }
+.lifecycleOverview { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: .75rem; }
+.lifecycleOverview > div { display: flex; align-items: flex-start; gap: .7rem; padding: .9rem; border: 1px solid var(--border); border-radius: var(--r-1); min-width: 0; }
+.lifecycleOverview > div > div { display: grid; gap: .35rem; min-width: 0; }
+.lifecycleNumber { color: var(--text-2); font-size: .75rem; font-variant-numeric: tabular-nums; border: 1px solid var(--border); border-radius: var(--r-1); width: 29px; height: 29px; display: grid; place-items: center; flex-shrink: 0; }
+.lifecycleOverview h3 { font-size: .875rem; }
+.lifecycleOverview p { font-size: .8125rem; }
+.summaryGrid { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: .65rem; }
+.root .summaryItem { display: grid; gap: .45rem; text-align: left; align-content: start; min-width: 0; width: 100%; border: 1px solid var(--border); border-radius: var(--r-1); padding: .85rem; white-space: normal; font-weight: 400; line-height: 1.4; }
+.summaryItem span { color: var(--text-2); font-size: .75rem; overflow-wrap: anywhere; }
+.summaryItem strong { font-size: 1.4rem; font-variant-numeric: tabular-nums; }
+.root .summaryItem[aria-pressed="true"] { border-color: var(--brand); background: var(--surface-2); }
+.emptyDeployment { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; padding: 1.25rem; border: 1px dashed var(--border-strong); border-radius: var(--r-1); }
+.emptyDeployment svg { flex-shrink: 0; color: var(--text-2); }
+.emptyDeployment > div { flex: 1 1 200px; min-width: 0; display: grid; gap: .3rem; }
+.emptyDeployment h3 { font-size: .95rem; }
+.emptyDeployment p { font-size: .875rem; }
+.runtimeOverview { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: .75rem; }
+.runtimeOverviewCard { display: grid; grid-template-rows: auto auto 1fr auto; gap: .65rem; padding: .9rem; min-width: 0; border: 1px solid var(--border); border-radius: var(--r-1); }
+.runtimeOverviewTop { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: .4rem; }
+.runtimeOverviewCard h3 { font-size: .95rem; overflow-wrap: anywhere; }
+.runtimeOverviewCard p { font-size: .8125rem; }
+.root .runtimeOverviewCard button { align-self: end; width: 100%; white-space: normal; min-width: 0; }
+@media(max-width:1000px) { .runtimeOverview { grid-template-columns: repeat(2,minmax(0,1fr)); } }
+@media(max-width:700px) { .overviewHeader,.lifecycleOverview { grid-template-columns: minmax(0,1fr); } .summaryGrid { grid-template-columns: repeat(2,minmax(0,1fr)); } .overviewIntro h2 { font-size: 1.2rem; } }
+@media(max-width:400px) { .runtimeOverview { grid-template-columns: minmax(0,1fr); } }
