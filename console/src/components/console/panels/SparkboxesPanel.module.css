@@ -307,3 +307,13 @@
   .modalContent .modalActions { align-items: stretch; }
   .modalContent .detailSummary { gap: .8rem; }
 }
+
+/* The creation wizard shares the overlay shell; its content can scroll
+   without moving or replacing the deployment workspace. */
+.modalWizard { width: 100%; max-width: none; margin: 0; gap: 1.5rem; }
+.modalWizard:focus { outline: none; }
+.wizardCancel { display: flex; justify-content: flex-end; }
+.modalWizard .wizardFooter + .wizardCancel { margin-top: -1rem; }
+@media(max-width:700px) {
+  .modalWizard { gap: 1.25rem; }
+}
