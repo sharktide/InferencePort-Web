@@ -5,7 +5,8 @@ import styles from "./SparkboxesPanel.module.css";
 
 type Size = { vcpus: number; ram_gib: number; usd_per_second: string; usd_per_hour: string };
 type Runtime = { id: string; pipelines: string[]; guest_implemented: boolean };
-type Capabilities = { sizes: Size[]; runtimes: Runtime[]; provisioning_enabled: boolean };
+type Capabilities = { sizes: Size[]; runtimes: Runtime[]; provisioning_enabled: boolean; management_enabled?: boolean };
+type Box = { id: string; model_id: string; runtime: string; pipeline: string; vcpus: number; ram_gib: number; keep_alive_seconds: number; state: string; desired_state?: string };
 type Report = {
   compatible: boolean; provisionable: boolean; issues: string[]; warnings: string[];
   manifest: { model_id: string; revision: string | null; runtime: string | null; pipeline: string | null };
@@ -24,6 +25,26 @@ export default function SparkboxesPanel({session, apiBase}: { session: any; apiB
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [retry, setRetry] = useState(0);
+  const [boxes, setBoxes] = useState<Box[]>([]);
+  const [refresh, setRefresh] = useState(0);
+  const [listError, setListError] = useState("");
+  const [acting, setActing] = useState(false);
+  const [notice, setNotice] = useState("");
+  useEffect(() => {
+    if (!caps?.management_enabled || !token) { setBoxes([]); return; }
+    const controller = new AbortController();
+    const load = async () => {
+      try {
+        const r = await fetch(apiBase + "/v1/sparkboxes", {signal: controller.signal, headers: {Authorization: "Bearer " + token}});
+        if (!r.ok) throw new Error("Could not load deployments (" + r.status + ").");
+        const result = await r.json();
+        if (!controller.signal.aborted) { setBoxes(Array.isArray(result.data) ? result.data : []); setListError(""); }
+      } catch (e) { if (!controller.signal.aborted) setListError(e instanceof Error ? e.message : "Could not load deployments."); }
+    };
+    void load();
+    const timer = setInterval(() => void load(), 10000);
+    return () => { controller.abort(); clearInterval(timer); };
+  }, [caps?.management_enabled, token, apiBase, refresh]);
 
   useEffect(() => {
     if (!token) return;
@@ -66,13 +87,33 @@ export default function SparkboxesPanel({session, apiBase}: { session: any; apiB
     } finally { setBusy(false); }
   }
 
+  async function manage(box?: Box) {
+    if (!token || !caps?.management_enabled || acting || (!box && (!selected || !report?.compatible))) return;
+    if (box && !window.confirm("Request deletion of this Sparkbox?")) return;
+    if (!box && !window.confirm("Queue a deployment intent for operator review? Active compute will be billed if later provisioned.")) return;
+    setActing(true); setNotice(""); setError("");
+    try {
+      const r = await fetch(apiBase + "/v1/sparkboxes" + (box ? "/" + encodeURIComponent(box.id) : ""), {
+        method: box ? "DELETE" : "POST",
+        headers: {Authorization: "Bearer " + token, "Content-Type": "application/json"},
+        ...(box ? {} : {body: JSON.stringify({model_id: model.trim(), runtime, vcpus: selected!.vcpus, ram_gib: selected!.ram_gib, keep_alive_seconds: idle})})
+      });
+      const result = await r.json();
+      if (!r.ok) throw new Error(typeof result.detail === "string" ? result.detail : "Request failed.");
+      setNotice(box ? "Deletion requested. Provider removal is not yet confirmed." : "Deployment intent queued for operator review.");
+      setRefresh(v => v + 1);
+    } catch (e) { setError(e instanceof Error ? e.message : "Request failed."); }
+    finally { setActing(false); }
+  }
+
   return <section className={styles.root}>
     <header className={styles.heading}>
       <div><div className={styles.eyebrow}>Infrastructure / CPU inference</div><h1>Sparkboxes</h1>
       <p>Plan a dedicated lightweight model endpoint that hibernates when idle.</p></div>
       <span className={styles.tag}>Engineering preview</span>
     </header>
-    <div className={styles.notice}>Compatibility and pricing estimates are available. Provisioning is not enabled yet. No charges are incurred by checking a model.</div>
+    <div className={styles.notice}>{caps?.management_enabled ? "Staging management: deployment intents require operator review. No public inference is enabled." : "Compatibility and pricing estimates are available. Provisioning is not enabled yet."} No charges are incurred by checking a model.</div>
+    {notice && <p role="status" className={styles.notice}>{notice}</p>}
     {error && <div role="alert" className={styles.error}>{error}{!caps && <button onClick={() => setRetry(n => n + 1)}>Retry</button>}</div>}
     {!caps && !error && <p role="status">Loading configurations…</p>}
     {caps && <div className={styles.columns}>
@@ -108,9 +149,14 @@ export default function SparkboxesPanel({session, apiBase}: { session: any; apiB
           <dl><dt>Pipeline</dt><dd>{report.manifest.pipeline ?? "Unknown"}</dd><dt>Runtime</dt><dd>{report.manifest.runtime ?? "Unknown"}</dd><dt>License</dt><dd>{report.license ?? "Unknown"}</dd><dt>Weight estimate</dt><dd>{report.estimated_weight_bytes == null ? "Unknown" : (report.estimated_weight_bytes / 1048576).toFixed(1) + " MiB"}</dd><dt>Revision</dt><dd className={styles.revision}>{report.manifest.revision ?? "Unknown"}</dd></dl>
           {report.issues.length > 0 && <ul>{report.issues.map((x,i) => <li key={i}>{x}</li>)}</ul>}
           {report.warnings.map((x,i) => <p key={i}>{x}</p>)}
-          <button disabled>Provisioning unavailable</button>
+          <button type="button" className={styles.primary} disabled={!caps.management_enabled || !report.compatible || acting || busy} onClick={() => void manage()}>{caps.management_enabled ? "Queue deployment for review" : "Provisioning unavailable"}</button>
         </div>}
       </aside>
+    </div>}
+    {caps?.management_enabled && <div className={styles.panel}><h2>Your Sparkboxes</h2><button type="button" onClick={() => setRefresh(v => v + 1)}>Refresh</button>
+      {listError && <p role="alert">{listError}</p>}
+      {!boxes.length && !listError && <p>No deployment intents yet.</p>}
+      {boxes.map(box => <div key={box.id} className={styles.report}><strong>{box.model_id}</strong><p>{box.runtime} · {box.vcpus} vCPU · {box.ram_gib} GiB · {box.keep_alive_seconds}s keep-alive</p><small>{box.desired_state === "deleted" ? "Deletion requested" : box.state}</small><button type="button" disabled={acting || box.desired_state === "deleted"} onClick={() => void manage(box)}>Request deletion</button></div>)}
     </div>}
   </section>;
 }
