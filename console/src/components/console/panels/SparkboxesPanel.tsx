@@ -47,6 +47,7 @@ function WorkspacePanel({token,apiBase,workspace,userId}:{token:string;apiBase:s
   const [language,setLanguage]=useState<"curl"|"python">("curl");
   const [section,setSection]=useState<"deployments"|"pricing">("deployments");
   const [search,setSearch]=useState("");
+  const [statusFilter,setStatusFilter]=useState<"all"|"ready"|"progress"|"attention">("all");
   const action=useRef<AbortController|null>(null);
   useEffect(()=>()=>action.current?.abort(),[]);
   const api=useCallback(async(path:string,opts:RequestInit={})=>{
@@ -76,10 +77,14 @@ function WorkspacePanel({token,apiBase,workspace,userId}:{token:string;apiBase:s
   const owner=caps?.workspace_id||workspace?.id||userId;
   const available=caps?.provisioning_enabled===true;
   const canManage=caps?.can_manage??(!workspace||["owner","admin"].includes(workspace.role));
-  const begin=()=>{setError("");setRuntime("");setModel("");setReport(null);setSize("");setIdle(15);setStep(1);setView("create");};
+  const begin=(preset?:{runtime:string;model:string})=>{setError("");setRuntime(preset?.runtime||"");setModel(preset?.model||"");setReport(null);setSize("");setIdle(15);setStep(preset?2:1);setView("create");};
   const open=(b:Box)=>{setDetailId(b.id);setInput(sample(b));setOutput("");setTestError("");setConfirmDelete(false);setError("");setTab("connect");setView(ready(b)||["failed","deleting"].includes(phase(b))?"detail":"progress");};
   const back=()=>{setError("");setView("home");};
-  const filtered=boxes.filter(b=>`${b.model_id} ${b.runtime} ${labels[phase(b)]||phase(b)}`.toLowerCase().includes(search.trim().toLowerCase()));
+  const category=(b:Box)=>ready(b)?"ready":["failed","recovering","review"].includes(phase(b))?"attention":"progress";
+  const counts={all:boxes.length,ready:boxes.filter(b=>category(b)==="ready").length,progress:boxes.filter(b=>category(b)==="progress").length,attention:boxes.filter(b=>category(b)==="attention").length};
+  const filtered=boxes.filter(b=>(statusFilter==="all"||category(b)===statusFilter)&&`${b.model_id} ${b.runtime} ${labels[phase(b)]||phase(b)}`.toLowerCase().includes(search.trim().toLowerCase()));
+  const startingRate=caps?.sizes.length?Math.min(...caps.sizes.map(s=>Number(s.usd_per_hour))):null;
+  const starterAvailable=available&&caps?.runtimes.some(r=>r.id==="sentence-transformers"&&r.guest_implemented);
   const controller=()=>{action.current?.abort();const c=new AbortController();action.current=c;return c;};
   const setRuntimeNext=(r:string)=>{setRuntime(r);setModel("");setReport(null);setError("");setStep(2);};
   async function check(){
@@ -101,7 +106,7 @@ function WorkspacePanel({token,apiBase,workspace,userId}:{token:string;apiBase:s
     if(busy||!selected||!report?.compatible||!report.provisionable||!available)return;
     const c=controller();setBusy(true);setError("");
     try{const d:Box=await api(prefix,{method:"POST",signal:c.signal,body:JSON.stringify({model_id:model.trim(),runtime,vcpus:selected.vcpus,ram_gib:selected.ram_gib,keep_alive_seconds:idle})});
-      if(!c.signal.aborted){setBoxes(prev=>[d,...prev.filter(b=>b.id!==d.id)]);open(d);setView("progress");setRefresh(n=>n+1);}
+      if(!c.signal.aborted){setBoxes(prev=>[d,...prev.filter(b=>b.id!==d.id)]);setStatusFilter("all");setSearch("");open(d);setView("progress");setRefresh(n=>n+1);}
     }catch(e){if(!c.signal.aborted)setError(errorText(e));}
     finally{if(!c.signal.aborted)setBusy(false);}
   }
@@ -122,26 +127,50 @@ function WorkspacePanel({token,apiBase,workspace,userId}:{token:string;apiBase:s
   const chosen=runtimes[runtime];
   return <div className={`${panel.panel} ${panel.active} ${ui.panel} ${styles.root}`}>
     <section className={`${panel.card} ${panel.wide}`}>
-      <div className={ui.header}><div className={ui.intro}><h1 className={panel.heading}>Sparkboxes</h1><p>Workspace: {workspace?.name||"Personal"} · Serverless CPU inference</p><p>Deploy a public Hugging Face model with a dedicated API endpoint. It wakes on demand and sleeps between requests.</p></div><button type="button" onClick={()=>setRefresh(n=>n+1)}>Refresh</button></div>
+      <div className={ui.header}><div className={ui.intro}><h1 className={panel.heading}>Sparkboxes</h1><p>Workspace: {workspace?.name||"Personal"} · Serverless CPU inference</p><p>Host your own public open-weight model, with a dedicated endpoint and no server to manage. Pay for active compute, not the time your model spends asleep.</p></div><button type="button" onClick={()=>setRefresh(n=>n+1)}>Refresh</button></div>
       <div role="tablist" aria-label="Sparkbox tools" className={ui.tabs}>
         {(["deployments","pricing"] as const).map((name,index)=><button key={name} type="button" role="tab" id={"sparkbox-tab-"+name} aria-controls={"sparkbox-panel-"+name} aria-selected={section===name} disabled={busy||testing||deleting} tabIndex={section===name?0:-1} onClick={()=>{setSection(name);back();}} onKeyDown={e=>{if(["ArrowLeft","ArrowRight","Home","End"].includes(e.key)){e.preventDefault();const next=e.key==="Home"?"deployments":e.key==="End"?"pricing":index===0?"pricing":"deployments";setSection(next);back();document.getElementById("sparkbox-tab-"+next)?.focus();}}}>{name==="deployments"?"Deployments":"Pricing"}</button>)}
       </div>
     </section>
     <div role="tabpanel" id="sparkbox-panel-deployments" aria-labelledby="sparkbox-tab-deployments" hidden={section!=="deployments"} className={ui.tabPanel}>
-    {(view==="home"||view==="create")&&<section className={`${panel.card} ${panel.wide}`}>
-      <div className={ui.sectionHeading}><div><h2 className={panel.heading}>Your Sparkboxes</h2><p>Manage model endpoints, runtime configuration and deployment status.</p></div>{canManage&&<button className={ui.primaryAction} disabled={!available} onClick={begin}>Create Sparkbox</button>}</div>
+    {(view==="home"||view==="create")&&<>
+      <section className={`${panel.card} ${panel.wide}`}>
+        <div className={styles.overviewHeader}>
+          <div className={styles.overviewIntro}><span className={styles.eyebrow}>On-demand model hosting</span><h2>Deploy a model. Call it whenever you need it.</h2><p>A Sparkbox is a dedicated CPU environment for your model. InferencePort prepares the runtime, loads the model and gives you an authenticated API endpoint. Your model wakes on demand and hibernates after its keep-alive window.</p></div>
+          <div className={styles.costSummary}><span>Sleeping compute</span><strong>$0<span> / hour</span></strong><span>Active compute {startingRate!==null?<>from <b>{money(startingRate)}/h</b></>:"priced by CPU and memory"}</span><button type="button" className={ui.link} onClick={()=>setSection("pricing")}>View compute pricing</button></div>
+        </div>
+        <div className={styles.lifecycleOverview} aria-label="How Sparkboxes work">
+          {[
+            {number:"01",title:"Configure & build",desc:"Choose a runtime, Hugging Face model and compute size. We prepare your endpoint."},
+            {number:"02",title:"Send a request",desc:"Call your dedicated endpoint using a workspace API key. The model wakes automatically."},
+            {number:"03",title:"Return to sleep",desc:"After the keep-alive window, compute hibernates until the next request."}
+          ].map(item=><div key={item.number}><span className={styles.lifecycleNumber}>{item.number}</span><div><h3>{item.title}</h3><p>{item.desc}</p></div></div>)}
+        </div>
+      </section>
+      <section className={`${panel.card} ${panel.wide}`}>
+      <div className={ui.sectionHeading}><div><h2 className={panel.heading}>Your Sparkboxes</h2><p>Manage model endpoints, runtime configuration and deployment status.</p></div>{canManage&&<button className={ui.primaryAction} disabled={!available} onClick={()=>begin()}>Create Sparkbox</button>}</div>
       {loadError&&<div className={styles.error} role="alert">{loadError} <button onClick={()=>setRefresh(n=>n+1)}>Retry</button></div>}
       {!loaded&&!loadError&&<LoadingState label="Loading Sparkboxes" compact/>}
-      {loaded&&<>
-        {boxes.length>0&&<div className={styles.toolbar}><label>Search deployments <input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search by model, runtime or status"/></label><span className={ui.helperText}>{filtered.length} of {boxes.length} deployments</span></div>}
+      {loaded&&!loadError&&<>
+        <div className={styles.summaryGrid} aria-label="Deployment status filters">
+          {([{id:"all",label:"Deployments"},{id:"ready",label:"Ready"},{id:"progress",label:"In progress"},{id:"attention",label:"Needs attention"}] as const).map(item=><button type="button" key={item.id} className={styles.summaryItem} aria-pressed={statusFilter===item.id} onClick={()=>setStatusFilter(item.id)}><span>{item.label}</span><strong>{counts[item.id]}</strong></button>)}
+        </div>
+        {boxes.length>0?<><div className={styles.toolbar}><label>Search deployments <input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search by model, runtime or status"/></label><span className={ui.helperText}>{filtered.length} of {boxes.length} deployments</span></div>
         <div className={ui.tableScroll} tabIndex={0}><table className={`${ui.bucketTable} ${styles.deploymentTable}`}><thead><tr><th>Model</th><th>Runtime / compute</th><th>Status</th><th>Actions</th></tr></thead><tbody>
-          {filtered.length===0&&<tr><td colSpan={4} className={ui.empty}>{boxes.length?"No deployments match your search.":"No Sparkboxes yet. Use Create Sparkbox to deploy your first model."}</td></tr>}
-          {filtered.map(b=><tr key={b.id}><td data-label="Model"><button className={ui.bucketName} onClick={()=>open(b)}>{b.model_id}</button><span className={styles.cellDetail}>{b.pipeline.replaceAll("-"," ")}</span></td><td data-label="Runtime / compute">{runtimes[b.runtime]?.name||b.runtime}<span className={styles.cellDetail}>{b.vcpus} vCPU · {b.ram_gib} GiB RAM</span></td><td data-label="Status"><Status box={b}/><span className={styles.cellDetail}>{b.status_message||""}</span></td><td data-label="Actions" className={ui.actionCell}><button onClick={()=>open(b)}>Open</button>{ready(b)&&<button onClick={()=>{open(b);setTab("test");}}>Test</button>}</td></tr>)}
-        </tbody></table></div>
+          {filtered.length===0&&<tr><td colSpan={4} className={ui.empty}>No deployments match these filters. <button type="button" className={ui.link} onClick={()=>{setSearch("");setStatusFilter("all");}}>Clear filters</button></td></tr>}
+          {filtered.map(b=><tr key={b.id}><td data-label="Model"><button className={ui.bucketName} onClick={()=>open(b)}>{b.model_id}</button><span className={styles.cellDetail}>{b.pipeline.replaceAll("-"," ")}</span></td><td data-label="Runtime / compute">{runtimes[b.runtime]?.name||b.runtime}<span className={styles.cellDetail}>{b.vcpus} vCPU · {b.ram_gib} GiB RAM</span></td><td data-label="Status"><Status box={b}/><span className={styles.cellDetail}>{b.status_message||""}</span></td><td data-label="Actions" className={ui.actionCell}><button onClick={()=>open(b)}>{ready(b)?"Connect":category(b)==="progress"?"View progress":"Details"}</button>{ready(b)&&<><Copy value={base+endpoint(b,owner)} label="Copy URL"/><button onClick={()=>{open(b);setTab("test");}}>Test</button></>}</td></tr>)}
+        </tbody></table></div></>:<div className={styles.emptyDeployment}><Icon name="cube" size={32}/><div><h3>No Sparkboxes yet.</h3><p>{canManage?"Create a deployment with your own model, or start with the example below.":"An owner or admin can deploy a model in this workspace."}</p></div>{starterAvailable&&<button type="button" onClick={()=>begin({runtime:"sentence-transformers",model:"BAAI/bge-small-en-v1.5"})}>Try an embedding model</button>}</div>}
       </>}
       {caps&&!available&&<p className={ui.helperText}>{canManage?"New deployments are currently unavailable.":"Workspace owners and admins can create Sparkboxes."}</p>}
-      <div className={styles.infoStrip}><Icon name="cube" size={24}/><div><strong>How Sparkboxes work</strong><p>Choose a runtime and model, allocate CPU and memory, then call the generated endpoint using your InferencePort API key. Active compute uses paid credits; sleeping compute is free.</p></div></div>
-    </section>}
+    </section>
+    <section className={`${panel.card} ${panel.wide}`}>
+      <div className={ui.intro}><h2 className={panel.heading}>Choose the right runtime</h2><p>Start with your model format and task. Compatibility and memory are checked before deployment.</p></div>
+      <div className={styles.runtimeOverview}>
+        {Object.entries(runtimes).map(([id,r])=><div key={id} className={styles.runtimeOverviewCard}><div className={styles.runtimeOverviewTop}><span className={styles.runtimeMark} aria-hidden="true">{r.mark}</span><span className={styles.format}>{r.format}</span></div><h3>{r.name}</h3><p>{r.description}</p>{canManage&&<button type="button" disabled={!available||!caps?.runtimes.some(rt=>rt.id===id&&rt.guest_implemented)} onClick={()=>begin({runtime:id,model:""})}>Use runtime <span aria-hidden="true">→</span></button>}</div>)}
+      </div>
+      <details className={ui.connectionHelp}><summary>Before deploying: billing, model requirements and access</summary><ul><li>Use a public Hugging Face repository with supported weights and a CPU-compatible task. Private or gated models and custom model code are not supported.</li><li>Initialization, wake-up, inference and keep-alive consume paid credits. Sleeping compute is free; memory estimates are not performance guarantees.</li><li>Use the API key for this workspace. Organization owners and admins manage deployments; authorized members can call their endpoints within spending limits.</li><li>Full-memory hibernation may retain request data in snapshots.</li></ul></details>
+    </section>
+    </>}
     {view==="create"&&<BucketDialog title="Create Sparkbox" description="Deploy a model in this workspace." busy={busy} onClose={back}>
       <div className={styles.wizard}>
       <ol className={styles.steps} aria-label="Creation steps">{["Runtime","Model","Compute","Deploy"].map((name,index)=><li key={name} aria-current={step===index+1?"step":undefined} data-done={step>index+1}><span>{step>index+1?"✓":index+1}</span>{name}</li>)}</ol>
