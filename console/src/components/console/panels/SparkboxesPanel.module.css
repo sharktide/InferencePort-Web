@@ -283,3 +283,27 @@
   .root .workspaceCard { gap: 1.25rem; }
   .detailSections { gap: 1.25rem; }
 }
+
+/* Action-specific overlays reuse the focus-managed Buckets dialog shell.
+   Keep the page beneath the portal unchanged and scope styles to its body. */
+.modalContent { min-width: 0; color: var(--text); }
+.modalSections { display: grid; gap: 1rem; min-width: 0; }
+.modalContent .modalSection { display: grid; gap: 1rem; min-width: 0; padding: 1.25rem; border: 1px solid var(--border); border-radius: var(--r-1); background: var(--surface); }
+.modalSection h2 { font-size: 1rem; font-weight: 650; margin: 0; }
+.modalHeading { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .75rem; }
+.modalContent .detailSummary { border: 0; padding: 0; }
+.modalContent .detailSummary strong { font-size: 1.1rem; }
+.modalContent .facts, .modalContent .modelReference, .modalContent .danger { border: 0; padding: 0; }
+.modalContent .progressScreen { width: 100%; padding: .5rem 0; gap: 1rem; }
+.modalContent .progressScreen h1 { font-size: 1.25rem; margin: 0; }
+.modalActions { display: flex; gap: .65rem; flex-wrap: wrap; align-items: center; }
+.modalContent .detail textarea { min-height: 120px; resize: vertical; padding: .75rem; border: 1px solid var(--border-strong); border-radius: var(--r-1); color: var(--text); background: var(--surface); font: inherit; }
+.modalContent .modalSection pre { max-width: 100%; min-width: 0; white-space: pre-wrap; overflow-wrap: anywhere; margin: 0; padding: 1rem; background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--r-1); font-size: .8125rem; line-height: 1.6; max-height: 420px; overflow: auto; }
+.modalContent .modalSection .help[open] > pre { margin-top: 1rem; }
+.modalContent .modalSection .help { min-width: 0; }
+.modalContent button:focus-visible, .modalContent textarea:focus-visible, .modalContent summary:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+@media(max-width:700px) {
+  .modalContent .modalSection { padding: 1rem; }
+  .modalContent .modalActions { align-items: stretch; }
+  .modalContent .detailSummary { gap: .8rem; }
+}
