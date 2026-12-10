@@ -24,7 +24,7 @@ const {chromium}=require("@playwright/test");
     browser=await chromium.launch({headless:true});
     for(const width of [390,800,1440])for(const theme of ["light","dark"]){
       const page=await browser.newPage({viewport:{width,height:1000}});
-      let deployed=false,completed=false;
+      let deployed=false,completed=false,mixed=false;
       try{
         await page.route("**/api/**",async route=>{
           const p=new URL(route.request().url()).pathname;
@@ -32,7 +32,7 @@ const {chromium}=require("@playwright/test");
           if(p.endsWith("/capabilities"))data=caps;
           else if(p.endsWith("/compatibility"))data={compatible:true,provisionable:true,issues:[],manifest:{pipeline:"feature-extraction",revision:"a".repeat(40)},estimated_weight_bytes:134000000,estimated_ram_bytes:1800000000,recommended_size:{vcpus:1,ram_gib:2},compatible_sizes:sizes.slice(1)};
           else if(p.endsWith("/sparkboxes")&&route.request().method()==="POST"){assert.equal(route.request().postDataJSON().ram_gib,2);assert.equal(route.request().postDataJSON().keep_alive_seconds,30);deployed=true;data=box;}
-          else if(p.endsWith("/sparkboxes"))data={data:deployed?[completed?{...box,state:"hibernated",phase:"ready",ready:true,template_status:"ready",status_message:"Ready to call"}:box]:[]};
+          else if(p.endsWith("/sparkboxes"))data={data:deployed?[completed?{...box,state:"hibernated",phase:"ready",ready:true,template_status:"ready",status_message:"Ready to call"}:box,...(mixed?[{...box,id:"33333333-3333-4333-8333-333333333333",model_id:"example/building-model"},{...box,id:"44444444-4444-4444-8444-444444444444",model_id:"example/failed-model",state:"failed",phase:"failed",status_message:"Build failed"}]:[])]:[]};
           else if(p.endsWith("/embeddings"))data={data:[{embedding:[.1,.2]}]};
           else {await route.fulfill({status:404,json:{detail:"Unknown fixture route"}});return;}
           await route.fulfill({json:data});
@@ -40,6 +40,12 @@ const {chromium}=require("@playwright/test");
         await page.goto("http://127.0.0.1:"+server.address().port);
         await page.evaluate(t=>document.documentElement.dataset.theme=t,theme);
         await page.getByText("No Sparkboxes yet.",{exact:false}).waitFor();
+        const overview=page.getByRole("region",{name:"Your Sparkboxes",exact:true});
+        const empty=page.getByRole("region",{name:"Deployments",exact:true});
+        const guide=page.getByRole("region",{name:"About Sparkboxes",exact:true});
+        await overview.waitFor();await empty.waitFor();await guide.waitFor();
+        assert.equal(await overview.getByText("No Sparkboxes yet.",{exact:true}).count(),0,"Empty deployments must be in a separate card");
+        assert.equal(await overview.getByText("Serverless by design",{exact:true}).count(),0,"Product guidance must be in a separate card");
         await page.getByRole("button",{name:"Try an embedding model"}).click();
         await page.getByRole("region",{name:"Create Sparkbox"}).getByLabel("Hugging Face model ID").waitFor();
         assert.equal(await page.getByLabel("Hugging Face model ID").inputValue(),"BAAI/bge-small-en-v1.5");
@@ -107,10 +113,25 @@ const {chromium}=require("@playwright/test");
         await page.getByRole("button",{name:"Copy",exact:true}).waitFor();
         await page.getByRole("button",{name:"Copy model ID",exact:true}).waitFor();
         await page.getByText("Ready to serve",{exact:true}).waitFor();
+        for(const heading of ["Dedicated endpoint","Model identifier","Deployment configuration"]){assert.equal(await page.getByRole("heading",{name:heading,exact:true}).locator("xpath=ancestor::section[1]").count(),1);}
+        assert.equal(await page.getByRole("heading",{name:"Dedicated endpoint",exact:true}).locator("xpath=ancestor::section[1]").getByRole("heading",{name:"Deployment configuration",exact:true}).count(),0,"Endpoint and configuration should occupy separate cards");
         await page.getByText("Code examples",{exact:true}).click();
         await page.getByRole("button",{name:"Python",exact:true}).click();
         await page.getByText("import os, requests",{exact:false}).waitFor();
         await page.getByRole("navigation",{name:"Breadcrumb"}).getByRole("button",{name:"Sparkboxes"}).click();
+        mixed=true;
+        await page.getByRole("button",{name:"Refresh",exact:true}).click();
+        const readyGroup=page.getByRole("region",{name:"Ready deployments (1)",exact:true});
+        const progressGroup=page.getByRole("region",{name:"Deployments in progress (1)",exact:true});
+        const attentionGroup=page.getByRole("region",{name:"Needs attention (1)",exact:true});
+        await readyGroup.waitFor();await progressGroup.waitFor();await attentionGroup.waitFor();
+        assert.equal(await readyGroup.getByRole("article").count(),1);
+        assert.equal(await progressGroup.getByRole("article").count(),1);
+        assert.equal(await attentionGroup.getByRole("article").count(),1);
+        await page.getByLabel("Search deployments").fill("failed-model");
+        await readyGroup.waitFor({state:"hidden"});await progressGroup.waitFor({state:"hidden"});await attentionGroup.waitFor();
+        await page.getByLabel("Search deployments").fill("");
+        await readyGroup.waitFor();
         await page.getByRole("tab",{name:"Pricing",exact:true}).click();
         await page.getByRole("heading",{name:"Compute pricing"}).waitFor();
         assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
