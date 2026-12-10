@@ -206,3 +206,54 @@
   .reviewFacts > div { grid-template-columns: minmax(0,1fr); gap: .3rem; }
   .wizardFooter button { width: 100%; }
 }
+
+/* Operational detail belongs with the deployment, not in another hero. */
+.homeStats { grid-template-columns: repeat(4,minmax(0,1fr)); gap: 1.25rem; }
+.homeStats small, .detailSummary small { color: var(--text-2); font-size: .8125rem; font-weight: 400; line-height: 1.5; }
+.homeStats strong small { font-size: .9rem; }
+.homeStats > div + div { padding-left: 1.25rem; }
+.listHeading h3, .workspaceGuide h3 { font-size: 1rem; font-weight: 600; }
+.listHeading p { font-size: .8125rem; }
+.root .listHeading + .toolbar { margin-top: -1rem; }
+.deploymentRow { grid-template-columns: minmax(0,1fr) auto; gap: 1.25rem; }
+.deploymentMeta { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 1.25rem; border-top: 1px solid var(--border); padding-top: 1rem; margin: 0; }
+.deploymentMeta > div { display: grid; gap: .35rem; min-width: 0; }
+.deploymentMeta dt { color: var(--text-2); }
+.deploymentMeta dd { margin: 0; font-size: .875rem; font-weight: 550; color: var(--text); overflow-wrap: anywhere; }
+.rowActions { grid-column: 1 / -1; display: flex; justify-content: flex-end; align-items: center; flex-wrap: wrap; gap: .5rem; }
+.root .rowActions button { min-height: 34px; font-size: .8125rem; }
+.root .rowActions button:last-child { font-weight: 650; border-color: var(--border-strong); }
+.rowMessage { grid-column: 1 / -1; font-size: .8125rem; margin-top: -.5rem !important; }
+.workspaceGuide { display: grid; grid-template-columns: minmax(0,1.3fr) minmax(0,1fr); gap: 1.75rem; padding: 1.5rem 0 0; border-top: 1px solid var(--border); }
+.workspaceGuide > div { display: grid; align-content: start; gap: .6rem; min-width: 0; }
+.workspaceGuide > div + div { border-left: 1px solid var(--border); padding-left: 1.75rem; }
+.workspaceGuide p { font-size: .875rem; }
+.lifecycleLine { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; color: var(--text-2); font-size: .8125rem; }
+.lifecycleLine span:nth-child(odd) { font-weight: 550; color: var(--text); }
+.wizardContext { display: flex; flex-wrap: wrap; gap: .8rem 2rem; padding: 1rem 0; border-block: 1px solid var(--border); }
+.wizardContext > span { display: grid; gap: .25rem; min-width: 0; }
+.wizardContext small { color: var(--text-2); font-size: .75rem; }
+.wizardContext strong { font-size: .875rem; overflow-wrap: anywhere; font-weight: 550; }
+.detailSummary { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 1.5rem; padding: 1.25rem 0; border-block: 1px solid var(--border); }
+.detailSummary > div { display: grid; align-content: start; gap: .45rem; min-width: 0; }
+.detailSummary > div + div { border-left: 1px solid var(--border); padding-left: 1.5rem; }
+.detailSummary span { color: var(--text-2); font-size: .8125rem; }
+.detailSummary strong { font-size: 1.25rem; font-weight: 600; overflow-wrap: anywhere; }
+.modelReference { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; padding: 1rem 0; border-bottom: 1px solid var(--border); }
+.modelReference > div { display: grid; gap: .5rem; min-width: 0; }
+.modelReference h3 { font-size: .875rem; font-weight: 600; }
+.modelReference code { font-size: .8125rem; overflow-wrap: anywhere; }
+@media(max-width:1000px) {
+  .homeStats { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .homeStats > div:nth-child(3) { border-left: 0; padding-left: 0; }
+}
+@media(max-width:700px) {
+  .homeStats { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .homeStats > div { grid-template-columns: 1fr; align-items: start; gap: .35rem; }
+  .homeStats > div + div { border: 0; padding: 0; }
+  .homeStats strong { font-size: 1.3rem; }
+  .deploymentMeta { grid-template-columns: repeat(2,minmax(0,1fr)); gap: .9rem; }
+  .rowActions { justify-content: flex-start; }
+  .workspaceGuide,.detailSummary { grid-template-columns: minmax(0,1fr); gap: 1rem; }
+  .workspaceGuide > div + div,.detailSummary > div + div { border-left: 0; padding-left: 0; padding-top: 1rem; border-top: 1px solid var(--border); }
+}
