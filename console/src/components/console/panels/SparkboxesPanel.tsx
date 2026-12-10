@@ -1,167 +1,152 @@
 "use client";
-
-import { useCallback, useEffect, useRef, useState } from "react";
+import {useCallback,useEffect,useRef,useState} from "react";
 import styles from "./SparkboxesPanel.module.css";
 
-type Size = { vcpus: number; ram_gib: number; usd_per_second: string; usd_per_hour: string };
-type Runtime = { id: string; pipelines: string[]; guest_implemented: boolean };
-type Capabilities = { sizes: Size[]; runtimes: Runtime[]; provisioning_enabled: boolean; management_enabled?: boolean; runtime_enabled?: boolean };
-type Box = { id: string; model_id: string; runtime: string; pipeline: string; vcpus: number; ram_gib: number; keep_alive_seconds: number; state: string; desired_state?: string; phase?: string; status_message?: string; ready?: boolean; created_at?: string; updated_at?: string; revision?: string; compute_credits?: number|string; active_seconds?: number|string; template_status?: string; build_submitted?: boolean; sandbox_created?: boolean };
-type Report = {
-  compatible: boolean; provisionable: boolean; issues: string[]; warnings: string[];
-  manifest: { model_id: string; revision: string | null; runtime: string | null; pipeline: string | null };
-  license: string | null; estimated_weight_bytes: number | null;
-  usd_per_active_hour: string; usd_per_active_second: string;
+type Size={vcpus:number;ram_gib:number;usd_per_hour:string;usd_per_second:string};
+type Runtime={id:string;guest_implemented:boolean;pipelines:string[]};
+type Caps={sizes:Size[];runtimes:Runtime[];provisioning_enabled:boolean;management_enabled:boolean;runtime_enabled:boolean;can_manage?:boolean;workspace_id?:string};
+type Box={id:string;model_id:string;workspace_id?:string;runtime:string;pipeline:string;vcpus:number;ram_gib:number;keep_alive_seconds:number;state:string;phase?:string;ready?:boolean;desired_state?:string;status_message?:string;template_status?:string;compute_credits?:number|string;active_seconds?:number|string};
+type Fit={vcpus:number;ram_gib:number};
+type Report={compatible:boolean;provisionable:boolean;issues:string[];manifest:{pipeline:string;revision:string};estimated_weight_bytes:number|null;estimated_ram_bytes?:number|null;recommended_size?:Fit|null;compatible_sizes?:Fit[]};
+type Workspace={id:string;slug:string;name:string;role:string}|null;
+const runtimes:Record<string,{name:string;mark:string;description:string;format:string}>={
+  "llama.cpp":{name:"llama.cpp",mark:"λ",description:"Efficient CPU inference for quantized language and embedding models.",format:"GGUF"},
+  "transformers":{name:"Transformers",mark:"HF",description:"Run open-weight text models, classifiers, translation and more.",format:"SafeTensors"},
+  "sentence-transformers":{name:"Sentence Transformers",mark:"ST",description:"Text embeddings for semantic search, retrieval and similarity.",format:"SafeTensors"},
+  "onnx":{name:"ONNX Runtime",mark:"ON",description:"Optimized CPU inference for compatible encoders and classifiers.",format:"ONNX"}
 };
-type View = "home" | "create" | "detail";
-const RUNTIME_NAMES: Record<string,string> = {"sentence-transformers":"Sentence Transformers","transformers":"Hugging Face Transformers","onnx":"ONNX Runtime","llama.cpp":"llama.cpp"};
-const PHASES: Record<string,string> = {queued:"Queued",submitting:"Preparing runtime",building:"Building runtime",initializing:"Loading model",ready:"Ready · sleeping",running:"Active",resuming:"Waking up",pausing:"Going to sleep",recovering:"Checking deployment",review:"Needs verification",failed:"Failed",deleting:"Deleting",hibernated:"Ready · sleeping",active:"Active",preparing:"Loading model"};
-function phase(b:Box){return b.desired_state==="deleted"?"deleting":b.phase || (({hibernated:"ready",active:"running",preparing:"initializing",review:"recovering"} as Record<string,string>)[b.state] || b.state);}
-function ready(b:Box){return b.desired_state!=="deleted" && (b.ready ?? ["hibernated","active"].includes(b.state));}
-function endpoint(b:Box){return ["feature-extraction","sentence-similarity"].includes(b.pipeline)?"/v1/embeddings":b.pipeline==="text-generation"?"/v1/chat/completions":"/v1/sparkboxes/"+encodeURIComponent(b.id)+"/predict";}
-function taskName(b:Box){return endpoint(b)==="/v1/embeddings"?"Embeddings":endpoint(b)==="/v1/chat/completions"?"Chat generation":b.pipeline.replaceAll("-"," ");}
-function inputExample(b:Box){return endpoint(b)==="/v1/embeddings"?"Semantic search with my own model":endpoint(b)==="/v1/chat/completions"?"Explain what an embedding is in one sentence.":"This product is easy to use.";}
-function requestBody(b:Box,input:string){const model="sparkbox/"+b.id;return endpoint(b)==="/v1/embeddings"?{model,input}:endpoint(b)==="/v1/chat/completions"?{model,messages:[{role:"user",content:input}],max_tokens:64,stream:false}:{input};}
-function dollars(n:number|string|undefined,places=4){return n==null?"—":"$"+Number(n).toFixed(places);}
-function errorMessage(e:unknown){return e instanceof Error?e.message:"Request failed. Please try again.";}
-function Status({box}:{box:Box}){const p=phase(box);return <span className={styles.status} data-phase={p}><i/>{PHASES[p]||p}</span>;}
+const labels:Record<string,string>={queued:"Queued",submitting:"Preparing runtime",building:"Building runtime",initializing:"Loading model",ready:"Ready",running:"Active",resuming:"Waking up",pausing:"Going to sleep",recovering:"Checking deployment",review:"Needs verification",failed:"Failed",deleting:"Deleting",hibernated:"Ready",active:"Active",preparing:"Loading model"};
+const phase=(b:Box)=>b.desired_state==="deleted"?"deleting":b.phase||({hibernated:"ready",active:"running",preparing:"initializing",review:"recovering"} as Record<string,string>)[b.state]||b.state;
+const ready=(b:Box)=>b.desired_state!=="deleted"&&(b.ready??["active","hibernated"].includes(b.state));
+const key=(s:Fit)=>s.vcpus+":"+s.ram_gib;
+const money=(n:number|string|undefined)=>n==null?"—":"$"+Number(n).toFixed(4);
+const errorText=(e:unknown)=>e instanceof Error?e.message:"Request failed.";
+const isEmbedding=(b:Box)=>["feature-extraction","sentence-similarity"].includes(b.pipeline);
+const sample=(b:Box)=>isEmbedding(b)?"Semantic search with my model":b.pipeline==="text-generation"?"Explain embeddings in one sentence.":"This product is easy to use.";
+const endpoint=(b:Box,owner:string)=>"/spark/"+encodeURIComponent(b.workspace_id||owner)+"/"+encodeURIComponent(b.id)+(isEmbedding(b)?"/v1/embeddings":b.pipeline==="text-generation"?"/v1/chat/completions":"/predict");
+const body=(b:Box,input:string)=>isEmbedding(b)?{input}:b.pipeline==="text-generation"?{messages:[{role:"user",content:input}],max_tokens:64,stream:false}:{input};
+function Status({box}:{box:Box}){return <span className={styles.status} data-phase={phase(box)}><i/>{labels[phase(box)]||phase(box)}</span>;}
+function Copy({value,label="Copy"}:{value:string;label?:string}){const [done,setDone]=useState(false);return <button className={styles.secondary} onClick={async()=>{try{await navigator.clipboard.writeText(value);setDone(true);}catch{setDone(false);}}}>{done?"Copied":label}</button>;}
 
-function CopyCode({code}:{code:string}){
-  const [copied,setCopied]=useState(false);
-  return <div className={styles.codeWrap}><div className={styles.codeHeader}><span>Request example</span><button type="button" onClick={async()=>{try{await navigator.clipboard.writeText(code);setCopied(true);}catch{setCopied(false);}}}>{copied?"Copied":"Copy"}</button></div><pre>{code}</pre></div>;
-}
-
-function SparkboxWorkspace({token,apiBase}:{token:string;apiBase:string}){
+function WorkspacePanel({token,apiBase,workspace,userId}:{token:string;apiBase:string;workspace:Workspace;userId:string}){
   const base=apiBase.replace(/\/$/,"");
-  const [caps,setCaps]=useState<Capabilities|null>(null);
-  const [boxes,setBoxes]=useState<Box[]>([]);
-  const [loaded,setLoaded]=useState(false);
-  const [loadError,setLoadError]=useState("");
-  const [capsError,setCapsError]=useState("");
-  const [refresh,setRefresh]=useState(0);
-  const [view,setView]=useState<View>("home");
-  const [detailId,setDetailId]=useState("");
-  const [step,setStep]=useState(1);
-  const [model,setModel]=useState("");
-  const [runtime,setRuntime]=useState("auto");
-  const [size,setSize]=useState("2:4");
-  const [idle,setIdle]=useState(15);
-  const [report,setReport]=useState<Report|null>(null);
-  const [error,setError]=useState("");
-  const [busy,setBusy]=useState(false);
-  const [acting,setActing]=useState(false);
-  const [deleteConfirm,setDeleteConfirm]=useState(false);
-  const [testInput,setTestInput]=useState("");
-  const [testOutput,setTestOutput]=useState("");
-  const [testError,setTestError]=useState("");
-  const [testing,setTesting]=useState(false);
+  const prefix=workspace?"/v1/orgs/"+encodeURIComponent(workspace.slug)+"/sparkboxes":"/v1/sparkboxes";
+  const [caps,setCaps]=useState<Caps|null>(null),[boxes,setBoxes]=useState<Box[]>([]),[loaded,setLoaded]=useState(false);
+  const [loadError,setLoadError]=useState(""),[error,setError]=useState(""),[refresh,setRefresh]=useState(0);
+  const [view,setView]=useState<"home"|"create"|"progress"|"detail">("home"),[step,setStep]=useState(1);
+  const [runtime,setRuntime]=useState(""),[model,setModel]=useState(""),[report,setReport]=useState<Report|null>(null);
+  const [size,setSize]=useState(""),[idle,setIdle]=useState(15),[busy,setBusy]=useState(false),[detailId,setDetailId]=useState("");
+  const [input,setInput]=useState(""),[output,setOutput]=useState(""),[testError,setTestError]=useState(""),[testing,setTesting]=useState(false);
+  const [confirmDelete,setConfirmDelete]=useState(false),[deleting,setDeleting]=useState(false);
+  const [tab,setTab]=useState<"connect"|"test"|"settings">("connect");
   const [language,setLanguage]=useState<"curl"|"python">("curl");
-  const actionRef=useRef<AbortController|null>(null);
-  useEffect(()=>()=>actionRef.current?.abort(),[]);
+  const action=useRef<AbortController|null>(null);
+  useEffect(()=>()=>action.current?.abort(),[]);
   const api=useCallback(async(path:string,opts:RequestInit={})=>{
-    const r=await fetch(base+path,{...opts,headers:{Authorization:"Bearer "+token,"Content-Type":"application/json",...opts.headers}});
-    const data=await r.json().catch(()=>({}));
-    if(!r.ok)throw new Error(typeof data.detail==="string"?data.detail:"Request failed ("+r.status+").");
+    const response=await fetch(base+path,{...opts,headers:{Authorization:"Bearer "+token,"Content-Type":"application/json",...opts.headers}});
+    const data=await response.json().catch(()=>({}));
+    if(!response.ok)throw new Error(typeof data.detail==="string"?data.detail:"Request failed ("+response.status+").");
     return data;
   },[base,token]);
   useEffect(()=>{
     const c=new AbortController();
-    api("/v1/sparkboxes/capabilities",{signal:c.signal}).then(data=>{if(!c.signal.aborted){setCaps(data);setCapsError("");}}).catch(e=>{if(!c.signal.aborted)setCapsError(errorMessage(e));});
+    api(prefix+"/capabilities",{signal:c.signal}).then(d=>{if(!c.signal.aborted){setCaps(d);setLoadError("");}}).catch(e=>{if(!c.signal.aborted)setLoadError(errorText(e));});
     return()=>c.abort();
-  },[api,refresh]);
+  },[api,prefix,refresh]);
   useEffect(()=>{
-    if(!caps?.management_enabled){if(caps)setLoaded(true);return;}
     const c=new AbortController();let timer:ReturnType<typeof setTimeout>;
     const poll=async()=>{
-      try{const data=await api("/v1/sparkboxes",{signal:c.signal});if(!c.signal.aborted){setBoxes(Array.isArray(data.data)?data.data:[]);setLoaded(true);setLoadError("");}}
-      catch(e){if(!c.signal.aborted){setLoadError(errorMessage(e));setLoaded(true);}}
-      if(!c.signal.aborted)timer=setTimeout(()=>void poll(),5000);
+      try{const d=await api(prefix,{signal:c.signal});if(!c.signal.aborted){setBoxes(Array.isArray(d.data)?d.data:[]);setLoaded(true);setLoadError("");}}
+      catch(e){if(!c.signal.aborted){setLoadError(errorText(e));setLoaded(true);}}
+      if(!c.signal.aborted)timer=setTimeout(()=>void poll(),4000);
     };
     void poll();return()=>{c.abort();clearTimeout(timer);};
-  },[api,caps?.management_enabled,refresh]);
+  },[api,prefix,refresh]);
   const current=boxes.find(b=>b.id===detailId);
-  const selected=caps?.sizes.find(s=>s.vcpus+":"+s.ram_gib===size);
-  const spec=()=>({model_id:model.trim(),runtime,vcpus:selected?.vcpus,ram_gib:selected?.ram_gib,keep_alive_seconds:idle});
-  const openCreate=(preset="")=>{setError("");setModel(preset);setRuntime("auto");setSize("2:4");setIdle(15);setReport(null);setStep(1);setView("create");};
-  const openDetail=(b:Box)=>{setDetailId(b.id);setTestInput(inputExample(b));setTestOutput("");setTestError("");setDeleteConfirm(false);setError("");setView("detail");};
-  const back=()=>{actionRef.current?.abort();setError("");setBusy(false);setDeleteConfirm(false);setView("home");};
-  const startAction=()=>{actionRef.current?.abort();const c=new AbortController();actionRef.current=c;return c;};
-  async function inspect(){
-    if(!selected||!model.trim()||busy)return;
-    const c=startAction();setBusy(true);setError("");setReport(null);
-    try{const data=await api("/v1/sparkboxes/compatibility",{method:"POST",signal:c.signal,body:JSON.stringify(spec())});if(!c.signal.aborted){setReport(data);setStep(3);}}
-    catch(e){if(!c.signal.aborted)setError(errorMessage(e));}
+  const selected=caps?.sizes.find(s=>key(s)===size);
+  const owner=caps?.workspace_id||workspace?.id||userId;
+  const available=caps?.provisioning_enabled===true;
+  const canManage=caps?.can_manage??(!workspace||["owner","admin"].includes(workspace.role));
+  const begin=()=>{setError("");setRuntime("");setModel("");setReport(null);setSize("");setIdle(15);setStep(1);setView("create");};
+  const open=(b:Box)=>{setDetailId(b.id);setInput(sample(b));setOutput("");setTestError("");setConfirmDelete(false);setError("");setTab("connect");setView(ready(b)||["failed","deleting"].includes(phase(b))?"detail":"progress");};
+  const back=()=>{setError("");setView("home");};
+  const controller=()=>{action.current?.abort();const c=new AbortController();action.current=c;return c;};
+  const setRuntimeNext=(r:string)=>{setRuntime(r);setModel("");setReport(null);setError("");setStep(2);};
+  async function check(){
+    if(busy||!model.trim()||!runtime)return;
+    const c=controller();setBusy(true);setError("");setReport(null);
+    try{
+      // Inspect at the largest supported size first, then recommend a fitting
+      // configuration. The selected size is checked again on actual creation.
+      const largest=caps?.sizes.slice().sort((a,b)=>b.ram_gib-a.ram_gib||b.vcpus-a.vcpus)[0];
+      if(!largest)throw new Error("Compute configurations unavailable.");
+      const d:Report=await api(prefix+"/compatibility",{method:"POST",signal:c.signal,body:JSON.stringify({model_id:model.trim(),runtime,vcpus:largest.vcpus,ram_gib:largest.ram_gib,keep_alive_seconds:idle})});
+      if(c.signal.aborted)return;
+      setReport(d);
+      if(d.compatible){setSize(key(d.recommended_size||largest));setStep(3);}
+    }catch(e){if(!c.signal.aborted)setError(errorText(e));}
     finally{if(!c.signal.aborted)setBusy(false);}
   }
   async function deploy(){
-    if(!report?.compatible||!report.provisionable||acting||!caps?.provisioning_enabled)return;
-    const c=startAction();setActing(true);setError("");
-    try{const data:Box=await api("/v1/sparkboxes",{method:"POST",signal:c.signal,body:JSON.stringify(spec())});if(!c.signal.aborted){setBoxes(prev=>[data,...prev.filter(b=>b.id!==data.id)]);openDetail(data);setRefresh(n=>n+1);}}
-    catch(e){if(!c.signal.aborted)setError(errorMessage(e));}
-    finally{if(!c.signal.aborted)setActing(false);}
+    if(busy||!selected||!report?.compatible||!report.provisionable||!available)return;
+    const c=controller();setBusy(true);setError("");
+    try{const d:Box=await api(prefix,{method:"POST",signal:c.signal,body:JSON.stringify({model_id:model.trim(),runtime,vcpus:selected.vcpus,ram_gib:selected.ram_gib,keep_alive_seconds:idle})});
+      if(!c.signal.aborted){setBoxes(prev=>[d,...prev.filter(b=>b.id!==d.id)]);open(d);setView("progress");setRefresh(n=>n+1);}
+    }catch(e){if(!c.signal.aborted)setError(errorText(e));}
+    finally{if(!c.signal.aborted)setBusy(false);}
   }
-  async function remove(b:Box){
-    if(acting)return;const c=startAction();setActing(true);setError("");
-    try{await api("/v1/sparkboxes/"+encodeURIComponent(b.id),{method:"DELETE",signal:c.signal});if(!c.signal.aborted){setBoxes(prev=>prev.map(x=>x.id===b.id?{...x,desired_state:"deleted"}:x));setDeleteConfirm(false);setRefresh(n=>n+1);}}
-    catch(e){if(!c.signal.aborted)setError(errorMessage(e));}
-    finally{if(!c.signal.aborted)setActing(false);}
-  }
-  async function run(b:Box){
-    if(testing||!testInput.trim()||!ready(b))return;
-    const c=startAction();setTesting(true);setTestError("");setTestOutput("");
-    try{const data=await api(endpoint(b),{method:"POST",signal:c.signal,body:JSON.stringify(requestBody(b,testInput))});if(!c.signal.aborted){setTestOutput(JSON.stringify(data,null,2));setRefresh(n=>n+1);}}
-    catch(e){if(!c.signal.aborted)setTestError(errorMessage(e));}
+  async function test(b:Box){
+    if(testing||!ready(b)||!input.trim())return;
+    const c=controller();setTesting(true);setOutput("");setTestError("");
+    try{const d=await api(endpoint(b,owner),{method:"POST",signal:c.signal,body:JSON.stringify(body(b,input))});if(!c.signal.aborted){setOutput(JSON.stringify(d,null,2));setRefresh(n=>n+1);}}
+    catch(e){if(!c.signal.aborted)setTestError(errorText(e));}
     finally{if(!c.signal.aborted)setTesting(false);}
   }
-  const available=caps?.provisioning_enabled===true;
+  async function remove(b:Box){
+    if(deleting)return;const c=controller();setDeleting(true);setError("");
+    try{await api(prefix+"/"+encodeURIComponent(b.id),{method:"DELETE",signal:c.signal});if(!c.signal.aborted){setConfirmDelete(false);setView("home");setRefresh(n=>n+1);}}
+    catch(e){if(!c.signal.aborted)setError(errorText(e));}
+    finally{if(!c.signal.aborted)setDeleting(false);}
+  }
   const alert=error&&<div role="alert" className={styles.error}>{error}</div>;
-  const pricing=(s:Size|undefined)=><><div className={styles.price}>{dollars(s?.usd_per_hour)}<small> / active hour</small></div><div className={styles.facts}><span>Sleeping compute</span><strong>$0 / hour</strong><span>{idle}s keep-alive per isolated request</span><strong>{dollars(Number(s?.usd_per_second||0)*idle,6)}</strong></div><p>Initialization, waking up, inference and keep-alive use paid credits. Sleeping compute is not billed. Actual charges depend on provider-confirmed active time.</p></>;
+  const chosen=runtimes[runtime];
   return <section className={styles.root}>
     {view==="home"&&<>
-      <header className={styles.heading}><div><div className={styles.kicker}>Infrastructure</div><h1>Sparkboxes</h1><p>Serverless CPU inference for your own Hugging Face models.</p></div><button className={styles.primary} disabled={!available} onClick={()=>openCreate()}>＋ Create Sparkbox</button></header>
-      <div className={styles.intro}><div><span className={styles.kicker}>Your model. Your endpoint.</span><h2>Deploy once. Pay when it runs.</h2><p>A Sparkbox is a dedicated CPU environment for an open-weight model. InferencePort prepares the runtime, loads your model, and puts it to sleep between requests. Call it with your InferencePort API key; it wakes automatically.</p></div><div className={styles.cycle}><div><b>01</b><span><strong>Deploy</strong><small>Choose a model and CPU size.</small></span></div><div><b>02</b><span><strong>Call</strong><small>Send a request to your model ID.</small></span></div><div><b>03</b><span><strong>Sleep</strong><small>No active compute charges while paused.</small></span></div></div></div>
-      {capsError&&<div role="alert" className={styles.error}>{capsError} <button onClick={()=>setRefresh(n=>n+1)}>Retry</button></div>}
-      {caps&&!available&&<div role="status" className={styles.notice}>New deployments are unavailable right now. Existing deployments can still be viewed.</div>}
-      <section className={styles.section}><div className={styles.heading}><div><h2>Your Sparkboxes <small>{loaded?"("+boxes.length+")":""}</small></h2><p>Manage deployments, see progress and get integration code.</p></div><button className={styles.secondary} onClick={()=>setRefresh(n=>n+1)}>Refresh</button></div>
-        {loadError&&<div role="alert" className={styles.error}>{loadError}</div>}
-        {!loaded&&!loadError&&<p role="status">Loading your Sparkboxes…</p>}
-        {loaded&&!boxes.length&&!loadError&&<div className={styles.empty}><h3>No Sparkboxes yet</h3><p>Create your first model endpoint. We recommend a small embedding model for getting started.</p><button className={styles.primary} disabled={!available} onClick={()=>openCreate("BAAI/bge-small-en-v1.5")}>Deploy BGE Small</button></div>}
-        {boxes.length>0&&<div className={styles.table}>{boxes.map(b=><button key={b.id} className={styles.boxRow} onClick={()=>openDetail(b)}><div className={styles.modelIcon}>{taskName(b)==="Embeddings"?"E":"S"}</div><div className={styles.boxName}><strong>{b.model_id}</strong><small>{taskName(b)} · {b.vcpus} vCPU · {b.ram_gib} GiB</small><span>{b.status_message||"Open for deployment details"}</span></div><Status box={b}/><span className={styles.chevron}>›</span></button>)}</div>}
-      </section>
-      <section className={styles.section}><h2>What can I deploy?</h2><div className={styles.usecases}><article><h3>Embeddings</h3><p>Power semantic search and retrieval with models like BGE Small.</p><button onClick={()=>openCreate("BAAI/bge-small-en-v1.5")} disabled={!available}>Try BGE Small →</button></article><article><h3>Text processing</h3><p>Run supported classifiers, token classifiers, fill-mask and translation models.</p><button onClick={()=>openCreate()} disabled={!available}>Choose a model →</button></article><article><h3>Small language models</h3><p>Host compatible CPU-friendly text-generation models with non-streaming chat.</p><button onClick={()=>openCreate()} disabled={!available}>Choose a model →</button></article></div><p className={styles.muted}>Public models with supported licenses and weights only. Full-memory hibernation may retain request data in snapshots. Organization accounts and monthly-capped keys are not yet supported.</p></section>
+      <header className={styles.heading}><div><h1>Sparkboxes</h1><p>Deploy open-weight models on serverless CPUs. Pay only while compute runs.</p></div><button className={styles.primary} disabled={!available} onClick={begin}>＋ Create Sparkbox</button></header>
+      {loadError&&<div className={styles.error} role="alert">{loadError} <button onClick={()=>setRefresh(n=>n+1)}>Retry</button></div>}
+      {!loaded&&!loadError&&<p>Loading Sparkboxes…</p>}
+      {loaded&&!boxes.length&&!loadError&&<div className={styles.empty}><div className={styles.emptyMark}>S</div><h2>Your first Sparkbox</h2><p>Choose a runtime, paste a Hugging Face model ID, and pick a CPU size. We build the endpoint for you. It wakes up on requests and sleeps automatically.</p><button className={styles.primary} disabled={!available} onClick={begin}>Get started</button><small>Sleeping compute is free. Active time uses {workspace?"workspace":"personal"} paid credits.</small></div>}
+      {boxes.length>0&&<div className={styles.inventory}>{boxes.map(b=><button className={styles.row} key={b.id} onClick={()=>open(b)}><span className={styles.mark}>{runtimes[b.runtime]?.mark||"S"}</span><span className={styles.rowText}><strong>{b.model_id}</strong><small>{runtimes[b.runtime]?.name||b.runtime} · {b.vcpus} vCPU · {b.ram_gib} GiB</small></span><Status box={b}/><span className={styles.chevron}>›</span></button>)}</div>}
+      {caps&&!available&&<p className={styles.muted}>{canManage?"New deployments are currently unavailable.":"Workspace owners and admins can create Sparkboxes."}</p>}
     </>}
     {view==="create"&&<>
-      <button className={styles.back} disabled={acting} onClick={back}>‹ All Sparkboxes</button>
-      <header className={styles.heading}><div><h1>Create a Sparkbox</h1><p>Configure a model endpoint without managing a server.</p></div></header>
-      <div className={styles.steps}>{["Choose model","Configure compute","Review & deploy"].map((s,i)=><div key={s} data-current={step===i+1} data-done={step>i+1}><b>{i+1}</b>{s}</div>)}</div>
+      <div className={styles.topline}><button className={styles.back} disabled={busy} onClick={step===1?back:()=>{setStep(s=>s-1);setError("");}}>‹ {step===1?"Sparkboxes":"Back"}</button><span>Step {step} of 4</span></div>
+      <div className={styles.stepbar}>{[1,2,3,4].map(n=><i key={n} data-done={n<=step}/>)}</div>
       {alert}
-      <div className={styles.columns}><div className={styles.panel}>
-        {step===1&&<><h2>Choose your model</h2><p>Enter the repository ID of a public Hugging Face model. We check the license, supported task and weight format.</p><label htmlFor="sb-model">Hugging Face model ID</label><input id="sb-model" value={model} maxLength={193} placeholder="organization/model-name" onChange={e=>setModel(e.target.value)}/><button className={styles.preset} onClick={()=>setModel("BAAI/bge-small-en-v1.5")}><strong>BAAI/bge-small-en-v1.5</strong><span>Recommended first model · 384-dimensional text embeddings</span></button><label htmlFor="sb-runtime">Inference runtime</label><select id="sb-runtime" value={runtime} onChange={e=>setRuntime(e.target.value)}><option value="auto">Auto — choose a compatible runtime</option>{caps?.runtimes.filter(r=>r.guest_implemented).map(r=><option key={r.id} value={r.id}>{RUNTIME_NAMES[r.id]||r.id}</option>)}</select><p className={styles.muted}>Automatic selection is recommended unless you know your model's required format.</p><button className={styles.primary} disabled={!model.trim()||!caps} onClick={()=>setStep(2)}>Continue to compute</button></>}
-        {step===2&&<><h2>Configure compute</h2><p>More CPU and memory can help with larger models. You only pay for active compute time.</p><fieldset><legend>CPU and memory</legend><div className={styles.sizes}>{caps?.sizes.map(s=>{const id=s.vcpus+":"+s.ram_gib;return <label key={id} className={styles.size} data-selected={id===size}><input type="radio" name="sb-size" disabled={busy} checked={id===size} onChange={()=>setSize(id)}/><span><strong>{s.vcpus} vCPU · {s.ram_gib} GiB</strong><small>{dollars(s.usd_per_hour)}/h active</small></span></label>;})}</div></fieldset><label htmlFor="sb-idle">Keep-alive after each request</label><select id="sb-idle" disabled={busy} value={idle} onChange={e=>setIdle(Number(e.target.value))}>{[0,5,15,30,60,120,300].map(n=><option key={n} value={n}>{n===0?"Sleep as soon as possible":n+" seconds"}</option>)}</select><p className={styles.muted}>A longer window keeps the model warm for the next request but increases active compute charges.</p><div className={styles.actions}><button className={styles.secondary} disabled={busy} onClick={()=>setStep(1)}>Back</button><button className={styles.primary} disabled={busy||!selected} onClick={()=>void inspect()}>{busy?"Checking compatibility…":"Review configuration"}</button></div></>}
-        {step===3&&report&&<><h2>{report.compatible?"Review your deployment":"Configuration needs changes"}</h2><div className={report.compatible?styles.success:styles.error}>{report.compatible?"Compatibility checks passed. Actual runtime readiness is checked during deployment.":"This model cannot be deployed with the selected configuration."}</div><div className={styles.facts}><span>Model</span><strong>{report.manifest.model_id}</strong><span>Runtime</span><strong>{RUNTIME_NAMES[report.manifest.runtime||""]||report.manifest.runtime||"Unknown"}</strong><span>Task</span><strong>{report.manifest.pipeline||"Unknown"}</strong><span>License</span><strong>{report.license||"Unknown"}</strong><span>Estimated weights</span><strong>{report.estimated_weight_bytes==null?"Unknown":(report.estimated_weight_bytes/1048576).toFixed(1)+" MiB"}</strong><span>Compute</span><strong>{selected?.vcpus} vCPU · {selected?.ram_gib} GiB</strong></div>{report.issues.map((v,i)=><p className={styles.error} key={i}>{v}</p>)}{report.warnings.map((v,i)=><p className={styles.muted} key={i}>{v}</p>)}<p>Creating the Sparkbox starts provisioning automatically. Initialization and active requests are billed to paid credits. Full-memory snapshots may retain request data.</p><div className={styles.actions}><button className={styles.secondary} disabled={acting} onClick={()=>setStep(2)}>Back</button><button className={styles.primary} disabled={acting||!report.compatible||!report.provisionable||!available} onClick={()=>void deploy()}>{acting?"Creating…":"Deploy Sparkbox"}</button></div></>}
-      </div><aside className={styles.panel}><h2>Estimated pricing</h2>{pricing(selected)}<div className={styles.divider}/><h3>What happens next?</h3><p>We build a runtime image, download the model weights, initialize the sandbox and put it to sleep. Once ready, your endpoint is available on the InferencePort API.</p></aside></div>
+      {step===1&&<><header className={styles.wizardHeading}><h1>Choose a runtime</h1><p>Select the framework you want to use for inference.</p></header><div className={styles.runtimeGrid}>{Object.entries(runtimes).filter(([id])=>caps?.runtimes.some(r=>r.id===id&&r.guest_implemented)).map(([id,r])=><button key={id} className={styles.runtimeCard} onClick={()=>setRuntimeNext(id)}><span className={styles.runtimeMark}>{r.mark}</span><h2>{r.name}</h2><p>{r.description}</p><span className={styles.runtimeFoot}><span>{r.format}</span><b>→</b></span></button>)}</div></>}
+      {step===2&&<div className={styles.narrow}><header className={styles.wizardHeading}><span className={styles.selection}>{chosen?.name}</span><h1>Choose your model</h1><p>Paste a public Hugging Face repository ID. We'll check if the model works with {chosen?.name}.</p></header><form className={styles.form} onSubmit={e=>{e.preventDefault();void check();}}><label htmlFor="sb-model">Hugging Face model ID</label><input id="sb-model" autoFocus required maxLength={193} value={model} disabled={busy} placeholder="organization/model-name" onChange={e=>{setModel(e.target.value);setReport(null);setError("");}}/>{runtime==="sentence-transformers"&&<button type="button" className={styles.example} disabled={busy} onClick={()=>setModel("BAAI/bge-small-en-v1.5")}>Try BAAI/bge-small-en-v1.5</button>}{report&&!report.compatible&&<div className={styles.error} role="alert">{report.issues.map((s,i)=><p key={i}>{s}</p>)}</div>}<button className={styles.primary} disabled={busy||!model.trim()}>{busy?"Checking compatibility…":"Check model"}</button></form><p className={styles.muted}>Public models only. You are responsible for following the model's license.</p></div>}
+      {step===3&&report&&<><header className={styles.wizardHeading}><span className={styles.verified}>✓ Model compatible</span><h1>Choose a size</h1><p>{model} · {chosen?.name}{report.estimated_weight_bytes!=null?" · "+(report.estimated_weight_bytes/1048576).toFixed(0)+" MiB weights":""}</p></header><div className={styles.sizeGrid}>{caps?.sizes.map(s=>{const fit=report.compatible_sizes?.some(x=>key(x)===key(s))??true;const rec=report.recommended_size&&key(report.recommended_size)===key(s);return <button className={styles.sizeCard} key={key(s)} data-selected={size===key(s)} disabled={!fit||busy} onClick={()=>setSize(key(s))}><span className={styles.sizeHead}>{rec?<span className={styles.recommended}>Recommended</span>:<span>{fit?"CPU instance":"Insufficient RAM"}</span>}<i/></span><h2>{s.vcpus} vCPU</h2><strong>{s.ram_gib} GiB RAM</strong><span className={styles.sizePrice}>{money(s.usd_per_hour)}<small> / active hour</small></span></button>;})}</div><div className={styles.deployBar}><div><strong>{selected?money(selected.usd_per_hour):"—"} / active hour</strong><p>{report.estimated_ram_bytes?"Estimated memory "+(report.estimated_ram_bytes/1073741824).toFixed(1)+" GiB · ":""}$0 while sleeping</p></div><label>Keep-alive <select disabled={busy} value={idle} onChange={e=>setIdle(Number(e.target.value))}>{[0,5,15,30,60,120,300].map(n=><option key={n} value={n}>{n?n+"s":"Immediate"}</option>)}</select></label><button className={styles.primary} disabled={busy||!selected||!report.provisionable||!available} onClick={()=>void deploy()}>{busy?"Creating…":"Deploy Sparkbox"}</button></div><p className={styles.muted}>The recommendation includes runtime overhead and estimated weights. Initialization, wake-up, inference and keep-alive are billable. Memory estimates are not guarantees. Full-memory hibernation may retain request data.</p></>}
     </>}
-    {view==="detail"&&<>
-      <button className={styles.back} disabled={acting||testing} onClick={back}>‹ All Sparkboxes</button>
-      {!current?<div className={styles.panel}><h2>{loaded?"Deployment no longer available":"Loading deployment…"}</h2><button className={styles.secondary} onClick={back}>Return to Sparkboxes</button></div>:<>
-      <header className={styles.heading}><div><div className={styles.kicker}>Sparkbox / {taskName(current)}</div><h1>{current.model_id}</h1><p>{RUNTIME_NAMES[current.runtime]||current.runtime} · {current.vcpus} vCPU · {current.ram_gib} GiB · {current.keep_alive_seconds}s keep-alive</p></div><Status box={current}/></header>
-      {alert}{loadError&&<div role="alert" className={styles.error}>Status refresh failed: {loadError}</div>}
-      <div className={styles.panel}><div className={styles.heading}><div><h2>Deployment status</h2><p role="status">{current.status_message||PHASES[phase(current)]||current.state}</p></div><button className={styles.secondary} onClick={()=>setRefresh(n=>n+1)}>Refresh</button></div>
-        <div className={styles.timeline}>{[{name:"Request accepted",done:true},{name:"Runtime image",done:current.template_status==="ready"||ready(current),active:["submitting","building","recovering"].includes(phase(current))},{name:"Model initialized",done:ready(current)||["resuming","pausing"].includes(phase(current)),active:phase(current)==="initializing"},{name:"Endpoint ready",done:ready(current)||["resuming","pausing"].includes(phase(current)),active:false}].map((s,i)=><div key={s.name} data-done={s.done} data-active={s.active}><b>{s.done?"✓":i+1}</b><span>{s.name}</span></div>)}</div>
-        {phase(current)==="recovering"&&<p className={styles.notice}>The provider operation is being checked. Do not create duplicate deployments just to retry an uncertain operation.</p>}
-        {phase(current)==="failed"&&<p className={styles.error}>This deployment did not become ready. Review the message above; you can delete it and create a new one when the issue is resolved.</p>}
-        <small className={styles.muted}>Status refreshes every 5 seconds. {current.updated_at?"Last deployment update: "+new Date(current.updated_at).toLocaleString():""}</small>
-      </div>
-      <div className={styles.columns}><div className={styles.panel}><h2>Connect to your Sparkbox</h2><p>{ready(current)?"Use an unrestricted personal InferencePort API key. Your model wakes on the first request and sleeps when idle.":"Your model ID is reserved. Requests will work after the endpoint becomes ready."}</p><label>Model ID</label><div className={styles.copyRow}><code>sparkbox/{current.id}</code><button className={styles.secondary} onClick={()=>void navigator.clipboard.writeText("sparkbox/"+current.id).catch(()=>{})}>Copy</button></div><label>Endpoint</label><code className={styles.endpoint}>POST {base+endpoint(current)}</code><div className={styles.tabs}><button data-active={language==="curl"} onClick={()=>setLanguage("curl")}>cURL</button><button data-active={language==="python"} onClick={()=>setLanguage("python")}>Python</button></div><CopyCode key={language+current.id} code={language==="curl"?"curl -X POST "+JSON.stringify(base+endpoint(current))+" \\\n  -H 'Authorization: Bearer YOUR_INFERENCEPORT_API_KEY' \\\n  -H 'Content-Type: application/json' \\\n  -d "+JSON.stringify(JSON.stringify(requestBody(current,inputExample(current)))):"import os, requests\n\nresponse = requests.post(\n    "+JSON.stringify(base+endpoint(current))+",\n    headers={\"Authorization\": \"Bearer \" + os.environ[\"INFERENCEPORT_API_KEY\"]},\n    json="+JSON.stringify(requestBody(current,inputExample(current)),null,4).replace(/\bfalse\b/g,"False")+",\n    timeout=120,\n)\nresponse.raise_for_status()\nprint(response.json())"}/><p className={styles.muted}>Replace the placeholder with your own key. Never expose an API key in browser or client-side code.</p></div>
-      <aside className={styles.panel}><h2>Compute & usage</h2><div className={styles.price}>{dollars(caps?.sizes.find(s=>s.vcpus===current.vcpus&&s.ram_gib===current.ram_gib)?.usd_per_hour)}<small> / active hour</small></div><div className={styles.facts}><span>Sleeping compute</span><strong>$0 / hour</strong><span>Settled compute spend</span><strong>{dollars(current.compute_credits)}</strong><span>Settled active time</span><strong>{current.active_seconds==null?"—":Number(current.active_seconds).toFixed(1)+"s"}</strong><span>Keep-alive</span><strong>{current.keep_alive_seconds}s</strong></div><p>Settled usage can lag while an active window is being reconciled.</p><div className={styles.divider}/><h3>Configuration</h3><div className={styles.facts}><span>CPU</span><strong>{current.vcpus} vCPU</strong><span>RAM</span><strong>{current.ram_gib} GiB</strong><span>Revision</span><strong title={current.revision}>{current.revision?.slice(0,10)||"—"}</strong></div></aside></div>
-      <div className={styles.panel}><div><h2>Test inference</h2><p>Send a billable request using your current account session. {ready(current)?"The first request may take longer while the model wakes.":"Available when your Sparkbox is ready."}</p></div><label htmlFor="sb-test-input">Input</label><textarea id="sb-test-input" rows={4} maxLength={8192} value={testInput} disabled={testing||!ready(current)} onChange={e=>setTestInput(e.target.value)}/><button className={styles.primary} disabled={testing||!ready(current)||!testInput.trim()||!caps?.runtime_enabled} onClick={()=>void run(current)}>{testing?"Running inference…":"Run inference"}</button>{testError&&<div className={styles.error} role="alert">{testError}</div>}{testOutput&&<pre className={styles.output}>{testOutput}</pre>}</div>
-      <div className={styles.danger}><div><h3>Delete Sparkbox</h3><p>Remove this deployment and its sandbox. Outstanding compute must settle first.</p></div>{deleteConfirm?<div className={styles.actions}><button className={styles.secondary} disabled={acting} onClick={()=>setDeleteConfirm(false)}>Cancel</button><button className={styles.delete} disabled={acting} onClick={()=>void remove(current)}>{acting?"Requesting…":"Confirm deletion"}</button></div>:<button className={styles.delete} disabled={acting||testing||current.desired_state==="deleted"} onClick={()=>setDeleteConfirm(true)}>{current.desired_state==="deleted"?"Deletion requested":"Delete Sparkbox"}</button>}</div>
-      </>}
+    {view==="progress"&&current&&(()=>{
+      const p=phase(current),done=ready(current),failed=p==="failed",deleted=p==="deleting";
+      const stages=["Request accepted","Build runtime","Load model","Endpoint ready"];
+      const active=done?4:current.template_status==="ready"||p==="initializing"?2:["submitting","building","recovering"].includes(p)?1:0;
+      return <><div className={styles.topline}><button className={styles.back} onClick={back}>‹ Sparkboxes</button><span>Step 4 of 4</span></div><div className={styles.stepbar}>{[1,2,3,4].map(n=><i key={n} data-done="true"/>)}</div><div className={styles.progressScreen}><div className={done?styles.completeMark:failed||deleted?styles.stopMark:styles.spinner}>{done?"✓":failed?"!":deleted?"−":""}</div><h1>{done?"Your Sparkbox is ready":failed?"Deployment failed":deleted?"Deleting Sparkbox":"Building your Sparkbox"}</h1><p>{current.model_id} · {runtimes[current.runtime]?.name||current.runtime}</p><div className={styles.progressTrack} aria-label="Deployment milestones"><span style={{width:((done?4:active+1)/4*100)+"%"}}/></div><div className={styles.milestones}>{stages.map((s,i)=><span key={s} data-done={i<active||done} data-active={i===active&&!done}>{i<active||done?"✓ ":""}{s}</span>)}</div><p role="status" className={styles.progressMessage}>{current.status_message||labels[p]||p}</p>{loadError&&<p role="alert">{loadError}</p>}<small>{done?"Send your first inference request.":"Progress reflects confirmed deployment stages, not an estimated completion time. You can leave this page."}</small><button className={done?styles.primary:styles.secondary} onClick={()=>setView("detail")}>{done?"Open Sparkbox":"View details"}</button></div></>;
+    })()}
+    {(view==="detail"||view==="progress")&&!current&&<div className={styles.empty}><p>{loaded?"Deployment no longer available.":"Loading deployment…"}</p><button className={styles.secondary} onClick={back}>Back to Sparkboxes</button></div>}
+    {view==="detail"&&current&&<>
+      <button className={styles.back} disabled={testing||deleting} onClick={back}>‹ Sparkboxes</button>
+      <header className={styles.heading}><div><h1>{current.model_id}</h1><p>{runtimes[current.runtime]?.name||current.runtime} · {current.vcpus} vCPU · {current.ram_gib} GiB</p></div><Status box={current}/></header>
+      <p role="status">{current.status_message||labels[phase(current)]}</p>{alert}{loadError&&<div role="alert" className={styles.error}>{loadError}</div>}
+      {!ready(current)&&!["failed","deleting"].includes(phase(current))&&<button className={styles.secondary} onClick={()=>setView("progress")}>View build progress</button>}
+      <nav className={styles.tabs}>{(["connect","test","settings"] as const).map(t=><button key={t} data-active={tab===t} onClick={()=>setTab(t)}>{t==="connect"?"Connect":t==="test"?"Test inference":"Settings & usage"}</button>)}</nav>
+      {tab==="connect"&&<div className={styles.detail}><h2>Dedicated endpoint</h2><p>Use your {workspace?"organization":"personal"} API key. The model ID is optional on this endpoint. {ready(current)?"Your Sparkbox wakes automatically on request.":"Requests become available when the model is ready."}</p><div className={styles.copyRow}><code>{base+endpoint(current,owner)}</code><Copy value={base+endpoint(current,owner)}/></div><div className={styles.codeHeader}><button className={styles.secondary} onClick={()=>setLanguage("curl")}>cURL</button><button className={styles.secondary} onClick={()=>setLanguage("python")}>Python</button><Copy value={language==="curl"?"curl -X POST "+JSON.stringify(base+endpoint(current,owner))+" -H 'Authorization: Bearer YOUR_API_KEY' -H 'Content-Type: application/json' -d "+JSON.stringify(JSON.stringify(body(current,sample(current)))):"import os, requests\nr = requests.post("+JSON.stringify(base+endpoint(current,owner))+", headers={'Authorization': 'Bearer '+os.environ['INFERENCEPORT_API_KEY']}, json="+JSON.stringify(body(current,sample(current))).replace(/\bfalse\b/g,"False")+", timeout=120)\nr.raise_for_status()\nprint(r.json())"}/></div><pre>{language==="curl"?"curl -X POST "+JSON.stringify(base+endpoint(current,owner))+" -H 'Authorization: Bearer YOUR_API_KEY' -H 'Content-Type: application/json' -d "+JSON.stringify(JSON.stringify(body(current,sample(current)))):"import os, requests\nr = requests.post("+JSON.stringify(base+endpoint(current,owner))+", headers={'Authorization': 'Bearer '+os.environ['INFERENCEPORT_API_KEY']}, json="+JSON.stringify(body(current,sample(current))).replace(/\bfalse\b/g,"False")+", timeout=120)\nr.raise_for_status()\nprint(r.json())"}</pre><p className={styles.muted}>Standard InferencePort model ID: <code>sparkbox/{current.id}</code></p></div>}
+      {tab==="test"&&<div className={styles.detail}><h2>Test inference</h2><p>Uses your signed-in account and bills {workspace?"workspace":"personal"} paid credits.</p><textarea value={input} onChange={e=>setInput(e.target.value)} rows={4} maxLength={8192} disabled={testing||!ready(current)}/><button className={styles.primary} disabled={testing||!ready(current)||!input.trim()||(!!workspace&&!["owner","admin","member"].includes(workspace.role))} onClick={()=>void test(current)}>{testing?"Running…":"Run inference"}</button>{testError&&<p role="alert" className={styles.error}>{testError}</p>}{output&&<pre>{output}</pre>}</div>}
+      {tab==="settings"&&<div className={styles.detail}><h2>Compute & usage</h2><div className={styles.facts}><span>CPU / RAM</span><strong>{current.vcpus} vCPU / {current.ram_gib} GiB</strong><span>Keep-alive</span><strong>{current.keep_alive_seconds}s</strong><span>Settled compute spend</span><strong>{money(current.compute_credits)}</strong><span>Settled active time</span><strong>{current.active_seconds==null?"—":Number(current.active_seconds).toFixed(1)+"s"}</strong></div>{canManage&&<div className={styles.danger}>{confirmDelete?<><p>Delete this deployment? Provider cleanup and outstanding settlement run automatically.</p><button className={styles.secondary} disabled={deleting} onClick={()=>setConfirmDelete(false)}>Cancel</button><button className={styles.delete} disabled={deleting} onClick={()=>void remove(current)}>Confirm deletion</button></>:<button className={styles.delete} disabled={current.desired_state==="deleted"} onClick={()=>setConfirmDelete(true)}>Delete Sparkbox</button>}</div>}</div>}
     </>}
   </section>;
 }
-
-export default function SparkboxesPanel({session,apiBase}:{session:any;apiBase:string}){
+export default function SparkboxesPanel({session,apiBase,workspace=null}:{session:any;apiBase:string;workspace?:Workspace}){
   if(!session?.access_token)return <p>Sign in to manage Sparkboxes.</p>;
-  return <SparkboxWorkspace key={(session.user?.id||"account")+"|"+apiBase} token={session.access_token} apiBase={apiBase}/>;
+  return <WorkspacePanel key={(workspace?.id||session.user?.id||"personal")+"|"+apiBase} token={session.access_token} apiBase={apiBase} workspace={workspace} userId={session.user?.id||""}/>;
 }
