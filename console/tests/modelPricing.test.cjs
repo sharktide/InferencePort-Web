@@ -13,21 +13,13 @@ const consoleExports = {};
 vm.runInNewContext(compiled, { exports: consoleExports, module: { exports: consoleExports } });
 
 const marketplaceHtml = fs.readFileSync(path.join(__dirname, "../../marketplace.html"), "utf8");
-const slice = (startMarker, endMarker) => {
-  const start = marketplaceHtml.indexOf(startMarker);
-  const end = marketplaceHtml.indexOf(endMarker, start + startMarker.length);
-  assert.ok(start >= 0 && end > start, `Missing Marketplace section: ${startMarker}`);
-  return marketplaceHtml.slice(start, end);
-};
-// Exercise the actual Marketplace script functions without fetching data or using a DOM.
-const marketplaceExports = vm.runInNewContext([
-  slice("function modelType(m) {", "function pillClass(type) {"),
-  slice("function formatEmbeddingPrice(m) {", "function num(v) {"),
-  slice("function num(v) {", "// Audio models bill on four different units"),
-  slice("function formatAudioPrice(m) {", "function formatPrice(m) {"),
-  slice("function modelStartingPrice(m) {", "function matchesPriceRange(price) {"),
-  "({ modelType, modelStartingPrice, formatModelPrice })",
-].join("\n"), {});
+assert.ok(marketplaceHtml.includes('src="scripts/marketplace-cards.js"'), "Marketplace must load the tested pricing script");
+const marketplaceSource = fs.readFileSync(path.join(__dirname, "../../scripts/marketplace-cards.js"), "utf8");
+// Execute the actual browser script; its theme listener is registered but not invoked.
+const marketplaceExports = vm.runInNewContext(
+  marketplaceSource + "\n;({ modelType, modelStartingPrice, formatModelPrice })",
+  { document: { addEventListener() {} } },
+);
 
 const cases = [
   ["zero embedding rate falls back to a paid token rate", {"type":"embedding","input_pricing_per_million_tokens":"0","pricing":{"prompt":"0.000003"}}, 3, "$3/M tokens"],
