@@ -35,7 +35,7 @@ import PersistentRewardsPanel from "./PersistentRewardsPanel";
 import styles from "./ConsoleLayout.module.css";
 
 /* Personal-only sections. In organization mode the org sections (and the work tabs) replace them. */
-const PERSONAL_ONLY_TABS = new Set(["sparkboxes", "overview", "billing", "rewards", "api-key", "usage", "authorized-apps", "settings"]);
+const PERSONAL_ONLY_TABS = new Set(["overview", "billing", "rewards", "api-key", "usage", "authorized-apps", "settings"]);
 
 /* Invitation and organization deep links must not be overridden by the models redirect below */
 function landsOnOrganizations(): boolean {
@@ -400,7 +400,7 @@ function ConsoleFrame({
       billing: <BillingPanel config={config} session={session} apiBase={apiBase} />,
       models: <ModelsPanel config={config} session={session} apiBase={apiBase} theme={theme} />,
       playground: <PlaygroundPanel config={config} session={session} apiBase={apiBase} theme={theme} />,
-      sparkboxes: <SparkboxesPanel key={session?.user?.id ?? "signed-out"} session={session} apiBase={apiBase} />,
+      sparkboxes: <SparkboxesPanel key={`${activeOrg?.id ?? "personal"}:${session?.user?.id ?? "signed-out"}`} session={session} apiBase={apiBase} workspace={activeOrg} />,
       deploy: <DeployPanel session={session} apiBase={apiBase} config={config} theme={theme} />,
       buckets: <BucketsPanel key={`${activeOrg?.id ?? "personal"}:${session?.user?.id ?? "signed-out"}`} apiBase={apiBase} session={session} />,
       agents: <AgentsPanel session={session} apiBase={apiBase} />,
