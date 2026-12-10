@@ -114,7 +114,7 @@ export default function SparkboxesPanel({session, apiBase}: { session: any; apiB
     if (!testBox || !token || !testInput.trim() || testing || !caps?.runtime_enabled) return;
     setTesting(true); setTestOutput("");
     const id = "sparkbox/" + testBox.id;
-    const embedding = testBox.runtime === "sentence-transformers";
+    const embedding = ["feature-extraction", "sentence-similarity"].includes(testBox.pipeline);
     const chat = testBox.pipeline === "text-generation";
     const path = embedding ? "/v1/embeddings" : chat ? "/v1/chat/completions" : "/v1/sparkboxes/" + encodeURIComponent(testBox.id) + "/predict";
     const body = embedding ? {model:id,input:testInput} : chat ? {model:id,messages:[{role:"user",content:testInput}],max_tokens:64} : {input:testInput};
