@@ -12,6 +12,7 @@ export const PERSONAL_ITEMS = {
   models: { label: "Models", icon: "cube" },
   playground: { label: "Playground", icon: "sparkle" },
   deploy: { label: "Deployments", icon: "gauge" },
+  sparkboxes: { label: "Sparkboxes", icon: "cube" },
   agents: { label: "Agents", icon: "chat-circle-text" },
   buckets: { label: "Buckets", icon: "cube" },
   rewards: { label: "Rewards", icon: "gift" },
