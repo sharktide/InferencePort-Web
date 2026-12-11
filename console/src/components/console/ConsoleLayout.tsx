@@ -23,7 +23,6 @@ import ShieldPanel from "./panels/ShieldPanel";
 import AuthorizedAppsPanel from "./panels/AuthorizedAppsPanel";
 import DeployPanel from "./panels/DeployPanel";
 import SparkboxesPanel from "./panels/SparkboxesPanel";
-import SparkboxesComingSoon from "./panels/SparkboxesComingSoon";
 import PlaygroundPanel from "./panels/PlaygroundPanel";
 import AgentsPanel from "./panels/AgentsPanel";
 import BucketsPanel from "./panels/BucketsPanel";
@@ -330,14 +329,6 @@ function ConsoleFrame({
   setUnclaimedRewards,
 }: FrameProps) {
   const { orgs, activeSlug, activeOrg, workspaceReady, workspaceError, listError, refresh, setActiveSlug } = useOrgContext();
-  // Preview only; API authorization remains independent of this URL flag.
-  const [sparkEnabled, setSparkEnabled] = useState(false);
-  useEffect(() => {
-    const sync = () => setSparkEnabled(new URLSearchParams(window.location.search).get("spark") === "true");
-    sync();
-    window.addEventListener("popstate", sync);
-    return () => window.removeEventListener("popstate", sync);
-  }, [activeTab]);
   const invitationLanding = useRef(typeof window !== "undefined" && ["invite", "org_invite", "org", "workspace", "session_id"].some((key) => new URLSearchParams(window.location.search).has(key)));
 
   /* The provider resolves explicit links at initialization and on popstate.
@@ -409,7 +400,7 @@ function ConsoleFrame({
       billing: <BillingPanel config={config} session={session} apiBase={apiBase} />,
       models: <ModelsPanel config={config} session={session} apiBase={apiBase} theme={theme} />,
       playground: <PlaygroundPanel config={config} session={session} apiBase={apiBase} theme={theme} />,
-      sparkboxes: sparkEnabled ? <SparkboxesPanel key={`${activeOrg?.id ?? "personal"}:${session?.user?.id ?? "signed-out"}`} session={session} apiBase={apiBase} workspace={activeOrg} /> : <SparkboxesComingSoon />,
+      sparkboxes: <SparkboxesPanel key={`${activeOrg?.id ?? "personal"}:${session?.user?.id ?? "signed-out"}`} session={session} apiBase={apiBase} workspace={activeOrg} />,
       deploy: <DeployPanel session={session} apiBase={apiBase} config={config} theme={theme} />,
       buckets: <BucketsPanel key={`${activeOrg?.id ?? "personal"}:${session?.user?.id ?? "signed-out"}`} apiBase={apiBase} session={session} />,
       agents: <AgentsPanel session={session} apiBase={apiBase} />,
