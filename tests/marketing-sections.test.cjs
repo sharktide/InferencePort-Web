@@ -208,13 +208,15 @@ test("console and organizations share one coherent workspace section", () => {
 });
 
 test("pricing keeps distinct API, deployment, storage, and subscription billing", () => {
-  for (const label of ["MODEL API", "DEPLOYMENTS", "BUCKETS", "CHAT &amp; TEAMS"]) {
+  for (const label of ["MODEL API", "DEPLOYMENTS", "SPARKBOXES", "BUCKETS", "AI SHIELD", "ORGANIZATIONS"]) {
     assert.ok(home.includes("<span>" + label + "</span>"), "Missing billing category " + label);
   }
   assert.match(home, /Storage, requests &amp; transfer/);
   assert.match(home, /Deployment fee \+ usage/);
   assert.match(home, /Model-specific usage/);
-  assert.match(home, /Hosted chat subscriptions/);
+  assert.match(home, /href="sparkboxes.html#pricing"/);
+  assert.match(home, /Shared wallet and seat plans/);
+  assert.match(read("pricing.html"), /id="cloud-plans"/);
 });
 
 test("quickstart precedes pricing and retains all example panels", () => {
@@ -513,7 +515,9 @@ test("catalog is a live list-price preview and request examples are optional", (
 
 test("pricing distinguishes wallet charges from subscription plans and preserves plan rates", () => {
   const pricing = read("pricing.html");
-  assert.ok(pricing.indexOf('id="api-wallet"') < pricing.indexOf('id="cloud-plans"'));
+  assert.ok(pricing.indexOf('id="api-wallet"') < pricing.indexOf('id="organizations"'));
+  assert.ok(pricing.indexOf('id="organizations"') < pricing.indexOf('id="cloud-plans"'));
+  assert.equal((pricing.match(/href="sparkboxes.html#pricing"/g)||[]).length,1);
   let depth=0;
   for(const tag of pricing.matchAll(/<\/?div\b[^>]*>/gi)){ depth += tag[0].startsWith("</") ? -1 : 1; assert.ok(depth>=0,"Unexpected closing div"); }
   assert.equal(depth,0,"Unclosed pricing container");
@@ -532,12 +536,15 @@ test("homepage leads with scale and keeps complex exploration below the catalog"
   const hero = home.slice(home.indexOf('class="lp-hero"'), home.indexOf('id="customers"'));
   for (const term of ["OpenAI-compatible API", "500+", "8</dt>", "1k+", "1.2B", "Tokens processed daily", "data-home-model-count"]) assert.ok(hero.includes(term), term);
   assert.doesNotMatch(hero, /id="lp-topology"|lp-api-routing|lp-hero-mark|data-route-model/);
-  assert.match(hero,/<h1 id="lp-title">AI Infrastructure and Models<br\s*\/?><em>(?:All in one|One) unified platform<\/em><\/h1>/);
-  assert.match(hero,/class="lp-hero-signature" aria-hidden="true"/);
-  assert.equal((hero.match(/<ellipse\b/g)||[]).length,4);
-  assert.match(hero,/rotate\(-12 160 75\)/);
-  assert.match(hero,/class="lp-hero-rings-mark"[^>]*fill="#fcd704"/);
-  assert.doesNotMatch(hero,/lp-signature-grid|lp-signal-gradient/);
+  assert.match(hero, /<h1 id="lp-title">One workspace for/);
+  assert.match(hero, /aria-label="Explore platform services"/);
+  for (const target of ["#api","#shield","#buckets","#organizations","sparkboxes.html","platform.html"]) {
+    assert.ok(hero.includes('href="'+target+'"'), target);
+  }
+  assert.match(navbar, /class="ipn-cta" href="\/console">Open console/);
+  assert.match(platform, /dedicated Sparkbox/);
+  assert.match(platform, /separate S3 credentials/);
+  assert.ok(platform.indexOf('id="organizations"') < platform.indexOf('id="app"'));
   assert.doesNotMatch(home,/Configure each service independently|Select a preview to see|class="lp-catalog-note"/);
   assert.match(home,/text model list rates in USD per million tokens/);
   assert.ok(home.indexOf('class="lp-api-routing"') > home.indexOf('id="api-examples"'));

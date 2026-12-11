@@ -475,12 +475,12 @@
 			<div class="container">
 				<div class="section-tag">Plans & Pricing</div>
 				<h1 class="page-title">
-					Pricing for <span class="accent">AI infrastructure and chat.</span>
+					Pricing for <span class="accent">your AI workspace.</span>
 				</h1>
 				<p class="page-sub">
-					Pay for model and infrastructure usage, choose a cloud chat subscription, or set up a shared organization wallet.
+					Fund a personal or organization wallet for inference, compute, storage and security. Paid team seats and chat subscriptions are billed separately.
 					</p>
-					<nav class="service-nav" aria-label="Pricing sections"><a href="#api-wallet">API &amp; infrastructure</a><a href="#cloud-plans">Cloud chat plans</a><a href="#organizations">Organizations</a><a href="#feature-comparison">Compare chat plans</a></nav>
+					<nav class="service-nav" aria-label="Pricing sections"><a href="#api-wallet">API &amp; infrastructure</a><a href="#organizations">Organizations</a><a href="#cloud-plans">Cloud chat plans</a><a href="#feature-comparison">Compare chat plans</a></nav>
 			</div>
 		</div>
 
@@ -488,324 +488,13 @@
 			<div class="container">
 				<div class="pricing-heading"><h2 id="api-wallet-heading">Pay-to-Go API &amp; infrastructure</h2><p>Prepaid wallet credits cover usage-based services separately from monthly chat subscriptions. Review the applicable rates before making requests.</p></div>
 				<div class="service-rates">
-					<div class="service-rate"><div><h3>Model API</h3><p>Text, images, video, audio, 3D, embeddings, realtime and decision models through the unified API.</p></div><div class="service-rate-value">Model-specific rates<small>Tokens, requests or other model-specific units</small></div><a href="marketplace.html">View per-model pricing ↗</a></div>
-					<div class="service-rate"><div><h3>Model deployments</h3><p>On-demand hosted model deployments, with inference billed separately.</p></div><div class="service-rate-value">Deployment fee + usage</div><a href="/console/deploy">View deployments ↗</a></div>
-					<div class="service-rate"><div><h3>Buckets</h3><p>S3-compatible object storage.</p></div><div class="service-rate-value">Storage, requests &amp; transfer</div><a href="https://docs.inferenceport.ai/en/latest/api/buckets.html">Bucket documentation ↗</a></div>
-					<div class="service-rate"><div><h3>AI Shield</h3><p>Risk analysis, content moderation and application protection.</p></div><div class="service-rate-value">Service-specific usage</div><a href="shield.html">Explore Shield ↗</a></div>
+					<div class="service-rate"><div><h3>Unified API gateway</h3><p>Text, images, video, audio, 3D, embeddings, realtime and decision models through the unified API.</p></div><div class="service-rate-value">Model-specific rates<small>Tokens, requests or other model-specific units</small></div><a href="marketplace.html">View per-model pricing &rarr;</a></div>
+					<div class="service-rate"><div><h3>Model deployments</h3><p>On-demand hosted model deployments, with inference billed separately.</p></div><div class="service-rate-value">Deployment fee + usage</div><a href="/console/deploy">View deployments &rarr;</a></div>
+					<div class="service-rate"><div><h3>Sparkboxes</h3><p>Dedicated CPU endpoints. Compute billing stops while a deployment hibernates.</p></div><div class="service-rate-value">Active compute, builds &amp; hosting<small>First 10 per workspace have no monthly hosting fee</small></div><a href="sparkboxes.html#pricing">See Sparkbox rates &rarr;</a></div>
+					<div class="service-rate"><div><h3>Buckets</h3><p>S3-compatible object storage.</p></div><div class="service-rate-value">Storage, requests &amp; transfer</div><a href="https://docs.inferenceport.ai/en/latest/api/buckets.html">Bucket documentation &rarr;</a></div>
+					<div class="service-rate"><div><h3>AI Shield</h3><p>Risk analysis, content moderation and application protection.</p></div><div class="service-rate-value">Service-specific usage</div><a href="shield.html">Explore Shield &rarr;</a></div>
 				</div>
-				<div class="pricing-actions"><a class="btn btn-plan-primary" href="/console/billing">View wallet &amp; credit packs</a><a href="https://docs.inferenceport.ai/en/latest/api/p2g-api.html">API documentation ↗</a></div>
-			</div>
-		</section>
-
-		<section class="py-5 pricing-section" id="cloud-plans" aria-labelledby="cloud-plans-heading">
-			<div class="container">
-				<div class="pricing-heading"><h2 id="cloud-plans-heading">Cloud chat subscriptions</h2><p>Monthly plans for the hosted chat and generation experience. Local chat remains available on every plan.</p></div>
-				<h3 class="visually-hidden" id="chat-plans-heading">Cloud chat plans</h3>
-				<div class="plan-grid" aria-labelledby="chat-plans-heading">
-					<div class="col-md col-sm-6">
-						<div class="plan-card">
-							<div class="plan-name">Free</div>
-							<div class="plan-desc">
-								Explore AI locally & try the cloud
-							</div>
-							<div class="plan-price">$0</div>
-							<div class="plan-period">forever</div>
-							<hr class="plan-hr" />
-							<div class="plan-section">☁ Cloud</div>
-							<div class="plan-feature hi">
-								💬 50 Cloud Chats / day
-							</div>
-							<div class="plan-feature">🖼️ 10 Images / day</div>
-							<div class="plan-feature">🎬 3 Videos / day</div>
-							<div class="plan-feature">🔊 1 Audio / week</div>
-							<div class="plan-feature">🛡️ 2 AI Shield / day</div>
-							<a
-								href="install.html"
-								class="btn btn-plan-outline"
-								>Get Started Free</a
-							>
-						</div>
-					</div>
-					<div class="col-md col-sm-6">
-						<div class="plan-card">
-							<div class="plan-name">AI Light</div>
-							<div class="plan-desc">
-								Casual cloud users & creators
-							</div>
-							<div class="plan-price"><sup>$</sup>9.99</div>
-							<div class="plan-period">per month · billed monthly</div>
-							<hr class="plan-hr" />
-							<div class="plan-section">☁ Cloud</div>
-							<div class="plan-feature hi">
-								💬 Unlimited Cloud Chat
-							</div>
-							<div class="plan-feature">🖼️ 50 Images / day</div>
-							<div class="plan-feature">🎬 10 Videos / day</div>
-							<div class="plan-feature">🔊 5 Audio / week</div>
-							<div class="plan-feature">🛡️ 25 AI Shield / day</div>
-							<a href="#upgrade-instructions" class="btn btn-plan-outline"
-								>Subscribe</a
-							>
-						</div>
-					</div>
-					<div class="col-md col-sm-6">
-						<div class="plan-card popular">
-							<div class="popular-pill">Most Popular</div>
-							<div class="plan-name">AI Core</div>
-							<div class="plan-desc">
-								Best value for serious creators
-							</div>
-							<div class="plan-price"><sup>$</sup>15.99</div>
-							<div class="plan-period">per month · billed monthly</div>
-							<hr class="plan-hr" />
-							<div class="plan-section">☁ Cloud</div>
-							<div class="plan-feature hi">
-								💬 Unlimited Cloud Chat
-							</div>
-							<div class="plan-feature hi">
-								🖼️ 150 Images / day
-							</div>
-							<div class="plan-feature hi">
-								🎬 30 Videos / day
-							</div>
-							<div class="plan-feature hi">
-								🔊 25 Audio / week
-							</div>
-							<div class="plan-feature hi">
-								🛡️ 50 AI Shield / day
-							</div>
-							<a href="#upgrade-instructions" class="btn btn-plan-primary"
-								>Subscribe</a
-							>
-						</div>
-					</div>
-					<div class="col-md col-sm-6">
-						<div class="plan-card">
-							<div class="plan-name">AI Creator</div>
-							<div class="plan-desc">
-								High-volume image & video work
-							</div>
-							<div class="plan-price"><sup>$</sup>29.99</div>
-							<div class="plan-period">per month · billed monthly</div>
-							<hr class="plan-hr" />
-							<div class="plan-section">☁ Cloud</div>
-							<div class="plan-feature hi">
-								💬 Unlimited Cloud Chat
-							</div>
-							<div class="plan-feature hi">
-								🖼️ 300 Images / day
-							</div>
-							<div class="plan-feature hi">
-								🎬 50 Videos / day
-							</div>
-							<div class="plan-feature hi">
-								🔊 45 Audio / week
-							</div>
-							<div class="plan-feature hi">
-								🛡️ 200 AI Shield / day
-							</div>
-							<a href="#upgrade-instructions" class="btn btn-plan-outline"
-								>Subscribe</a
-							>
-						</div>
-					</div>
-				<div class="col-md col-sm-6">
-					<div class="plan-card">
-						<div class="plan-name">AI Professional</div>
-						<div class="plan-desc">
-							Studios & high-volume workflows
-						</div>
-						<div class="plan-price"><sup>$</sup>99.99</div>
-						<div class="plan-period">per month · billed monthly</div>
-						<hr class="plan-hr" />
-						<div class="plan-section">☁ Cloud</div>
-						<div class="plan-feature hi">
-							💬 Unlimited Cloud Chat
-						</div>
-						<div class="plan-feature hi">
-							🖼️ Unlimited Images
-						</div>
-						<div class="plan-feature hi">
-							🎬 Unlimited Videos
-						</div>
-						<div class="plan-feature">🔊 75 Audio / week</div>
-						<div class="plan-feature">🛡️ 500 AI Shield / day</div>
-						<a href="#upgrade-instructions" class="btn btn-plan-outline"
-							>Subscribe</a
-						>
-					</div>
-				</div>
-				</div>
-
-			<div class="upgrade-box local-includes pricing-section" id="local-includes" aria-labelledby="local-includes-heading">
-				<strong id="local-includes-heading" style="color:var(--text)">Included with every plan: local features</strong>
-				<p style="color:var(--muted);font-size:.88rem;margin:8px 0 0">Unlimited Local Chat · Marketplace Access · HuggingFace Spaces · Remote Server</p>
-			</div>
-			</div>
-		</section>
-
-		<section class="py-4 pricing-section" id="upgrade-instructions" aria-labelledby="upgrade-heading">
-			<div class="container">
-				<div class="upgrade-box text-center">
-					<strong id="upgrade-heading" style="color: var(--text)">How to upgrade?</strong>
-					<p
-						style="
-							color: var(--muted);
-							font-size: 0.88rem;
-							margin-top: 8px;
-						"
-					>
-						Open InferencePort and click
-						<strong style="color: var(--text-body)">Upgrade</strong> in the
-						app to manage your subscription and get access to cloud
-						tiers instantly.
-					</p>
-				</div>
-			</div>
-		</section>
-
-		<section class="py-5 pricing-section" id="feature-comparison" aria-labelledby="feature-comparison-heading">
-			<div class="container">
-				<h2 id="feature-comparison-heading"
-					style="
-						font-family: &quot;Inter&quot;, sans-serif;
-						font-weight: 800;
-						font-size: 1.6rem;
-						letter-spacing: -0.03em;
-						color: var(--text);
-						text-align: center;
-						margin-bottom: 32px;
-					"
-				>
-					Compare chat plans
-				</h2>
-				<p class="table-scroll-hint">On smaller screens, scroll horizontally to see every plan.</p>
-				<div class="pricing-table-wrap" tabindex="0" role="region" aria-label="Feature comparison table; scroll horizontally on small screens">
-					<table>
-						<caption class="visually-hidden">Chat subscription features and API billing comparison</caption>
-						<thead>
-						<tr>
-							<th scope="col">Feature</th>
-							<th scope="col">Free</th>
-							<th scope="col">Light</th>
-							<th scope="col">Core</th>
-							<th scope="col">Creator</th>
-							<th scope="col">Pro</th>
-							<th scope="col">Pay-to-Go</th>
-						</tr>
-						</thead>
-						<tbody>
-						<tr>
-							<th scope="row">Unlimited Local Chat</th>
-							<td class="yes">✓</td>
-							<td class="yes">✓</td>
-							<td class="yes">✓</td>
-							<td class="yes">✓</td>
-							<td class="yes">✓</td>
-							<td class="yes">✓</td>
-						</tr>
-						<tr>
-							<th scope="row">Model Marketplace</th>
-							<td class="yes">✓</td>
-							<td class="yes">✓</td>
-							<td class="yes">✓</td>
-							<td class="yes">✓</td>
-							<td class="yes">✓</td>
-							<td class="yes">✓</td>
-						</tr>
-						<tr>
-							<th scope="row">HuggingFace Spaces</th>
-							<td class="yes">✓</td>
-							<td class="yes">✓</td>
-							<td class="yes">✓</td>
-							<td class="yes">✓</td>
-							<td class="yes">✓</td>
-							<td class="yes">✓</td>
-						</tr>
-						<tr>
-							<th scope="row">Remote Server</th>
-							<td class="yes">✓</td>
-							<td class="yes">✓</td>
-							<td class="yes">✓</td>
-							<td class="yes">✓</td>
-							<td class="yes">✓</td>
-							<td class="yes">✓</td>
-						</tr>
-						<tr>
-							<th scope="row">Unlimited Cloud Chat</th>
-							<td class="not-included">—</td>
-							<td class="yes">✓</td>
-							<td class="yes">✓</td>
-							<td class="yes">✓</td>
-							<td class="yes">✓</td>
-							<td class="not-included">—</td>
-						</tr>
-						<tr>
-							<th scope="row">Cloud Image Gen</th>
-							<td>10/day</td>
-							<td>50/day</td>
-							<td>150/day</td>
-							<td>300/day</td>
-							<td>Unlimited</td>
-							<td>Pay-per-image</td>
-						</tr>
-						<tr>
-							<th scope="row">Cloud Video Gen</th>
-							<td>3/day</td>
-							<td>10/day</td>
-							<td>30/day</td>
-							<td>50/day</td>
-							<td>Unlimited</td>
-							<td>Pay-per-video</td>
-						</tr>
-						<tr>
-							<th scope="row">Cloud Audio Gen</th>
-							<td>1/week</td>
-							<td>5/week</td>
-							<td>25/week</td>
-							<td>45/week</td>
-							<td>75/week</td>
-							<td>Pay-per-audio</td>
-						</tr>
-						<tr>
-							<th scope="row">AI Shield</th>
-							<td>2/day</td>
-							<td>25/day</td>
-							<td>50/day</td>
-							<td>200/day</td>
-							<td>500/day</td>
-							<td class="not-included">—</td>
-						</tr>
-						<tr>
-							<th scope="row">3D Generation</th>
-							<td class="not-included">—</td>
-							<td class="not-included">—</td>
-							<td class="not-included">—</td>
-							<td class="not-included">—</td>
-							<td class="not-included">—</td>
-							<td>Pay-per-model</td>
-						</tr>
-						<tr>
-							<th scope="row">Embeddings</th>
-							<td class="not-included">—</td>
-							<td class="not-included">—</td>
-							<td class="not-included">—</td>
-							<td class="not-included">—</td>
-							<td class="not-included">—</td>
-							<td>Pay-per-token</td>
-						</tr>
-						<tr>
-							<th scope="row">Realtime Voice</th>
-							<td class="not-included">—</td>
-							<td class="not-included">—</td>
-							<td class="not-included">—</td>
-							<td class="not-included">—</td>
-							<td class="not-included">—</td>
-							<td>Pay-per-token / second</td>
-						</tr>
-						</tbody>
-					</table>
-				</div>
+				<div class="pricing-actions"><a class="btn btn-plan-primary" href="/console/billing">View wallet &amp; credit packs</a><a href="https://docs.inferenceport.ai/en/latest/api/p2g-api.html">API documentation &rarr;</a></div>
 			</div>
 		</section>
 
@@ -837,7 +526,7 @@
 								<li class="plan-feature hi"><span class="org-check" aria-hidden="true">✓</span><span>Org-billed usage in the playground</span></li>
 								<li class="plan-feature hi"><span class="org-check" aria-hidden="true">✓</span><span>Invite by link or email</span></li>
 							</ul>
-							<a href="https://console.inferenceport.ai/" class="btn btn-plan-outline">Create a free organization</a>
+							<a href="/console/organizations" class="btn btn-plan-outline">Create a free organization</a>
 						</article>
 					</div>
 
@@ -862,7 +551,7 @@
 								<li class="plan-feature hi"><span class="org-check" aria-hidden="true">✓</span><span>Verified domains &amp; invite domain restrictions</span></li>
 								<li class="plan-feature hi"><span class="org-check" aria-hidden="true">✓</span><span>Email support</span></li>
 							</ul>
-							<a href="https://console.inferenceport.ai/" class="btn org-btn-primary">Start with Starter</a>
+							<a href="/console/organizations" class="btn org-btn-primary">Start with Starter</a>
 						</article>
 					</div>
 
@@ -886,7 +575,7 @@
 								<li class="plan-feature hi"><span class="org-check" aria-hidden="true">✓</span><span>Usage reports emailed on demand</span></li>
 								<li class="plan-feature hi"><span class="org-check" aria-hidden="true">✓</span><span>Priority email support</span></li>
 							</ul>
-							<a href="https://console.inferenceport.ai/" class="btn org-btn-primary">Start with Team</a>
+							<a href="/console/organizations" class="btn org-btn-primary">Start with Team</a>
 						</article>
 					</div>
 
@@ -1061,6 +750,315 @@
 						<li><span class="org-check" aria-hidden="true">✓</span><span>Security questionnaire support</span></li>
 					</ul>
 					<a href="mailto:support@inferenceport.ai?subject=InferencePort%20Enterprise" class="org-cta">Contact sales</a>
+				</div>
+			</div>
+		</section>
+
+		<section class="py-5 pricing-section" id="cloud-plans" aria-labelledby="cloud-plans-heading">
+			<div class="container">
+				<div class="pricing-heading"><h2 id="cloud-plans-heading">Cloud chat subscriptions</h2><p>Monthly plans for the hosted chat and generation experience. Local chat remains available on every plan.</p></div>
+				<h3 class="visually-hidden" id="chat-plans-heading">Cloud chat plans</h3>
+				<div class="plan-grid" aria-labelledby="chat-plans-heading">
+					<div class="col-md col-sm-6">
+						<div class="plan-card">
+							<div class="plan-name">Free</div>
+							<div class="plan-desc">
+								Explore AI locally & try the cloud
+							</div>
+							<div class="plan-price">$0</div>
+							<div class="plan-period">forever</div>
+							<hr class="plan-hr" />
+							<div class="plan-section">☁ Cloud</div>
+							<div class="plan-feature hi">
+								💬 50 Cloud Chats / day
+							</div>
+							<div class="plan-feature">🖼️ 10 Images / day</div>
+							<div class="plan-feature">🎬 3 Videos / day</div>
+							<div class="plan-feature">🔊 1 Audio / week</div>
+							<div class="plan-feature">🛡️ 2 AI Shield / day</div>
+							<a
+								href="/chat/"
+								class="btn btn-plan-outline"
+								>Get Started Free</a
+							>
+						</div>
+					</div>
+					<div class="col-md col-sm-6">
+						<div class="plan-card">
+							<div class="plan-name">AI Light</div>
+							<div class="plan-desc">
+								Casual cloud users & creators
+							</div>
+							<div class="plan-price"><sup>$</sup>9.99</div>
+							<div class="plan-period">per month · billed monthly</div>
+							<hr class="plan-hr" />
+							<div class="plan-section">☁ Cloud</div>
+							<div class="plan-feature hi">
+								💬 Unlimited Cloud Chat
+							</div>
+							<div class="plan-feature">🖼️ 50 Images / day</div>
+							<div class="plan-feature">🎬 10 Videos / day</div>
+							<div class="plan-feature">🔊 5 Audio / week</div>
+							<div class="plan-feature">🛡️ 25 AI Shield / day</div>
+							<a href="/console/billing" class="btn btn-plan-outline"
+								>Subscribe</a
+							>
+						</div>
+					</div>
+					<div class="col-md col-sm-6">
+						<div class="plan-card popular">
+							<div class="popular-pill">Most Popular</div>
+							<div class="plan-name">AI Core</div>
+							<div class="plan-desc">
+								Best value for serious creators
+							</div>
+							<div class="plan-price"><sup>$</sup>15.99</div>
+							<div class="plan-period">per month · billed monthly</div>
+							<hr class="plan-hr" />
+							<div class="plan-section">☁ Cloud</div>
+							<div class="plan-feature hi">
+								💬 Unlimited Cloud Chat
+							</div>
+							<div class="plan-feature hi">
+								🖼️ 150 Images / day
+							</div>
+							<div class="plan-feature hi">
+								🎬 30 Videos / day
+							</div>
+							<div class="plan-feature hi">
+								🔊 25 Audio / week
+							</div>
+							<div class="plan-feature hi">
+								🛡️ 50 AI Shield / day
+							</div>
+							<a href="/console/billing" class="btn btn-plan-primary"
+								>Subscribe</a
+							>
+						</div>
+					</div>
+					<div class="col-md col-sm-6">
+						<div class="plan-card">
+							<div class="plan-name">AI Creator</div>
+							<div class="plan-desc">
+								High-volume image & video work
+							</div>
+							<div class="plan-price"><sup>$</sup>29.99</div>
+							<div class="plan-period">per month · billed monthly</div>
+							<hr class="plan-hr" />
+							<div class="plan-section">☁ Cloud</div>
+							<div class="plan-feature hi">
+								💬 Unlimited Cloud Chat
+							</div>
+							<div class="plan-feature hi">
+								🖼️ 300 Images / day
+							</div>
+							<div class="plan-feature hi">
+								🎬 50 Videos / day
+							</div>
+							<div class="plan-feature hi">
+								🔊 45 Audio / week
+							</div>
+							<div class="plan-feature hi">
+								🛡️ 200 AI Shield / day
+							</div>
+							<a href="/console/billing" class="btn btn-plan-outline"
+								>Subscribe</a
+							>
+						</div>
+					</div>
+				<div class="col-md col-sm-6">
+					<div class="plan-card">
+						<div class="plan-name">AI Professional</div>
+						<div class="plan-desc">
+							Studios & high-volume workflows
+						</div>
+						<div class="plan-price"><sup>$</sup>99.99</div>
+						<div class="plan-period">per month · billed monthly</div>
+						<hr class="plan-hr" />
+						<div class="plan-section">☁ Cloud</div>
+						<div class="plan-feature hi">
+							💬 Unlimited Cloud Chat
+						</div>
+						<div class="plan-feature hi">
+							🖼️ Unlimited Images
+						</div>
+						<div class="plan-feature hi">
+							🎬 Unlimited Videos
+						</div>
+						<div class="plan-feature">🔊 75 Audio / week</div>
+						<div class="plan-feature">🛡️ 500 AI Shield / day</div>
+						<a href="/console/billing" class="btn btn-plan-outline"
+							>Subscribe</a
+						>
+					</div>
+				</div>
+				</div>
+
+			<div class="upgrade-box local-includes pricing-section" id="local-includes" aria-labelledby="local-includes-heading">
+				<strong id="local-includes-heading" style="color:var(--text)">Included with every plan: local features</strong>
+				<p style="color:var(--muted);font-size:.88rem;margin:8px 0 0">Unlimited Local Chat · Marketplace Access · HuggingFace Spaces · Remote Server</p>
+			</div>
+			</div>
+		</section>
+
+		<section class="py-4 pricing-section" id="upgrade-instructions" aria-labelledby="upgrade-heading">
+			<div class="container">
+				<div class="upgrade-box text-center">
+					<strong id="upgrade-heading" style="color: var(--text)">How to upgrade?</strong>
+					<p
+						style="
+							color: var(--muted);
+							font-size: 0.88rem;
+							margin-top: 8px;
+						"
+					>
+						Open <a href="/console/billing">Billing in the console</a> and select a subscription. Your plan sets generation quotas. For metered API requests, add credits to your workspace wallet.
+					</p>
+				</div>
+			</div>
+		</section>
+
+		<section class="py-5 pricing-section" id="feature-comparison" aria-labelledby="feature-comparison-heading">
+			<div class="container">
+				<h2 id="feature-comparison-heading"
+					style="
+						font-family: &quot;Inter&quot;, sans-serif;
+						font-weight: 800;
+						font-size: 1.6rem;
+						letter-spacing: -0.03em;
+						color: var(--text);
+						text-align: center;
+						margin-bottom: 32px;
+					"
+				>
+					Compare chat plans
+				</h2>
+				<p class="table-scroll-hint">On smaller screens, scroll horizontally to see every plan.</p>
+				<div class="pricing-table-wrap" tabindex="0" role="region" aria-label="Feature comparison table; scroll horizontally on small screens">
+					<table>
+						<caption class="visually-hidden">Chat subscription features and API billing comparison</caption>
+						<thead>
+						<tr>
+							<th scope="col">Feature</th>
+							<th scope="col">Free</th>
+							<th scope="col">Light</th>
+							<th scope="col">Core</th>
+							<th scope="col">Creator</th>
+							<th scope="col">Pro</th>
+							<th scope="col">Pay-to-Go</th>
+						</tr>
+						</thead>
+						<tbody>
+						<tr>
+							<th scope="row">Unlimited Local Chat</th>
+							<td class="yes">✓</td>
+							<td class="yes">✓</td>
+							<td class="yes">✓</td>
+							<td class="yes">✓</td>
+							<td class="yes">✓</td>
+							<td class="yes">✓</td>
+						</tr>
+						<tr>
+							<th scope="row">Model Marketplace</th>
+							<td class="yes">✓</td>
+							<td class="yes">✓</td>
+							<td class="yes">✓</td>
+							<td class="yes">✓</td>
+							<td class="yes">✓</td>
+							<td class="yes">✓</td>
+						</tr>
+						<tr>
+							<th scope="row">HuggingFace Spaces</th>
+							<td class="yes">✓</td>
+							<td class="yes">✓</td>
+							<td class="yes">✓</td>
+							<td class="yes">✓</td>
+							<td class="yes">✓</td>
+							<td class="yes">✓</td>
+						</tr>
+						<tr>
+							<th scope="row">Remote Server</th>
+							<td class="yes">✓</td>
+							<td class="yes">✓</td>
+							<td class="yes">✓</td>
+							<td class="yes">✓</td>
+							<td class="yes">✓</td>
+							<td class="yes">✓</td>
+						</tr>
+						<tr>
+							<th scope="row">Unlimited Cloud Chat</th>
+							<td class="not-included">—</td>
+							<td class="yes">✓</td>
+							<td class="yes">✓</td>
+							<td class="yes">✓</td>
+							<td class="yes">✓</td>
+							<td class="not-included">—</td>
+						</tr>
+						<tr>
+							<th scope="row">Cloud Image Gen</th>
+							<td>10/day</td>
+							<td>50/day</td>
+							<td>150/day</td>
+							<td>300/day</td>
+							<td>Unlimited</td>
+							<td>Pay-per-image</td>
+						</tr>
+						<tr>
+							<th scope="row">Cloud Video Gen</th>
+							<td>3/day</td>
+							<td>10/day</td>
+							<td>30/day</td>
+							<td>50/day</td>
+							<td>Unlimited</td>
+							<td>Pay-per-video</td>
+						</tr>
+						<tr>
+							<th scope="row">Cloud Audio Gen</th>
+							<td>1/week</td>
+							<td>5/week</td>
+							<td>25/week</td>
+							<td>45/week</td>
+							<td>75/week</td>
+							<td>Pay-per-audio</td>
+						</tr>
+						<tr>
+							<th scope="row">AI Shield</th>
+							<td>2/day</td>
+							<td>25/day</td>
+							<td>50/day</td>
+							<td>200/day</td>
+							<td>500/day</td>
+							<td class="not-included">—</td>
+						</tr>
+						<tr>
+							<th scope="row">3D Generation</th>
+							<td class="not-included">—</td>
+							<td class="not-included">—</td>
+							<td class="not-included">—</td>
+							<td class="not-included">—</td>
+							<td class="not-included">—</td>
+							<td>Pay-per-model</td>
+						</tr>
+						<tr>
+							<th scope="row">Embeddings</th>
+							<td class="not-included">—</td>
+							<td class="not-included">—</td>
+							<td class="not-included">—</td>
+							<td class="not-included">—</td>
+							<td class="not-included">—</td>
+							<td>Pay-per-token</td>
+						</tr>
+						<tr>
+							<th scope="row">Realtime Voice</th>
+							<td class="not-included">—</td>
+							<td class="not-included">—</td>
+							<td class="not-included">—</td>
+							<td class="not-included">—</td>
+							<td class="not-included">—</td>
+							<td>Pay-per-token / second</td>
+						</tr>
+						</tbody>
+					</table>
 				</div>
 			</div>
 		</section>

@@ -3,9 +3,9 @@
 	<head>
 		<meta charset="UTF-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-		<title>Platform guide — App, Console &amp; Organizations | InferencePort AI</title>
+		<title>How the cloud platform works — InferencePort AI</title>
 		<link rel="icon" type="image/x-icon" href="img/favicon.ico" />
-		<meta name="description" content="How the InferencePort desktop app, Developer Console and Organization management fit together: who each is for, what flows between them, and which one to use." />
+		<meta name="description" content="Follow a request through AI Shield, Sparkboxes, the unified API gateway and Buckets. Manage access and spending in an organization workspace." />
 		
 		<meta name="robots" content="index, follow" />
 		<link rel="canonical" href="https://inferenceport.ai/platform.html" />
@@ -13,15 +13,15 @@
 		<!-- Open Graph -->
 		<meta property="og:type" content="website" />
 		<meta property="og:url" content="https://inferenceport.ai/platform.html" />
-		<meta property="og:title" content="InferencePort platform guide — App, Console &amp; Organizations" />
-		<meta property="og:description" content="One account, three surfaces: the desktop app, the Developer Console and Organization management — and exactly how they connect." />
+		<meta property="og:title" content="How the cloud platform works — InferencePort AI" />
+		<meta property="og:description" content="Follow a request through AI Shield, Sparkboxes, the unified API gateway and Buckets. Manage access and spending in an organization workspace." />
 		<meta property="og:image" content="https://inferenceport.ai/og-image.png" />
 		<meta property="og:site_name" content="InferencePort AI" />
 
 		<!-- Twitter Card -->
 		<meta name="twitter:card" content="summary_large_image" />
-		<meta name="twitter:title" content="InferencePort platform guide — App, Console &amp; Organizations" />
-		<meta name="twitter:description" content="One account, three surfaces: the desktop app, the Developer Console and Organization management — and exactly how they connect." />
+		<meta name="twitter:title" content="How the cloud platform works — InferencePort AI" />
+		<meta name="twitter:description" content="Follow a request through AI Shield, Sparkboxes, the unified API gateway and Buckets. Manage access and spending in an organization workspace." />
 		<meta name="twitter:image" content="https://inferenceport.ai/og-image.png" />
 
 		<!-- Structured Data -->
@@ -55,118 +55,51 @@
 		<section class="h-hero" style="padding-bottom:72px">
 			<div class="wrap">
 				<div class="h-kicker">Platform guide</div>
-				<h1 class="h-title" style="max-width:14ch">The app. The console. The organization.</h1>
-				<p class="h-lede">One account connects the desktop app, Lightning chat, Developer Console and organization workspaces. Here&rsquo;s what each does and where to start.</p>
+				<h1 class="h-title" style="max-width:18ch;text-wrap:balance">How the cloud platform works</h1>
+				<p class="h-lede">Your application chooses when to check a request, run a model or store an output. The workspace connects those services through shared billing, access controls and usage reports.</p>
 			</div>
 		</section>
 
 		<nav class="subnav" aria-label="On this page">
 			<div class="wrap">
 				<a href="#overview" style="--c:var(--ink)">Overview</a>
-				<a href="#app" style="--c:var(--brand)">Desktop app</a>
-				<a href="#chat" style="--c:var(--gold)">Lightning chat</a>
+				<a href="#journeys" style="--c:var(--gold)">Example workflow</a>
 				<a href="#console" style="--c:var(--purple)">Developer console</a>
 				<a href="#organizations" style="--c:var(--cyan)">Organizations</a>
-				<a href="#journeys" style="--c:var(--ink)">Setups</a>
+				<a href="#app" style="--c:var(--brand)">Desktop app</a>
+				<a href="#chat" style="--c:var(--gold)">Lightning chat</a>
 			</div>
 		</nav>
 
-		<!-- ═════════ OVERVIEW ═════════ -->
-		<section class="sec anchor" id="overview" style="border-top:0">
-			<div class="wrap">
-				<div class="sec-head">
-					<div class="sec-idx">Overview</div>
-					<div>
-						<h2>Choose the right place to start.</h2>
-						<p>Use the app to run models, Lightning for hosted chat, the console to build with cloud services, and an organization to manage a team.</p>
-					</div>
-				</div>
-
-				<div class="map">
-					<div class="map-acct"><span>One InferencePort account</span><span>the same sign-in opens all of it</span></div>
-					<div class="map-cols">
-						<article class="surf surf-app">
-							<div class="surf-label">Desktop app</div>
-							<h3>Use</h3>
-							<p>Chat with local or hosted models, run tools and host servers.</p>
-							<p style="margin:0"><a href="#app">Jump to the app &darr;</a></p>
-						</article>
-						<article class="surf surf-console">
-							<div class="surf-label">Developer console</div>
-							<h3>Operate</h3>
-							<p>Manage API keys, credits, usage, models and services.</p>
-							<p style="margin:0"><a href="#console">Jump to the console &darr;</a></p>
-						</article>
-						<article class="surf surf-org">
-							<div class="surf-label">Organizations</div>
-							<h3>Govern</h3>
-							<p>Manage members, budgets, policies, security and audit.</p>
-							<p style="margin:0"><a href="#organizations">Jump to organizations &darr;</a></p>
-						</article>
-					</div>
-					<div class="map-bridge">
-						<span><b>Console &rarr; App</b>Org desktop policy syncs to members</span>
-						<svg viewBox="0 0 56 14" fill="none" aria-hidden="true"><path d="M56 7H2M8 1L2 7l6 6" stroke="currentColor" stroke-width="1.5"/></svg>
-						<span><b>App &rarr; Console</b>Org-billed usage lands in the shared wallet</span>
-					</div>
-				</div>
-
-				<div class="callout" style="--c:var(--cyan)"><b>Organizations live in the console.</b> Switch workspace to view its wallet, keys, limits and admin controls.</div>
+		<div class="wrap">
+		<section class="chapter anchor" id="overview">
+			<div class="side">
+				<div class="surf-label">Workspace</div>
+				<p><a class="btn-brand" href="/console/organizations">Open Organizations</a></p>
+			</div>
+			<div>
+				<h2>Choose who owns the workload.</h2>
+				<p class="lead">Use your personal workspace to experiment. For a shared application, switch to an organization before creating resources so the team owns the deployments and pays for usage.</p>
+				<ul class="idx-list">
+					<li><b>Access</b><span>Give each application a scoped API key. Set allowed models and spending limits. Issue separate S3 credentials for the bucket paths the application needs.</span></li>
+					<li><b>Inference</b><span>Use the <a href="index.html#api">unified API gateway</a> to switch providers through one OpenAI-compatible interface. For a dedicated CPU endpoint, deploy a compatible public model on <a href="sparkboxes.html">Sparkboxes</a>.</span></li>
+					<li><b>Billing</b><span>Fund the workspace wallet. Review model requests, deployment fees, Sparkbox compute and object storage as distinct charges. <a href="pricing.html#api-wallet">Compare billing units</a>.</span></li>
+				</ul>
 			</div>
 		</section>
 
 		<section class="chapter anchor" id="journeys">
-			<div class="side"><div class="surf-label" style="color:var(--ink)"><span style="width:8px;height:8px;background:var(--ink);display:inline-block"></span>Typical setups</div></div>
-			<div><h2>Start with what you need.</h2><p class="lead">Add another surface when your work calls for it.</p>
-				<table class="dtable"><thead><tr><th scope="col">You are&hellip;</th><th scope="col">You use</th><th scope="col">The flow</th></tr></thead><tbody>
-				<tr><td>An individual who wants private AI</td><td><span class="pill app">Desktop app</span></td><td>Install, pull a model and chat locally. Add Lightning for hosted speed.</td></tr>
-				<tr><td>Someone using hosted models on a plan</td><td><span class="pill console">Console</span></td><td>Use Generation (Subscription) on plan quota; Pay-to-Go uses wallet credits.</td></tr>
-				<tr><td>A developer shipping a feature</td><td><span class="pill app">App</span> + <span class="pill console">Console</span></td><td>Prototype, create a key, fund the wallet and call <span class="mono">/v1</span>.</td></tr>
-				<tr><td>A startup with a shared budget</td><td><span class="pill console">Console</span> + <span class="pill org">Organization</span></td><td>Invite the team, set budgets and issue org keys with limits.</td></tr>
-				<tr><td>A company rolling out AI to employees</td><td>All three</td><td>Enforce SSO, set model and desktop policies, and stream audit events.</td></tr>
-				<tr><td>A team hosting private models</td><td><span class="pill app">App</span> + <span class="pill org">Organization</span></td><td>Host from the app and manage allowed users through the organization.</td></tr>
-				</tbody></table>
-			</div>
-		</section>
-
-		<!-- ═════════ DESKTOP APP ═════════ -->
-		<div class="wrap">
-		<section class="chapter anchor" id="app">
-			<div class="side">
-				<div class="surf-label surf-app" style="color:var(--brand-ink)"><span style="width:8px;height:8px;background:var(--brand);display:inline-block"></span>Desktop app</div>
-				<div class="where"><b>Where</b>Installed on Windows, macOS or Linux<b style="margin-top:12px">For</b>Everyone<b style="margin-top:12px">Pay with</b>Nothing for local. Plans for cloud.</div>
-				<p style="margin-top:20px"><a class="btn-brand" href="install.html#install">Download app</a></p>
-			</div>
+			<div class="side"><div class="surf-label">Example workflow</div></div>
 			<div>
-				<h2>Run models and tools on your desktop.</h2>
-				<p class="lead">The app brings local models, hosted models and tools together. Chats and sessions are stored on your device; local inference keeps prompts on your machine.</p>
-				<h4>What you can do</h4>
-				<ul class="idx-list">
-					<li><b>Local chat</b><span>Run open-source models through Ollama, fully offline. Unlimited and free on every plan.</span></li>
-					<li><b>Cloud models</b><span>Switch to Lightning (or other hosted models) for speed, image, video and audio generation, within your plan.</span></li>
-					<li><b>Host a server</b><span>Share the models on your machine with teammates or customers via accounts or custom API keys.</span></li>
-					<li><b>Tools</b><span>Create custom tools, or install community tools from the registry and run them in chat.</span></li>
-					<li><b>Models</b><span>Browse and pull from the marketplace and Hugging Face; launch Spaces from inside the app.</span></li>
-				</ul>
-				<h4>How it connects</h4>
-				<ul class="idx-list">
-					<li><b>Account</b><span>Sign in with your InferencePort account to unlock cloud features and sync.</span></li>
-					<li><b>Org policy</b><span>If you belong to an organization, its admins can limit cloud use, model pulls, imports, tools and server hosting. The app refreshes the policy within a few minutes or on restart.</span></li>
-				</ul>
-			</div>
-		</section>
-
-		<!-- ═════════ LIGHTNING CHAT ═════════ -->
-		<section class="chapter anchor" id="chat">
-			<div class="side">
-				<div class="surf-label" style="color:var(--gold-ink)"><span style="width:8px;height:8px;background:var(--gold);display:inline-block"></span>Lightning chat</div>
-				<div class="where"><b>Where</b>In the app, or <span class="mono">/chat</span> in a browser<b style="margin-top:12px">For</b>Anyone with an account<b style="margin-top:12px">Pay with</b>Plan quotas</div>
-				<p style="margin-top:20px"><a class="btn-ghost" href="chat/">Try Lightning</a></p>
-			</div>
-			<div>
-				<h2>Chat with hosted Lightning models.</h2>
-				<p class="lead">Lightning Text v2 streams up to 1,000 words per second; Lightning Image Turbo is the default image model. Usage draws on subscription quotas, so there is no wallet to fund.</p>
-				<div class="callout" style="--c:var(--gold)"><b>Lightning vs the API.</b> Lightning subscriptions are tuned for everyday chatting and bounded by plan limits. For production services, use the Pay-to-Go API from the console &mdash; it bills a separate credit wallet instead of consuming plan quotas.</div>
+				<h2>From support ticket to approved reply</h2>
+				<p class="lead">A support team wants a draft for each ticket, with a human approving replies. The backend calls each service explicitly and passes only the data needed for the next step.</p>
+				<ol class="idx-list">
+					<li><b>1. Check the message</b><span>Send the incoming text to <a href="shield.html">AI Shield</a>. Use its risk score, decision and reasons to hold suspicious messages for review before calling a model.</span></li>
+					<li><b>2. Route the ticket</b><span>Call a compatible text classifier on a <a href="sparkboxes.html#integration">dedicated Sparkbox</a> using its prediction endpoint. A billing ticket can go to the accounts team. After the idle window, the runtime hibernates.</span></li>
+					<li><b>3. Draft a reply</b><span>Send the category, ticket and approved support instructions to <code>/v1/chat/completions</code> through the gateway. Use a hosted model ID or a <a href="index.html#agents">managed agent</a> configured with your support tools.</span></li>
+					<li><b>4. Store the result</b><span>After a reviewer approves the draft, write the final reply to <a href="index.html#buckets">Buckets</a> with an S3 client. Restrict the writer to a prefix such as <code>support/approved/</code>.</span></li>
+					<li><b>5. Review spend</b><span>In the <a href="#organizations">organization workspace</a>, compare usage by service. Adjust the application key’s budget or change the model used for drafting without changing the storage workflow.</span></li>
+				</ol>
 			</div>
 		</section>
 
@@ -186,9 +119,10 @@
 					<li><b>Pay-to-Go API</b><span>Text, image, video, audio, 3D, embeddings, decisions and realtime voice, billed from a separate credit wallet.</span></li>
 					<li><b>Playground</b><span>Try models and prompts before wiring them into code, including embeddings, typed decisions and live realtime voice sessions.</span></li>
 					<li><b>Subscription generation</b><span>Try text, image, video and audio generation against your plan&rsquo;s quota, signed in as yourself &mdash; no credits drawn.</span></li>
-					<li><b>Models and playground</b><span>Browse the catalog and test models, prompts, embeddings, typed decisions and realtime voice.</span></li>
+					<li><b>Sparkboxes</b><span>Choose CPU, memory and an idle window for a dedicated endpoint. <a href="sparkboxes.html">Check supported runtimes</a>.</span></li>
 					<li><b>Agents and Council MCP</b><span>Configure hosted agents with MCP tools, or connect a council of models to Claude Code, Cursor, VS Code or Claude Desktop.</span></li>
-					<li><b>Deployments</b><span>Deploy open models on demand. <b>Buckets (Preview)</b> stores weights, datasets and artifacts with scoped S3 credentials in personal or org workspaces. <a href="index.html#buckets">Explore Buckets</a>.</span></li>
+					<li><b>Deployments</b><span>Deploy open models on demand.</span></li>
+					<li><b>Buckets (Preview)</b><span>Store weights, datasets and artifacts with scoped S3 credentials in personal or org workspaces. <a href="index.html#buckets">Explore Buckets</a>.</span></li>
 					<li><b>Shield and ipx CLI</b><span>Manage AI Shield, the fraud and abuse decision API, or use the platform from terminal and CI with <a href="ipx.html">ipx</a>.</span></li>
 				</ul>
 				<h4>Account</h4>
@@ -248,16 +182,55 @@
 		</section>
 
 
+		<!-- ═════════ DESKTOP APP ═════════ -->
+		<section class="chapter anchor" id="app">
+			<div class="side">
+				<div class="surf-label surf-app" style="color:var(--brand-ink)"><span style="width:8px;height:8px;background:var(--brand);display:inline-block"></span>Desktop app</div>
+				<div class="where"><b>Where</b>Installed on Windows, macOS or Linux<b style="margin-top:12px">For</b>Everyone<b style="margin-top:12px">Pay with</b>Nothing for local. Plans for cloud.</div>
+				<p style="margin-top:20px"><a class="btn-brand" href="install.html#install">Download app</a></p>
+			</div>
+			<div>
+				<h2>Run models and tools on your desktop.</h2>
+				<p class="lead">The app brings local models, hosted models and tools together. Chats and sessions are stored on your device; local inference keeps prompts on your machine.</p>
+				<h4>What you can do</h4>
+				<ul class="idx-list">
+					<li><b>Local chat</b><span>Run open-source models through Ollama, fully offline. Unlimited and free on every plan.</span></li>
+					<li><b>Cloud models</b><span>Switch to Lightning (or other hosted models) for speed, image, video and audio generation, within your plan.</span></li>
+					<li><b>Host a server</b><span>Share the models on your machine with teammates or customers via accounts or custom API keys.</span></li>
+					<li><b>Tools</b><span>Create custom tools, or install community tools from the registry and run them in chat.</span></li>
+					<li><b>Models</b><span>Browse and pull from the marketplace and Hugging Face; launch Spaces from inside the app.</span></li>
+				</ul>
+				<h4>How it connects</h4>
+				<ul class="idx-list">
+					<li><b>Account</b><span>Sign in with your InferencePort account to unlock cloud features and sync.</span></li>
+					<li><b>Org policy</b><span>If you belong to an organization, its admins can limit cloud use, model pulls, imports, tools and server hosting. The app refreshes the policy within a few minutes or on restart.</span></li>
+				</ul>
+			</div>
+		</section>
+
+		<!-- ═════════ LIGHTNING CHAT ═════════ -->
+		<section class="chapter anchor" id="chat">
+			<div class="side">
+				<div class="surf-label" style="color:var(--gold-ink)"><span style="width:8px;height:8px;background:var(--gold);display:inline-block"></span>Lightning chat</div>
+				<div class="where"><b>Where</b>In the app, or <span class="mono">/chat</span> in a browser<b style="margin-top:12px">For</b>Anyone with an account<b style="margin-top:12px">Pay with</b>Plan quotas</div>
+				<p style="margin-top:20px"><a class="btn-ghost" href="chat/">Try Lightning</a></p>
+			</div>
+			<div>
+				<h2>Chat with hosted Lightning models.</h2>
+				<p class="lead">Lightning Text v2 streams up to 1,000 words per second; Lightning Image Turbo is the default image model. Usage draws on subscription quotas, so there is no wallet to fund.</p>
+				<div class="callout" style="--c:var(--gold)"><b>Lightning vs the API.</b> Lightning subscriptions are tuned for everyday chatting and bounded by plan limits. For production services, use the Pay-to-Go API from the console &mdash; it bills a separate credit wallet instead of consuming plan quotas.</div>
+			</div>
+		</section>
 		</div>
 		</main>
 
 		<section class="closer">
 			<div class="wrap">
-				<h2>Pick your starting point.</h2>
-				<p>Everything uses the same account, so you can begin anywhere and add the rest later.</p>
+				<h2>Set up your workspace.</h2>
+				<p>Create an API key, test a model and review the cost in the console.</p>
 				<div class="h-cta">
-					<a class="btn-brand" href="install.html#install">Download the app</a>
-					<a class="btn-ghost" href="/console">Open console</a>
+					<a class="btn-brand" href="/console">Open console</a>
+					<a class="btn-ghost" href="pricing.html">See pricing</a>
 					<a class="btn-ghost" href="mailto:feedback@inferenceport.ai">Talk to us</a>
 				</div>
 			</div>

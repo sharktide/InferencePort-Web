@@ -56,9 +56,14 @@ async function checkScene(page,name) {
   assert.equal(await page.locator(".lp-hero-mark svg").count(),1);
   assert.match(await page.locator(".lp-hero-metrics").innerText(),/1.2B/);
   assert.equal(await page.locator(".lp-hero .lp-hero-mark").count(),0);
-  assert.equal(await page.locator(".lp-hero-signature > svg").count(),1);
-  assert.equal(await page.locator(".lp-hero-rings ellipse").count(),4);
-  assert.equal(await page.locator(".lp-hero-signature").getAttribute("aria-hidden"),"true");
+  const map = page.getByRole("navigation", { name: "Explore platform services" });
+  assert.equal(await map.getByRole("link").count(), 6);
+  for (const link of await map.getByRole("link").all()) {
+    assert.ok(await link.isVisible());
+    assert.ok(await link.evaluate(el => el.scrollWidth <= el.clientWidth + 1), await link.innerText());
+    const href = await link.getAttribute("href");
+    if (href.startsWith("#")) assert.equal(await page.locator(href).count(), 1);
+  }
   assert.equal(await page.locator("#api-examples .lp-api-routing").isVisible(),false);
   await page.locator("#api-examples > summary").click();
   await page.locator("[data-route-model=claude-sonnet-5]").click();
