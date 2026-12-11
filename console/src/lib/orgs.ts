@@ -212,7 +212,7 @@ export interface OrgLedgerEntry {
 }
 
 export type UsageDimension = "user" | "key" | "model" | "day" | "service" | "resource";
-export type UsageService = "all" | "api" | "storage" | "deployment" | "other";
+export type UsageService = "all" | "api" | "storage" | "deployment" | "sparkboxes" | "other";
 export interface UsageBucket { key: string; label: string; credits: number; requests: number; charge_events?: number }
 export interface UsageBreakdown { by: UsageDimension; service?: UsageService; days: number; total_credits: number; total_requests: number; total_charge_events?: number; buckets: UsageBucket[] }
 
