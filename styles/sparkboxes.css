@@ -1,0 +1,60 @@
+/* Sparkboxes uses the shared editorial layout and theme tokens. */
+.spark-hero { align-items: center; }
+.spark-page .h-title { max-width: 13ch; }
+.spark-diagram { margin: 0; min-width: 0; border: 1px solid var(--border); background: var(--paper); color: var(--ink); }
+.spark-diagram-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; padding: 14px 18px; border-bottom: 1px solid var(--border); font-family: var(--mono); font-size: .69rem; text-transform: uppercase; letter-spacing: .06em; }
+.spark-diagram-head span:last-child { color: var(--text-muted); }
+.spark-diagram-art { padding: clamp(16px, 4vw, 32px); }
+.spark-diagram-art svg { display: block; width: 100%; height: auto; }
+.spark-diagram figcaption { padding: 14px 18px; border-top: 1px solid var(--border); font-size: .82rem; color: var(--text-body); }
+.spark-page .sec-head h2 { max-width: 23ch; }
+.spark-steps, .spark-prices { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); padding: 0; margin: 0; border-top: 1px solid var(--ink); border-bottom: 1px solid var(--border); }
+.spark-steps { list-style: none; }
+.spark-steps li, .spark-prices article { min-width: 0; padding: 26px 24px; border-right: 1px solid var(--border); }
+.spark-steps li:last-child, .spark-prices article:last-child { border-right: 0; }
+.spark-steps li:first-child, .spark-prices article:first-child { padding-left: 0; }
+.spark-steps li > span, .spark-format { display: block; margin-bottom: 18px; color: var(--text-muted); font-family: var(--mono); font-size: .72rem; letter-spacing: .04em; }
+.spark-page h3 { font-size: 1.2rem; letter-spacing: -.025em; font-weight: 700; line-height: 1.2; margin: 0 0 12px; }
+.spark-page article p, .spark-steps p, .spark-api p, .spark-faq p { color: var(--text-body); font-size: .94rem; line-height: 1.65; margin: 0; }
+.spark-runtime-list { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); border-top: 1px solid var(--ink); }
+.spark-runtime-list article { padding: 26px 28px 28px 0; border-bottom: 1px solid var(--border); min-width: 0; }
+.spark-runtime-list article:nth-child(even) { padding-left: 28px; border-left: 1px solid var(--border); }
+.spark-runtime-list h3 { font-size: 1.5rem; }
+.spark-runtime-list h3 small { font-family: var(--mono); font-size: .62rem; font-weight: 500; letter-spacing: 0; color: var(--text-muted); margin-left: 8px; }
+.spark-note { max-width: 90ch; font-size: .82rem; line-height: 1.7; color: var(--text-muted); margin: 22px 0 0; }
+.spark-api { display: grid; grid-template-columns: minmax(0,.85fr) minmax(0,1.15fr); gap: 48px; align-items: start; }
+.spark-api-paths { margin-top: 28px; border-top: 1px solid var(--border); }
+.spark-api-paths > div { padding: 14px 0; display: grid; gap: 5px; border-bottom: 1px solid var(--border); }
+.spark-api-paths code { font-family: var(--mono); font-size: .76rem; overflow-wrap: anywhere; color: var(--ink); }
+.spark-api-paths span { color: var(--text-muted); font-size: .82rem; }
+.spark-code { min-width: 0; }
+.spark-code pre { font-size: .8rem; }
+.spark-prices { grid-template-columns: repeat(3,minmax(0,1fr)); }
+.spark-price { font-size: clamp(1.9rem,4vw,2.65rem); letter-spacing: -.06em; line-height: 1.15; font-weight: 800; color: var(--ink); margin: 18px 0; }
+.spark-price span { font-size: .86rem; font-weight: 400; letter-spacing: 0; color: var(--text-muted); }
+.spark-prices strong { display: block; font-size: .87rem; line-height: 1.5; color: var(--ink); margin-top: 18px; }
+.spark-rate { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 18px; align-items: center; border-bottom: 1px solid var(--border); padding: 22px 0; font-size: .83rem; color: var(--text-muted); }
+.spark-rate div { display: grid; gap: 4px; }
+.spark-rate strong { font-family: var(--mono); font-size: 1.05rem; color: var(--ink); }
+.spark-faq { display: grid; grid-template-columns: minmax(0,.65fr) minmax(0,1.35fr); gap: 48px; }
+.spark-faq h2, .spark-end h2 { font-size: clamp(1.9rem,4vw,3rem); letter-spacing: -.045em; font-weight: 800; margin: 18px 0 0; line-height: 1.1; }
+.spark-faq details { border-bottom: 1px solid var(--border); padding: 16px 0; }
+.spark-faq summary { cursor: pointer; font-weight: 600; color: var(--ink); }
+.spark-faq details p { padding: 12px 0 0 18px; }
+.spark-end { padding: 64px 0; }
+.spark-end p { color: var(--text-body); margin: 14px 0 24px; }
+@media (max-width: 900px) {
+  .spark-steps { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .spark-steps li { padding: 22px 18px; }
+  .spark-steps li:nth-child(odd) { padding-left: 0; }
+  .spark-steps li:nth-child(even) { border-right: 0; }
+  .spark-steps li:nth-child(n+3) { border-top: 1px solid var(--border); }
+  .spark-api, .spark-faq { grid-template-columns: minmax(0,1fr); gap: 26px; }
+}
+@media (max-width: 600px) {
+  .spark-steps, .spark-prices, .spark-runtime-list, .spark-rate { grid-template-columns: minmax(0,1fr); }
+  .spark-steps li, .spark-prices article, .spark-runtime-list article, .spark-runtime-list article:nth-child(even) { padding: 22px 0; border: 0; border-bottom: 1px solid var(--border); }
+  .spark-steps li:last-child, .spark-prices article:last-child { border-bottom: 0; }
+  .spark-steps li:nth-child(n+3) { border-top: 0; }
+  .spark-diagram-art { padding: 12px; }
+}
