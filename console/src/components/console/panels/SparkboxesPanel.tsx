@@ -21,7 +21,7 @@ const llamaLogo="https://raw.githubusercontent.com/ggml-org/llama-brand/master/l
 const onnxLogo="https://onnxruntime.ai/images/logos/onnxruntime/ORT_icon_for_";
 const runtimes:Record<string,{name:string;logo:string;darkLogo?:string;description:string;format:string}>={
   "llama.cpp":{name:"llama.cpp",logo:llamaLogo+"icon-light.svg",darkLogo:llamaLogo+"icon-dark.svg",description:"Efficient CPU inference for quantized language and embedding models.",format:"GGUF"},
-  "transformers":{name:"Transformers",logo:"https://huggingface.co/front/assets/huggingface_logo.svg",description:"Run open-weight text models, classifiers, translation and more.",format:"SafeTensors"},
+  "transformers":{name:"Transformers",logo:"https://huggingface.co/front/assets/huggingface_logo.svg",description:"Run native Transformers models for text, embeddings, vision and audio.",format:"SafeTensors"},
   "sentence-transformers":{name:"Sentence Transformers",logo:"https://raw.githubusercontent.com/huggingface/sentence-transformers/main/docs/img/logo.svg",description:"Text embeddings for semantic search, retrieval and similarity.",format:"SafeTensors"},
   "onnx":{name:"ONNX Runtime",logo:onnxLogo+"light_bg.svg",darkLogo:onnxLogo+"dark_bg.svg",description:"Optimized CPU inference for compatible encoders and classifiers.",format:"ONNX"}
 };
@@ -34,7 +34,34 @@ const errorText=(e:unknown)=>e instanceof Error?e.message:"Request failed.";
 const isEmbedding=(b:Box)=>["feature-extraction","sentence-similarity"].includes(b.pipeline);
 const sample=(b:Box)=>isEmbedding(b)?"Semantic search with my model":b.pipeline==="text-generation"?"Explain embeddings in one sentence.":"This product is easy to use.";
 const endpoint=(b:Box,owner:string)=>"/spark/"+encodeURIComponent(b.workspace_id||owner)+"/"+encodeURIComponent(b.id)+(isEmbedding(b)?"/v1/embeddings":b.pipeline==="text-generation"?"/v1/chat/completions":"/predict");
-const body=(b:Box,input:string)=>isEmbedding(b)?{input}:b.pipeline==="text-generation"?{messages:[{role:"user",content:input}],max_tokens:64,stream:false}:{input};
+const imageTask=(b:Box)=>["image-classification","object-detection","image-segmentation","image-to-text","image-text-to-text","visual-question-answering","depth-estimation","zero-shot-image-classification","zero-shot-object-detection","image-feature-extraction"].includes(b.pipeline);
+const audioTask=(b:Box)=>["audio-classification","automatic-speech-recognition","zero-shot-audio-classification"].includes(b.pipeline);
+const structured=(b:Box)=>imageTask(b)||audioTask(b)||["question-answering","zero-shot-classification"].includes(b.pipeline);
+function exampleBody(b:Box,input:string):Record<string,unknown>{
+  if(isEmbedding(b))return {input};
+  if(b.pipeline==="text-generation")return {messages:[{role:"user",content:input}],max_tokens:64,stream:false};
+  if(b.pipeline==="question-answering")return {question:"What color is the sky?",context:"The sky is blue."};
+  if(b.pipeline==="zero-shot-classification")return {input,candidate_labels:["positive","negative"]};
+  if(imageTask(b))return {image_base64:"BASE64_IMAGE",...(["image-text-to-text","visual-question-answering"].includes(b.pipeline)?{question:"Describe this image."}:{}),...(b.pipeline.startsWith("zero-shot")?{candidate_labels:["cat","tree"]}:{}),...(["image-to-text","image-text-to-text"].includes(b.pipeline)?{max_new_tokens:64}:{})};
+  if(audioTask(b))return {audio_base64:"BASE64_WAV",...(b.pipeline.startsWith("zero-shot")?{candidate_labels:["speech","music"]}:{})};
+  return {input};
+}
+function body(b:Box,input:string):Record<string,unknown>{
+  if(!structured(b))return exampleBody(b,input);
+  const data:unknown=JSON.parse(input);
+  if(!data||typeof data!=="object"||Array.isArray(data))throw new Error("Enter a JSON object.");
+  return data as Record<string,unknown>;
+}
+function initialInput(b:Box){return structured(b)?JSON.stringify(exampleBody(b,sample(b)),null,2):sample(b);}
+function shellQuote(value:string){return "'"+value.replaceAll("'","'\\''")+"'";}
+function integrationCode(b:Box,owner:string,base:string,lang:"curl"|"python"){
+  const url=base+endpoint(b,owner),payload=exampleBody(b,sample(b));
+  if(lang==="curl"){
+    return "curl -X POST "+shellQuote(url)+" -H 'Authorization: Bearer YOUR_API_KEY' -H 'Content-Type: application/json' -d "+shellQuote(JSON.stringify(payload));
+  }
+  const media=imageTask(b)?"image_base64":audioTask(b)?"audio_base64":null;
+  return "import os, json, requests"+(media?", base64\nfrom pathlib import Path":"")+"\n\npayload = json.loads("+JSON.stringify(JSON.stringify(payload))+")\n"+(media?"payload["+JSON.stringify(media)+"] = base64.b64encode(Path("+JSON.stringify(imageTask(b)?"image.png":"audio.wav")+").read_bytes()).decode('ascii')\n":"")+"r = requests.post("+JSON.stringify(url)+", headers={'Authorization': 'Bearer '+os.environ['INFERENCEPORT_API_KEY']}, json=payload, timeout=120)\nr.raise_for_status()\nprint(r.json())";
+}
 function BrandImage({src,className}:{src:string;className?:string}){
   const [failed,setFailed]=useState(false);
   if(failed)return null;
@@ -63,6 +90,8 @@ function WorkspacePanel({token,apiBase,workspace,userId}:{token:string;apiBase:s
   const [runtime,setRuntime]=useState(""),[model,setModel]=useState(""),[report,setReport]=useState<Report|null>(null);
   const [size,setSize]=useState(""),[idle,setIdle]=useState(15),[busy,setBusy]=useState(false),[detailId,setDetailId]=useState("");
   const [input,setInput]=useState(""),[output,setOutput]=useState(""),[testError,setTestError]=useState(""),[testing,setTesting]=useState(false);
+  const [attaching,setAttaching]=useState(false),[mediaName,setMediaName]=useState("");
+  const mediaRequest=useRef(0);
   const [confirmDelete,setConfirmDelete]=useState(false),[deleting,setDeleting]=useState(false);
   const [overlay,setOverlay]=useState<Overlay|null>(null);
   const [language,setLanguage]=useState<"curl"|"python">("curl");
@@ -70,7 +99,7 @@ function WorkspacePanel({token,apiBase,workspace,userId}:{token:string;apiBase:s
   const [search,setSearch]=useState("");
   const [statusFilter,setStatusFilter]=useState<"all"|"ready"|"progress"|"attention">("all");
   const action=useRef<AbortController|null>(null);
-  useEffect(()=>()=>action.current?.abort(),[]);
+  useEffect(()=>()=>{action.current?.abort();mediaRequest.current++;},[]);
   const api=useCallback(async(path:string,opts:RequestInit={})=>{
     const timeout=AbortSignal.timeout(120000);
     const signal=opts.signal?AbortSignal.any([opts.signal,timeout]):timeout;
@@ -99,8 +128,8 @@ function WorkspacePanel({token,apiBase,workspace,userId}:{token:string;apiBase:s
   const available=caps?.provisioning_enabled===true;
   const canManage=caps?.can_manage??(!workspace||["owner","admin"].includes(workspace.role));
   const begin=(preset?:{runtime:string;model:string})=>{setError("");setRuntime(preset?.runtime||"");setModel(preset?.model||"");setReport(null);setSize("");setIdle(15);setStep(preset?2:1);setView("create");};
-  const open=(b:Box,mode:Overlay)=>{setDetailId(b.id);setInput(sample(b));setOutput("");setTestError("");setConfirmDelete(false);setError("");setLanguage("curl");setOverlay(mode);};
-  const closeOverlay=()=>{if(testing||deleting)return;setOverlay(null);setDetailId("");setConfirmDelete(false);setError("");};
+  const open=(b:Box,mode:Overlay)=>{mediaRequest.current++;setAttaching(false);setMediaName("");setDetailId(b.id);setInput(initialInput(b));setOutput("");setTestError("");setConfirmDelete(false);setError("");setLanguage("curl");setOverlay(mode);};
+  const closeOverlay=()=>{if(testing||deleting)return;mediaRequest.current++;setAttaching(false);setMediaName("");setInput("");setOutput("");setTestError("");setOverlay(null);setDetailId("");setConfirmDelete(false);setError("");};
   const back=()=>{if(busy)return;setError("");setView("home");};
   const category=(b:Box)=>ready(b)?"ready":["failed","recovering","review"].includes(phase(b))?"attention":"progress";
   const counts={all:boxes.length,ready:boxes.filter(b=>category(b)==="ready").length,progress:boxes.filter(b=>category(b)==="progress").length,attention:boxes.filter(b=>category(b)==="attention").length};
@@ -138,10 +167,26 @@ function WorkspacePanel({token,apiBase,workspace,userId}:{token:string;apiBase:s
     }catch(e){if(!c.signal.aborted)setError(errorText(e));}
     finally{if(!c.signal.aborted)setBusy(false);}
   }
+  async function attachMedia(b:Box,file:File){
+    const request=++mediaRequest.current;
+    setTestError("");setAttaching(false);
+    if(!file.size||file.size>2*1024*1024){setTestError("Choose a nonempty file of at most 2 MiB.");return;}
+    if(imageTask(b)?!["image/png","image/jpeg","image/webp"].includes(file.type):!(file.type==="audio/wav"||file.type==="audio/x-wav"||file.type==="audio/wave"||(!file.type&&/\.wav$/i.test(file.name)))){setTestError(imageTask(b)?"Choose a PNG, JPEG or WebP image.":"Choose a PCM16 WAV file.");return;}
+    setAttaching(true);
+    try{
+      const bytes=new Uint8Array(await file.arrayBuffer());
+      if(request!==mediaRequest.current)return;
+      let raw="";for(let i=0;i<bytes.length;i+=16384)raw+=String.fromCharCode(...bytes.subarray(i,i+16384));
+      const media=imageTask(b)?"image_base64":"audio_base64",encoded=btoa(raw);
+      setInput(prev=>{let data:Record<string,unknown>;try{data=body(b,prev);}catch{data=exampleBody(b,sample(b));}return JSON.stringify({...data,[media]:encoded},null,2);});
+      setMediaName(file.name);
+    }catch(e){if(request===mediaRequest.current)setTestError(errorText(e));}
+    finally{if(request===mediaRequest.current)setAttaching(false);}
+  }
   async function test(b:Box){
-    if(testing||!ready(b)||!input.trim())return;
+    if(testing||attaching||!ready(b)||!input.trim())return;
     const c=controller();setTesting(true);setOutput("");setTestError("");
-    try{const d=await api(endpoint(b,owner),{method:"POST",signal:c.signal,body:JSON.stringify(body(b,input))});if(!c.signal.aborted){setOutput(JSON.stringify(d,null,2));setRefresh(n=>n+1);}}
+    try{const payload=body(b,input);const media=imageTask(b)?"image_base64":audioTask(b)?"audio_base64":null;if(media){const encoded=payload[media];if(typeof encoded!=="string"||!encoded||encoded==="BASE64_IMAGE"||encoded==="BASE64_WAV")throw new Error("Upload a media file first.");if(encoded.length>2796204||!(/^[A-Za-z0-9+/]+={0,2}$/).test(encoded)||encoded.length%4!==0)throw new Error("Media must be valid inline base64 and at most 2 MiB.");if(Math.floor(encoded.length*3/4)-(encoded.endsWith("==")?2:encoded.endsWith("=")?1:0)>2*1024*1024)throw new Error("Media exceeds 2 MiB.");}const d=await api(endpoint(b,owner),{method:"POST",signal:c.signal,body:JSON.stringify(payload)});if(!c.signal.aborted){setOutput(JSON.stringify(d,null,2));setRefresh(n=>n+1);}}
     catch(e){if(!c.signal.aborted)setTestError(errorText(e));}
     finally{if(!c.signal.aborted)setTesting(false);}
   }
@@ -221,8 +266,8 @@ function WorkspacePanel({token,apiBase,workspace,userId}:{token:string;apiBase:s
             const active=done?4:current.template_status==="ready"||p==="initializing"?2:["submitting","building","recovering"].includes(p)?1:0;
             return <div className={styles.progressScreen}><div className={done?styles.completeMark:failed||deleted?styles.stopMark:styles.spinner}>{done?"✓":failed?"!":deleted?"−":""}</div><h1>{done?"Your Sparkbox is ready":failed?"Deployment failed":deleted?"Deleting Sparkbox":"Building your Sparkbox"}</h1><p>{current.model_id} · {runtimes[current.runtime]?.name||current.runtime}</p><div className={styles.progressTrack} role="progressbar" aria-label="Deployment milestones" aria-valuemin={0} aria-valuemax={4} aria-valuenow={done?4:Math.min(3,active+1)}><span style={{width:((done?4:Math.min(3,active+1))/4*100)+"%"}}/></div><ol className={styles.milestones}>{stages.map((s,i)=><li key={s} data-done={!failed&&!deleted&&(i<active||done)} data-active={!failed&&!deleted&&i===active&&!done}><span aria-hidden="true">{!failed&&!deleted&&(i<active||done)?"✓":i+1}</span>{s}</li>)}</ol><p role="status" className={styles.progressMessage}>{current.status_message||labels[p]||p}</p>{loadError&&<p role="alert">{loadError}</p>}<small>{done?"Send your first inference request.":"Progress reflects confirmed deployment stages, not an estimated completion time. You can close this dialog; deployment continues in the background."}</small><div className={styles.modalActions}><button className={styles.secondary} onClick={()=>setRefresh(n=>n+1)}>Refresh status</button><button className={done?styles.primary:styles.secondary} onClick={()=>setOverlay(done?"connect":"settings")}>{done?"Open Sparkbox":"View details"}</button></div></div>;
           })()}
-          {overlay==="connect"&&<div className={styles.modalSections}><section className={styles.modalSection}><h2>Dedicated endpoint</h2><p>Use your {workspace?"organization":"personal"} API key. The model ID is optional on this endpoint. {ready(current)?"Your Sparkbox wakes automatically on request.":"Requests become available when the model is ready."}</p><div className={styles.copyRow}><code>{base+endpoint(current,owner)}</code><Copy value={base+endpoint(current,owner)}/></div><details className={styles.help}><summary>Code examples</summary><div className={styles.codeHeader}><button className={styles.secondary} onClick={()=>setLanguage("curl")}>cURL</button><button className={styles.secondary} onClick={()=>setLanguage("python")}>Python</button><Copy value={language==="curl"?"curl -X POST "+JSON.stringify(base+endpoint(current,owner))+" -H 'Authorization: Bearer YOUR_API_KEY' -H 'Content-Type: application/json' -d "+JSON.stringify(JSON.stringify(body(current,sample(current)))):"import os, requests\nr = requests.post("+JSON.stringify(base+endpoint(current,owner))+", headers={'Authorization': 'Bearer '+os.environ['INFERENCEPORT_API_KEY']}, json="+JSON.stringify(body(current,sample(current))).replace(/\bfalse\b/g,"False")+", timeout=120)\nr.raise_for_status()\nprint(r.json())"}/></div><pre>{language==="curl"?"curl -X POST "+JSON.stringify(base+endpoint(current,owner))+" -H 'Authorization: Bearer YOUR_API_KEY' -H 'Content-Type: application/json' -d "+JSON.stringify(JSON.stringify(body(current,sample(current)))):"import os, requests\nr = requests.post("+JSON.stringify(base+endpoint(current,owner))+", headers={'Authorization': 'Bearer '+os.environ['INFERENCEPORT_API_KEY']}, json="+JSON.stringify(body(current,sample(current))).replace(/\bfalse\b/g,"False")+", timeout=120)\nr.raise_for_status()\nprint(r.json())"}</pre></details></section><section className={styles.modalSection}><h2>Model identifier</h2><div className={styles.modelReference}><div><h3>InferencePort model ID</h3><code>sparkbox/{current.id}</code></div><Copy value={"sparkbox/"+current.id} label="Copy model ID"/></div></section></div>}
-          {overlay==="test"&&<div className={styles.detail}><p>Uses your signed-in account and bills {workspace?"workspace":"personal"} paid credits.</p><textarea aria-label="Inference input" value={input} onChange={e=>setInput(e.target.value)} rows={4} maxLength={8192} disabled={testing||!ready(current)}/><button className={styles.primary} disabled={testing||!ready(current)||!input.trim()||(!!workspace&&!["owner","admin","member"].includes(workspace.role))} onClick={()=>void test(current)}>{testing?"Running…":"Run inference"}</button>{testError&&<p role="alert" className={styles.error}>{testError}</p>}{output&&<pre>{output}</pre>}</div>}
+          {overlay==="connect"&&<div className={styles.modalSections}><section className={styles.modalSection}><h2>Dedicated endpoint</h2><p>Use your {workspace?"organization":"personal"} API key. The model ID is optional on this endpoint. {ready(current)?"Your Sparkbox wakes automatically on request.":"Requests become available when the model is ready."}</p><div className={styles.copyRow}><code>{base+endpoint(current,owner)}</code><Copy value={base+endpoint(current,owner)}/></div><details className={styles.help}><summary>Code examples</summary><div className={styles.codeHeader}><button className={styles.secondary} onClick={()=>setLanguage("curl")}>cURL</button><button className={styles.secondary} onClick={()=>setLanguage("python")}>Python</button><Copy value={integrationCode(current,owner,base,language)}/></div><pre>{integrationCode(current,owner,base,language)}</pre>{(imageTask(current)||audioTask(current))&&<p className={styles.muted}>Replace the media placeholder with a base64-encoded file. The Python example reads the file locally.</p>}</details></section><section className={styles.modalSection}><h2>Model identifier</h2><div className={styles.modelReference}><div><h3>InferencePort model ID</h3><code>sparkbox/{current.id}</code></div><Copy value={"sparkbox/"+current.id} label="Copy model ID"/></div></section></div>}
+          {overlay==="test"&&<div className={styles.detail}><p>Uses your signed-in account and bills {workspace?"workspace":"personal"} paid credits.</p>{(imageTask(current)||audioTask(current))&&<div className={styles.mediaUpload}><label htmlFor="sb-media">Upload {imageTask(current)?"image":"audio"}</label><p className={styles.muted}>{imageTask(current)?"PNG, JPEG or WebP · single frame · up to 1 megapixel":"PCM16 WAV · up to 20 seconds · 8–48 kHz"} · 2 MiB max</p><input id="sb-media" type="file" accept={imageTask(current)?"image/png,image/jpeg,image/webp":".wav,audio/wav,audio/x-wav"} disabled={testing||attaching||!ready(current)} onChange={e=>{const file=e.currentTarget.files?.[0];e.currentTarget.value="";if(file)void attachMedia(current,file);}}/>{(attaching||mediaName)&&<p role="status" className={styles.muted}>{attaching?"Reading file…":mediaName+" attached"}</p>}</div>}{structured(current)&&<p className={styles.muted}>Edit the task-specific JSON fields. Media is sent inline as base64; remote URLs are not accepted.</p>}<textarea aria-label="Inference input" className={structured(current)?styles.jsonInput:undefined} value={input} onChange={e=>{setInput(e.target.value);setMediaName("");}} rows={structured(current)?9:4} maxLength={structured(current)?3*1024*1024:["text-to-audio","text-to-speech"].includes(current.pipeline)?256:8192} disabled={testing||attaching||!ready(current)}/><button className={styles.primary} disabled={testing||attaching||!ready(current)||!input.trim()||(!!workspace&&!["owner","admin","member"].includes(workspace.role))} onClick={()=>void test(current)}>{testing?"Running…":"Run inference"}</button>{testError&&<p role="alert" className={styles.error}>{testError}</p>}{output&&<pre>{output}</pre>}</div>}
           {overlay==="settings"&&<div className={styles.modalSections}><section className={styles.modalSection}><div className={styles.modalHeading}><h2 className={styles.brandHeading}><RuntimeLogo runtime={current.runtime}/>Deployment status</h2><Status box={current}/></div><div className={styles.detailSummary}><div><span>Endpoint</span><strong>{ready(current)?"Ready to serve":labels[phase(current)]||phase(current)}</strong><small>{current.state==="hibernated"&&ready(current)?"Scaled to zero · wakes on demand":current.status_message||"Deployment state"}</small></div><div><span>Settled spend</span><strong>{money(current.compute_credits)}</strong><small>Confirmed compute charges</small></div><div><span>Settled active time</span><strong>{current.active_seconds==null?"—":Number(current.active_seconds).toFixed(1)+"s"}</strong><small>{sizeFor(current)?money(sizeFor(current)?.usd_per_hour)+"/active hour":"Compute rate unavailable"}</small></div></div><p role="status" className={styles.muted}>{current.status_message||labels[phase(current)]}</p>{alert}{loadError&&<p role="alert" className={styles.error}>{loadError}</p>}<div className={styles.modalActions}>{ready(current)?<><button className={styles.secondary} onClick={()=>setOverlay("connect")}>Connect</button><button className={styles.secondary} onClick={()=>setOverlay("test")}>Test inference</button></>:!["failed","deleting"].includes(phase(current))&&<button className={styles.secondary} onClick={()=>setOverlay("progress")}>View build progress</button>}</div></section><section className={styles.modalSection}><h2>Deployment configuration</h2><div className={styles.facts}><span>Runtime</span><strong>{runtimes[current.runtime]?.name||current.runtime}</strong><span>Compute</span><strong>{current.vcpus} vCPU · {current.ram_gib} GiB</strong><span>Keep-alive</span><strong>{current.keep_alive_seconds}s</strong><span>Model task</span><strong>{current.pipeline.replaceAll("-"," ")}</strong><span>Active compute rate</span><strong>{sizeFor(current)?money(sizeFor(current)?.usd_per_hour)+"/h":"—"}</strong></div></section>{canManage&&<section className={styles.modalSection}><h2>Deployment lifecycle</h2><div className={styles.danger}>{confirmDelete?<><p>Delete this deployment? Provider cleanup and outstanding settlement run automatically.</p><button className={styles.secondary} disabled={deleting} onClick={()=>setConfirmDelete(false)}>Cancel</button><button className={styles.delete} disabled={deleting} onClick={()=>void remove(current)}>Confirm deletion</button></>:<button className={styles.delete} disabled={current.desired_state==="deleted"} onClick={()=>setConfirmDelete(true)}>Delete Sparkbox</button>}</div></section>}</div>}
         </>}
       </div>}

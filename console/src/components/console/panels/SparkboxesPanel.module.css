@@ -350,3 +350,8 @@
   .headerGuide { grid-template-columns: minmax(0,1fr); gap: 1rem; }
   .overviewFilters { padding-top: .75rem; }
 }
+
+/* Task-aware inference controls live inside the existing Test modal. */
+.mediaUpload { display: grid; gap: .65rem; min-width: 0; border: 1px solid var(--border); border-radius: var(--r-1); padding: 1rem; }
+.mediaUpload input { max-width: 100%; min-width: 0; }
+.modalContent .detail textarea.jsonInput { font-family: var(--mono); font-size: .8125rem; line-height: 1.55; }

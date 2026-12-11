@@ -24,7 +24,7 @@ const {chromium}=require("@playwright/test");
     browser=await chromium.launch({headless:true});
     for(const width of [390,800,1440])for(const theme of ["light","dark"]){
       const page=await browser.newPage({viewport:{width,height:1000}});
-      let deployed=false,completed=false,mixed=false;
+      let deployed=false,completed=false,mixed=false,taskFixtures=false,predictions=0;
       try{
         await page.route("**/api/**",async route=>{
           const p=new URL(route.request().url()).pathname;
@@ -32,8 +32,9 @@ const {chromium}=require("@playwright/test");
           if(p.endsWith("/capabilities"))data=caps;
           else if(p.endsWith("/compatibility"))data={compatible:true,provisionable:true,issues:[],manifest:{pipeline:"feature-extraction",revision:"a".repeat(40)},estimated_weight_bytes:134000000,estimated_ram_bytes:1800000000,recommended_size:{vcpus:1,ram_gib:2},compatible_sizes:sizes.slice(1)};
           else if(p.endsWith("/sparkboxes")&&route.request().method()==="POST"){assert.equal(route.request().postDataJSON().ram_gib,2);assert.equal(route.request().postDataJSON().keep_alive_seconds,30);deployed=true;data=box;}
-          else if(p.endsWith("/sparkboxes"))data={data:deployed?[completed?{...box,state:"hibernated",phase:"ready",ready:true,template_status:"ready",status_message:"Ready to call"}:box,...(mixed?[{...box,id:"33333333-3333-4333-8333-333333333333",model_id:"example/building-model"},{...box,id:"44444444-4444-4444-8444-444444444444",model_id:"example/failed-model",state:"failed",phase:"failed",status_message:"Build failed"}]:[])]:[]};
+          else if(p.endsWith("/sparkboxes"))data={data:taskFixtures?[...["question-answering","zero-shot-classification","image-classification","automatic-speech-recognition"].map((pipeline,i)=>({...box,id:"task-"+i,model_id:"example/"+pipeline,runtime:"transformers",pipeline,state:"hibernated",phase:"ready",ready:true,template_status:"ready",status_message:"Ready to call"}))]:deployed?[completed?{...box,state:"hibernated",phase:"ready",ready:true,template_status:"ready",status_message:"Ready to call"}:box,...(mixed?[{...box,id:"33333333-3333-4333-8333-333333333333",model_id:"example/building-model"},{...box,id:"44444444-4444-4444-8444-444444444444",model_id:"example/failed-model",state:"failed",phase:"failed",status_message:"Build failed"}]:[])]:[]};
           else if(p.endsWith("/embeddings"))data={data:[{embedding:[.1,.2]}]};
+          else if(p.endsWith("/predict")){const payload=route.request().postDataJSON();predictions++;if(p.includes("/task-0/"))assert.deepEqual(payload,{question:"What color is the sky?",context:"The sky is blue."});if(p.includes("/task-1/"))assert.deepEqual(payload.candidate_labels,["positive","negative"]);if(p.includes("/task-2/"))assert.equal(payload.image_base64,"iVBORw0KGgo=");if(p.includes("/task-3/"))assert.equal(payload.audio_base64,"UklGRg==");data={data:{result:"fixture result"}};}
           else {await route.fulfill({status:404,json:{detail:"Unknown fixture route"}});return;}
           await route.fulfill({json:data});
         });
@@ -121,7 +122,7 @@ const {chromium}=require("@playwright/test");
         assert.equal(await connect.getByRole("heading",{name:"Deployment configuration",exact:true}).count(),0,"Connect dialog should focus on endpoint integration");
         await connect.getByText("Code examples",{exact:true}).click();
         await connect.getByRole("button",{name:"Python",exact:true}).click();
-        await connect.getByText("import os, requests",{exact:false}).waitFor();
+        await connect.getByText("import os, json, requests",{exact:false}).waitFor();
         await page.keyboard.press("Escape");
         await connect.waitFor({state:"hidden"});
         await page.getByLabel("Status",{exact:true}).selectOption("ready");
@@ -171,6 +172,53 @@ const {chromium}=require("@playwright/test");
         await readyGroup.waitFor({state:"hidden"});await progressGroup.waitFor({state:"hidden"});await attentionGroup.waitFor();
         await page.getByLabel("Search deployments").fill("");
         await readyGroup.waitFor();
+        taskFixtures=true;
+        await page.getByRole("button",{name:"Refresh",exact:true}).click();
+        for(const task of ["question-answering","zero-shot-classification","image-classification","automatic-speech-recognition"]){
+          await search.fill(task);
+          const row=page.getByRole("article").filter({hasText:"example/"+task});
+          await row.waitFor();
+          await row.getByRole("button",{name:"Connect",exact:true}).click();
+          await connect.getByText("Code examples",{exact:true}).click();
+          const code=connect.locator("pre");
+          assert((await code.textContent()).includes("/predict"));
+          const media=task==="image-classification"?"image_base64":task==="automatic-speech-recognition"?"audio_base64":null;
+          assert((await code.textContent()).includes(media|| (task==="question-answering"?"question":"candidate_labels")));
+          await connect.getByRole("button",{name:"Python",exact:true}).click();
+          assert((await code.textContent()).includes("json.loads"));
+          if(media)assert((await code.textContent()).includes("Path("));
+          await connect.getByRole("button",{name:"Close dialog"}).click();
+          await row.getByRole("button",{name:"Test",exact:true}).click();
+          const input=testDialog.getByLabel("Inference input");
+          const initial=JSON.parse(await input.inputValue());
+          if(media){
+            assert(initial[media].startsWith("BASE64_"));
+            const before=predictions;
+            await testDialog.getByRole("button",{name:"Run inference"}).click();
+            await testDialog.getByText("Upload a media file first.",{exact:true}).waitFor();
+            assert.equal(predictions,before);
+            const chooser=testDialog.locator('input[type="file"]');
+            const image=media==="image_base64";
+            await chooser.setInputFiles({name:image?"image.png":"audio.wav",mimeType:image?"image/png":"audio/wav",buffer:Buffer.alloc(2*1024*1024+1)});
+            await testDialog.getByText("Choose a nonempty file of at most 2 MiB.",{exact:true}).waitFor();
+            await chooser.setInputFiles({name:image?"image.png":"audio.wav",mimeType:image?"image/png":"audio/wav",buffer:Buffer.from(image?"iVBORw0KGgo=":"UklGRg==","base64")});
+            await testDialog.getByText(image?"image.png attached":"audio.wav attached",{exact:true}).waitFor();
+            assert.equal(JSON.parse(await input.inputValue())[media],image?"iVBORw0KGgo=":"UklGRg==");
+          }else{
+            await input.fill("[]");
+            const before=predictions;
+            await testDialog.getByRole("button",{name:"Run inference"}).click();
+            await testDialog.getByText("Enter a JSON object.",{exact:true}).waitFor();
+            assert.equal(predictions,before);
+            await input.fill(JSON.stringify(initial));
+          }
+          await testDialog.getByRole("button",{name:"Run inference"}).click();
+          await testDialog.getByText("fixture result",{exact:false}).waitFor();
+          await testDialog.getByRole("button",{name:"Close dialog"}).click();
+          assert.equal(await search.inputValue(),task);
+        }
+        assert.equal(predictions,4);
+        await search.fill("");
         await page.getByRole("tab",{name:"Pricing",exact:true}).click();
         await page.getByRole("heading",{name:"Compute pricing"}).waitFor();
         assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
