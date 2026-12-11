@@ -1,20 +1,22 @@
-/* Homepage demo clip: loads and plays only while visible; never autoplays for
-   visitors who prefer reduced motion. Without JS the native controls still work. */
 (() => {
-  const root = document.querySelector("[data-demo-video]");
-  const video = root && root.querySelector("video");
-  if (!video) return;
-  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-  let userPaused = false;
-  video.addEventListener("pause", () => { if (!video.ended && document.visibilityState === "visible" && inView) userPaused = true; });
-  let inView = false;
-  const play = () => { const p = video.play(); if (p && p.catch) p.catch(() => {}); };
-  if (!("IntersectionObserver" in window)) return;
-  new IntersectionObserver((entries) => {
-    for (const entry of entries) {
-      inView = entry.isIntersecting && entry.intersectionRatio >= 0.45;
-      if (inView) { if (!reduceMotion.matches && !userPaused) play(); }
-      else video.pause();
-    }
-  }, { threshold: [0, 0.45, 0.8] }).observe(video);
+  const dialog = document.getElementById("demo");
+  const video = dialog?.querySelector("video");
+  if (!video || typeof dialog.showModal !== "function") return;
+  let opener;
+  document.querySelectorAll("[data-demo-open]").forEach(trigger => {
+    trigger.addEventListener("click", event => {
+      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || dialog.open) return;
+      dialog.showModal();
+      event.preventDefault();
+      opener = trigger;
+    });
+  });
+  dialog.querySelector("[data-demo-close]").addEventListener("click", () => dialog.close());
+  dialog.addEventListener("click", event => {
+    if (event.target !== dialog) return;
+    const r = dialog.getBoundingClientRect();
+    if (event.clientX < r.left || event.clientX > r.right || event.clientY < r.top || event.clientY > r.bottom) dialog.close();
+  });
+  dialog.addEventListener("close", () => { video.pause(); opener?.focus(); opener = null; });
+  document.addEventListener("visibilitychange", () => { if (document.hidden) video.pause(); });
 })();
