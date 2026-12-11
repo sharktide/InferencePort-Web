@@ -1,60 +1,74 @@
-/* Sparkboxes uses the shared editorial layout and theme tokens. */
-.spark-hero { align-items: center; }
-.spark-page .h-title { max-width: 13ch; }
-.spark-diagram { margin: 0; min-width: 0; border: 1px solid var(--border); background: var(--paper); color: var(--ink); }
-.spark-diagram-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; padding: 14px 18px; border-bottom: 1px solid var(--border); font-family: var(--mono); font-size: .69rem; text-transform: uppercase; letter-spacing: .06em; }
-.spark-diagram-head span:last-child { color: var(--text-muted); }
-.spark-diagram-art { padding: clamp(16px, 4vw, 32px); }
-.spark-diagram-art svg { display: block; width: 100%; height: auto; }
-.spark-diagram figcaption { padding: 14px 18px; border-top: 1px solid var(--border); font-size: .82rem; color: var(--text-body); }
-.spark-page .sec-head h2 { max-width: 23ch; }
-.spark-steps, .spark-prices { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); padding: 0; margin: 0; border-top: 1px solid var(--ink); border-bottom: 1px solid var(--border); }
-.spark-steps { list-style: none; }
-.spark-steps li, .spark-prices article { min-width: 0; padding: 26px 24px; border-right: 1px solid var(--border); }
-.spark-steps li:last-child, .spark-prices article:last-child { border-right: 0; }
-.spark-steps li:first-child, .spark-prices article:first-child { padding-left: 0; }
-.spark-steps li > span, .spark-format { display: block; margin-bottom: 18px; color: var(--text-muted); font-family: var(--mono); font-size: .72rem; letter-spacing: .04em; }
-.spark-page h3 { font-size: 1.2rem; letter-spacing: -.025em; font-weight: 700; line-height: 1.2; margin: 0 0 12px; }
-.spark-page article p, .spark-steps p, .spark-api p, .spark-faq p { color: var(--text-body); font-size: .94rem; line-height: 1.65; margin: 0; }
-.spark-runtime-list { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); border-top: 1px solid var(--ink); }
-.spark-runtime-list article { padding: 26px 28px 28px 0; border-bottom: 1px solid var(--border); min-width: 0; }
-.spark-runtime-list article:nth-child(even) { padding-left: 28px; border-left: 1px solid var(--border); }
-.spark-runtime-list h3 { font-size: 1.5rem; }
-.spark-runtime-list h3 small { font-family: var(--mono); font-size: .62rem; font-weight: 500; letter-spacing: 0; color: var(--text-muted); margin-left: 8px; }
-.spark-note { max-width: 90ch; font-size: .82rem; line-height: 1.7; color: var(--text-muted); margin: 22px 0 0; }
-.spark-api { display: grid; grid-template-columns: minmax(0,.85fr) minmax(0,1.15fr); gap: 48px; align-items: start; }
-.spark-api-paths { margin-top: 28px; border-top: 1px solid var(--border); }
-.spark-api-paths > div { padding: 14px 0; display: grid; gap: 5px; border-bottom: 1px solid var(--border); }
-.spark-api-paths code { font-family: var(--mono); font-size: .76rem; overflow-wrap: anywhere; color: var(--ink); }
-.spark-api-paths span { color: var(--text-muted); font-size: .82rem; }
-.spark-code { min-width: 0; }
-.spark-code pre { font-size: .8rem; }
-.spark-prices { grid-template-columns: repeat(3,minmax(0,1fr)); }
-.spark-price { font-size: clamp(1.9rem,4vw,2.65rem); letter-spacing: -.06em; line-height: 1.15; font-weight: 800; color: var(--ink); margin: 18px 0; }
-.spark-price span { font-size: .86rem; font-weight: 400; letter-spacing: 0; color: var(--text-muted); }
-.spark-prices strong { display: block; font-size: .87rem; line-height: 1.5; color: var(--ink); margin-top: 18px; }
-.spark-rate { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 18px; align-items: center; border-bottom: 1px solid var(--border); padding: 22px 0; font-size: .83rem; color: var(--text-muted); }
-.spark-rate div { display: grid; gap: 4px; }
-.spark-rate strong { font-family: var(--mono); font-size: 1.05rem; color: var(--ink); }
-.spark-faq { display: grid; grid-template-columns: minmax(0,.65fr) minmax(0,1.35fr); gap: 48px; }
-.spark-faq h2, .spark-end h2 { font-size: clamp(1.9rem,4vw,3rem); letter-spacing: -.045em; font-weight: 800; margin: 18px 0 0; line-height: 1.1; }
-.spark-faq details { border-bottom: 1px solid var(--border); padding: 16px 0; }
-.spark-faq summary { cursor: pointer; font-weight: 600; color: var(--ink); }
-.spark-faq details p { padding: 12px 0 0 18px; }
-.spark-end { padding: 64px 0; }
-.spark-end p { color: var(--text-body); margin: 14px 0 24px; }
+/* Public Sparkboxes product page; use the site's shared theme and typefaces. */
+.spark-page { --spark-rule: var(--border); }
+.spark-intro { padding-top: 68px; }
+.spark-product-name { font-size: 1rem; font-weight: 700; letter-spacing: -.025em; display: flex; align-items: center; gap: 10px; margin-bottom: 26px; color: var(--ink); }
+.spark-product-name::before { content: ""; width: 18px; height: 3px; background: var(--gold); }
+.spark-hero { display: grid; grid-template-columns: minmax(0,1.1fr) minmax(0,.9fr); align-items: center; gap: clamp(32px,6vw,90px); padding-bottom: 58px; }
+.spark-copy h1 { font-size: clamp(2.8rem,5.4vw,4.85rem); font-weight: 750; line-height: 1.02; letter-spacing: -.062em; color: var(--ink); margin: 0; }
+.spark-copy p { font-size: 1.08rem; line-height: 1.7; color: var(--text-body); max-width: 47ch; margin: 24px 0 0; }
+.spark-copy .h-cta { align-items: center; gap: 22px; margin-top: 30px; }
+.spark-text-link { color: var(--ink); text-decoration: underline; text-decoration-color: var(--border); text-underline-offset: 4px; font-size: .88rem; font-weight: 600; }
+.spark-text-link:hover { text-decoration-color: currentColor; }
+.spark-example, .spark-sdk { min-width: 0; border: 1px solid var(--spark-rule); background: var(--bg); }
+.spark-example-header { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; font-size: .76rem; font-weight: 600; padding: 13px 18px; border-bottom: 1px solid var(--spark-rule); color: var(--ink); }
+.spark-example-header span:last-child { color: var(--text-muted); font-weight: 400; }
+.spark-example-model { padding: 20px 18px 14px; display: grid; gap: 7px; }
+.spark-example-model span { font-size: .74rem; color: var(--text-muted); }
+.spark-example-model strong { font-family: var(--mono); font-size: clamp(.82rem,1.4vw,1rem); color: var(--ink); font-weight: 500; overflow-wrap: anywhere; }
+.spark-config { margin: 0 18px 18px; font-size: .82rem; }
+.spark-config div { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 9px 0; border-top: 1px solid var(--spark-rule); }
+.spark-config dt { color: var(--text-muted); }
+.spark-config dd { margin: 0; text-align: right; font-weight: 500; color: var(--ink); }
+.spark-code-label { border-top: 1px solid var(--spark-rule); padding: 11px 18px; background: var(--paper); color: var(--text-muted); font-size: .74rem; }
+.spark-terminal { background: #171a20; color: #e5e9ef; padding: 20px 18px; margin: 0; font: .78rem/1.85 var(--mono); overflow-x: auto; tab-size: 2; }
+.spark-terminal code { font: inherit; color: inherit; white-space: pre; }
+.spark-example-footer { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; font-size: .79rem; color: var(--text-muted); padding: 14px 18px; }
+.spark-example-footer strong { color: var(--ink); font-family: var(--mono); font-weight: 500; }
+.spark-lifecycle { display: flex; align-items: center; flex-wrap: wrap; gap: 16px 24px; border-top: 1px solid var(--spark-rule); padding: 18px 0; }
+.spark-lifecycle div { display: flex; gap: 9px; align-items: center; font-size: .82rem; color: var(--ink); }
+.spark-lifecycle b { font: .7rem var(--mono); color: var(--text-muted); }
+.spark-lifecycle p { font-size: .79rem; color: var(--text-muted); margin: 0 0 0 auto; }
+.spark-section { padding: 64px 0; border-top: 1px solid var(--spark-rule); }
+.spark-subtle { background: var(--paper); }
+.spark-section-grid { display: grid; grid-template-columns: minmax(0,.7fr) minmax(0,1.3fr); align-items: start; gap: clamp(30px,6vw,88px); }
+.spark-section-copy h2 { margin: 0 0 17px; font-size: clamp(1.75rem,3.2vw,2.5rem); font-weight: 700; letter-spacing: -.045em; line-height: 1.13; color: var(--ink); }
+.spark-section-copy p, .spark-details details p { color: var(--text-body); font-size: .94rem; line-height: 1.7; margin: 0 0 14px; }
+.spark-section-copy .spark-text-link { display: inline-block; margin-top: 5px; }
+.spark-runtime-wrap, .spark-pricing { min-width: 0; }
+.spark-runtime-wrap h3 { margin: 0 0 12px; font-weight: 600; font-size: .91rem; color: var(--ink); }
+.spark-table { width: 100%; border-collapse: collapse; font-size: .88rem; text-align: left; }
+.spark-table thead th { border-top: 1px solid var(--spark-rule); border-bottom: 1px solid var(--spark-rule); font-size: .75rem; color: var(--text-muted); font-weight: 500; padding: 10px 12px 10px 0; }
+.spark-table tbody th, .spark-table td { border-bottom: 1px solid var(--spark-rule); padding: 15px 12px 15px 0; vertical-align: top; line-height: 1.5; overflow-wrap: anywhere; }
+.spark-table tbody th { font-weight: 600; color: var(--ink); width: 42%; }
+.spark-table td { color: var(--text-body); }
+.spark-table td strong { color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
+.spark-table small { display: block; color: var(--text-muted); font-size: .73rem; font-weight: 400; margin-top: 4px; }
+.spark-preview { font-size: .68rem; color: var(--text-muted); font-weight: 400; margin-left: 3px; }
+.spark-note, .spark-section-copy .spark-note { font-size: .78rem; line-height: 1.65; color: var(--text-muted); margin: 14px 0 0; }
+.spark-endpoints { margin: 22px 0 0; }
+.spark-endpoints div { border-top: 1px solid var(--spark-rule); padding: 10px 0; }
+.spark-endpoints dt { color: var(--text-muted); font-size: .75rem; }
+.spark-endpoints dd { margin: 4px 0 0; color: var(--ink); font-size: .83rem; overflow-wrap: anywhere; }
+.spark-endpoints code { font-family: var(--mono); }
+.spark-sdk p { margin: 0; padding: 12px 18px; color: var(--text-muted); font-size: .78rem; line-height: 1.55; }
+.spark-details details { border-bottom: 1px solid var(--spark-rule); padding: 14px 0; }
+.spark-details details:first-child { border-top: 1px solid var(--spark-rule); }
+.spark-details summary { color: var(--ink); font-size: .93rem; font-weight: 600; cursor: pointer; }
+.spark-details details p { margin: 12px 0 0; padding-left: 15px; }
+.spark-bottom { display: flex; flex-wrap: wrap; gap: 20px; align-items: center; border-top: 1px solid var(--spark-rule); padding-top: 26px; padding-bottom: 48px; }
 @media (max-width: 900px) {
-  .spark-steps { grid-template-columns: repeat(2,minmax(0,1fr)); }
-  .spark-steps li { padding: 22px 18px; }
-  .spark-steps li:nth-child(odd) { padding-left: 0; }
-  .spark-steps li:nth-child(even) { border-right: 0; }
-  .spark-steps li:nth-child(n+3) { border-top: 1px solid var(--border); }
-  .spark-api, .spark-faq { grid-template-columns: minmax(0,1fr); gap: 26px; }
+  .spark-hero, .spark-section-grid { grid-template-columns: minmax(0,1fr); gap: 30px; }
+  .spark-intro { padding-top: 44px; }
+  .spark-hero { padding-bottom: 34px; }
+  .spark-lifecycle p { flex-basis: 100%; margin: 0; }
+  .spark-section { padding: 46px 0; }
+  .spark-desktop-break { display: none; }
 }
-@media (max-width: 600px) {
-  .spark-steps, .spark-prices, .spark-runtime-list, .spark-rate { grid-template-columns: minmax(0,1fr); }
-  .spark-steps li, .spark-prices article, .spark-runtime-list article, .spark-runtime-list article:nth-child(even) { padding: 22px 0; border: 0; border-bottom: 1px solid var(--border); }
-  .spark-steps li:last-child, .spark-prices article:last-child { border-bottom: 0; }
-  .spark-steps li:nth-child(n+3) { border-top: 0; }
-  .spark-diagram-art { padding: 12px; }
+@media (max-width: 480px) {
+  .spark-copy h1 { font-size: 2.7rem; }
+  .spark-copy p { font-size: 1rem; }
+  .spark-terminal { padding: 16px 12px; font-size: .73rem; }
+  .spark-table { font-size: .8rem; }
+  .spark-table tbody th { width: 45%; }
+  .spark-lifecycle { gap: 11px 15px; }
 }
