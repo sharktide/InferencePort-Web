@@ -20,7 +20,7 @@ if (Test-Path "api" -PathType Container) {
 }
 # Copy root static files
 $files = @(
-    "index.html", "ipai-3.html", "platform.html", "ipx.html", "pricing.html", "lightning.html", "marketplace.html", 
+    "index.html", "sparkboxes.html", "ipai-3.html", "platform.html", "ipx.html", "pricing.html", "lightning.html", "marketplace.html", 
     "redirect.html", "tools.html", 
     "security.html", "decision.html", "shield.html", "install.html", "reset.html", "verifyemail.html",
     "openapp.html", "authcallback.html", "robots.txt", "sitemap.xml", "llms.txt",
