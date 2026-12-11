@@ -23,7 +23,7 @@ const runtimes:Record<string,{name:string;logo:string;darkLogo?:string;descripti
   "llama.cpp":{name:"llama.cpp",logo:llamaLogo+"icon-light.svg",darkLogo:llamaLogo+"icon-dark.svg",description:"Efficient CPU inference for quantized language and embedding models.",format:"GGUF"},
   "transformers":{name:"Transformers",logo:"https://huggingface.co/front/assets/huggingface_logo.svg",description:"Run native Transformers models for text, embeddings, vision and audio.",format:"SafeTensors"},
   "sentence-transformers":{name:"Sentence Transformers",logo:"https://raw.githubusercontent.com/huggingface/sentence-transformers/main/docs/img/logo.svg",description:"Text embeddings for semantic search, retrieval and similarity.",format:"SafeTensors"},
-  "ipxml":{name:"IPXml",logo:"https://raw.githubusercontent.com/InferencePort-AI/ipxml/main/docs/static/img/favicon.ico",description:"Native ONNX inference with your own YAML or REPY recipe.",format:"YAML / REPY"},
+  "ipxml":{name:"IPXml",logo:"",description:"Native ONNX inference with your own YAML or REPY recipe.",format:"YAML / REPY"},
   "onnx":{name:"ONNX Runtime (legacy)",logo:onnxLogo+"light_bg.svg",darkLogo:onnxLogo+"dark_bg.svg",description:"Optimized CPU inference for compatible encoders and classifiers.",format:"ONNX"}
 };
 const labels:Record<string,string>={queued:"Queued",submitting:"Preparing runtime",building:"Building runtime",initializing:"Loading model",ready:"Ready",running:"Active",resuming:"Waking up",pausing:"Going to sleep",recovering:"Checking deployment",review:"Needs verification",failed:"Failed",deleting:"Deleting",hibernated:"Ready",active:"Active",preparing:"Loading model"};
@@ -72,6 +72,7 @@ function BrandImage({src,className}:{src:string;className?:string}){
 function RuntimeLogo({runtime,className}:{runtime:string;className?:string}){
   const asset=runtimes[runtime];
   if(!asset)return null;
+  if(runtime==="ipxml")return <span className={`${styles.brandLogo} ${className||""}`} aria-hidden="true"><span className={styles.ipxmlWordmark}>IPX</span></span>;
   return <span className={`${styles.brandLogo} ${className||""}`} aria-hidden="true">
     <BrandImage key={asset.logo} src={asset.logo} className={asset.darkLogo?styles.lightLogo:undefined}/>
     {asset.darkLogo&&<BrandImage key={asset.darkLogo} src={asset.darkLogo} className={styles.darkLogo}/>}
@@ -201,7 +202,7 @@ function WorkspacePanel({token,apiBase,workspace,userId}:{token:string;apiBase:s
   async function test(b:Box){
     if(testing||attaching||!ready(b)||!input.trim())return;
     const c=controller();setTesting(true);setOutput("");setTestError("");
-    try{const payload=body(b,input);const media=imageTask(b)?"image_base64":audioTask(b)?"audio_base64":null;if(media){const encoded=payload[media];if(typeof encoded!=="string"||!encoded||encoded==="BASE64_IMAGE"||encoded==="BASE64_WAV")throw new Error("Upload a media file first.");if(encoded.length>2796204||!(/^[A-Za-z0-9+/]+={0,2}$/).test(encoded)||encoded.length%4!==0)throw new Error("Media must be valid inline base64 and at most 2 MiB.");if(Math.floor(encoded.length*3/4)-(encoded.endsWith("==")?2:encoded.endsWith("=")?1:0)>2*1024*1024)throw new Error("Media exceeds 2 MiB.");}const d=await api(endpoint(b,owner),{method:"POST",signal:c.signal,body:JSON.stringify(payload)});if(!c.signal.aborted){setOutput(JSON.stringify(d,null,2));setRefresh(n=>n+1);}}
+    try{const payload=body(b,input);const media=imageTask(b)?"image_base64":audioTask(b)?"audio_base64":null;if(media){const encoded=payload[media];if(typeof encoded!=="string"||!encoded||encoded==="BASE64_IMAGE"||encoded==="BASE64_WAV")throw new Error("Upload a media file first.");if(encoded.length>2796204||!(/^[A-Za-z0-9+/]+={0,2}$/).test(encoded)||encoded.length%4!==0)throw new Error("Media must be valid inline base64 and at most 2 MiB.");if(Math.floor(encoded.length*3/4)-(encoded.endsWith("==")?2:encoded.endsWith("=")?1:0)>2*1024*1024)throw new Error("Media exceeds 2 MiB.");}const d=await api(endpoint(b,owner),{method:"POST",signal:c.signal,body:b.runtime==="ipxml"?input:JSON.stringify(payload)});if(!c.signal.aborted){setOutput(JSON.stringify(d,null,2));setRefresh(n=>n+1);}}
     catch(e){if(!c.signal.aborted)setTestError(errorText(e));}
     finally{if(!c.signal.aborted)setTesting(false);}
   }

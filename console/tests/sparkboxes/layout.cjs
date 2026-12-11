@@ -67,9 +67,9 @@ const {chromium}=require("@playwright/test");
         assert(logoSources.some(src=>src.includes("llama-brand")&&src.includes("icon-dark.svg")));
         assert(logoSources.some(src=>src.includes("huggingface.co/front/assets/huggingface_logo.svg")));
         assert(logoSources.some(src=>src.includes("sentence-transformers/main/docs/img/logo.svg")));
-        assert(logoSources.some(src=>src.includes("ipxml/main/docs/static/img/favicon.ico")));
+        assert.equal(await wizard.getByRole("button",{name:/IPXml/}).getByText("IPX",{exact:true}).count(),1);
         assert(!logoSources.some(src=>src.includes("ORT_icon_for_")));
-        for(const card of await cards.all())assert.equal(await card.locator("img:visible").count(),1,"Each runtime has exactly one visible theme-appropriate logo");
+        for(const card of await cards.all())if(!(await card.innerText()).includes("IPXml"))assert.equal(await card.locator("img:visible").count(),1,"Each branded runtime has exactly one visible theme-appropriate logo");
         for(const card of await cards.all()){
           const info=await card.evaluate(el=>{
             const b=el.getBoundingClientRect();
