@@ -133,7 +133,7 @@ test("all public-navbar pages initialize the theme before the navbar", () => {
   const pages = [
     "authcallback.html", "decision.html", "index.html", "install.html", "ipx.html",
     "lightning.html", "marketplace.html", "openapp.html", "platform.html", "pricing.html",
-    "reset.html", "security.html", "shield.html", "tools.html", "verifyemail.html",
+    "reset.html", "security.html", "shield.html", "sparkboxes.html", "tools.html", "verifyemail.html",
     "partnerships/pollinations.html",
   ];
   for (const page of pages) {
