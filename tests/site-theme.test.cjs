@@ -194,3 +194,13 @@ test("dark-mode primary actions, marketplace pills and chat hover are legible", 
   }
   assert.match(shared, /:root\[data-theme="dark"\] \.btn-hero-chat:hover\s*\{/);
 });
+
+
+test("Sparkboxes is included in both static build manifests", () => {
+  const bash = fs.readFileSync(path.join(root, "build.sh"), "utf8");
+  const powershell = fs.readFileSync(path.join(root, "build.ps1"), "utf8");
+  assert.match(bash, /for f in[^\n]*\bsparkboxes\.html\b/);
+  assert.match(powershell, /\$files = @\([\s\S]*?"sparkboxes\.html"[\s\S]*?\)/);
+  assert.ok(fs.existsSync(path.join(root, "sparkboxes.html")));
+  assert.ok(fs.existsSync(path.join(root, "styles/sparkboxes.css")));
+});
