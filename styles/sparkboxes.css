@@ -1,35 +1,89 @@
 /* Public Sparkboxes product page; use the site's shared theme and typefaces. */
 .spark-page { --spark-rule: var(--border); }
-.spark-intro { padding-top: 68px; }
-.spark-product-name { font-size: 1rem; font-weight: 700; letter-spacing: -.025em; display: flex; align-items: center; gap: 10px; margin-bottom: 26px; color: var(--ink); }
-.spark-product-name::before { content: ""; width: 18px; height: 3px; background: var(--gold); }
-.spark-hero { display: grid; grid-template-columns: minmax(0,1.1fr) minmax(0,.9fr); align-items: center; gap: clamp(32px,6vw,90px); padding-bottom: 58px; }
-.spark-copy h1 { font-size: clamp(2.8rem,5.4vw,4.85rem); font-weight: 750; line-height: 1.02; letter-spacing: -.062em; color: var(--ink); margin: 0; }
-.spark-copy p { font-size: 1.08rem; line-height: 1.7; color: var(--text-body); max-width: 47ch; margin: 24px 0 0; }
+/* A product-specific dark masthead, independent of the surrounding site theme. */
+.spark-masthead { background: #141619; color: #f5f5f1; border-bottom: 1px solid #2e3033; }
+.spark-intro { padding-top: 54px; }
+.spark-product-name { color: #f5f5f1; display: flex; align-items: center; gap: 9px; font-size: 1.1rem; font-weight: 700; letter-spacing: -.03em; margin-bottom: 36px; }
+.spark-product-name svg { color: #fcd704; flex: none; }
+.spark-product-name span { font: .7rem var(--mono); color: #a8abb1; border-left: 1px solid #44474c; padding-left: 12px; margin-left: 4px; letter-spacing: 0; }
+.spark-hero { display: grid; grid-template-columns: minmax(0,1.06fr) minmax(0,.94fr); align-items: center; gap: clamp(32px,5.5vw,80px); padding-bottom: 50px; }
+.spark-copy h1 { font-size: clamp(2.8rem,5.8vw,5.35rem); font-weight: 800; line-height: .99; letter-spacing: -.062em; color: #f5f5f1; margin: 0; }
+.spark-copy h1 span { color: #fcd704; }
+.spark-copy p { font-size: 1.07rem; line-height: 1.7; color: #c4c7cc; max-width: 46ch; margin: 24px 0 0; }
 .spark-copy .h-cta { align-items: center; gap: 22px; margin-top: 30px; }
 .spark-text-link { color: var(--ink); text-decoration: underline; text-decoration-color: var(--border); text-underline-offset: 4px; font-size: .88rem; font-weight: 600; }
 .spark-text-link:hover { text-decoration-color: currentColor; }
-.spark-example, .spark-sdk { min-width: 0; border: 1px solid var(--spark-rule); background: var(--bg); }
+.spark-masthead .spark-text-link { color: #f5f5f1; text-decoration-color: #73777c; }
+.spark-masthead .btn-brand, .spark-masthead .btn-brand:hover { color: #141619; background: #fcd704; border-color: #fcd704; box-shadow: none; }
+.spark-hero-fact { display: flex; align-items: center; gap: 14px; margin-top: 35px; }
+.spark-hero-fact strong { font-size: 2.5rem; letter-spacing: -.07em; line-height: 1; color: #fcd704; }
+.spark-hero-fact span { font-size: .8rem; color: #b7bac1; line-height: 1.45; }
+.spark-machine { margin: 0; min-width: 0; background: #1b1d20; border: 1px solid #404247; }
+.spark-machine figcaption { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; padding: 13px 17px; border-bottom: 1px solid #404247; font: .71rem var(--mono); color: #e0e2e5; }
+.spark-machine figcaption span:last-child { color: #a8abb1; }
+.spark-state { border: 0; padding: 14px 17px 0; margin: 0; min-width: 0; position: relative; }
+.spark-state legend { font-size: .76rem; color: #b8bbc1; padding: 0; margin-top: 14px; }
+.spark-state input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.spark-switch { display: grid; grid-template-columns: 1fr 1fr; border: 1px solid #505257; background: #141619; }
+.spark-switch label { display: block; font-size: .77rem; padding: 10px 8px; text-align: center; color: #bdc0c5; cursor: pointer; font-weight: 600; }
+.spark-switch label + label { border-left: 1px solid #505257; }
+#spark-running:checked ~ .spark-switch label[for="spark-running"], #spark-sleeping:checked ~ .spark-switch label[for="spark-sleeping"] { background: #fcd704; color: #141619; }
+#spark-running:focus-visible ~ .spark-switch label[for="spark-running"], #spark-sleeping:focus-visible ~ .spark-switch label[for="spark-sleeping"] { outline: 2px solid #fff; outline-offset: 3px; }
+.spark-machine-body { padding: 16px 0 0; }
+.spark-wire { display: flex; align-items: center; justify-content: space-between; gap: 9px; color: #a8abb1; font: .65rem var(--mono); }
+.spark-wire i { height: 1px; flex: 1; min-width: 12px; background: #fcd704; position: relative; }
+.spark-wire i::after { content: ""; width: 6px; height: 6px; border-top: 1px solid #fcd704; border-right: 1px solid #fcd704; position: absolute; right: 0; top: -2px; transform: rotate(45deg); }
+.spark-chassis { margin-top: 13px; border: 1px solid #6d6d53; padding: 12px; background: #242526; box-shadow: inset 0 0 0 3px #1c1e20; }
+.spark-chassis-top { display: flex; align-items: center; justify-content: space-between; gap: 7px; color: #b8bbc1; font: .67rem var(--mono); }
+.spark-status { color: #fcd704; font-size: .65rem; }
+.spark-status::before { content: ""; display: inline-block; width: 6px; height: 6px; background: currentColor; margin-right: 7px; vertical-align: 1px; }
+.spark-chip { display: flex; align-items: center; gap: 16px; margin: 15px 0; padding: 13px; border: 1px solid #50514a; background: #1b1d20; }
+.spark-chip-die { width: 76px; height: 76px; flex: 0 0 76px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; border: 1px solid #a38e29; background: #302c18; color: #fcd704; box-shadow: 0 0 0 4px #2b2d2f; font: .62rem var(--mono); }
+.spark-chip-die svg { width: 23px; height: 38px; }
+.spark-chip-info { min-width: 0; display: grid; gap: 4px; }
+.spark-chip-info strong { font-size: 1.2rem; color: #f5f5f1; letter-spacing: -.04em; }
+.spark-chip-info span { font-size: .74rem; color: #b7bac1; overflow-wrap: anywhere; }
+.spark-model { border-top: 1px solid #484b4f; padding-top: 10px; display: grid; gap: 5px; font-size: .69rem; color: #b7bac1; }
+.spark-model strong { color: #e6e7e8; font: .75rem var(--mono); overflow-wrap: anywhere; }
+.spark-meter { padding: 15px 0 12px; }
+.spark-meter > div:first-child { display: flex; gap: 8px; align-items: baseline; justify-content: space-between; font-size: .76rem; color: #b7bac1; }
+.spark-meter strong { font: .84rem var(--mono); color: #fcd704; }
+.spark-meter-track { display: grid; grid-template-columns: repeat(12,1fr); gap: 4px; margin: 10px 0; }
+.spark-meter-track i { height: 5px; background: #fcd704; }
+.spark-meter-track i:nth-child(n+10) { background: #484a4d; }
+.spark-meter p { font-size: .73rem; color: #b7bac1; line-height: 1.5; margin: 0; min-height: 2.2em; }
+.spark-machine-foot { border-top: 1px solid #404247; padding: 10px 17px; color: #a8abb1; font-size: .68rem; line-height: 1.5; }
+.spark-idle-only { display: none; }
+#spark-sleeping:checked ~ .spark-machine-body .spark-active-only { display: none; }
+#spark-sleeping:checked ~ .spark-machine-body .spark-idle-only { display: inline; }
+#spark-sleeping:checked ~ .spark-machine-body p.spark-idle-only { display: block; }
+#spark-sleeping:checked ~ .spark-machine-body .spark-wire i,
+#spark-sleeping:checked ~ .spark-machine-body .spark-meter-track i { background: #484a4d; }
+#spark-sleeping:checked ~ .spark-machine-body .spark-wire i::after { border-color: #777; }
+#spark-sleeping:checked ~ .spark-machine-body .spark-chip-die { color: #b7bac1; background: #292b2e; border-color: #606268; }
+#spark-sleeping:checked ~ .spark-machine-body .spark-status,
+#spark-sleeping:checked ~ .spark-machine-body .spark-meter strong { color: #b7bac1; }
+.spark-lifecycle { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 24px; border-top: 1px solid #404247; padding: 19px 0; }
+.spark-lifecycle div { display: flex; gap: 9px; align-items: center; font-size: .82rem; color: #e6e7e8; }
+.spark-lifecycle b { font: .7rem var(--mono); color: #fcd704; }
+.spark-lifecycle p { font-size: .79rem; color: #b7bac1; margin: 0 0 0 auto; }
+.spark-allowance { background: #fcd704; color: #161616; }
+.spark-allowance .wrap { display: flex; align-items: center; flex-wrap: wrap; gap: 24px 52px; padding-top: 18px; padding-bottom: 18px; }
+.spark-allowance .wrap > div { display: flex; align-items: center; gap: 12px; }
+.spark-allowance strong { font-size: 2.2rem; letter-spacing: -.06em; line-height: 1; }
+.spark-allowance span { font-size: .78rem; font-weight: 600; line-height: 1.4; }
+.spark-allowance a { margin-left: auto; color: #161616; text-decoration: underline; text-underline-offset: 4px; font-size: .82rem; font-weight: 600; }
+.spark-sdk { min-width: 0; border: 1px solid var(--spark-rule); background: var(--bg); }
 .spark-example-header { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; font-size: .76rem; font-weight: 600; padding: 13px 18px; border-bottom: 1px solid var(--spark-rule); color: var(--ink); }
 .spark-example-header span:last-child { color: var(--text-muted); font-weight: 400; }
-.spark-example-model { padding: 20px 18px 14px; display: grid; gap: 7px; }
-.spark-example-model span { font-size: .74rem; color: var(--text-muted); }
-.spark-example-model strong { font-family: var(--mono); font-size: clamp(.82rem,1.4vw,1rem); color: var(--ink); font-weight: 500; overflow-wrap: anywhere; }
-.spark-config { margin: 0 18px 18px; font-size: .82rem; }
-.spark-config div { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 9px 0; border-top: 1px solid var(--spark-rule); }
-.spark-config dt { color: var(--text-muted); }
-.spark-config dd { margin: 0; text-align: right; font-weight: 500; color: var(--ink); }
-.spark-code-label { border-top: 1px solid var(--spark-rule); padding: 11px 18px; background: var(--paper); color: var(--text-muted); font-size: .74rem; }
 .spark-terminal { background: #171a20; color: #e5e9ef; padding: 20px 18px; margin: 0; font: .78rem/1.85 var(--mono); overflow-x: auto; tab-size: 2; }
 .spark-terminal code { font: inherit; color: inherit; white-space: pre; }
-.spark-example-footer { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; font-size: .79rem; color: var(--text-muted); padding: 14px 18px; }
-.spark-example-footer strong { color: var(--ink); font-family: var(--mono); font-weight: 500; }
-.spark-lifecycle { display: flex; align-items: center; flex-wrap: wrap; gap: 16px 24px; border-top: 1px solid var(--spark-rule); padding: 18px 0; }
-.spark-lifecycle div { display: flex; gap: 9px; align-items: center; font-size: .82rem; color: var(--ink); }
-.spark-lifecycle b { font: .7rem var(--mono); color: var(--text-muted); }
-.spark-lifecycle p { font-size: .79rem; color: var(--text-muted); margin: 0 0 0 auto; }
-.spark-section { padding: 64px 0; border-top: 1px solid var(--spark-rule); }
+.spark-section { padding: 76px 0; border-top: 1px solid var(--spark-rule); }
 .spark-subtle { background: var(--paper); }
+.spark-integration .spark-section-grid { grid-template-columns: minmax(0,1fr) minmax(0,1fr); }
+.spark-integration .spark-sdk { border-top: 3px solid var(--gold); }
+.spark-runtime-table tbody th { font-size: 1rem; }
+.spark-price-table tbody td strong { font-family: var(--mono); }
 .spark-section-grid { display: grid; grid-template-columns: minmax(0,.7fr) minmax(0,1.3fr); align-items: start; gap: clamp(30px,6vw,88px); }
 .spark-section-copy h2 { margin: 0 0 17px; font-size: clamp(1.75rem,3.2vw,2.5rem); font-weight: 700; letter-spacing: -.045em; line-height: 1.13; color: var(--ink); }
 .spark-section-copy p, .spark-details details p { color: var(--text-body); font-size: .94rem; line-height: 1.7; margin: 0 0 14px; }
@@ -55,14 +109,18 @@
 .spark-details details:first-child { border-top: 1px solid var(--spark-rule); }
 .spark-details summary { color: var(--ink); font-size: .93rem; font-weight: 600; cursor: pointer; }
 .spark-details details p { margin: 12px 0 0; padding-left: 15px; }
+.spark-bottom h2 { color: var(--ink); font-size: clamp(1.3rem,2.7vw,2rem); letter-spacing: -.04em; margin: 0 0 8px; }
+.spark-bottom p { margin: 0; font-size: .88rem; color: var(--text-body); }
+.spark-bottom > div { margin-right: auto; }
 .spark-bottom { display: flex; flex-wrap: wrap; gap: 20px; align-items: center; border-top: 1px solid var(--spark-rule); padding-top: 26px; padding-bottom: 48px; }
 @media (max-width: 900px) {
-  .spark-hero, .spark-section-grid { grid-template-columns: minmax(0,1fr); gap: 30px; }
+  .spark-hero, .spark-section-grid, .spark-integration .spark-section-grid { grid-template-columns: minmax(0,1fr); gap: 30px; }
   .spark-intro { padding-top: 44px; }
   .spark-hero { padding-bottom: 34px; }
   .spark-lifecycle p { flex-basis: 100%; margin: 0; }
   .spark-section { padding: 46px 0; }
   .spark-desktop-break { display: none; }
+  .spark-allowance a { margin-left: 0; }
 }
 @media (max-width: 480px) {
   .spark-copy h1 { font-size: 2.7rem; }
@@ -71,4 +129,11 @@
   .spark-table { font-size: .8rem; }
   .spark-table tbody th { width: 45%; }
   .spark-lifecycle { gap: 11px 15px; }
+  .spark-product-name { margin-bottom: 25px; }
+  .spark-product-name span { font-size: .62rem; padding-left: 8px; }
+  .spark-chip { gap: 12px; padding: 10px; }
+  .spark-chip-die { width: 58px; height: 66px; flex-basis: 58px; }
+  .spark-state { padding-left: 12px; padding-right: 12px; }
+  .spark-allowance .wrap { gap: 18px 28px; }
+  .spark-switch label { font-size: .7rem; }
 }
