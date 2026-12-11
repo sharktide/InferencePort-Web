@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>InferencePort homepage demo scene</title>
+<style>
+  :root { --gold:#fcd704; --bg:#0e1420; --panel:#151d2e; --panel2:#1b2538; --line:#2b3750; --txt:#e8edf6; --mut:#98a5ba; --bad:#e0707e; --ok:#5fe0b0; }
+  * { box-sizing:border-box; margin:0; }
+  html,body { width:1280px; height:720px; overflow:hidden; background:var(--bg); font-family:"Inter",system-ui,sans-serif; color:var(--txt); }
+  .mono { font-family:"JetBrains Mono","DejaVu Sans Mono",monospace; }
+  #stage { position:relative; width:1280px; height:720px; overflow:hidden;
+    background:
+      linear-gradient(90deg,transparent calc(100% - 1px),rgba(118,131,153,.10) calc(100% - 1px)) 0 0/64px 64px,
+      linear-gradient(0deg,transparent calc(100% - 1px),rgba(118,131,153,.10) calc(100% - 1px)) 0 0/64px 64px,
+      radial-gradient(ellipse at 78% 12%,rgba(252,215,4,.07),transparent 55%), var(--bg); }
+  .abs { position:absolute; }
+  .scene { position:absolute; inset:0; }
+  .brand { left:56px; top:36px; display:flex; align-items:center; gap:10px; font-weight:700; letter-spacing:-.02em; font-size:18px; }
+  .brand svg { width:16px; height:26px; }
+  .tag { right:56px; top:40px; font-size:12px; letter-spacing:.08em; text-transform:uppercase; color:var(--mut); }
+  h1 { font-size:46px; line-height:1.08; letter-spacing:-.045em; font-weight:780; }
+  h1 em { font-style:normal; color:var(--gold); }
+  .sub { font-size:19px; color:var(--mut); letter-spacing:-.01em; margin-top:14px; }
+  .kick { font-size:12px; letter-spacing:.11em; text-transform:uppercase; color:var(--mut); margin-bottom:14px; }
+  .card { border:1px solid var(--line); border-radius:8px; background:var(--panel); padding:18px 20px; }
+  .vendor { width:340px; height:150px; }
+  .vendor b { display:block; font-size:21px; letter-spacing:-.03em; margin-bottom:4px; }
+  .vendor small { color:var(--bad); font-size:14px; }
+  .vendor .row { position:absolute; left:20px; bottom:16px; display:flex; gap:8px; }
+  .chip { font-size:12px; padding:5px 9px; border-radius:4px; border:1px solid var(--line); color:var(--mut); background:rgba(255,255,255,.02); white-space:nowrap; }
+  .chip.gold { border-color:rgba(252,215,4,.5); color:var(--gold); background:rgba(252,215,4,.08); }
+  .counter { display:flex; gap:44px; }
+  .counter div { display:flex; align-items:baseline; gap:12px; }
+  .counter strong { font-size:54px; letter-spacing:-.06em; font-weight:780; min-width:30px; text-align:right; }
+  .counter span { font-size:16px; color:var(--mut); }
+  .hub { width:860px; height:310px; border:1px solid rgba(252,215,4,.55); background:linear-gradient(180deg,#1a2335,#121a29); border-radius:10px; padding:28px 34px; box-shadow:0 0 70px rgba(252,215,4,.12); }
+  .hub .top { display:flex; align-items:center; gap:14px; font-size:28px; font-weight:760; letter-spacing:-.04em; }
+  .hub .top svg { width:22px; height:36px; }
+  .hub .pills { display:grid; grid-template-columns:repeat(3,1fr); gap:14px; margin-top:26px; }
+  .pill { padding:15px 16px; border-radius:6px; border:1px solid var(--line); background:var(--panel2); font-size:17px; font-weight:650; letter-spacing:-.02em; }
+  .pill small { display:block; color:var(--mut); font-weight:450; font-size:13px; margin-top:3px; }
+  .code { width:640px; height:340px; border:1px solid var(--line); border-radius:8px; background:#0a101b; overflow:hidden; }
+  .code .bar { height:40px; display:flex; align-items:center; gap:8px; padding:0 16px; border-bottom:1px solid var(--line); font-size:13px; color:var(--mut); }
+  .code .bar i { width:10px; height:10px; border-radius:50%; background:#3a465e; }
+  .code pre { padding:20px 24px; font-size:17px; line-height:1.75; color:#cdd6e6; white-space:pre; }
+  .k { color:#8eabff; } .s { color:#a8ead6; } .hl { background:rgba(252,215,4,.18); color:var(--gold); padding:1px 4px; border-radius:3px; }
+  .caret { display:inline-block; width:2px; height:1.05em; background:var(--gold); vertical-align:-3px; }
+  .node { width:150px; height:54px; border:1px solid var(--line); border-radius:8px; background:var(--panel); display:flex; align-items:center; justify-content:center; font-weight:650; font-size:16px; }
+  .tile { width:285px; height:132px; }
+  .tile b { font-size:22px; letter-spacing:-.03em; display:block; }
+  .tile code { display:block; margin-top:10px; font-size:12.5px; color:var(--mut); }
+  .cmp { width:1168px; }
+  .cmp .hd { display:grid; grid-template-columns:1fr 1fr; gap:24px; font-size:13px; letter-spacing:.09em; text-transform:uppercase; color:var(--mut); padding:0 0 12px 22px; }
+  .cmp .hd span:last-child { color:var(--gold); padding-left:6px; }
+  .cmprow { display:grid; grid-template-columns:130px 1fr 1fr; gap:24px; align-items:stretch; margin-bottom:10px; }
+  .cmprow .lab { font-size:15px; color:var(--mut); font-weight:600; display:flex; align-items:center; }
+  .cmprow .l, .cmprow .r { border-radius:7px; padding:12px 18px; font-size:17px; display:flex; align-items:center; gap:12px; }
+  .cmprow .l { border:1px dashed #3b4660; color:#a6b1c4; }
+  .cmprow .r { border:1px solid rgba(252,215,4,.5); background:rgba(252,215,4,.07); color:var(--txt); font-weight:620; }
+  .cmprow .r small { color:var(--mut); font-weight:450; font-size:13.5px; margin-left:4px; }
+  .x { color:var(--bad); font-weight:800; } .c { color:var(--ok); font-weight:800; }
+  .foot { left:56px; right:56px; bottom:26px; display:flex; justify-content:space-between; font-size:12.5px; color:#7c899e; }
+  #prog { position:absolute; left:0; bottom:0; height:4px; background:var(--gold); width:0; }
+  .end h1 { font-size:64px; text-align:center; }
+  .url { font-size:22px; color:var(--bg); background:var(--gold); padding:14px 26px; border-radius:4px; font-weight:700; letter-spacing:-.02em; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div class="abs brand" id="brand"><svg viewBox="170 30 320 565" fill="#fcd704"><path d="M320 45h145L352 233h121L183 580l105-252H183z"/></svg>InferencePort AI</div>
+  <div class="abs tag mono" id="tag">Illustrative comparison</div>
+
+  <!-- Scene A/B: vendor sprawl -> one platform -->
+  <div class="scene" id="sA">
+    <div class="abs" style="left:56px;top:92px;width:1100px">
+      <div id="tA"><div class="kick mono">Typical multi-vendor stack</div><h1>Shipping AI today means<br>stitching together <em>six vendors.</em></h1></div>
+      <div id="tB" style="position:absolute;left:0;top:0;opacity:0"><div class="kick mono">InferencePort</div><h1>Or run it all from <em>one platform.</em></h1></div>
+    </div>
+    <div id="cards"></div>
+    <div class="abs hub" id="hub" style="left:210px;top:238px;opacity:0">
+      <div class="top"><svg viewBox="170 30 320 565" fill="#fcd704"><path d="M320 45h145L352 233h121L183 580l105-252H183z"/></svg>InferencePort</div>
+      <div class="pills" id="pills"></div>
+    </div>
+    <div class="abs counter" id="counter" style="left:56px;top:612px">
+      <div><strong id="n1">0</strong><span id="l1">integrations</span></div>
+      <div><strong id="n2">0</strong><span id="l2">API keys</span></div>
+      <div><strong id="n3">0</strong><span id="l3">invoices</span></div>
+    </div>
+  </div>
+
+  <!-- Scene C: switch models -->
+  <div class="scene" id="sC">
+    <div class="abs" style="left:56px;top:92px"><div class="kick mono">One endpoint</div><h1>Switch models.<br><em>Keep the same request.</em></h1></div>
+    <div class="abs code" style="left:56px;top:262px"><div class="bar mono"><i></i><i></i><i></i>&nbsp;POST /v1/chat/completions</div>
+<pre class="mono"><span class="k">curl</span> https://api.inferenceport.ai/v1/chat/completions \
+  -H <span class="s">"Authorization: Bearer $IP_API_KEY"</span> \
+  -d <span class="s">'{
+  "model": "<span class="hl" id="mdl"></span><span class="caret" id="caret"></span>",
+  "messages": [{ "role": "user", "content": "Hello!" }]
+}'</span></pre></div>
+    <div class="abs" id="route" style="left:760px;top:250px;width:470px;height:380px"></div>
+    <div class="abs" style="left:56px;top:632px;display:flex;gap:10px" id="chipsC">
+      <span class="chip gold">OpenAI-compatible</span><span class="chip">One API key</span><span class="chip">Same endpoint</span><span class="chip">Same request shape</span></div>
+  </div>
+
+  <!-- Scene D: modalities -->
+  <div class="scene" id="sD">
+    <div class="abs" style="left:56px;top:92px"><div class="kick mono">500+ models · one key</div><h1>Eight modalities.<br><em>One API.</em></h1></div>
+    <div class="abs mono" style="left:56px;top:262px;font-size:15px;color:var(--mut)">Base URL <span style="color:var(--txt)">https://api.inferenceport.ai/v1</span> &nbsp;·&nbsp; Authorization: Bearer <span style="color:var(--gold)">$IP_API_KEY</span></div>
+    <div class="abs" id="tiles" style="left:56px;top:312px"></div>
+  </div>
+
+  <!-- Scene E: everything around the model -->
+  <div class="scene" id="sE">
+    <div class="abs" style="left:56px;top:92px"><div class="kick mono">Beyond inference</div><h1>Everything around the model,<br><em>built in.</em></h1></div>
+    <div class="abs cmp" id="cmp" style="left:56px;top:262px"><div class="hd"><span style="padding-left:154px">Typical multi-vendor stack</span><span>With InferencePort</span></div><div id="rows"></div></div>
+  </div>
+
+  <!-- Scene F: end card -->
+  <div class="scene end" id="sF">
+    <div class="abs" style="left:0;right:0;top:218px;text-align:center">
+      <svg viewBox="170 30 320 565" fill="#fcd704" style="width:50px;height:88px"><path d="M320 45h145L352 233h121L183 580l105-252H183z"/></svg>
+      <h1 style="margin-top:22px">One platform.<br><em>One key. One bill.</em></h1>
+      <div class="sub" style="font-size:21px;margin-top:20px">Models, agents, deployments, storage and security for your AI application.</div>
+      <div style="margin-top:34px"><span class="url mono">inferenceport.ai</span></div>
+    </div>
+  </div>
+
+  <div class="abs foot" id="foot"><span>Illustrative comparison of a typical multi-vendor setup. Not live output.</span><span id="step"></span></div>
+  <div id="prog"></div>
+</div>
+
+<script>
+const W = { total: 31 };
+const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));
+const seg=(t,a,b)=>clamp((t-a)/(b-a));
+const eo=x=>1-Math.pow(1-x,3);
+const eio=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;
+const $=id=>document.getElementById(id);
+const BOLT='<svg viewBox="170 30 320 565" fill="#fcd704" style="width:14px;height:24px"><path d="M320 45h145L352 233h121L183 580l105-252H183z"/></svg>';
+
+/* ---- build DOM ---- */
+const vendors=[["Model API","Separate model provider"],["Moderation","Separate safety integration"],["Agent runtime","Build and maintain your own"],["Object storage","Separate storage account"],["Model hosting","Provision and maintain compute"],["Usage reporting","Reconcile spend across services"]];
+const cards=$("cards");
+vendors.forEach((v,i)=>{
+  const d=document.createElement("div"); d.className="card vendor abs";
+  d.innerHTML=`<b>${v[0]}</b><small>${v[1]}</small><div class="row"><span class="chip">API key ${i+1}</span><span class="chip">Invoice ${i+1}</span></div>`;
+  cards.appendChild(d);
+});
+const gx=i=>106+(i%3)*364, gy=i=>262+Math.floor(i/3)*174;
+const pills=[["Model API","8 modalities"],["Managed agents","Instructions + MCP tools"],["Deployments","Open models on demand"],["Buckets","S3-compatible storage"],["AI Shield","Risk scores + reasons"],["Organizations","Shared billing + limits"]];
+pills.forEach(p=>{const d=document.createElement("div");d.className="pill";d.innerHTML=`${p[0]}<small>${p[1]}</small>`;$("pills").appendChild(d);});
+
+const routeEl=$("route");
+const models=[["DeepSeek","deepseek-v4.1-flash-1017"],["Claude","claude-sonnet-5"],["Beam","beam-1.0-501b-a23b"]];
+routeEl.innerHTML=`<svg id="rsvg" width="470" height="380" style="position:absolute;inset:0"></svg>
+ <div class="node abs" style="left:0;top:163px">Your app</div>
+ <div class="abs" style="left:182px;top:150px;width:80px;height:80px;border-radius:50%;border:1px solid rgba(252,215,4,.6);background:rgba(252,215,4,.07);display:flex;align-items:center;justify-content:center;box-shadow:0 0 40px rgba(252,215,4,.18)"><svg viewBox="170 30 320 565" fill="#fcd704" style="width:30px;height:50px"><path d="M320 45h145L352 233h121L183 580l105-252H183z"/></svg></div>`;
+models.forEach((m,i)=>{const n=document.createElement("div");n.className="node abs";n.id="m"+i;n.style.cssText=`left:320px;top:${40+i*130}px`;n.textContent=m[0];routeEl.appendChild(n);});
+
+const mods=[["Text","POST /v1/chat/completions"],["Images","POST /v1/images/generations"],["Video","POST /v1/videos"],["Audio","POST /v1/audio/generations"],["3D","POST /v1/3d/generations"],["Embeddings","POST /v1/embeddings"],["Realtime","WebSocket /v1/realtime"],["Decisions","POST /v1/systemone"]];
+mods.forEach((m,i)=>{const d=document.createElement("div");d.className="card tile abs";d.id="t"+i;d.style.cssText=`left:${(i%4)*294}px;top:${Math.floor(i/4)*150}px`;d.innerHTML=`<b>${m[0]}</b><code class="mono">${m[1]}</code>`;$("tiles").appendChild(d);});
+
+const rows=[["Security","Separate moderation integration","AI Shield","risk scores + reasons"],["Agents","Build and maintain a runtime","Managed agents","instructions + MCP tools"],["Storage","Separate storage account","Buckets","S3-compatible"],["Hosting","Provision and maintain compute","Deployments","open models on demand"],["Management","Reconcile spending across services","Organizations","shared billing + limits"]];
+rows.forEach((r,i)=>{const d=document.createElement("div");d.className="cmprow";d.id="r"+i;d.innerHTML=`<div class="lab">${r[0]}</div><div class="l"><span class="x">✕</span>${r[1]}</div><div class="r"><span class="c">✓</span><span>${r[2]} <small>${r[3]}</small></span></div>`;$("rows").appendChild(d);});
+
+/* ---- scene windows ---- */
+const S={A:[0,10.6],C:[10.6,16.6],D:[16.6,21.8],E:[21.8,27.4],F:[27.4,31]};
+const labels=["The problem","One platform","One endpoint","Eight modalities","Built in","Get started"];
+function vis(el,[a,b],first,last){
+  const fin=first?1:eo(seg(t_,a,a+.45)), fout=last?1:1-eo(seg(t_,b-.4,b));
+  const o=Math.min(fin,fout); el.style.opacity=o; el.style.visibility=o>0.001?"visible":"hidden";
+  return o;
+}
+let t_=0;
+
+function render(t){
+  t_=t;
+  vis($("sA"),S.A,true,false); vis($("sC"),S.C); vis($("sD"),S.D); vis($("sE"),S.E); vis($("sF"),S.F,false,true);
+  const endp=seg(t,S.F[0],S.F[0]+.5);
+  $("foot").style.opacity=1-endp; $("tag").style.opacity=1-endp;
+  $("prog").style.width=(t/W.total*100)+"%";
+  const si=t<5.5?0:t<S.C[0]?1:t<S.D[0]?2:t<S.E[0]?3:t<S.F[0]?4:5;
+  $("step").textContent=(si+1)+" / 6 · "+labels[si];
+
+  /* A/B: cards */
+  const conv=eio(seg(t,5.8,8.2));
+  vendors.forEach((v,i)=>{
+    const el=cards.children[i];
+    const appear=eo(seg(t,.5+i*.32,1.0+i*.32));
+    const tx=gx(i), ty=gy(i);
+    const cx=640-170, cy=318; // converge target
+    const x=tx+(cx-tx)*conv, y=ty+(cy-ty)*conv;
+    const sc=1-.45*conv;
+    el.style.left=x+"px"; el.style.top=(y+(1-appear)*26)+"px";
+    el.style.opacity=appear*(1-eo(seg(t,7.0,8.4)));
+    el.style.transform=`scale(${sc})`;
+  });
+  $("tA").style.opacity=1-eo(seg(t,5.5,6.2)); $("tB").style.opacity=eo(seg(t,6.4,7.2));
+  /* hub */
+  const hub=eo(seg(t,7.4,8.6)); $("hub").style.opacity=hub; $("hub").style.transform=`translateY(${(1-hub)*20}px) scale(${.96+.04*hub})`;
+  [...$("pills").children].forEach((p,i)=>{const k=eo(seg(t,8.4+i*.22,8.9+i*.22));p.style.opacity=k;p.style.borderColor=k>.5?"rgba(252,215,4,.45)":"";p.style.transform=`translateY(${(1-k)*10}px)`;});
+  /* counter */
+  const up=seg(t,.6,3.2), down=eio(seg(t,6.0,8.0));
+  const val=(i)=>{const target=6; const start=Math.round(target*eo(clamp(up*1.15-i*.05))); return Math.max(1,Math.round(start-(start-1)*down))};
+  const v=Math.max(0,Math.round(6*eo(up)));
+  const shown=t<6?v:Math.max(1,Math.round(6-5*down));
+  ["n1","n2","n3"].forEach(id=>$(id).textContent=shown);
+  const one=shown===1&&t>6;
+  $("l1").textContent=one?"integration":"integrations"; $("l2").textContent=one?"API key":"API keys"; $("l3").textContent=one?"invoice":"invoices";
+  const col=t<6?"#e0707e":(one?"#fcd704":"#e8edf6");
+  ["n1","n2","n3"].forEach(id=>$(id).style.color=col);
+  $("counter").style.opacity=eo(seg(t,.4,1.0));
+
+  /* C: model switching */
+  const lc=t-S.C[0];
+  const slot=clamp(Math.floor((lc-.6)/1.65),0,2);
+  const sp=clamp((lc-.6-slot*1.65)/1.65);
+  const id=models[slot][1];
+  const n=Math.min(id.length,Math.ceil(clamp(sp/.45)*id.length));
+  $("mdl").textContent=id.slice(0,n);
+  $("caret").style.opacity=(Math.floor(t*3)%2||n<id.length)?1:0;
+  const svg=$("rsvg"); let lines="";
+  models.forEach((m,i)=>{
+    const active=i===slot&&lc>.4;
+    const y=40+i*130+27;
+    lines+=`<path d="M262 190 C 292 190, 292 ${y}, 320 ${y}" fill="none" stroke="${active?'#fcd704':'#2b3750'}" stroke-width="${active?2.5:1.5}" ${active?'':'stroke-dasharray="4 5"'}/>`;
+    const el=$("m"+i); el.style.borderColor=active?"rgba(252,215,4,.8)":""; el.style.background=active?"rgba(252,215,4,.10)":""; el.style.color=active?"#fcd704":"";
+    el.style.transform=active?"scale(1.06)":"scale(1)";
+  });
+  lines+=`<path d="M150 190 L182 190" stroke="#fcd704" stroke-width="2.5"/>`;
+  svg.innerHTML=lines;
+
+  /* D: tiles */
+  mods.forEach((m,i)=>{
+    const k=eo(seg(t,S.D[0]+.6+i*.38,S.D[0]+1.1+i*.38)); const el=$("t"+i);
+    el.style.opacity=.2+.8*k; el.style.transform=`translateY(${(1-k)*14}px)`;
+    el.style.borderColor=k>.6?"rgba(252,215,4,.5)":""; el.style.background=k>.6?"#1a2336":"";
+  });
+
+  /* E: rows */
+  rows.forEach((r,i)=>{
+    const l=eo(seg(t,S.E[0]+.5+i*.55,S.E[0]+1.0+i*.55));
+    const rr=eo(seg(t,S.E[0]+.95+i*.55,S.E[0]+1.5+i*.55));
+    const el=$("r"+i);
+    el.children[0].style.opacity=l; el.children[1].style.opacity=l; el.children[1].style.transform=`translateX(${(1-l)*-20}px)`;
+    el.children[2].style.opacity=rr; el.children[2].style.transform=`translateX(${(1-rr)*20}px)`;
+  });
+}
+window.render=render; window.TOTAL=W.total;
+render(0);
+</script>
+</body>
+</html>

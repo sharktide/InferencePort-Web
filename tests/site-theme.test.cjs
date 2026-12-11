@@ -133,7 +133,7 @@ test("all public-navbar pages initialize the theme before the navbar", () => {
   const pages = [
     "authcallback.html", "decision.html", "index.html", "install.html", "ipx.html",
     "lightning.html", "marketplace.html", "openapp.html", "platform.html", "pricing.html",
-    "reset.html", "security.html", "shield.html", "tools.html", "verifyemail.html",
+    "reset.html", "security.html", "shield.html", "sparkboxes.html", "tools.html", "verifyemail.html",
     "partnerships/pollinations.html",
   ];
   for (const page of pages) {
@@ -193,4 +193,14 @@ test("dark-mode primary actions, marketplace pills and chat hover are legible", 
       pill + " must have a dark-mode color");
   }
   assert.match(shared, /:root\[data-theme="dark"\] \.btn-hero-chat:hover\s*\{/);
+});
+
+
+test("Sparkboxes is included in both static build manifests", () => {
+  const bash = fs.readFileSync(path.join(root, "build.sh"), "utf8");
+  const powershell = fs.readFileSync(path.join(root, "build.ps1"), "utf8");
+  assert.match(bash, /for f in[^\n]*\bsparkboxes\.html\b/);
+  assert.match(powershell, /\$files = @\([\s\S]*?"sparkboxes\.html"[\s\S]*?\)/);
+  assert.ok(fs.existsSync(path.join(root, "sparkboxes.html")));
+  assert.ok(fs.existsSync(path.join(root, "styles/sparkboxes.css")));
 });

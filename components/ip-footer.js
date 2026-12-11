@@ -22,6 +22,7 @@ class IpFooter extends HTMLElement {
 			<h4>Run &amp; protect</h4>
 			<ul>
 				<li><a href="/index.html#deploy">Model Deployments</a></li>
+				<li><a href="/sparkboxes.html">Sparkboxes</a></li>
 				<li><a href="/index.html#buckets">Buckets</a></li>
 				<li><a href="/marketplace.html">Model Catalog</a></li>
 				<li><a href="/install.html">Desktop App</a></li>

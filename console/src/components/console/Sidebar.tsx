@@ -32,7 +32,7 @@ interface NavGroup {
 const PERSONAL_GROUPS: { title: string; ids: string[] }[] = [
   { title: "", ids: ["overview"] },
   { title: "Build", ids: ["models", "playground", "api-key", "agents", "mcp"] },
-  { title: "Infrastructure", ids: ["deploy", "buckets", "shield"] },
+  { title: "Infrastructure", ids: ["deploy", "sparkboxes", "buckets", "shield"] },
   { title: "Manage", ids: ["usage", "billing", "organizations"] },
   { title: "Account", ids: ["account", "settings", "authorized-apps", "rewards"] },
   { title: "Integration guides", ids: ["gen-api", "payg-api"] },
@@ -40,7 +40,7 @@ const PERSONAL_GROUPS: { title: string; ids: string[] }[] = [
 
 /* Work tabs run billed to whichever context is active (the org header is set globally). */
 const WORK_IDS = ["models", "playground", "agents", "mcp"];
-const ORG_INFRA_IDS = ["deploy", "buckets", "shield"];
+const ORG_INFRA_IDS = ["deploy", "sparkboxes", "buckets", "shield"];
 const ORG_GUIDE_IDS = ["gen-api", "payg-api"];
 const ORG_ACCOUNT_IDS = ["account", "organizations"];
 
@@ -103,7 +103,7 @@ export default function Sidebar({
         ...(SPENDING_ROLES.includes(activeOrg.role) ? [
           { key: "work", title: "Build", items: WORK_IDS.map(item) },
           { key: "infrastructure", title: "Infrastructure", items: ORG_INFRA_IDS.map(item) },
-        ] : []),
+        ] : [{key:"infrastructure",title:"Infrastructure",items:[item("sparkboxes")]}]),
         { key: "team", title: "Team", items: orgItems(["org-members", "org-teams", "org-keys"]) },
         { key: "manage", title: "Manage", items: orgItems(["org-usage", "org-billing", "org-invoices"]) },
         { key: "settings", title: "Workspace settings", items: orgItems(["org-settings", "org-policies", "org-security", "org-desktop", "org-audit", "org-notifications"]) },

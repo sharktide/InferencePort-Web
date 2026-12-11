@@ -22,6 +22,7 @@ import PaygApiPanel from "./panels/PaygApiPanel";
 import ShieldPanel from "./panels/ShieldPanel";
 import AuthorizedAppsPanel from "./panels/AuthorizedAppsPanel";
 import DeployPanel from "./panels/DeployPanel";
+import SparkboxesPanel from "./panels/SparkboxesPanel";
 import PlaygroundPanel from "./panels/PlaygroundPanel";
 import AgentsPanel from "./panels/AgentsPanel";
 import BucketsPanel from "./panels/BucketsPanel";
@@ -399,6 +400,7 @@ function ConsoleFrame({
       billing: <BillingPanel config={config} session={session} apiBase={apiBase} />,
       models: <ModelsPanel config={config} session={session} apiBase={apiBase} theme={theme} />,
       playground: <PlaygroundPanel config={config} session={session} apiBase={apiBase} theme={theme} />,
+      sparkboxes: <SparkboxesPanel key={`${activeOrg?.id ?? "personal"}:${session?.user?.id ?? "signed-out"}`} session={session} apiBase={apiBase} workspace={activeOrg} />,
       deploy: <DeployPanel session={session} apiBase={apiBase} config={config} theme={theme} />,
       buckets: <BucketsPanel key={`${activeOrg?.id ?? "personal"}:${session?.user?.id ?? "signed-out"}`} apiBase={apiBase} session={session} />,
       agents: <AgentsPanel session={session} apiBase={apiBase} />,
