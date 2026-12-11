@@ -30,6 +30,18 @@
     "sameAs": ["https://github.com/sharktide/inferenceport-web"]
   }
   </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "VideoObject",
+    "name": "One platform instead of a multi-vendor AI stack",
+    "description": "An illustrative 30-second comparison of a typical multi-vendor AI stack with InferencePort: one API key for eight modalities, managed agents, deployments, storage, security and billing.",
+    "thumbnailUrl": "https://inferenceport.ai/img/demo/home-demo-poster.jpg",
+    "contentUrl": "https://inferenceport.ai/img/demo/home-demo.mp4",
+    "uploadDate": "2026-12-10",
+    "duration": "PT31S"
+  }
+  </script>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles/shared.css" />
   <link rel="stylesheet" href="styles/landing.css" />
@@ -52,6 +64,7 @@
             <div class="lp-actions">
               <a class="lp-button lp-button-primary" href="/console">Open console <span aria-hidden="true">↗</span></a>
               <a class="lp-button lp-button-outline" href="marketplace.html">Browse models <span aria-hidden="true">↗</span></a>
+              <a class="lp-button lp-button-outline lp-demo-trigger" href="/img/demo/home-demo.mp4" data-demo-open aria-haspopup="dialog" aria-controls="demo"><span aria-hidden="true">▶</span> Watch demo</a>
             </div>
           </div>
           <div class="lp-hero-signature" aria-hidden="true">
@@ -102,6 +115,8 @@
         </section>
       </div>
     </section>
+
+
 
     <section class="lp-section lp-products" id="products" aria-labelledby="lp-products-title">
       <div class="lp-wrap">
@@ -268,6 +283,7 @@ asyncio.run(main())</code></pre></div>
           <div class="lp-integration-heading">
             <h3 id="lp-integration-title">What it takes to run an AI application</h3>
             <p>Fewer integrations. Less maintenance. One workspace.</p>
+            <a class="lp-demo-context" href="/img/demo/home-demo.mp4" data-demo-open aria-haspopup="dialog" aria-controls="demo"><span aria-hidden="true">▶</span> Watch demo · 31 seconds</a>
           </div>
           <table class="lp-compare-table">
             <thead><tr><th scope="col">Capability</th><th scope="col">Example multi-provider stack</th><th scope="col">With InferencePort</th></tr></thead>
@@ -521,6 +537,28 @@ asyncio.run(main())</code></pre></div>
         </div>
       </div>
     </section>
+    <dialog class="lp-demo-dialog" id="demo" aria-labelledby="lp-demo-title"><div class="lp-demo-dialog-inner"><header class="lp-demo-dialog-header"><div><h2 id="lp-demo-title">One platform. One key. One bill.</h2><p>See how InferencePort replaces a typical multi-vendor AI stack in 31 seconds.</p></div><button type="button" class="lp-demo-close" data-demo-close aria-label="Close demo" autofocus>×</button></header>
+        <figure class="lp-demo-player" data-demo-video>
+          <video class="lp-demo-video" width="1920" height="1080" controls muted playsinline preload="none" poster="/img/demo/home-demo-poster.jpg" aria-describedby="lp-demo-caption">
+            <source src="/img/demo/home-demo.webm" type="video/webm" />
+            <source src="/img/demo/home-demo.mp4" type="video/mp4" />
+            <a href="/img/demo/home-demo.mp4">Download the 30-second InferencePort demo video</a>
+          </video>
+          <figcaption id="lp-demo-caption">Illustrative comparison of a typical multi-vendor setup and InferencePort. Not live output. The video has no audio.</figcaption>
+        </figure>
+        <details class="lp-demo-transcript">
+          <summary>Read the video as text</summary>
+          <ol>
+            <li><strong>The problem.</strong> A typical AI stack combines six separate services: a model API, moderation, an agent runtime, object storage, model hosting and usage reporting. That means six integrations, six API keys and six invoices.</li>
+            <li><strong>One platform.</strong> InferencePort brings the model API, managed agents, deployments, Buckets, AI Shield and organization controls together: one integration, one API key, one invoice.</li>
+            <li><strong>One endpoint.</strong> Switch between models such as DeepSeek, Claude and Beam by changing only the <code>model</code> string. The endpoint, API key and request shape stay the same.</li>
+            <li><strong>Eight modalities.</strong> Text, images, video, audio, 3D, embeddings, realtime and decisions all use the same base URL and API key.</li>
+            <li><strong>Built in.</strong> Security, agents, storage, hosting and spend management are part of the platform instead of separate services to integrate, run and reconcile.</li>
+            <li><strong>Get started.</strong> One platform. One key. One bill. Start at inferenceport.ai.</li>
+          </ol>
+        </details>
+
+      </div></dialog>
   </main>
 
 
@@ -567,6 +605,7 @@ asyncio.run(main())</code></pre></div>
   })();
   </script>
   <script defer src="scripts/home-product-preview.js"></script>
+  <script defer src="scripts/home-demo-video.js"></script>
   <script defer src="scripts/home-brand-mark.js"></script>
   <script defer src="scripts/home-weather.js"></script>
 </body>
