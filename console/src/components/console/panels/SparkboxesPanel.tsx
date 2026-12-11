@@ -175,7 +175,7 @@ function WorkspacePanel({token,apiBase,workspace,userId}:{token:string;apiBase:s
     finally{if(!c.signal.aborted)setBusy(false);}
   }
   async function deploy(){
-    if(busy||!selected||!report?.compatible||!report.provisionable||!available)return;
+    if(busy||!selected||!report?.compatible||!report.provisionable||!available||!recipeReady)return;
     const c=controller();setBusy(true);setError("");
     try{const d:Box=await api(prefix,{method:"POST",signal:c.signal,body:JSON.stringify({model_id:model.trim(),runtime,vcpus:selected.vcpus,ram_gib:selected.ram_gib,keep_alive_seconds:idle,...recipePayload()})});
       if(!c.signal.aborted){setBoxes(prev=>[d,...prev.filter(b=>b.id!==d.id)]);setStatusFilter("all");setSearch("");open(d,"progress");clearRecipe();setView("home");setRefresh(n=>n+1);}

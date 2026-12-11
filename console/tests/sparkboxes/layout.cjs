@@ -67,8 +67,8 @@ const {chromium}=require("@playwright/test");
         assert(logoSources.some(src=>src.includes("llama-brand")&&src.includes("icon-dark.svg")));
         assert(logoSources.some(src=>src.includes("huggingface.co/front/assets/huggingface_logo.svg")));
         assert(logoSources.some(src=>src.includes("sentence-transformers/main/docs/img/logo.svg")));
-        assert(logoSources.some(src=>src.includes("ORT_icon_for_light_bg.svg")));
-        assert(logoSources.some(src=>src.includes("ORT_icon_for_dark_bg.svg")));
+        assert(logoSources.some(src=>src.includes("ipxml/main/docs/static/img/favicon.ico")));
+        assert(!logoSources.some(src=>src.includes("ORT_icon_for_")));
         for(const card of await cards.all())assert.equal(await card.locator("img:visible").count(),1,"Each runtime has exactly one visible theme-appropriate logo");
         for(const card of await cards.all()){
           const info=await card.evaluate(el=>{
@@ -82,6 +82,14 @@ const {chromium}=require("@playwright/test");
         }
         assert(await wizard.evaluate(el=>el.getBoundingClientRect().width<=innerWidth),"Wizard exceeds viewport");
         assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),"Page horizontally overflows");
+        await wizard.getByRole("button",{name:/IPXml/}).click();
+        await wizard.getByLabel("Hugging Face model ID").fill("example/model");
+        assert(await wizard.getByRole("button",{name:"Check model",exact:true}).isDisabled());
+        await wizard.getByLabel("IPXml recipe", {exact:true}).setInputFiles({name:"model.repy",mimeType:"text/plain",buffer:Buffer.from("example recipe")});
+        await wizard.getByText("model.repy attached",{exact:true}).waitFor();
+        assert(await wizard.getByRole("button",{name:"Check model",exact:true}).isDisabled());
+        await wizard.getByLabel("Repository artifact paths").fill("onnx/model.onnx\ntokenizer.json");
+        assert(await wizard.getByRole("button",{name:"Check model",exact:true}).isEnabled());
         await wizard.getByRole("button",{name:"Cancel",exact:true}).click();
         await wizard.waitFor({state:"hidden"});
         assert(await page.getByRole("button",{name:"Create Sparkbox",exact:true}).evaluate(el=>document.activeElement===el),"Creation returns focus to its trigger");
