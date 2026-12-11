@@ -22,7 +22,7 @@ type Notice = { tone: "ok" | "error"; text: string } | null;
 const RANGES = [1, 7, 30, 90, 365] as const;
 const DIMENSIONS: { key: UsageDimension; label: string }[] = [
   { key: "model", label: "Models" },
-  { key: "resource", label: "Buckets / deployments" },
+  { key: "resource", label: "Buckets / deployments / Sparkboxes" },
   { key: "service", label: "Services" },
   { key: "user", label: "Members" },
   { key: "key", label: "API keys" },
@@ -33,6 +33,7 @@ const SERVICES: { key: UsageService; name: string; hint: string }[] = [
   { key: "api", name: "Model API", hint: "Inference and generation" },
   { key: "storage", name: "Buckets storage", hint: "Storage and transfer charges" },
   { key: "deployment", name: "Featherless hosting", hint: "Deployment hosting fees" },
+  { key: "sparkboxes", name: "Sparkboxes", hint: "CPU inference, builds and deployment charges" },
   { key: "other", name: "Other charges", hint: "Unclassified billable events" },
 ];
 function defaultDimension(service: UsageService): UsageDimension {
@@ -162,7 +163,7 @@ export default function UsageTab({ api, org, userId }: Props) {
         <span className={styles.muted}>{canReadAll ? "All organization usage" : "Your organization usage only"}</span>
       </div>
       <p className={styles.muted}>
-        Keep model API inference separate from Buckets storage, Featherless hosting, and other wallet charges.
+        Keep model API inference separate from Buckets storage, Featherless hosting, Sparkboxes, and other wallet charges.
         {!canReadAll && " Your role only allows you to see charges attributed to your account, not organization-wide totals."}
       </p>
 

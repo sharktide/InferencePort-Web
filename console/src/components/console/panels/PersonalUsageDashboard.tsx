@@ -13,7 +13,7 @@ const PERIODS: { key: UsagePeriod; label: string }[] = [
   { key: "90d", label: "90 days" }, { key: "all", label: "All loaded" },
 ];
 const GROUPS: { key: UsageGroupBy; label: string }[] = [
-  { key: "model", label: "Models" }, { key: "resource", label: "Buckets / deployments" },
+  { key: "model", label: "Models" }, { key: "resource", label: "Buckets / deployments / Sparkboxes" },
   { key: "service", label: "Services" }, { key: "modality", label: "Modalities" }, { key: "day", label: "Days" },
 ];
 const SERVICES: { key: UsageService; name: string; hint: string }[] = [
@@ -21,6 +21,7 @@ const SERVICES: { key: UsageService; name: string; hint: string }[] = [
   { key: "api", name: "Model API", hint: "Inference and generation" },
   { key: "storage", name: "Buckets storage", hint: "Storage and transfer charges" },
   { key: "deployment", name: "Featherless hosting", hint: "Deployment hosting fees" },
+  { key: "sparkboxes", name: "Sparkboxes", hint: "CPU inference, builds and deployment charges" },
   { key: "other", name: "Other charges", hint: "Unclassified billable events" },
 ];
 function defaultGroup(service: UsageService): UsageGroupBy {
@@ -118,7 +119,7 @@ export default function PersonalUsageDashboard({ session, apiBase }: Props) {
       <header className={s.header}>
         <div>
           <h3 id="personal-usage-heading">Personal P2G usage</h3>
-          <p>Explore personal wallet charges by service. Model inference, Buckets storage, and Featherless hosting are tracked separately.</p>
+          <p>Explore personal wallet charges by service. Model inference, Buckets storage, and Featherless hosting and Sparkboxes are tracked separately.</p>
         </div>
         <button type="button" className="ghost" onClick={() => setReload((n) => n + 1)}>Refresh</button>
       </header>

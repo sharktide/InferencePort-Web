@@ -93,3 +93,12 @@ test("distinct bucket IDs are never merged by abbreviated display labels", () =>
   assert.equal(groups[0].credits + groups[1].credits, 1.1);
   assert.ok(usageCsv([a]).includes(prefix + "-first"));
 });
+
+
+test("Sparkbox usage has its own service, resource and CSV labels", () => {
+  const charge = { entry_type: "usage", source: "sparkboxes", usage_kind: "sparkbox", source_ref: "box-123", model: "sparkbox/box-123", delta_credits: -0.2 };
+  assert.equal(usageService(charge), "sparkboxes");
+  assert.equal(usageResource(charge), "Sparkbox box-123");
+  assert.equal(usageGroups([charge], "service")[0].credits, 0.2);
+  assert.ok(usageCsv([charge]).includes("Sparkboxes"));
+});
