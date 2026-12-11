@@ -7,7 +7,7 @@
   <meta name="description" content="Deploy open-weight AI models on managed CPU infrastructure with dedicated endpoints, automatic scale-to-zero and usage-based compute pricing." />
   <link rel="canonical" href="https://inferenceport.ai/sparkboxes.html" />
   <meta property="og:title" content="Sparkboxes — Serverless CPU inference" />
-  <meta property="og:description" content="Your model, your endpoint. Pay for active compute, not idle servers." />
+  <meta property="og:description" content="Managed CPU inference for open-weight models, with dedicated endpoints and automatic hibernation." />
   <meta property="og:url" content="https://inferenceport.ai/sparkboxes.html" />
   <meta property="og:type" content="website" />
   <link rel="icon" href="img/favicon.ico" type="image/x-icon" />
@@ -22,140 +22,136 @@
 <body class="spark-page">
   <ip-navbar active="sparkboxes"></ip-navbar>
   <main>
-    <section class="h-hero">
-      <div class="wrap">
-        <div class="h-hero-grid spark-hero">
-          <div>
-            <div class="h-kicker">Sparkboxes / Serverless inference</div>
-            <h1 class="h-title">Your models.<br />On demand.</h1>
-            <p class="h-lede">Deploy open-weight AI models to dedicated CPU inference endpoints. Sparkboxes manages the runtime, provisioning and automatic scale-to-zero, so you can build without keeping a server running.</p>
-            <div class="h-cta">
-              <a class="btn-brand" href="https://console.inferenceport.ai/sparkboxes/">Deploy a Sparkbox &rarr;</a>
-              <a class="btn-ghost" href="#pricing">View pricing</a>
-            </div>
+    <div class="wrap spark-intro">
+      <div class="spark-product-name">Sparkboxes</div>
+      <div class="spark-hero">
+        <div class="spark-copy">
+          <h1>Serverless CPU<br class="spark-desktop-break" /> inference.</h1>
+          <p>Deploy a model from Hugging Face and get a dedicated API endpoint. Configure the CPU and memory you need; Sparkboxes handles the runtime and hibernates it between requests.</p>
+          <div class="h-cta">
+            <a class="btn-brand" href="https://console.inferenceport.ai/sparkboxes/">Deploy a Sparkbox &rarr;</a>
+            <a class="spark-text-link" href="#pricing">Compute pricing &darr;</a>
           </div>
-          <figure class="spark-diagram">
-            <div class="spark-diagram-head"><span>Deployment lifecycle</span><span>Illustrative</span></div>
-            <div class="spark-diagram-art">
-              <svg viewBox="0 0 420 234" role="img" aria-labelledby="spark-art-title spark-art-desc">
-                <title id="spark-art-title">A Sparkbox on-demand compute lifecycle</title>
-                <desc id="spark-art-desc">A dedicated endpoint wakes a managed CPU runtime for a request, then hibernates when idle. The compute usage chart is illustrative, not benchmark data.</desc>
-                <g stroke="currentColor" fill="none" stroke-width="1.5">
-                  <path d="M210 9 311 60 210 111 109 60Z" fill="var(--paper)" />
-                  <path d="M109 60v48l101 51 101-51V60M210 111v48" />
-                  <path d="M109 84l101 51 101-51" opacity=".3" />
-                  <path d="M45 60h56M319 60h56" stroke-dasharray="4 5" />
-                  <path d="M97 56l5 4-5 4M371 56l5 4-5 4" />
-                  <path d="M18 205H402" opacity=".25" />
-                  <path d="M18 205h64v-34h94v34h66v-24h92v24h68" stroke="#d9b800" stroke-width="2.5" />
-                </g>
-                <path d="M201 32h25l-17 28h21l-41 42 12-34h-16z" fill="#fcd704" stroke="#a88d00" stroke-linejoin="round" />
-                <g fill="currentColor" font-size="9" font-family="JetBrains Mono, monospace">
-                  <text x="18" y="49">REQUEST</text><text x="337" y="49">RESULT</text>
-                  <text x="18" y="224">IDLE</text><text x="92" y="164">ACTIVE</text><text x="187" y="224">IDLE</text><text x="251" y="174">ACTIVE</text>
-                </g>
-              </svg>
-            </div>
-            <figcaption>Wake on request. Run on CPU. Hibernate automatically.</figcaption>
-          </figure>
         </div>
-        <div class="h-strip spark-strip">
-          <div><b>4</b> Supported runtimes</div>
-          <div><b>$0</b> Idle compute charges</div>
-          <div><b>10</b> Included Sparkboxes per workspace</div>
-          <div><b>20/day</b> Included new builds per workspace</div>
-        </div>
-      </div>
-    </section>
-
-    <section class="sec" id="workflow">
-      <div class="wrap">
-        <div class="sec-head"><div class="sec-idx">01 / Workflow</div><div><h2>From model repository to inference endpoint.</h2><p>Bring a supported model from Hugging Face. Choose a runtime and resources; InferencePort builds, validates and manages your deployment.</p></div></div>
-        <ol class="spark-steps">
-          <li><span>01</span><h3>Choose a model</h3><p>Select a public repository and compatible inference runtime. Artifacts are resolved to an immutable revision.</p></li>
-          <li><span>02</span><h3>Configure compute</h3><p>Select CPU, memory and idle keep-alive. Compatibility checks help identify unsupported formats before deploying.</p></li>
-          <li><span>03</span><h3>Deploy &amp; test</h3><p>Follow build progress, test the model in the console and copy your dedicated API endpoint.</p></li>
-          <li><span>04</span><h3>Call on demand</h3><p>The runtime resumes when needed and hibernates after its idle window. Active compute is metered.</p></li>
-        </ol>
-      </div>
-    </section>
-
-    <section class="sec paper" id="runtimes">
-      <div class="wrap">
-        <div class="sec-head"><div class="sec-idx">02 / Runtimes</div><div><h2>The right execution engine for your model.</h2><p>Choose between conventional model frameworks and a declarative native inference pipeline. Support depends on the model architecture, artifacts and available memory.</p></div></div>
-        <div class="spark-runtime-list">
-          <article><div class="spark-format">SafeTensors</div><h3>Transformers</h3><p>Native text, vision and audio pipelines, including generation, classification, extraction and recognition on supported architectures.</p></article>
-          <article><div class="spark-format">SafeTensors</div><h3>Sentence Transformers</h3><p>Text embeddings and sentence similarity for retrieval, semantic search and recommendation workloads.</p></article>
-          <article><div class="spark-format">GGUF</div><h3>llama.cpp</h3><p>CPU inference for compatible single-file GGUF models, with non-streaming text generation and pooled embeddings.</p></article>
-          <article><div class="spark-format">YAML / REPY + ONNX</div><h3>IPXml <small>Preview</small></h3><p>Define your own inference pipeline with an uploaded recipe and declared artifacts. The native engine executes the graph through a typed prediction endpoint.</p></article>
-        </div>
-        <p class="spark-note">Private or gated repositories, arbitrary custom model code, pickle weights and streaming are not currently supported. Compatibility checks are not a guarantee of model execution or performance.</p>
-      </div>
-    </section>
-
-    <section class="sec" id="integration">
-      <div class="wrap">
-        <div class="sec-head"><div class="sec-idx">03 / Integration</div><div><h2>One dedicated endpoint. Your existing application.</h2><p>Use OpenAI-compatible chat or embedding requests for supported models, or the typed prediction endpoint for other pipelines. Manage deployments and credentials in your personal or organization workspace.</p></div></div>
-        <div class="spark-api">
-          <div>
-            <h3>Connect with the OpenAI SDK</h3>
-            <p>Copy the exact base URL from your deployed Sparkbox and use an API key belonging to its workspace. For chat-compatible deployments, set streaming to false.</p>
-            <div class="spark-api-paths"><div><code>POST /v1/chat/completions</code><span>Text generation</span></div><div><code>POST /v1/embeddings</code><span>Embeddings</span></div><div><code>POST /predict</code><span>Other supported pipelines, outside the /v1 base path</span></div></div>
+        <div class="spark-example">
+          <div class="spark-example-header"><span>Example deployment</span><span>Embeddings</span></div>
+          <div class="spark-example-model">
+            <span>Hugging Face repository</span>
+            <strong>BAAI/bge-small-en-v1.5</strong>
           </div>
-          <div class="spec spark-code">
-            <div class="spec-bar"><span>Python</span><span>Chat completion</span></div>
-            <pre><code><span class="k">from</span> openai <span class="k">import</span> OpenAI
-<span class="k">import</span> os
+          <dl class="spark-config">
+            <div><dt>Runtime</dt><dd>Sentence Transformers</dd></div>
+            <div><dt>Resources</dt><dd>2 vCPU / 4 GiB</dd></div>
+            <div><dt>Keep-alive</dt><dd>15 seconds</dd></div>
+          </dl>
+          <div class="spark-code-label">Call your deployed endpoint</div>
+          <pre class="spark-terminal"><code>curl "$SPARKBOX_BASE_URL/embeddings" \
+  -H "Authorization: Bearer $IP_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"input":"Search query"}'</code></pre>
+          <div class="spark-example-footer"><span>Active compute</span><strong>$0.00276 / min</strong></div>
+        </div>
+      </div>
+      <div class="spark-lifecycle">
+        <div><b>01</b><span>Deploy a model</span></div>
+        <div><b>02</b><span>Send requests</span></div>
+        <div><b>03</b><span>Hibernate when idle</span></div>
+        <p>Zero compute charges while hibernated. No server to maintain.</p>
+      </div>
+    </div>
+
+    <section class="spark-section" id="runtimes">
+      <div class="wrap spark-section-grid">
+        <div class="spark-section-copy">
+          <h2>Run your own models.</h2>
+          <p>Choose a public Hugging Face repository and a runtime. Sparkboxes pins the model revision, builds the environment and checks that the model can run before exposing the endpoint.</p>
+          <p>Use your personal or organization workspace, API keys and credit wallet. No separate infrastructure account is required.</p>
+        </div>
+        <div class="spark-runtime-wrap">
+          <h3>Supported runtimes</h3>
+          <table class="spark-table spark-runtime-table">
+            <thead><tr><th scope="col">Runtime</th><th scope="col">Workloads</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Transformers<small>SafeTensors</small></th><td>Text, vision and audio pipelines on compatible architectures.</td></tr>
+              <tr><th scope="row">Sentence Transformers<small>SafeTensors</small></th><td>Embeddings and sentence similarity.</td></tr>
+              <tr><th scope="row">llama.cpp<small>GGUF</small></th><td>Non-streaming text generation and pooled embeddings.</td></tr>
+              <tr><th scope="row">IPXml <span class="spark-preview">Preview</span><small>YAML or REPY + ONNX</small></th><td>Custom typed inference pipelines using an uploaded recipe and declared artifacts.</td></tr>
+            </tbody>
+          </table>
+          <p class="spark-note">Compatible public models only. Private and gated repositories, custom model code, pickle weights and streaming are not supported. Compatibility checks do not guarantee successful execution or performance.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="spark-section spark-subtle" id="integration">
+      <div class="wrap spark-section-grid">
+        <div class="spark-section-copy">
+          <h2>Use your existing SDK.</h2>
+          <p>Each deployment has a dedicated base URL. OpenAI-compatible chat and embedding requests work with supported models; other pipelines use the typed prediction endpoint.</p>
+          <dl class="spark-endpoints">
+            <div><dt>Chat</dt><dd><code>POST /v1/chat/completions</code></dd></div>
+            <div><dt>Embeddings</dt><dd><code>POST /v1/embeddings</code></dd></div>
+            <div><dt>Prediction</dt><dd><code>POST /predict</code></dd></div>
+          </dl>
+          <p class="spark-note">Paths are relative to the dedicated deployment URL. The prediction route is outside the <code>/v1</code> base.</p>
+        </div>
+        <div class="spark-sdk">
+          <div class="spark-example-header"><span>Python</span><span>OpenAI SDK</span></div>
+          <pre class="spark-terminal"><code>from openai import OpenAI
+import os
 
 client = OpenAI(
-    api_key=os.environ[<span class="s">"INFERENCEPORT_API_KEY"</span>],
-    base_url=os.environ[<span class="s">"SPARKBOX_BASE_URL"</span>],
+    api_key=os.environ["IP_API_KEY"],
+    base_url=os.environ["SPARKBOX_BASE_URL"],
 )
 
 response = client.chat.completions.create(
-    model=<span class="s">"sparkbox/YOUR_SPARKBOX_ID"</span>,
-    messages=[
-        {<span class="s">"role"</span>: <span class="s">"user"</span>, <span class="s">"content"</span>: <span class="s">"Hello!"</span>}
-    ],
+    model="sparkbox/YOUR_SPARKBOX_ID",
+    messages=[{"role": "user", "content": "Hello!"}],
     stream=False,
 )
 print(response.choices[0].message.content)</code></pre>
-          </div>
+          <p>For a chat-capable Sparkbox. Copy the base URL (ending in <code>/v1</code>) and model identifier from the console.</p>
         </div>
       </div>
     </section>
 
-    <section class="sec paper" id="pricing">
-      <div class="wrap">
-        <div class="sec-head"><div class="sec-idx">04 / Pricing</div><div><h2>Pay for compute, not unused capacity.</h2><p>Hosting, new runtime builds and active compute are billed separately from the same workspace wallet. Eligible promotional credits can cover all three.</p></div></div>
-        <div class="spark-prices">
-          <article><h3>Hosting</h3><div class="spark-price">$0<span> / month</span></div><p>First 10 retained deployments per workspace.</p><strong>$0.05 per additional Sparkbox / rolling month</strong></article>
-          <article><h3>Builds</h3><div class="spark-price">$0<span> / build</span></div><p>First 20 new build admissions per workspace per UTC day.</p><strong>$0.05 per additional new build</strong></article>
-          <article><h3>Active compute</h3><div class="spark-price">Usage<span> based</span></div><p>CPU and memory are metered independently during active execution.</p><strong>No compute charges while confirmed hibernated.</strong></article>
+    <section class="spark-section" id="pricing">
+      <div class="wrap spark-section-grid">
+        <div class="spark-section-copy">
+          <h2>Pricing</h2>
+          <p>Keep up to 10 Sparkboxes in a workspace with no monthly hosting fee. Compute is billed for the time your deployment is active, including initialization, resume and keep-alive.</p>
+          <p>Eligible promotional credits cover hosting, new builds and compute.</p>
+          <a class="spark-text-link" href="https://console.inferenceport.ai/sparkboxes/">See deployment estimates &rarr;</a>
         </div>
-        <div class="spark-rate">
-          <span>Indicative active compute rates</span>
-          <div><strong>$0.000014</strong><span>per vCPU-second</span></div>
-          <div><strong>$0.0000045</strong><span>per GiB-second</span></div>
+        <div class="spark-pricing">
+          <table class="spark-table spark-price-table">
+            <thead><tr><th scope="col">Resource</th><th scope="col">Rate (USD)</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Hosting<small>First 10 per workspace included</small></th><td><strong>$0.05</strong> / additional deployment / rolling month</td></tr>
+              <tr><th scope="row">New builds<small>First 20 per workspace per UTC day included</small></th><td><strong>$0.05</strong> / additional build</td></tr>
+              <tr><th scope="row">CPU</th><td><strong>$0.000014</strong> / vCPU-second</td></tr>
+              <tr><th scope="row">Memory</th><td><strong>$0.0000045</strong> / GiB-second</td></tr>
+              <tr><th scope="row">Hibernated compute</th><td><strong>$0</strong></td></tr>
+            </tbody>
+          </table>
+          <p class="spark-note">Indicative compute rates; verify current pricing in the console. Cached builds do not count toward the daily allowance. Admitted builds may incur fees if provider work fails. Applicable hosting fees continue while deployments are retained.</p>
         </div>
-        <p class="spark-note">Compute includes initialization, wake-up, inference and active keep-alive. Cached builds do not count toward the allowance; admitted builds can incur fees even if provider work fails. Check the console for current rates and deployment-specific estimates. Additional hosting renewals apply while deployments are retained.</p>
       </div>
     </section>
 
-    <section class="sec tight" id="faq">
-      <div class="wrap spark-faq">
-        <div><div class="sec-idx">05 / Details</div><h2>Before you deploy.</h2></div>
+    <section class="spark-section spark-details" id="faq">
+      <div class="wrap spark-section-grid">
+        <div class="spark-section-copy"><h2>Deployment details</h2></div>
         <div>
-          <details><summary>When does compute stop billing?</summary><p>After the provider confirms hibernation, active CPU and memory charges stop. The next request resumes the runtime and may experience cold-start latency. Any applicable monthly hosting fees remain separate.</p></details>
-          <details><summary>Can I deploy any Hugging Face model?</summary><p>No. Sparkboxes supports compatible public models with supported weight formats and runtimes. The deployment wizard checks compatibility; you are responsible for complying with model licenses.</p></details>
-          <details><summary>Can I use my organization's wallet and API keys?</summary><p>Yes. Organization deployments use the workspace wallet, and authorized members can invoke endpoints using appropriately scoped credentials. Owners and admins manage deployments.</p></details>
-          <details><summary>Is Sparkboxes a zero-data-retention service?</summary><p>No. Deployment configuration is retained, and full-memory hibernation snapshots may contain residual inference data. See the <a href="security.html#privacy">Privacy Policy</a> and <a href="security.html#terms">Terms of Service</a> for details.</p></details>
+          <details><summary>What happens when a Sparkbox is idle?</summary><p>After the configured keep-alive window, the runtime hibernates. Compute charges stop once hibernation is confirmed. The next request resumes the runtime and can experience cold-start latency. Any applicable hosting fees remain separate.</p></details>
+          <details><summary>Can I deploy any Hugging Face model?</summary><p>No. Use compatible public models with supported architectures and weight formats. The deployment wizard checks compatibility. You are responsible for complying with the model license.</p></details>
+          <details><summary>Can teams share deployments?</summary><p>Yes. Owners and admins manage organization deployments. Authorized members can call them using scoped credentials and the organization wallet.</p></details>
+          <details><summary>Does Sparkboxes offer zero data retention?</summary><p>No. Deployment configuration is retained and full-memory hibernation snapshots may contain residual inference data. See our <a href="security.html#privacy">Privacy Policy</a> and <a href="security.html#terms">Terms of Service</a>.</p></details>
         </div>
       </div>
     </section>
-    <section class="sec spark-end">
-      <div class="wrap"><h2>Start with your model.</h2><p>Configure a Sparkbox in the Developer Console and get a dedicated inference endpoint.</p><a class="btn-brand" href="https://console.inferenceport.ai/sparkboxes/">Open Sparkboxes &rarr;</a></div>
-    </section>
+    <div class="wrap spark-bottom"><a class="btn-brand" href="https://console.inferenceport.ai/sparkboxes/">Open Sparkboxes &rarr;</a><a class="spark-text-link" href="https://docs.inferenceport.ai">Documentation &rarr;</a></div>
   </main>
   <ip-footer></ip-footer>
 </body>
