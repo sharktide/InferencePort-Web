@@ -38,7 +38,7 @@ class IpNavbar extends HTMLElement {
 					<div class="ipn-menu">
 						<div class="ipn-mega">
 							<div class="ipn-col"><h5>Build</h5>
-								${mi("/index.html#api","api","c-api","Pay-to-Go API","One API for models and media.")}
+								${mi("/index.html#api","api","c-api","Unified API gateway","Route requests across models and providers.")}
 								${mi("/decision.html","api","c-api","Decision Models","Classify and score typed questions with probabilities.", "decision")}
 								${mi("/ipai-3.html","chat","c-chat","IPAI-3","Adaptive intelligence powered by Helix.", "ipai-3")}
 								${mi("/index.html#agents","agents","c-console","Managed Agents","Host and call your own agents.", "agents")}
@@ -70,8 +70,8 @@ class IpNavbar extends HTMLElement {
 			</ul>
 			<div class="ipn-right">
 				${themeButton("desktop")}
-				<a class="ipn-ghost" href="/console">Open console</a>
-				<a class="ipn-cta" href="/install.html#install">Download app</a>
+				<a class="ipn-ghost" href="/platform.html">Platform guide</a>
+				<a class="ipn-cta" href="/console">Open console</a>
 			</div>
 		</div>
 	</div>
