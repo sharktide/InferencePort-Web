@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import Icon from "../../Icon";
+import SamMaskEditor, { SAM_UPLOAD_LIMIT } from "./SamMaskEditor";
 import shared from "./Playground.module.css";
 import styles from "./ThreeDStudio.module.css";
 import { Advanced, Button, Dropzone, EmptyStage, ErrorNote, Field, IconButton, ModelSelect, Range, Segmented, cx } from "./ui";
@@ -21,7 +22,6 @@ interface Job {
   serverId?: string;
   model: string;
   modelLabel: string;
-  prompt?: string;
   resolution?: Resolution;
   /** Small preview of the source image, so the job list does not hold the full image. */
   thumb: string;
@@ -53,10 +53,11 @@ const FALLBACK_MODELS = [
   { id: "sf3d", name: "SF3D" },
   { id: "trellis2", name: "Trellis 2" },
   { id: "asset-harvester", name: "Asset Harvester" },
+  { id: "sam-3d-objects", name: "Meta SAM 3D Objects" },
 ];
 
 const MODEL_HINTS: Record<string, string> = {
-  "asset-harvester": "Asset Harvester produces GLB + PLY + orbit video. Requires a prompt.",
+  "asset-harvester": "Asset Harvester produces GLB + PLY + orbit video.",
   tripoSR: "TripoSR produces a GLB model from a single image.",
   sf3d: "SF3D produces a GLB model from a single image.",
   trellis2: "Trellis 2 produces a GLB model. Higher resolution keeps more detail and costs more.",
@@ -170,7 +171,6 @@ export default function ThreeDStudio(props: StudioProps) {
     if (initialModel && catalog.some((m) => slug(m) === initialModel)) setModel(initialModel);
   }, [initialModel, catalog]);
   const [resolution, setResolution] = useState<Resolution>("medium");
-  const [prompt, setPrompt] = useState("");
   const [sourceMode, setSourceMode] = useState<SourceMode>("upload");
   const [file, setFile] = useState<File | null>(null);
   const [filePreview, setFilePreview] = useState("");
@@ -249,17 +249,21 @@ export default function ThreeDStudio(props: StudioProps) {
   const activeModel = catalog.some((m) => slug(m) === model) ? model : catalog[0] ? slug(catalog[0]) : "";
   const modelObj = catalog.find((m) => slug(m) === activeModel);
   const modelLabel = modelObj ? displayName(modelObj) : activeModel;
-  const needsPrompt = activeModel === "asset-harvester";
-  const trimmedPrompt = prompt.trim();
+  const isSam = /^(meta\/)?sam-3d-objects$/i.test(activeModel);
+  const sourceKey = sourceMode === "upload" ? (file ? filePreview : "") : url.trim();
+  const [samInput, setSamInput] = useState<{ source: string; image: string; mask: string; thumb: string } | null>(null);
+  const samReady = !!samInput && samInput.source === sourceKey && !!samInput.mask && (sourceMode !== "upload" || !!file);
+  useEffect(() => { setSamInput(null); }, [sourceKey, isSam]);
 
   let blocker = "";
   if (preparing) blocker = "Preparing the image";
   else if (!session) blocker = "Sign in to generate 3D models.";
   else if (!activeModel) blocker = "No 3D model is available right now.";
-  else if (needsPrompt && !trimmedPrompt) blocker = "Add a prompt for Asset Harvester.";
   else if (sourceMode === "upload" && !file) blocker = "Add a source image.";
   else if (sourceMode === "url" && !url.trim()) blocker = "Add an image URL.";
   else if (sourceMode === "url" && !isImageSource(url)) blocker = "The URL must start with https:// or be an image data URI.";
+  else if (isSam && sourceMode === "upload" && file && file.size > SAM_UPLOAD_LIMIT) blocker = "SAM reference upload must be at most 5 MiB.";
+  else if (isSam && !samReady) blocker = "Upload or draw an object mask.";
   const canGenerate = !blocker;
 
   const completed = jobs.filter((j) => j.status === "completed");
@@ -361,7 +365,10 @@ export default function ThreeDStudio(props: StudioProps) {
     setFormError("");
     let dataUrl = url.trim();
     let thumb = dataUrl;
-    if (sourceMode === "upload" && file) {
+    if (isSam && samReady && samInput) {
+      dataUrl = samInput.image;
+      thumb = samInput.thumb;
+    } else if (sourceMode === "upload" && file) {
       setPreparing(true);
       try {
         ({ dataUrl, thumb } = await prepareImage(file));
@@ -376,17 +383,19 @@ export default function ThreeDStudio(props: StudioProps) {
     const id = uid();
     const ctrl = new AbortController();
     pollers.current.set(id, { ctrl, failures: 0 });
-    const isHarvester = activeModel === "asset-harvester";
     const isTrellis = activeModel === "trellis2";
     const body: Record<string, unknown> = { model: activeModel, image_urls: [dataUrl] };
-    if (isHarvester) body.prompt = trimmedPrompt;
+    if (isSam && samReady && samInput) {
+      body.mask_url = samInput.mask;
+      body.output_format = "glb";
+      body.n = 1;
+    }
     if (isTrellis) body.resolution = resolution;
 
     const job: Job = {
       id,
       model: activeModel,
       modelLabel,
-      prompt: isHarvester ? trimmedPrompt : undefined,
       resolution: isTrellis ? resolution : undefined,
       thumb,
       status: "submitting",
@@ -468,19 +477,6 @@ export default function ThreeDStudio(props: StudioProps) {
           placeholder="Select a 3D model"
         />
 
-        {needsPrompt && (
-          <Field label="Prompt" hint="Required.">
-            <textarea
-              className={shared.textarea}
-              rows={3}
-              value={prompt}
-              placeholder="e.g. a weathered leather armchair with brass studs"
-              onChange={(e) => setPrompt(e.target.value)}
-              aria-required="true"
-            />
-          </Field>
-        )}
-
         <Field label="Source image">
           {sourceMode === "upload" ? (
             <Dropzone
@@ -494,7 +490,12 @@ export default function ThreeDStudio(props: StudioProps) {
                   setFormError("That file is not an image.");
                   return;
                 }
+                if (isSam && f && f.size > SAM_UPLOAD_LIMIT) {
+                  setFormError("SAM reference upload must be at most 5 MiB.");
+                  return;
+                }
                 setFormError("");
+                setSamInput(null);
                 setFile(f);
               }}
             />
@@ -503,6 +504,7 @@ export default function ThreeDStudio(props: StudioProps) {
           )}
         </Field>
 
+        {isSam && <p className={styles.note}>Select the object to reconstruct in the mask editor. 5 MiB per upload; one GLB per job ($0.02).</p>}
         <Advanced>
           <div className={styles.advancedStack}>
             <label className={styles.check}>
@@ -525,7 +527,7 @@ export default function ThreeDStudio(props: StudioProps) {
                   aria-label="Image URL"
                   placeholder="https://... or data:image/..."
                   value={url}
-                  onChange={(e) => setUrl(e.target.value)}
+                  onChange={(e) => { setSamInput(null); setUrl(e.target.value); }}
                 />
                 {isImageSource(url) && (
                   <img className={styles.urlPreview} src={url.trim()} alt="Source preview" loading="lazy" referrerPolicy="no-referrer" />
@@ -554,6 +556,9 @@ export default function ThreeDStudio(props: StudioProps) {
       </aside>
 
       <section className={shared.stage} aria-label="3D viewer and jobs">
+        {isSam && sourceKey && (sourceMode === "upload" ? !!file && file.size <= SAM_UPLOAD_LIMIT : isImageSource(sourceKey)) && (
+          <SamMaskEditor key={sourceKey} source={sourceKey} onChange={setSamInput} />
+        )}
         {active ? (
           <div className={styles.viewerCard}>
             <div className={styles.viewerHead}>
@@ -681,7 +686,7 @@ export default function ThreeDStudio(props: StudioProps) {
                 <img className={styles.thumbImg} src={j.thumb} alt="" />
                 <span className={styles.thumbName}>{j.modelLabel}</span>
                 <span className={styles.thumbPrompt}>
-                  {j.prompt || (j.resolution ? `Resolution: ${j.resolution}` : "Image to 3D")}
+                  {j.resolution ? `Resolution: ${j.resolution}` : "Image to 3D"}
                 </span>
               </button>
             ))}
@@ -703,7 +708,7 @@ export default function ThreeDStudio(props: StudioProps) {
                   <div className={styles.jobHead}>
                     <img className={styles.jobThumb} src={j.thumb} alt="" />
                     <div className={styles.jobMeta}>
-                      <span className={styles.jobTitle}>{j.modelLabel}{j.prompt ? ` · ${j.prompt}` : ""}</span>
+                      <span className={styles.jobTitle}>{j.modelLabel}</span>
                       <span className={styles.jobStatus}>
                         <span className={cx(shared.dot, dot, styles.statusDot)} />
                         {j.statusText} · {fmtElapsed(elapsed)}
