@@ -355,3 +355,8 @@
 .mediaUpload { display: grid; gap: .65rem; min-width: 0; border: 1px solid var(--border); border-radius: var(--r-1); padding: 1rem; }
 .mediaUpload input { max-width: 100%; min-width: 0; }
 .modalContent .detail textarea.jsonInput { font-family: var(--mono); font-size: .8125rem; line-height: 1.55; }
+
+.recipeUpload { display:grid; gap:.65rem; min-width:0; padding:1rem; border:1px solid var(--border); border-radius:var(--r-1); background:var(--surface-2); }
+.recipeUpload input,.recipeUpload textarea { width:100%; min-width:0; box-sizing:border-box; }
+.recipeUpload textarea { font-family:monospace; resize:vertical; }
+.recipeUpload a { font-size:.8125rem; }

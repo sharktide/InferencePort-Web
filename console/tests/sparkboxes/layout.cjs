@@ -11,7 +11,7 @@ const {chromium}=require("@playwright/test");
   const owner="11111111-1111-4111-8111-111111111111";
   const id="22222222-2222-4222-8222-222222222222";
   const sizes=[{vcpus:1,ram_gib:1,usd_per_hour:"0.0666",usd_per_second:"0.0000185"},{vcpus:1,ram_gib:2,usd_per_hour:"0.0828",usd_per_second:"0.000023"},{vcpus:2,ram_gib:4,usd_per_hour:"0.1656",usd_per_second:"0.000046"}];
-  const caps={sizes,runtimes:["llama.cpp","transformers","sentence-transformers","onnx"].map(id=>({id,guest_implemented:true,pipelines:[]})),provisioning_enabled:true,management_enabled:true,runtime_enabled:true,can_manage:true,workspace_id:owner};
+  const caps={sizes,runtimes:["llama.cpp","transformers","sentence-transformers","ipxml"].map(id=>({id,guest_implemented:true,pipelines:[]})),provisioning_enabled:true,management_enabled:true,runtime_enabled:true,can_manage:true,workspace_id:owner};
   const box={id,workspace_id:owner,model_id:"BAAI/bge-small-en-v1.5",runtime:"sentence-transformers",pipeline:"feature-extraction",vcpus:1,ram_gib:2,keep_alive_seconds:15,state:"queued",phase:"building",ready:false,template_status:"building",status_message:"Building runtime image"};
   await esbuild.build({entryPoints:[path.join(__dirname,"harness.tsx")],bundle:true,outfile:path.join(temp,"app.js"),jsx:"automatic",loader:{".css":"css",".module.css":"local-css"},define:{"process.env.NODE_ENV":'"development"'}});
   const server=http.createServer((req,res)=>{
@@ -60,7 +60,7 @@ const {chromium}=require("@playwright/test");
         await wizard.waitFor();
         assert.equal(await page.locator("#sb-overview-heading").count(),1,"Workspace must stay mounted beneath the creation wizard");
         assert.equal(await wizard.getAttribute("aria-modal"),"true");
-        const cards=wizard.getByRole("button").filter({hasText:/GGUF|SafeTensors|ONNX/});
+        const cards=wizard.getByRole("button").filter({hasText:/GGUF|SafeTensors|YAML \/ REPY/});
         assert.equal(await cards.count(),4);
         const logoSources=await cards.evaluateAll(items=>items.flatMap(el=>Array.from(el.querySelectorAll("img")).map(img=>img.getAttribute("src"))));
         assert(logoSources.some(src=>src.includes("llama-brand")&&src.includes("icon-light.svg")));
