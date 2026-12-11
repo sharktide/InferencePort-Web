@@ -56,14 +56,20 @@ async function checkScene(page,name) {
   assert.equal(await page.locator(".lp-hero-mark svg").count(),1);
   assert.match(await page.locator(".lp-hero-metrics").innerText(),/1.2B/);
   assert.equal(await page.locator(".lp-hero .lp-hero-mark").count(),0);
-  const map = page.getByRole("navigation", { name: "Explore platform services" });
-  assert.equal(await map.getByRole("link").count(), 6);
-  for (const link of await map.getByRole("link").all()) {
-    assert.ok(await link.isVisible());
-    assert.ok(await link.evaluate(el => el.scrollWidth <= el.clientWidth + 1), await link.innerText());
-    const href = await link.getAttribute("href");
-    if (href.startsWith("#")) assert.equal(await page.locator(href).count(), 1);
+  assert.ok(await page.locator(".lp-hero-signature").isVisible());
+  assert.equal(await page.locator(".lp-hero-rings ellipse").count(),4);
+  assert.equal(await page.locator(".lp-platform-layer .lp-layer-art").count(),4);
+  const showcase = page.locator(".lp-modality-showcase");
+  assert.equal(await showcase.getByRole("link").count(),8);
+  for (const img of await showcase.locator("img").all()) {
+    await img.scrollIntoViewIfNeeded();
+    await img.evaluate(el=>el.decode());
+    assert.ok(await img.evaluate(el=>el.naturalWidth>0));
   }
+  assert.equal(await shell.locator(".lp-stack-comparison").getAttribute("open"),null);
+  assert.ok(await shell.locator(".lp-film-poster").isVisible());
+  await shell.locator(".lp-stack-comparison > summary").click();
+  assert.ok(await shell.locator(".lp-compare-table").isVisible());
   assert.equal(await page.locator("#api-examples .lp-api-routing").isVisible(),false);
   await page.locator("#api-examples > summary").click();
   await page.locator("[data-route-model=claude-sonnet-5]").click();
@@ -96,6 +102,8 @@ async function checkScene(page,name) {
   assert.ok(agentsContrast.every(value=>value>=4.5),
     name+" Agent story contrast is not accessible: "+JSON.stringify(agentsContrast));
 
+  await shell.locator(".lp-stack-comparison > summary").click();
+  await showcase.screenshot({path:path.join(screenshots,name+"-modality-showcase.png")});
   // Visual QA of the areas that used to be cramped card walls.
   assert.equal(await page.locator(".lp-tool-entry").count(),4);
   assert.equal(await page.locator(".lp-proof-compact").count(),2);

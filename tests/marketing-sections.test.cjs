@@ -536,10 +536,14 @@ test("homepage leads with scale and keeps complex exploration below the catalog"
   const hero = home.slice(home.indexOf('class="lp-hero"'), home.indexOf('id="customers"'));
   for (const term of ["OpenAI-compatible API", "500+", "8</dt>", "1k+", "1.2B", "Tokens processed daily", "data-home-model-count"]) assert.ok(hero.includes(term), term);
   assert.doesNotMatch(hero, /id="lp-topology"|lp-api-routing|lp-hero-mark|data-route-model/);
-  assert.match(hero, /<h1 id="lp-title">One workspace for/);
-  assert.match(hero, /aria-label="Explore platform services"/);
+  assert.match(hero, /<h1 id="lp-title">AI infrastructure and models\./);
+  assert.match(hero, /class="lp-hero-signature" aria-hidden="true"/);
+  assert.match(hero, /class="lp-hero-rings"/);
+  assert.doesNotMatch(hero, /class="lp-system"|class="lp-connections"/);
+  assert.match(hero, /href="marketplace.html"/);
+  const products = home.slice(home.indexOf('id="products"'),home.indexOf('id="quickstart"'));
   for (const target of ["#api","#shield","#buckets","#organizations","sparkboxes.html","platform.html"]) {
-    assert.ok(hero.includes('href="'+target+'"'), target);
+    assert.ok(products.includes('href="'+target+'"'), target);
   }
   assert.match(navbar, /class="ipn-cta" href="\/console">Open console/);
   assert.match(platform, /dedicated Sparkbox/);
@@ -595,4 +599,18 @@ test("homepage demo uses two contextual links and one accessible dialog", () => 
   assert.doesNotMatch(js, /video\.play\(|IntersectionObserver/);
   assert.match(css, /\.lp-demo-video\s*\{[^}]*aspect-ratio:16\/9/);
   assert.match(css, /\.lp-demo-dialog::backdrop/);
+});
+
+test("homepage uses original brand art and concrete visual product examples", () => {
+  assert.equal((home.match(/class="lp-layer-art"/g)||[]).length,4);
+  const showcase=home.match(/<div class="lp-modality-showcase"[\s\S]*?<\/div>\s*<\/div>/)?.[0];
+  assert.ok(showcase);
+  for(const type of ["text","image","video","audio","3d","embedding","realtime","decision"]) {
+    assert.ok(showcase.includes('href="marketplace.html?modality='+type+'"'),type);
+  }
+  for(const [,src] of showcase.matchAll(/<img src="([^"]+)"/g)) assert.ok(fs.statSync(path.join(root,src)).size>1000,src);
+  assert.match(home,/class="lp-demo-context lp-film-poster"[\s\S]*?<img src="\/img\/demo\/home-demo-poster.jpg"/);
+  assert.match(home,/<details class="lp-stack-comparison">/);
+  assert.match(css,/\.lp-platform-layers \{display:grid/);
+  assert.match(css,/\.lp-modality-showcase \{display:grid/);
 });
