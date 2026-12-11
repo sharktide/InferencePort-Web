@@ -11,7 +11,7 @@ const {chromium}=require("@playwright/test");
   const owner="11111111-1111-4111-8111-111111111111";
   const id="22222222-2222-4222-8222-222222222222";
   const sizes=[{vcpus:1,ram_gib:1,usd_per_hour:"0.0666",usd_per_second:"0.0000185"},{vcpus:1,ram_gib:2,usd_per_hour:"0.0828",usd_per_second:"0.000023"},{vcpus:2,ram_gib:4,usd_per_hour:"0.1656",usd_per_second:"0.000046"}];
-  const caps={sizes,runtimes:["llama.cpp","transformers","sentence-transformers","onnx"].map(id=>({id,guest_implemented:true,pipelines:[]})),provisioning_enabled:true,management_enabled:true,runtime_enabled:true,can_manage:true,workspace_id:owner};
+  const caps={sizes,runtimes:["llama.cpp","transformers","sentence-transformers","ipxml"].map(id=>({id,guest_implemented:true,pipelines:[]})),provisioning_enabled:true,management_enabled:true,runtime_enabled:true,can_manage:true,workspace_id:owner};
   const box={id,workspace_id:owner,model_id:"BAAI/bge-small-en-v1.5",runtime:"sentence-transformers",pipeline:"feature-extraction",vcpus:1,ram_gib:2,keep_alive_seconds:15,state:"queued",phase:"building",ready:false,template_status:"building",status_message:"Building runtime image"};
   await esbuild.build({entryPoints:[path.join(__dirname,"harness.tsx")],bundle:true,outfile:path.join(temp,"app.js"),jsx:"automatic",loader:{".css":"css",".module.css":"local-css"},define:{"process.env.NODE_ENV":'"development"'}});
   const server=http.createServer((req,res)=>{
@@ -60,16 +60,16 @@ const {chromium}=require("@playwright/test");
         await wizard.waitFor();
         assert.equal(await page.locator("#sb-overview-heading").count(),1,"Workspace must stay mounted beneath the creation wizard");
         assert.equal(await wizard.getAttribute("aria-modal"),"true");
-        const cards=wizard.getByRole("button").filter({hasText:/GGUF|SafeTensors|ONNX/});
+        const cards=wizard.getByRole("button").filter({hasText:/GGUF|SafeTensors|YAML \/ REPY/});
         assert.equal(await cards.count(),4);
         const logoSources=await cards.evaluateAll(items=>items.flatMap(el=>Array.from(el.querySelectorAll("img")).map(img=>img.getAttribute("src"))));
         assert(logoSources.some(src=>src.includes("llama-brand")&&src.includes("icon-light.svg")));
         assert(logoSources.some(src=>src.includes("llama-brand")&&src.includes("icon-dark.svg")));
         assert(logoSources.some(src=>src.includes("huggingface.co/front/assets/huggingface_logo.svg")));
         assert(logoSources.some(src=>src.includes("sentence-transformers/main/docs/img/logo.svg")));
-        assert(logoSources.some(src=>src.includes("ORT_icon_for_light_bg.svg")));
-        assert(logoSources.some(src=>src.includes("ORT_icon_for_dark_bg.svg")));
-        for(const card of await cards.all())assert.equal(await card.locator("img:visible").count(),1,"Each runtime has exactly one visible theme-appropriate logo");
+        assert(logoSources.some(src=>src.includes("inferenceport-ai-logo.png")));
+        assert(!logoSources.some(src=>src.includes("ORT_icon_for_")));
+        for(const card of await cards.all())assert.equal(await card.locator("img:visible").count(),1,"Each branded runtime has exactly one visible theme-appropriate logo");
         for(const card of await cards.all()){
           const info=await card.evaluate(el=>{
             const b=el.getBoundingClientRect();
@@ -82,6 +82,14 @@ const {chromium}=require("@playwright/test");
         }
         assert(await wizard.evaluate(el=>el.getBoundingClientRect().width<=innerWidth),"Wizard exceeds viewport");
         assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),"Page horizontally overflows");
+        await wizard.getByRole("button",{name:/IPXml/}).click();
+        await wizard.getByLabel("Hugging Face model ID").fill("example/model");
+        assert(await wizard.getByRole("button",{name:"Check model",exact:true}).isDisabled());
+        await wizard.getByLabel("IPXml recipe", {exact:true}).setInputFiles({name:"model.repy",mimeType:"text/plain",buffer:Buffer.from("example recipe")});
+        await wizard.getByText("model.repy attached",{exact:true}).waitFor();
+        assert(await wizard.getByRole("button",{name:"Check model",exact:true}).isDisabled());
+        await wizard.getByLabel("Repository artifact paths").fill("onnx/model.onnx\ntokenizer.json");
+        assert(await wizard.getByRole("button",{name:"Check model",exact:true}).isEnabled());
         await wizard.getByRole("button",{name:"Cancel",exact:true}).click();
         await wizard.waitFor({state:"hidden"});
         assert(await page.getByRole("button",{name:"Create Sparkbox",exact:true}).evaluate(el=>document.activeElement===el),"Creation returns focus to its trigger");
