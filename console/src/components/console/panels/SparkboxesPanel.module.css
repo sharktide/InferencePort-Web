@@ -361,3 +361,16 @@
 .recipeUpload textarea { font-family:monospace; resize:vertical; }
 .recipeUpload a { font-size:.8125rem; }
 
+
+/* Long repository IDs must shrink inside the identity grid, not widen the page. */
+.deploymentList { grid-template-columns: minmax(0,1fr); }
+.deploymentIdentity > div { flex: 1 1 0; grid-template-columns: minmax(0,1fr); }
+.root .deploymentIdentity button { min-width: 0; max-width: 100%; white-space: normal; overflow-wrap: anywhere; text-align: left; justify-self: start; }
+.deploymentIdentity p { min-width: 0; overflow-wrap: anywhere; }
+.root .deploymentRow > .status { align-self: start; white-space: nowrap; }
+@media(max-width:700px) {
+  .deploymentRow { grid-template-columns: minmax(0,1fr); gap: .85rem; }
+  .root .deploymentRow > .status { justify-self: start; margin-left: calc(30px + 1rem); }
+  .rowActions { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .root .rowActions button { min-width: 0; width: 100%; white-space: normal; min-height: 40px; }
+}
