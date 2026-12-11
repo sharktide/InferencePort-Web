@@ -34,7 +34,7 @@ class IpNavbar extends HTMLElement {
 		<div class="ipn-panel" id="ipn-panel">
 			<ul class="ipn-links">
 				<li class="ipn-item">
-					<button class="ipn-link ipn-dd${on("platform", "install", "lightning", "shield", "solutions", "ipx", "tools", "decision", "ipai-3")}" type="button" aria-expanded="false">Products ${CARET}</button>
+					<button class="ipn-link ipn-dd${on("platform", "install", "lightning", "shield", "solutions", "ipx", "tools", "decision", "ipai-3", "sparkboxes")}" type="button" aria-expanded="false">Products ${CARET}</button>
 					<div class="ipn-menu">
 						<div class="ipn-mega">
 							<div class="ipn-col"><h5>Build</h5>
@@ -47,6 +47,7 @@ class IpNavbar extends HTMLElement {
 							</div>
 							<div class="ipn-col"><h5>Deploy &amp; run</h5>
 								${mi("/index.html#deploy","deploy","c-org","Model Deployments","Run open models on demand.")}
+								${mi("/sparkboxes.html","deploy","c-org","Sparkboxes","Serverless CPU inference that scales to zero.", "sparkboxes")}
 								${mi("/index.html#buckets","buckets","c-buckets","Buckets (Preview)","Store weights, datasets and artifacts.")}
 								${mi("/install.html","app","c-app","Desktop App","Run local models and tools.", "install")}
 								${mi("/lightning.html","chat","c-chat","Lightning Chat","Fast hosted chat.", "lightning")}
