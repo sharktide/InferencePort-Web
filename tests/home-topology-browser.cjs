@@ -17,6 +17,27 @@ const screenshots=path.join(root,"test-results","home-topology");
 fs.mkdirSync(screenshots,{recursive:true});
 const BASE=process.env.HOME_TEST_URL||"http://127.0.0.1:4173";
 
+async function checkSparkboxes(page,name) {
+  await page.goto(BASE+"/sparkboxes.html",{waitUntil:"domcontentloaded"});
+  const machine=page.locator(".spark-machine");
+  assert.equal(await machine.locator("#spark-running").isChecked(),true);
+  assert.equal(await machine.locator(".spark-status.spark-active-only").isVisible(),true);
+  assert.equal(await machine.locator(".spark-status.spark-idle-only").isVisible(),false);
+  await machine.locator('label[for="spark-sleeping"]').click();
+  assert.equal(await machine.locator("#spark-sleeping").isChecked(),true);
+  assert.equal(await machine.locator(".spark-status.spark-idle-only").isVisible(),true);
+  assert.equal(await machine.locator(".spark-status.spark-active-only").isVisible(),false);
+  assert.equal(await machine.locator(".spark-meter strong.spark-idle-only").innerText(),"$0 / min");
+  await machine.locator('label[for="spark-running"]').click();
+  assert.equal(await machine.locator(".spark-meter strong.spark-active-only").innerText(),"$0.00276 / min");
+  for(const theme of ["light","dark"]) {
+    await page.evaluate(value=>document.documentElement.setAttribute("data-theme",value),theme);
+    const dimensions=await page.evaluate(()=>({width:document.documentElement.scrollWidth,viewport:document.documentElement.clientWidth}));
+    assert.ok(dimensions.width<=dimensions.viewport+2,name+" Sparkboxes horizontal overflow: "+JSON.stringify(dimensions));
+    await page.locator(".spark-masthead").screenshot({path:path.join(screenshots,"sparkboxes-"+name+"-"+theme+".png")});
+  }
+}
+
 async function checkScene(page,name) {
   await page.route("https://api.inferenceport.ai/v1/models", route => route.fulfill({
     json:{data:[
@@ -273,6 +294,7 @@ async function checkWeather(browser) {
     });
     const desktopPage=await desktop.newPage();
     await checkScene(desktopPage,"desktop");
+    await checkSparkboxes(desktopPage,"desktop");
     await desktop.close();
     await checkWeather(browser);
 
@@ -280,7 +302,9 @@ async function checkWeather(browser) {
       ...devices["iPhone 13"],
       reducedMotion:"no-preference"
     });
-    await checkScene(await mobile.newPage(),"mobile");
+    const mobilePage=await mobile.newPage();
+    await checkScene(mobilePage,"mobile");
+    await checkSparkboxes(mobilePage,"mobile");
     await mobile.close();
 
     const reduced=await browser.newContext({
