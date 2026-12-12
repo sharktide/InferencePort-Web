@@ -223,8 +223,25 @@ async function checkHeroScene(page) {
   await host.scrollIntoViewIfNeeded();
   await page.waitForFunction(()=>document.querySelector(".lp-hero-signature")?.dataset.sceneRunning==="true");
   await page.emulateMedia({reducedMotion:"reduce"});
-  await page.waitForFunction(()=>!document.querySelector(".lp-hero-signature canvas"));
+  await page.waitForFunction(()=>{const host=document.querySelector(".lp-hero-signature");return !host.dataset.sceneRunning&&getComputedStyle(host.querySelector("svg.lp-hero-rings-art")).visibility==="visible";});
   assert.ok(await host.locator("svg.lp-hero-rings-art").isVisible());
+  await page.emulateMedia({reducedMotion:"no-preference"});
+}
+
+async function checkSectionScenes(page) {
+  const studies=page.locator("[data-brand-scene]");
+  assert.equal(await studies.count(),10);
+  for(const kind of ["orbit","signal","rain","field","workspace","electric"]){
+    const art=page.locator('[data-brand-scene="'+kind+'"]');
+    await art.scrollIntoViewIfNeeded();
+    await page.waitForFunction(kind=>document.querySelector('[data-brand-scene="'+kind+'"]')?.dataset.sceneRunning==="true",kind);
+    const initial=Number(await art.getAttribute("data-scene-frame"));
+    await page.waitForFunction(({kind,initial})=>Number(document.querySelector('[data-brand-scene="'+kind+'"]')?.dataset.sceneFrame)>initial,{kind,initial});
+    assert.ok(await art.locator("canvas").isVisible());
+    await art.screenshot({path:path.join(screenshots,"brand-"+kind+".png")});
+  }
+  await page.emulateMedia({reducedMotion:"reduce"});
+  await page.waitForFunction(()=>!document.querySelector("[data-brand-scene][data-scene-running]"));
   await page.emulateMedia({reducedMotion:"no-preference"});
 }
 
@@ -237,6 +254,7 @@ async function checkSectionSurfaces(browser) {
       await page.evaluate(theme=>document.documentElement.setAttribute("data-theme",theme),theme);
       assert.equal(await page.locator("#lp-weather").count(),0);
       assert.equal(await page.locator(".lp-hero-signature canvas").count(),0);
+      assert.equal(await page.locator("[data-brand-scene][data-scene-running]").count(),0);
       const report=await page.evaluate(()=>{
         const rgb=s=>[...s.matchAll(/[\d.]+/g)].slice(0,3).map(m=>Number(m[0])/255);
         const lum=s=>rgb(s).map(v=>v<=.04045?v/12.92:Math.pow((v+.055)/1.055,2.4)).reduce((total,v,i)=>total+v*[.2126,.7152,.0722][i],0);
@@ -275,6 +293,7 @@ async function checkSectionSurfaces(browser) {
     });
     const desktopPage=await desktop.newPage();
     await checkHeroScene(desktopPage);
+    await checkSectionScenes(desktopPage);
     await checkScene(desktopPage,"desktop");
     await checkSparkboxes(desktopPage,"desktop");
     await desktop.close();

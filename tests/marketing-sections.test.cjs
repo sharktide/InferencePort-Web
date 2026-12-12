@@ -605,3 +605,18 @@ test("dimensional hero uses the original bolt geometry, localized rain and a sta
   assert.match(css,/\.lp-hero \.lp-hero-signature > \.lp-hero-scene/);
   assert.doesNotMatch(home,/id="lp-weather"/);
 });
+
+test("homepage brand studies extend through architecture, inference, infrastructure and management without a global overlay",()=>{
+  const js=read("scripts/home-section-scenes.js");
+  const kinds=[...home.matchAll(/data-brand-scene="([^"]+)"/g)].map(m=>m[1]);
+  assert.deepEqual(kinds,["orbit","signal","compute","agent","deployment","rain","field","workspace","electric","pricing"]);
+  assert.match(home,/<script defer src="scripts\/home-section-scenes\.js"><\/script>/);
+  assert.equal((home.match(/class="lp-section-art" data-brand-scene="[^"]+" aria-hidden="true"/g)||[]).length,kinds.length);
+  assert.match(js,/const project=/);
+  assert.match(js,/IntersectionObserver/);
+  assert.match(js,/prefers-reduced-motion: reduce/);
+  assert.match(js,/document\.hidden/);
+  assert.match(js,/1000\/24/);
+  assert.doesNotMatch(js,/fetch\(|import\(|setInterval/);
+  assert.doesNotMatch(home,/id="lp-weather"/);
+});

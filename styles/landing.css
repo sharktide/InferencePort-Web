@@ -2470,3 +2470,20 @@ body:has(.lp-demo-dialog[open]) { overflow:hidden; }
 @media(max-width:950px){.lp-hero .lp-hero-copy h1 {font-size:clamp(2.3rem,7vw,4rem);}.lp-hero .lp-hero-signature {max-width:300px;}}
 @media(max-width:630px){.lp-hero .lp-hero-signature {max-width:205px;aspect-ratio:320/150;}.lp .lp-compare-table th,.lp .lp-compare-table td {padding:11px 7px;}.lp .lp-compare-table td a,.lp .lp-compare-table td strong,.lp .lp-compare-table thead th,.lp .lp-compare-table tbody th {font-size:.76rem;}.lp .lp-compare-table td span {font-size:.72rem;}.lp-integration-actions {gap:10px 17px;}}
 @media(prefers-reduced-motion:reduce){.lp-hero .lp-hero-signature[data-scene-ready="true"] > svg {visibility:visible;}.lp-hero .lp-hero-signature > .lp-hero-scene {display:none!important;}}
+
+/* One visual language across the homepage. These are isolated pieces of
+   brand artwork, never a layer over copy, controls, or section backgrounds. */
+.lp-section-art {display:none;position:relative;width:100%;height:104px;overflow:hidden;pointer-events:none;isolation:isolate;}
+.lp-section-art[data-ready="true"] {display:block;}
+.lp-section-art canvas {display:block;width:100%;height:100%;}
+.lp .lp-products-intro,.lp .lp-stack-heading,.lp .lp-workflow-header,.lp .lp-more-head {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.65fr);gap:20px 40px;align-items:center;}
+.lp .lp-products-intro:not(:has(.lp-section-art[data-ready="true"])),.lp .lp-stack-heading:not(:has(.lp-section-art[data-ready="true"])),.lp .lp-workflow-header:not(:has(.lp-section-art[data-ready="true"])),.lp .lp-more-head:not(:has(.lp-section-art[data-ready="true"])) {grid-template-columns:1fr;}
+.lp .lp-products-intro .lp-section-art,.lp .lp-stack-heading .lp-section-art,.lp .lp-workflow-header .lp-section-art,.lp .lp-more-head .lp-section-art {height:110px;max-width:440px;justify-self:end;}
+.lp .lp-quickstart-heading .lp-section-art {height:68px;max-width:410px;margin-top:8px;}
+.lp #agents .lp-section-art {height:92px;margin-top:20px;}
+.lp #deploy .lp-section-art,.lp #buckets .lp-section-art,.lp #shield .lp-section-art {height:108px;max-width:480px;margin-top:12px;}
+.lp #pricing .lp-section-art {height:125px;max-width:390px;margin-top:18px;}
+@media(max-width:900px){
+  .lp .lp-products-intro,.lp .lp-stack-heading,.lp .lp-workflow-header,.lp .lp-more-head {grid-template-columns:1fr;gap:10px;}
+  .lp .lp-section-art {display:none;}
+}

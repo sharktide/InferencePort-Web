@@ -100,7 +100,7 @@
   }
   function tick(now){
     frame=0;
-    if(!allowed())return;
+    if(!allowed()){reconcile();return;}
     if(previous&&now-previous<1000/30){frame=requestAnimationFrame(tick);return;}
     const dt=previous?Math.min(now-previous,75):33;
     previous=now;clock+=dt;
