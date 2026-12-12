@@ -652,7 +652,7 @@ test("Sparkboxes product page preserves actual runtime scope, pricing and retent
   const page=read("sparkboxes.html"),styles=read("styles/sparkboxes.css"),calculator=read("scripts/sparkboxes-pricing.js");
   assert.match(page,/class="spark-brand-mark"/);
   assert.match(page,/class="spark-server-art"/);
-  assert.equal((page.match(/<article class="spark-runtime /g)||[]).length,4);
+  assert.equal((page.match(/<article class="spark-runtime /g)||[]).length,5);
   for(const text of ["10 Sparkboxes","20 per workspace per UTC day","$0.05","$0.000014","$0.0000045","full-memory hibernation snapshots","Private and gated repositories","streaming are not supported","Custom model code requires explicit opt-in","Only successful new builds","confirmed build failures do not count"])assert.ok(page.includes(text),text);
   assert.match(page,/id="spark-calculator"/);
   assert.match(calculator,/0\.000014/);

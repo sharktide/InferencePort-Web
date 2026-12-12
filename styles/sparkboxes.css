@@ -210,6 +210,10 @@
 .spark-runtime-sentence {--runtime-line:#5794df;--runtime-fill:#eef4fc;}
 .spark-runtime-llama {--runtime-line:#9673d9;--runtime-fill:#f3eff9;}
 .spark-runtime-ipxml {--runtime-line:#3a9a88;--runtime-fill:#e9f5f0;}
+.spark-runtime-whisper {--runtime-line:#c85d46;--runtime-fill:#fbeeea;}
+:root[data-theme="dark"] .spark-runtime-whisper {--runtime-fill:#34231f;}
+@media(min-width:1001px){.spark-runtime-grid {grid-template-columns:repeat(6,minmax(0,1fr));}.spark-runtime {grid-column:span 2;}.spark-runtime:nth-child(n+4) {grid-column:span 3;}.spark-runtime:nth-child(4) {border-left:0;}}
+@media(max-width:1000px){.spark-runtime.spark-runtime-whisper {grid-column:1/-1;border-left:0;}}
 :root[data-theme="dark"] .spark-runtime-transformers {--runtime-fill:#302a1e;}
 :root[data-theme="dark"] .spark-runtime-sentence {--runtime-fill:#1c293d;}
 :root[data-theme="dark"] .spark-runtime-llama {--runtime-fill:#282239;}
