@@ -16,16 +16,19 @@ type Report={compatible:boolean;provisionable:boolean;issues:string[];manifest:{
 type Workspace={id:string;slug:string;name:string;role:string}|null;
 type Overlay="connect"|"test"|"settings"|"progress";
 const INFERENCEPORT_LOGO="https://dpixehhdbtzsbckfektd.supabase.co/storage/v1/object/public/general/inferenceport-ai-logo.png";
-// Official project assets; sources and attribution are documented in sparkboxes-logos.md.
+// Official project assets; sources and attribution for the original runtimes are documented in sparkboxes-logos.md.
+// Publisher avatars (not standalone framework logos): github.com/hexgrad/kokoro,
+// github.com/handy-computer/transcribe.cpp, github.com/SYSTRAN/faster-whisper.
+// ONNX Runtime icon variants: https://onnxruntime.ai/docs/reference/citing.html
 const llamaLogo="https://raw.githubusercontent.com/ggml-org/llama-brand/master/logo/svg/icon/";
 const runtimes:Record<string,{name:string;logo:string;darkLogo?:string;description:string;format:string}>={
   "llama.cpp":{name:"llama.cpp",logo:llamaLogo+"icon-light.svg",darkLogo:llamaLogo+"icon-dark.svg",description:"Efficient CPU inference for quantized language, translation and embedding models.",format:"GGUF"},
   "transformers":{name:"Transformers",logo:"https://huggingface.co/front/assets/huggingface_logo.svg",description:"Run native Transformers models for text, embeddings, vision and audio.",format:"SafeTensors / PyTorch"},
   "sentence-transformers":{name:"Sentence Transformers",logo:"https://raw.githubusercontent.com/huggingface/sentence-transformers/main/docs/img/logo.svg",description:"Text embeddings for semantic search, retrieval and similarity.",format:"SafeTensors / PyTorch"},
-  "kokoro":{name:"Kokoro",logo:INFERENCEPORT_LOGO,description:"Generate English speech with a local voice pack and offline pronunciation.",format:"PTH + voice pack"},
-  "transcribe.cpp":{name:"transcribe.cpp",logo:INFERENCEPORT_LOGO,description:"Transcribe speech or detect voice activity with compatible audio checkpoints.",format:"Audio GGUF"},
-  "onnx-mask":{name:"Foreground masks",logo:INFERENCEPORT_LOGO,description:"Separate foreground from background with a single-channel image model.",format:"ONNX"},
-  "faster-whisper":{name:"Faster Whisper",logo:INFERENCEPORT_LOGO,description:"Transcribe speech with Whisper models converted to CTranslate2.",format:"CTranslate2"},
+  "kokoro":{name:"Kokoro",logo:"https://avatars.githubusercontent.com/u/166769057?s=128&v=4",description:"Generate English speech with a local voice pack and offline pronunciation.",format:"PTH + voice pack"},
+  "transcribe.cpp":{name:"transcribe.cpp",logo:"https://avatars.githubusercontent.com/u/254852949?s=128&v=4",description:"Transcribe speech or detect voice activity with compatible audio checkpoints.",format:"Audio GGUF"},
+  "onnx-mask":{name:"Foreground masks",logo:"https://onnxruntime.ai/images/logos/onnxruntime/ORT_icon_for_light_bg.svg",darkLogo:"https://onnxruntime.ai/images/logos/onnxruntime/ORT_icon_for_dark_bg.svg",description:"Separate foreground from background with a single-channel image model.",format:"ONNX"},
+  "faster-whisper":{name:"Faster Whisper",logo:"https://avatars.githubusercontent.com/u/1520500?s=128&v=4",description:"Transcribe speech with Whisper models converted to CTranslate2.",format:"CTranslate2"},
   "ipxml":{name:"IPXml",logo:INFERENCEPORT_LOGO,description:"Native ONNX inference with automatic tensor recipes or your own YAML / REPY.",format:"YAML / REPY"}
 };
 const labels:Record<string,string>={hosting_due:"Hosting renewal due",queued:"Queued",submitting:"Preparing runtime",building:"Building runtime",initializing:"Loading model",ready:"Ready",running:"Active",resuming:"Waking up",pausing:"Going to sleep",recovering:"Checking deployment",review:"Needs verification",failed:"Failed",deleting:"Deleting",hibernated:"Ready",active:"Active",preparing:"Loading model"};
