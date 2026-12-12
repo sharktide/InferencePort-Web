@@ -66,6 +66,7 @@ async function checkScene(page,name) {
   assert.equal(await showcase.locator("img").count(),0);
   assert.equal(await shell.locator(".lp-stack-comparison").getAttribute("open"),null);
   assert.ok(await shell.locator(".lp-film-poster").isVisible());
+  assert.equal(await shell.locator(".lp-integration-facts > div").count(),3);
   await shell.locator(".lp-stack-comparison > summary").click();
   assert.ok(await shell.locator(".lp-compare-table").isVisible());
   assert.equal(await page.locator("#api-examples .lp-api-routing").isVisible(),false);
@@ -227,6 +228,13 @@ async function checkSectionSurfaces(browser) {
         });
       });
       assert.equal(report.length,6);
+      const accents=await page.locator(".lp-platform-layer").evaluateAll(layers=>layers.map(el=>({
+        surface:getComputedStyle(el).backgroundColor,
+        heading:getComputedStyle(el.querySelector("h3")).color
+      })));
+      assert.equal(new Set(accents.map(a=>a.surface)).size,4,theme+" distinct product surfaces");
+      assert.equal(new Set(accents.map(a=>a.heading)).size,4,theme+" distinct product identities");
+      await page.locator("#lp-topology").screenshot({path:path.join(screenshots,"integration-"+theme+".png")});
       for(let i=0;i<report.length;i++){
         assert.ok(report[i].contrast>=4.5,theme+" heading contrast "+JSON.stringify(report[i]));
         if(i)assert.notEqual(report[i].bg,report[i-1].bg,theme+" missing section transition");

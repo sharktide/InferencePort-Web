@@ -499,7 +499,7 @@ test("homepage leads with scale and keeps complex exploration below the catalog"
   const hero = home.slice(home.indexOf('class="lp-hero"'), home.indexOf('id="customers"'));
   for (const term of ["OpenAI-compatible API", "500+", "8</dt>", "1k+", "1.2B", "Tokens processed daily", "data-home-model-count"]) assert.ok(hero.includes(term), term);
   assert.doesNotMatch(hero, /id="lp-topology"|lp-api-routing|lp-hero-mark|data-route-model/);
-  assert.match(hero, /<h1 id="lp-title">Cloud infrastructure/);
+  assert.match(hero, /<h1 id="lp-title">AI models and/);
   assert.match(hero, /class="lp-hero-signature" aria-hidden="true"/);
   assert.match(hero, /class="lp-hero-rings"/);
   assert.doesNotMatch(hero, /class="lp-system"|class="lp-connections"/);
@@ -578,4 +578,15 @@ test("homepage uses original brand art and functional catalog navigation", () =>
   assert.match(home,/<details class="lp-stack-comparison">/);
   assert.match(css,/\.lp-platform-layers \{display:grid/);
   assert.match(css,/\.lp-modality-showcase \{display:grid/);
+});
+
+test("product identity palette is theme-aware and integration facts are grounded in platform capabilities",()=>{
+  for(const name of ["inference","compute","security","control","storage","console","org"]){
+    for(const token of ["line","wash"])assert.equal([...css.matchAll(new RegExp("--lp-"+name+"-"+token+":#","g"))].length,2,name+" "+token);
+  }
+  assert.match(css,/\.lp \.lp-platform-layer \{background:var\(--product-wash\)/);
+  const integration=home.slice(home.indexOf('id="lp-topology"'),home.indexOf('class="lp-stack-heading"'));
+  for(const term of ["8</dt>","1</dt>","API</dt>","Model modalities","Credit wallet","Scoped access"])assert.ok(integration.includes(term),term);
+  assert.match(integration,/class="lp-integration-facts"/);
+  assert.match(integration,/<details class="lp-stack-comparison">/);
 });
