@@ -357,7 +357,7 @@
 .modalContent .detail textarea.jsonInput { font-family: var(--mono); font-size: .8125rem; line-height: 1.55; }
 
 .recipeUpload { display:grid; gap:.65rem; min-width:0; padding:1rem; border:1px solid var(--border); border-radius:var(--r-1); background:var(--surface-2); }
-.recipeUpload input,.recipeUpload textarea { width:100%; min-width:0; box-sizing:border-box; }
+.recipeUpload input:not([type="checkbox"]),.recipeUpload textarea { width:100%; min-width:0; box-sizing:border-box; }
 .recipeUpload textarea { font-family:monospace; resize:vertical; }
 .recipeUpload a { font-size:.8125rem; }
 
@@ -374,3 +374,16 @@
   .rowActions { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); }
   .root .rowActions button { min-width: 0; width: 100%; white-space: normal; min-height: 40px; }
 }
+
+/* Keep native opt-in controls out of the shared dialog text-input sizing. */
+.modalWizard .recipeUpload .checkboxRow { display: flex; align-items: center; gap: .65rem; cursor: pointer; }
+.modalWizard .recipeUpload input[type="checkbox"] { appearance: auto; width: 18px; height: 18px; min-width: 18px; min-height: 18px; max-width: 18px; flex: 0 0 18px; padding: 0; margin: 0; border: 0; border-radius: 0; accent-color: var(--brand); box-shadow: none; }
+.modalWizard .narrow { max-width: none; width: 100%; }
+.modalWizard .form { grid-template-columns: minmax(0,1fr); }
+.advancedRuntime summary { cursor: pointer; font-weight: 600; }
+.advancedRuntime[open] > :not(summary) { margin-top: .85rem; }
+.recipeUpload > div:not(.libraryGrid) > p { margin-top: .45rem; }
+.libraryGrid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: .85rem 1rem; }
+.libraryGrid > div { display: grid; gap: .4rem; min-width: 0; }
+.libraryGrid label { overflow-wrap: anywhere; }
+@media(max-width:700px) { .libraryGrid { grid-template-columns: minmax(0,1fr); } }
