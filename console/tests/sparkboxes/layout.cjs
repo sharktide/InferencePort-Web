@@ -11,7 +11,7 @@ const {chromium}=require("@playwright/test");
   const owner="11111111-1111-4111-8111-111111111111";
   const id="22222222-2222-4222-8222-222222222222";
   const sizes=[{vcpus:1,ram_gib:1,usd_per_hour:"0.0666",usd_per_second:"0.0000185"},{vcpus:1,ram_gib:2,usd_per_hour:"0.0828",usd_per_second:"0.000023"},{vcpus:2,ram_gib:4,usd_per_hour:"0.1656",usd_per_second:"0.000046"}];
-  const caps={sizes,runtimes:["llama.cpp","transformers","sentence-transformers","ipxml"].map(id=>({id,guest_implemented:true,pipelines:[]})),provisioning_enabled:true,management_enabled:true,runtime_enabled:true,can_manage:true,workspace_id:owner};
+  const caps={extra_dependencies_supported:true,max_extra_dependencies:24,successful_provision_billing:true,runtime_library_overrides:["torch","transformers","sentence-transformers","torchvision","torchaudio"],sizes,runtimes:["llama.cpp","transformers","sentence-transformers","ipxml"].map(id=>({id,guest_implemented:true,pipelines:[]})),provisioning_enabled:true,management_enabled:true,runtime_enabled:true,can_manage:true,workspace_id:owner};
   const box={id,workspace_id:owner,model_id:"BAAI/bge-small-en-v1.5",runtime:"sentence-transformers",pipeline:"feature-extraction",vcpus:1,ram_gib:2,keep_alive_seconds:15,state:"queued",phase:"building",ready:false,template_status:"building",status_message:"Building runtime image"};
   await esbuild.build({entryPoints:[path.join(__dirname,"harness.tsx")],bundle:true,outfile:path.join(temp,"app.js"),jsx:"automatic",loader:{".css":"css",".module.css":"local-css"},define:{"process.env.NODE_ENV":'"development"'}});
   const server=http.createServer((req,res)=>{
@@ -24,15 +24,17 @@ const {chromium}=require("@playwright/test");
     browser=await chromium.launch({headless:true});
     for(const width of [320,393,450,800,1440])for(const theme of ["light","dark"]){
       const page=await browser.newPage({viewport:{width,height:1000}});
-      let deployed=false,completed=false,mixed=false,taskFixtures=false,predictions=0;
+      let deployed=false,completed=false,mixed=false,failedSecond=false,taskFixtures=false,predictions=0;
       try{
         await page.route("**/api/**",async route=>{
           const p=new URL(route.request().url()).pathname;
           let data;
           if(p.endsWith("/capabilities"))data=caps;
-          else if(p.endsWith("/compatibility"))data={compatible:true,provisionable:true,issues:[],manifest:{pipeline:"feature-extraction",revision:"a".repeat(40)},estimated_weight_bytes:134000000,estimated_ram_bytes:1800000000,recommended_size:{vcpus:1,ram_gib:2},compatible_sizes:sizes.slice(1)};
-          else if(p.endsWith("/sparkboxes")&&route.request().method()==="POST"){assert.equal(route.request().postDataJSON().ram_gib,2);assert.equal(route.request().postDataJSON().keep_alive_seconds,30);deployed=true;data=box;}
-          else if(p.endsWith("/sparkboxes"))data={data:taskFixtures?[...["question-answering","zero-shot-classification","image-classification","automatic-speech-recognition"].map((pipeline,i)=>({...box,id:"task-"+i,model_id:"example/"+pipeline,runtime:"transformers",pipeline,state:"hibernated",phase:"ready",ready:true,template_status:"ready",status_message:"Ready to call"}))]:deployed?[completed?{...box,state:"hibernated",phase:"ready",ready:true,template_status:"ready",status_message:"Ready to call"}:box,...(mixed?[{...box,id:"33333333-3333-4333-8333-333333333333",model_id:"sentence-transformers/all-MiniLM-L6-v2"},{...box,id:"44444444-4444-4444-8444-444444444444",model_id:"example/failed-model",state:"failed",phase:"failed",status_message:"Build failed"}]:[])]:[]};
+          else if(p.endsWith("/compatibility")){if(route.request().postDataJSON().runtime==="sentence-transformers")assert.deepEqual(route.request().postDataJSON().extra_dependencies,["pillow>=10","einops"]);data={compatible:true,provisionable:true,issues:[],manifest:{pipeline:"feature-extraction",revision:"a".repeat(40)},estimated_weight_bytes:134000000,estimated_ram_bytes:1800000000,recommended_size:{vcpus:1,ram_gib:2},compatible_sizes:sizes.slice(1)};}
+          else if(p.endsWith("/sparkboxes")&&route.request().method()==="POST"){assert.equal(route.request().postDataJSON().ram_gib,2);assert.equal(route.request().postDataJSON().keep_alive_seconds,30);assert.deepEqual(route.request().postDataJSON().extra_dependencies,["pillow>=10","einops"]);deployed=true;data=box;}
+          else if(p.endsWith("/sparkboxes"))data={data:taskFixtures?[...["question-answering","zero-shot-classification","image-classification","automatic-speech-recognition"].map((pipeline,i)=>({...box,id:"task-"+i,model_id:"example/"+pipeline,runtime:"transformers",pipeline,state:"hibernated",phase:"ready",ready:true,template_status:"ready",status_message:"Ready to call"}))]:deployed?[completed?{...box,state:"hibernated",phase:"ready",ready:true,template_status:"ready",status_message:"Ready to call"}:box,...(mixed?[...(!failedSecond?[{...box,id:"33333333-3333-4333-8333-333333333333",model_id:"sentence-transformers/all-MiniLM-L6-v2"}]:[]),{...box,id:"44444444-4444-4444-8444-444444444444",model_id:"example/failed-model",state:"failed",phase:"failed",status_message:"Build failed"}]:[])]:[]};
+          else if(p.endsWith("/sparkboxes/"+id))data=completed?{...box,state:"hibernated",phase:"ready",ready:true,template_status:"ready",status_message:"Ready to call"}:box;
+          else if(p.endsWith("/sparkboxes/33333333-3333-4333-8333-333333333333"))data={...box,id:"33333333-3333-4333-8333-333333333333",model_id:"sentence-transformers/all-MiniLM-L6-v2",...(failedSecond?{state:"failed",phase:"failed",status_message:"Build failed"}:{})};
           else if(p.endsWith("/embeddings"))data={data:[{embedding:[.1,.2]}]};
           else if(p.endsWith("/predict")){const payload=route.request().postDataJSON();predictions++;if(p.includes("/task-0/"))assert.deepEqual(payload,{question:"What color is the sky?",context:"The sky is blue."});if(p.includes("/task-1/"))assert.deepEqual(payload.candidate_labels,["positive","negative"]);if(p.includes("/task-2/"))assert.equal(payload.image_base64,"iVBORw0KGgo=");if(p.includes("/task-3/"))assert.equal(payload.audio_base64,"UklGRg==");data={data:{result:"fixture result"}};}
           else {await route.fulfill({status:404,json:{detail:"Unknown fixture route"}});return;}
@@ -96,6 +98,8 @@ const {chromium}=require("@playwright/test");
         await page.getByRole("button",{name:"Create Sparkbox",exact:true}).click();
         await wizard.getByRole("button",{name:/Sentence Transformers/}).click();
         await wizard.getByLabel("Hugging Face model ID").fill("BAAI/bge-small-en-v1.5");
+        await wizard.getByText("Advanced runtime configuration",{exact:true}).click();
+        await wizard.getByLabel("Extra Python dependencies").fill("pillow>=10\neinops");
         await wizard.getByRole("button",{name:"Check model",exact:true}).click();
         await wizard.getByRole("heading",{name:"Choose a size"}).waitFor();
         assert(await wizard.getByRole("button",{name:/Recommended/}).getAttribute("aria-pressed")==="true");
@@ -172,10 +176,10 @@ const {chromium}=require("@playwright/test");
         const readyGroup=page.getByRole("region",{name:"Ready deployments (1)",exact:true});
         const progressGroup=page.getByRole("region",{name:"Deployments in progress (1)",exact:true});
         const attentionGroup=page.getByRole("region",{name:"Needs attention (1)",exact:true});
-        await readyGroup.waitFor();await progressGroup.waitFor();await attentionGroup.waitFor();
+        await readyGroup.waitFor();await progressGroup.waitFor();assert.equal(await attentionGroup.count(),0,"Failed builds must not appear in the deployment list");
         assert.equal(await readyGroup.getByRole("article").count(),1);
         assert.equal(await progressGroup.getByRole("article").count(),1);
-        assert.equal(await attentionGroup.getByRole("article").count(),1);
+        assert.equal(await page.getByText("example/failed-model",{exact:true}).count(),0);
         const longRow=progressGroup.getByRole("article");
         const longName=longRow.getByRole("button",{name:"sentence-transformers/all-MiniLM-L6-v2",exact:true});
         await longName.waitFor();
@@ -183,9 +187,16 @@ const {chromium}=require("@playwright/test");
         assert(await longName.evaluate(el=>el.scrollWidth<=el.clientWidth+1),"Long deployment ID does not wrap");
         assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),"Deployment list overflows viewport");
         await page.getByLabel("Search deployments").fill("failed-model");
-        await readyGroup.waitFor({state:"hidden"});await progressGroup.waitFor({state:"hidden"});await attentionGroup.waitFor();
+        await readyGroup.waitFor({state:"hidden"});await progressGroup.waitFor({state:"hidden"});await page.getByText("No deployments match these filters.",{exact:false}).waitFor();
         await page.getByLabel("Search deployments").fill("");
         await readyGroup.waitFor();
+        await progressGroup.getByRole("button",{name:"View progress",exact:true}).click();
+        failedSecond=true;
+        await progress.getByRole("button",{name:"Refresh status",exact:true}).click();
+        await progress.getByRole("heading",{name:"Deployment failed"}).waitFor();
+        await progress.getByText("Build failed",{exact:true}).waitFor();
+        await progress.getByRole("button",{name:"Close dialog"}).click();
+        await progressGroup.waitFor({state:"hidden"});
         taskFixtures=true;
         await page.getByRole("button",{name:"Refresh",exact:true}).click();
         for(const task of ["question-answering","zero-shot-classification","image-classification","automatic-speech-recognition"]){
