@@ -58,7 +58,9 @@ async function checkScene(page,name) {
   assert.equal(await page.locator(".lp-hero .lp-hero-mark").count(),0);
   assert.ok(await page.locator(".lp-hero-signature").isVisible());
   assert.equal(await page.locator(".lp-hero-rings ellipse").count(),4);
-  assert.equal(await page.locator(".lp-platform-layer .lp-layer-art").count(),4);
+  assert.equal(await page.locator(".lp-platform-layer").count(),4);
+  assert.equal(await page.locator(".lp-layer-art").count(),0);
+  assert.equal(await page.locator(".lp-product-editorial .lp-showcase-crop").count(),2);
   const showcase = page.locator(".lp-modality-showcase");
   assert.equal(await showcase.getByRole("link").count(),8);
   for (const img of await showcase.locator("img").all()) {

@@ -602,8 +602,10 @@ test("homepage demo uses two contextual links and one accessible dialog", () => 
 });
 
 test("homepage uses original brand art and concrete visual product examples", () => {
-  assert.equal((home.match(/class="lp-layer-art"/g)||[]).length,4);
-  const showcase=home.match(/<div class="lp-modality-showcase"[\s\S]*?<\/div>\s*<\/div>/)?.[0];
+  assert.doesNotMatch(home, /class="lp-layer-art"|class="lp-layer-terminal"|class="lp-layer-console"/);
+  assert.match(home, /class="lp-product-editorial"/);
+  assert.equal((home.match(/class="lp-showcase-crop"/g)||[]).length,2);
+  const showcase=home.match(/<div class="lp-modality-showcase"[\s\S]*?(?=<div class="lp-platform-layers">)/)?.[0];
   assert.ok(showcase);
   for(const type of ["text","image","video","audio","3d","embedding","realtime","decision"]) {
     assert.ok(showcase.includes('href="marketplace.html?modality='+type+'"'),type);

@@ -122,35 +122,51 @@
       <div class="lp-wrap">
         <div class="lp-products-intro">
           <div><h2 id="lp-products-title">Your AI stack, in one place.</h2>
-            <p>Use the services you need. Connect them as your application grows.</p></div>
+            <p>Models, compute, security and storage for production applications.</p></div>
 
         </div>
 
-        <div class="lp-platform-layers">
+        <div class="lp-product-editorial">
+          <div class="lp-modality-showcase" aria-label="Explore model modalities">
+            <a class="lp-showcase-image" href="marketplace.html?modality=image">
+              <div class="lp-showcase-crop"><img src="img/examples/scifi-scene.png" alt="A fox above a glowing animal in a forest, generated with Lightning Image Turbo" width="408" height="377" loading="lazy" decoding="async"></div>
+              <span>Image generation <b aria-hidden="true">↗</b></span>
+            </a>
+            <a class="lp-showcase-3d" href="marketplace.html?modality=3d">
+              <div class="lp-showcase-crop"><img src="img/trellis.jpg" alt="Green and gold dragon model illustration" width="1024" height="1024" loading="lazy" decoding="async"></div>
+              <span>3D generation <b aria-hidden="true">↗</b></span>
+            </a>
+            <div class="lp-showcase-links">
+              <a href="marketplace.html?modality=text">Text <b aria-hidden="true">↗</b></a>
+              <a href="marketplace.html?modality=video">Video <b aria-hidden="true">↗</b></a>
+              <a href="marketplace.html?modality=audio">Audio <b aria-hidden="true">↗</b></a>
+              <a href="marketplace.html?modality=embedding">Embeddings <b aria-hidden="true">↗</b></a>
+              <a href="marketplace.html?modality=realtime">Realtime <b aria-hidden="true">↗</b></a>
+              <a href="marketplace.html?modality=decision">Decisions <b aria-hidden="true">↗</b></a>
+            </div>
+          </div>
+          <div class="lp-platform-layers">
           <div class="lp-platform-layer">
-            <div class="lp-layer-art" aria-hidden="true"><div class="lp-layer-terminal"><span>POST /v1/chat/completions</span><code><i>{</i><br>&nbsp; "model": <b>"deepseek-v4.1-flash-1017"</b><br><i>}</i></code><span class="lp-layer-terminal-result"><b>200</b> · Example response</span></div></div>
             <h3>Inference</h3>
             <p>500+ models, eight modalities, one API key.</p>
             <div><a href="#api">API gateway</a><a href="#catalog">Model catalog</a></div>
           </div>
-<div class="lp-platform-layer">
-            <div class="lp-layer-art" aria-hidden="true"><svg viewBox="0 0 260 120" fill="none" focusable="false"><g stroke="currentColor" stroke-width="1.2"><path d="M78 28 130 6l52 22v53l-52 24-52-24Z" fill="currentColor" fill-opacity=".07"/><path d="m78 28 52 24 52-24M130 52v53"/><path d="m91 43 26 12v31L91 74ZM143 55l26-12v31l-26 12Z" fill="currentColor" fill-opacity=".12"/><path d="M48 54h22M190 54h22M130 111v7"/></g><path d="m129 18 8 0-8 13h8l-14 16 4-13h-7Z" fill="#d5ae00"/><g fill="currentColor"><circle cx="48" cy="54" r="2"/><circle cx="212" cy="54" r="2"/></g></svg><span class="lp-layer-art-label">Serverless CPU · Scale to zero</span></div>
+          <div class="lp-platform-layer">
             <h3>Infrastructure</h3>
             <p>Deploy open models, run agents and store assets.</p>
             <div><a href="sparkboxes.html">Sparkboxes</a><a href="#agents">Agents</a><a href="#deploy">Deployments</a><a href="#buckets">Buckets</a></div>
           </div>
-<div class="lp-platform-layer">
-            <div class="lp-layer-art" aria-hidden="true"><svg viewBox="0 0 260 120" fill="none" focusable="false"><g stroke="currentColor" stroke-width="1.2"><path d="M130 8 176 24v29c0 28-19 45-46 59-27-14-46-31-46-59V24Z" fill="currentColor" fill-opacity=".07"/><path d="M130 21 164 33v21c0 19-12 32-34 44-22-12-34-25-34-44V33Z"/><path d="m112 60 12 12 25-27" stroke="#15977b" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M29 44h43M188 44h43M41 76h31M188 76h31" stroke-dasharray="3 5"/></g></svg><span class="lp-layer-art-label">Account risk · Prompt safety</span></div>
+          <div class="lp-platform-layer">
             <h3>Cybersecurity</h3>
             <p>Detect abuse, risky accounts and unsafe AI inputs.</p>
             <div><a href="#shield">AI Shield</a></div>
           </div>
-<div class="lp-platform-layer">
-            <div class="lp-layer-art" aria-hidden="true"><div class="lp-layer-console"><span>Workspace controls</span><div><i></i> API keys <b>Scoped</b></div><div><i></i> Usage <b>Metered</b></div><div><i></i> Team budgets <b>Limits</b></div></div></div>
+          <div class="lp-platform-layer">
             <h3>Control plane</h3>
             <p>Manage permissions, usage and budgets across your team.</p>
             <div><a href="#organizations">Organizations</a><a href="#console">Console</a><a href="platform.html">Platform guide ↗</a></div>
           </div>
+        </div>
         </div>
       </div>
     </section>
@@ -160,18 +176,7 @@
       <div><h2 id="lp-quickstart-title">One gateway across providers.</h2></div>
       <div class="lp-quickstart-summary"><p>One API key for eight modalities. Compare text model list rates in USD per million tokens.</p><div class="lp-actions"><a class="lp-button lp-button-dark" href="/console">Get an API key ↗</a><a class="lp-button lp-button-clear" href="https://docs.inferenceport.ai/en/latest/api/p2g-api.html">Read the API docs ↗</a></div></div>
     </div>
-    <div class="lp-modality-showcase" aria-label="Explore model modalities">
-      <a class="lp-showcase-image" href="marketplace.html?modality=image"><img src="img/examples/scifi-scene.png" alt="" width="640" height="400" loading="lazy" decoding="async"><span>Image <b aria-hidden="true">↗</b></span></a>
-      <a class="lp-showcase-3d" href="marketplace.html?modality=3d"><img src="img/trellis-bird.jpg" alt="" width="640" height="400" loading="lazy" decoding="async"><span>3D <b aria-hidden="true">↗</b></span></a>
-      <a class="lp-showcase-text" href="marketplace.html?modality=text"><img src="img/examples/text-streaming.png" alt="" width="640" height="400" loading="lazy" decoding="async"><span>Text <b aria-hidden="true">↗</b></span></a>
-      <div class="lp-showcase-links">
-        <a href="marketplace.html?modality=video"><span aria-hidden="true">▷</span> Video <b aria-hidden="true">↗</b></a>
-        <a href="marketplace.html?modality=audio"><span aria-hidden="true">≋</span> Audio <b aria-hidden="true">↗</b></a>
-        <a href="marketplace.html?modality=embedding"><span aria-hidden="true">⠿</span> Embeddings <b aria-hidden="true">↗</b></a>
-        <a href="marketplace.html?modality=realtime"><span aria-hidden="true">∿</span> Realtime <b aria-hidden="true">↗</b></a>
-        <a href="marketplace.html?modality=decision"><span aria-hidden="true">✓</span> Decisions <b aria-hidden="true">↗</b></a>
-      </div>
-    </div>
+    
     <div class="lp-catalog-head" id="catalog"><h3>Featured text models</h3><a href="marketplace.html">View model library ↗</a></div>
     <div class="lp-catalog-grid" data-home-models aria-live="polite">
       <p class="lp-catalog-status">Loading published model rates… <a href="marketplace.html">Open the full catalog</a></p>
