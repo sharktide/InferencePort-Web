@@ -4,6 +4,9 @@ on:
   pull_request:
     paths:
       - 'index.html'
+      - 'sparkboxes.html'
+      - 'styles/sparkboxes.css'
+      - 'scripts/sparkboxes-pricing.js'
       - 'styles/landing.css'
       - 'scripts/home-topology.js'
       - 'scripts/home-weather.js'

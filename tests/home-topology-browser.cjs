@@ -30,11 +30,28 @@ async function checkSparkboxes(page,name) {
   assert.equal(await machine.locator(".spark-meter strong.spark-idle-only").innerText(),"$0 / min");
   await machine.locator('label[for="spark-running"]').click();
   assert.equal(await machine.locator(".spark-meter strong.spark-active-only").innerText(),"$0.00276 / min");
+  assert.equal(await machine.locator(".spark-server-art").count(),1);
+  assert.equal(await page.locator(".spark-brand-mark").count(),1);
+  assert.equal(await page.locator(".spark-runtime-grid article").count(),4);
+  await page.locator("#spark-minutes").fill("120");
+  assert.equal(await page.locator("#spark-estimate").innerText(),"$0.33120");
+  await page.locator("#spark-minutes").fill("0");
+  assert.equal(await page.locator("#spark-estimate").innerText(),"$0.00000");
+  await page.locator("#spark-cpu").fill("0");
+  assert.equal(await page.locator("#spark-estimate").innerText(),"—");
+  await page.locator("#spark-cpu").fill("2");
+  await page.locator("#spark-minutes").fill("60");
+  assert.equal(await page.locator("#spark-estimate").innerText(),"$0.16560");
+  await page.emulateMedia({reducedMotion:"reduce"});
+  assert.equal(await machine.locator(".spark-server-stack").evaluate(el=>getComputedStyle(el).animationName),"none");
+  await page.emulateMedia({reducedMotion:"no-preference"});
   for(const theme of ["light","dark"]) {
     await page.evaluate(value=>document.documentElement.setAttribute("data-theme",value),theme);
     const dimensions=await page.evaluate(()=>({width:document.documentElement.scrollWidth,viewport:document.documentElement.clientWidth}));
     assert.ok(dimensions.width<=dimensions.viewport+2,name+" Sparkboxes horizontal overflow: "+JSON.stringify(dimensions));
     await page.locator(".spark-masthead").screenshot({path:path.join(screenshots,"sparkboxes-"+name+"-"+theme+".png")});
+    await page.locator("#runtimes").screenshot({path:path.join(screenshots,"sparkboxes-runtimes-"+name+"-"+theme+".png")});
+    await page.locator("#pricing").screenshot({path:path.join(screenshots,"sparkboxes-pricing-"+name+"-"+theme+".png")});
   }
 }
 

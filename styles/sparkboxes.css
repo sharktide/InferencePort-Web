@@ -137,3 +137,114 @@
   .spark-allowance .wrap { gap: 18px 28px; }
   .spark-switch label { font-size: .7rem; }
 }
+
+/* Sparkboxes product identity — dimensional server illustration, strong
+   sectional rhythm and the original gold server/cloud mark. */
+.spark-page {--spark-gold:#fcd704;--spark-quiet:#f5f2e7;--spark-mast:#11161d;}
+:root[data-theme="dark"] .spark-page {--spark-quiet:#1b2028;}
+.spark-page main {min-width:0;}
+.spark-page .wrap {max-width:1392px;padding-inline:clamp(20px,4vw,48px);}
+.spark-page section[id] {scroll-margin-top:75px;}
+.spark-masthead {background:var(--spark-mast);border-bottom:0;}
+.spark-intro {padding-top:clamp(32px,5vw,70px);}
+.spark-product-name {font-size:1.24rem;margin-bottom:32px;gap:13px;letter-spacing:-.035em;}
+.spark-product-name .spark-brand-mark {color:#f5f5f1;width:48px;height:46px;}
+.spark-product-name strong {font-weight:750;}
+.spark-hero {grid-template-columns:minmax(0,1fr) minmax(0,1.04fr);gap:clamp(24px,5vw,70px);padding-bottom:48px;}
+.spark-copy h1 {font-size:clamp(2.8rem,5.3vw,5.15rem);line-height:1.04;font-weight:730;letter-spacing:-.06em;}
+.spark-copy h1 span {color:var(--spark-gold);}
+.spark-copy p {max-width:50ch;font-size:1.02rem;line-height:1.7;}
+.spark-copy .spark-hero-note {font-size:.72rem;margin:10px 0 0;color:#abb4c0;}
+.spark-copy .h-cta {margin-top:26px;}
+.spark-hero-fact {margin-top:26px;}
+.spark-machine {background:#131a22;border:1px solid #3c444d;}
+.spark-machine figcaption {border-color:#3c444d;padding:12px 16px;}
+.spark-machine figcaption span:first-child {font-weight:650;}
+.spark-state {padding:12px 16px 0;}
+.spark-state legend {font-size:.7rem;}
+.spark-switch {background:#1c242d;border-color:#46515c;}
+.spark-switch label {padding:11px 8px;}
+.spark-machine-body {padding:0;}
+.spark-scene {position:relative;overflow:hidden;isolation:isolate;background:radial-gradient(ellipse at 50% 64%,#232b32 0%,#131a22 68%);min-width:0;}
+.spark-server-art {display:block;width:100%;height:auto;max-height:310px;overflow:visible;}
+.spark-scene-status {position:absolute;left:12px;top:12px;}
+.spark-scene-status .spark-status {font-family:var(--mono);font-weight:600;}
+.spark-server-stack {transform-origin:center;animation:spark-hover 7s ease-in-out infinite;}
+.spark-packet ellipse {animation:spark-orbit 5s linear infinite;}
+.spark-packet ellipse:nth-child(2) {animation-duration:7s;animation-direction:reverse;}
+@keyframes spark-hover {0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+@keyframes spark-orbit {to{stroke-dashoffset:-638}}
+#spark-sleeping:checked ~ .spark-machine-body .spark-server-stack {animation:none;transform:translateY(4px);}
+#spark-sleeping:checked ~ .spark-machine-body .spark-packet {opacity:0;}
+#spark-sleeping:checked ~ .spark-machine-body .spark-packet ellipse {animation:none;}
+#spark-sleeping:checked ~ .spark-machine-body .spark-server-lights {fill:#6f7a85;}
+#spark-sleeping:checked ~ .spark-machine-body .spark-cloud-outline {opacity:.22;}
+.spark-machine-spec {display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);border-top:1px solid #3c444d;border-bottom:1px solid #3c444d;}
+.spark-machine-spec > div {padding:12px;display:grid;gap:5px;min-width:0;}
+.spark-machine-spec > div + div {border-left:1px solid #3c444d;}
+.spark-machine-spec span {color:#aeb9c6;font-size:.69rem;}
+.spark-machine-spec strong {font:500 .74rem/1.45 var(--mono);color:#f5f5f1;overflow-wrap:anywhere;}
+.spark-meter {padding:13px 0;}
+.spark-meter p {margin-top:7px;}
+.spark-machine-foot {border-color:#3c444d;font-size:.69rem;}
+.spark-lifecycle {border-color:#3c444d;}
+.spark-allowance .wrap {display:grid;grid-template-columns:1fr 1fr auto;gap:20px;}
+.spark-allowance .wrap > div {border-right:1px solid #17171735;padding-right:20px;}
+.spark-allowance strong {font:600 clamp(1.8rem,3vw,2.8rem)/1 var(--mono);letter-spacing:-.07em;}
+.spark-allowance a {margin:0;}
+.spark-subnav {background:var(--bg);border-bottom:1px solid var(--border);}
+.spark-subnav .wrap {display:flex;gap:20px 28px;align-items:center;flex-wrap:wrap;padding-block:15px;}
+.spark-subnav span {font-weight:700;color:var(--ink);margin-right:auto;}
+.spark-subnav a {color:var(--ink);font-size:.81rem;font-weight:550;}
+.spark-subnav a:hover {text-decoration:underline;text-underline-offset:4px;}
+.spark-section {padding:clamp(44px,6vw,82px) 0;}
+.spark-section-copy h2 {font-size:clamp(1.9rem,3.5vw,3.05rem);font-weight:680;line-height:1.1;letter-spacing:-.05em;}
+.spark-section-copy p {max-width:62ch;line-height:1.65;}
+#runtimes .spark-section-grid {grid-template-columns:1fr;gap:24px;}
+#runtimes .spark-section-copy {display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:24px;align-items:end;}
+#runtimes .spark-section-copy h2,#runtimes .spark-section-copy p {margin:0;}
+.spark-runtime-grid {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:1px solid var(--border);}
+.spark-runtime {display:flex;flex-direction:column;min-width:0;padding:22px 18px;border-top:3px solid var(--runtime-line);background:var(--runtime-fill);}
+.spark-runtime + .spark-runtime {border-left:1px solid var(--border);}
+.spark-runtime-transformers {--runtime-line:#caaa21;--runtime-fill:#f9f5e5;}
+.spark-runtime-sentence {--runtime-line:#5794df;--runtime-fill:#eef4fc;}
+.spark-runtime-llama {--runtime-line:#9673d9;--runtime-fill:#f3eff9;}
+.spark-runtime-ipxml {--runtime-line:#3a9a88;--runtime-fill:#e9f5f0;}
+:root[data-theme="dark"] .spark-runtime-transformers {--runtime-fill:#302a1e;}
+:root[data-theme="dark"] .spark-runtime-sentence {--runtime-fill:#1c293d;}
+:root[data-theme="dark"] .spark-runtime-llama {--runtime-fill:#282239;}
+:root[data-theme="dark"] .spark-runtime-ipxml {--runtime-fill:#172e2a;}
+.spark-runtime-index {color:var(--text-muted);font:500 .65rem/1.5 var(--mono);margin-bottom:24px;}
+.spark-runtime h3 {font-size:1.15rem;font-weight:650;line-height:1.25;color:var(--ink);margin:0 0 9px;overflow-wrap:anywhere;}
+.spark-runtime h3 svg {color:var(--gold-ink);vertical-align:-2px;}
+.spark-runtime p {font-size:.85rem;line-height:1.6;color:var(--text-body);margin:0 0 22px;}
+.spark-runtime-format {font:500 .72rem/1.5 var(--mono);color:var(--ink);padding-top:12px;border-top:1px solid var(--border);margin-top:auto;overflow-wrap:anywhere;}
+.spark-integration {background:var(--spark-quiet);}
+.spark-integration .spark-section-grid {grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);align-items:start;gap:clamp(24px,5vw,70px);}
+.spark-sdk {box-shadow:none;}
+.spark-terminal {font-size:clamp(.72rem,1vw,.87rem);line-height:1.8;padding:22px;}
+.spark-endpoints div {display:grid;grid-template-columns:100px minmax(0,1fr);gap:10px;align-items:center;}
+.spark-endpoints dd {margin:0;}
+#pricing .spark-section-grid {grid-template-columns:minmax(0,.7fr) minmax(0,1.3fr);gap:24px clamp(24px,5vw,70px);}
+.spark-price-table {border:1px solid var(--border);background:var(--bg);}
+.spark-price-table thead th {background:var(--bg-alt);}
+.spark-price-table thead th,.spark-price-table tbody th,.spark-price-table td {padding:14px 16px;}
+.spark-price-table tbody tr:last-child th,.spark-price-table tbody tr:last-child td {background:var(--spark-quiet);}
+.spark-price-table td strong {font-size:1rem;}
+.spark-calculator {grid-column:1/-1;display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.2fr) minmax(0,.65fr);gap:20px;align-items:center;background:var(--bg-alt);border:1px solid var(--border);border-top:3px solid #c5a62c;padding:24px;margin-top:8px;}
+.spark-calculator h3 {margin:0 0 8px;font-size:1.12rem;color:var(--ink);}
+.spark-calculator p {font-size:.8rem;color:var(--text-body);line-height:1.5;margin:0;}
+.spark-calc-inputs {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;min-width:0;}
+.spark-calc-inputs label {display:grid;gap:7px;color:var(--ink);font-size:.72rem;font-weight:600;}
+.spark-calc-inputs input {width:100%;min-width:0;background:var(--bg);color:var(--ink);border:1px solid var(--border);border-radius:3px;padding:10px 8px;font:500 .87rem var(--mono);}
+.spark-calc-result {display:grid;gap:6px;border-left:1px solid var(--border);padding-left:20px;min-width:0;}
+.spark-calc-result span,.spark-calc-result small {font-size:.72rem;color:var(--text-muted);}
+.spark-calc-result output {font:600 clamp(1.15rem,2vw,1.8rem)/1.2 var(--mono);color:var(--ink);overflow-wrap:anywhere;}
+.spark-details {background:var(--bg-alt);}
+.spark-details .spark-section-grid {grid-template-columns:minmax(0,.65fr) minmax(0,1.35fr);}
+.spark-details details {padding:17px 0;}
+.spark-bottom {padding-block:38px;}
+@media(max-width:1000px){.spark-runtime-grid {grid-template-columns:repeat(2,minmax(0,1fr));}.spark-runtime:nth-child(3){border-left:0;}.spark-runtime:nth-child(n+3){border-top-width:3px;}.spark-calculator {grid-template-columns:1fr 1fr;}.spark-calculator > div:first-child {grid-column:1/-1;}}
+@media(max-width:900px){.spark-hero,.spark-integration .spark-section-grid,#runtimes .spark-section-copy,#pricing .spark-section-grid,.spark-details .spark-section-grid {grid-template-columns:minmax(0,1fr);gap:24px;}.spark-hero {padding-bottom:32px;}.spark-allowance .wrap {grid-template-columns:1fr 1fr;}.spark-allowance a {grid-column:1/-1;}.spark-allowance .wrap > div:nth-child(2){border:0;}.spark-server-art {max-height:330px;}}
+@media(max-width:520px){.spark-copy h1 {font-size:clamp(2.45rem,10vw,3.4rem);}.spark-product-name .spark-brand-mark {width:38px;height:38px;}.spark-product-name {font-size:1.12rem;gap:9px;}.spark-product-name span {font-size:.6rem;padding-left:8px;}.spark-state {padding-inline:10px;}.spark-machine-spec > div {padding:10px 8px;}.spark-machine-spec strong {font-size:.68rem;}.spark-subnav .wrap {gap:12px 16px;}.spark-subnav span {flex-basis:100%;}.spark-runtime {padding:16px 12px;}.spark-runtime-index {font-size:.59rem;margin-bottom:14px;}.spark-runtime h3 {font-size:1rem;}.spark-runtime p {font-size:.78rem;}.spark-runtime-format {font-size:.65rem;}.spark-price-table thead th,.spark-price-table tbody th,.spark-price-table td {padding:11px 9px;}.spark-price-table td strong {font-size:.88rem;}.spark-calculator {grid-template-columns:1fr;padding:17px;gap:16px;}.spark-calc-result {border-left:0;border-top:1px solid var(--border);padding:13px 0 0;}.spark-calc-inputs {gap:7px;}.spark-calc-inputs input {padding:9px 6px;}.spark-terminal {padding:16px 12px;}}
+@media(prefers-reduced-motion:reduce){.spark-server-stack,.spark-packet ellipse {animation:none!important;}}

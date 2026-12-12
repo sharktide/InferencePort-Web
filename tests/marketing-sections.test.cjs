@@ -647,3 +647,16 @@ test("compute and storage share an independent section and an aligned product gr
   assert.match(css,/grid-template-rows:subgrid/);
   assert.match(css,/grid-row:1\/span 6/);
 });
+
+test("Sparkboxes product page preserves actual runtime scope, pricing and retention disclosure",()=>{
+  const page=read("sparkboxes.html"),styles=read("styles/sparkboxes.css"),calculator=read("scripts/sparkboxes-pricing.js");
+  assert.match(page,/class="spark-brand-mark"/);
+  assert.match(page,/class="spark-server-art"/);
+  assert.equal((page.match(/<article class="spark-runtime /g)||[]).length,4);
+  for(const text of ["10 Sparkboxes","20 per workspace per UTC day","$0.05","$0.000014","$0.0000045","full-memory hibernation snapshots","Private and gated repositories","streaming are not supported"])assert.ok(page.includes(text),text);
+  assert.match(page,/id="spark-calculator"/);
+  assert.match(calculator,/0\.000014/);
+  assert.match(calculator,/0\.0000045/);
+  assert.match(styles,/prefers-reduced-motion:reduce/);
+  assert.doesNotMatch(page,/\bcoming soon\b/i);
+});
