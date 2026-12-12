@@ -280,6 +280,14 @@ function assertNormalizedWav(value){
             await testDialog.getByText(image?"image.png attached":"audio.wav attached",{exact:true}).waitFor();
             if(image)assert.equal(JSON.parse(await input.inputValue())[media],"iVBORw0KGgo=");
             else assertNormalizedWav(JSON.parse(await input.inputValue())[media]);
+            await chooser.setInputFiles({name:image?"oversized.png":"oversized.wav",mimeType:image?"image/png":"audio/wav",buffer:Buffer.alloc(2*1024*1024+1)});
+            await testDialog.getByText("Choose a nonempty file of at most 2 MiB.",{exact:true}).waitFor();
+            assert(JSON.parse(await input.inputValue())[media].startsWith("BASE64_"));
+            await testDialog.getByRole("button",{name:"Run inference"}).click();
+            await testDialog.getByText("Upload a media file first.",{exact:true}).waitFor();
+            assert.equal(predictions,before);
+            await chooser.setInputFiles({name:image?"image.png":"audio.wav",mimeType:image?"image/png":"audio/wav",buffer:image?Buffer.from("iVBORw0KGgo=","base64"):legacyWav()});
+            await testDialog.getByText(image?"image.png attached":"audio.wav attached",{exact:true}).waitFor();
           }else{
             await input.fill("[]");
             const before=predictions;
