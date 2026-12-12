@@ -5,12 +5,12 @@ class IpFooter extends HTMLElement {
 	<div class="ipf-top">
 		<div>
 			<span class="ipf-brand"><svg width="16" height="28" viewBox="170 30 320 565" fill="#FCD704" aria-hidden="true"><path d="M320 45h145L352 233h121L183 580l105-252H183z"/></svg>InferencePort <em>AI</em></span>
-			<p class="ipf-blurb">Build, run and protect AI from one account.</p>
+			<p class="ipf-blurb">Manage inference, compute, storage and security in one workspace.</p>
 		</div>
 		<div>
 			<h4>Build</h4>
 			<ul>
-				<li><a href="/index.html#api">Pay-to-Go API</a></li>
+				<li><a href="/index.html#api">Unified API gateway</a></li>
 				<li><a href="/decision.html">Decision Models</a></li>
 				<li><a href="/index.html#agents">Managed Agents</a></li>
 				<li><a href="/index.html#council">Council MCP</a></li>
@@ -59,7 +59,7 @@ class IpFooter extends HTMLElement {
 		<div class="ipf-startup-list">
 			<a href="https://e2b.dev/startups" aria-label="E2B for Startups" target="_blank" rel="noopener noreferrer"><img src="/img/brands/e2b-for-startups.png" width="167" height="35" alt="E2B for Startups" loading="lazy"></a>
 			<a class="ipf-openrouter-badge" href="https://openrouter.ai/startup-program" aria-label="OpenRouter for Startups" target="_blank" rel="noopener noreferrer"><img src="/img/brands/openrouter.svg" width="25" height="22" alt=""><span><strong>OpenRouter</strong><small>for Startups</small></span></a>
-			<a href="https://www.microsoft.com/en-us/startups" aria-label="Microsoft for Startups" target="_blank" rel="noopener noreferrer"><img src="https://www.microsoft.com/en-us/startups/blog/wp-content/uploads/2025/03/Partner-badges_1.png" width="140" height="60" alt="Microsoft for Startups program badge" loading="lazy"></a>
+			<a href="https://www.microsoft.com/en-us/startups" aria-label="Microsoft for Startups" target="_blank" rel="noopener noreferrer"><img src="/img/brands/Partner-badges_1.png" width="140" height="60" alt="Microsoft for Startups program badge" loading="lazy"></a>
 		</div>
 	</div>
 	<div class="ipf-bottom">

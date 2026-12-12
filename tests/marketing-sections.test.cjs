@@ -159,7 +159,7 @@ test("desktop modules have intentional spacing with tablet and mobile fallbacks"
 test("platform overview presents four connected layers with working links", () => {
   const overview = home.slice(home.indexOf('class="lp-platform-layers"'), home.indexOf('id="quickstart"'));
   assert.equal((overview.match(/class="lp-platform-layer"/g)||[]).length,4);
-  for (const heading of ["Inference","Infrastructure","Cybersecurity","Control plane"]) assert.ok(overview.includes("<h3>"+heading+"</h3>"));
+  for (const heading of ["Inference","Infrastructure","Cybersecurity","Team management"]) assert.ok(overview.includes("<h3>"+heading+"</h3>"));
   const ids = new Set([...home.matchAll(/\bid="([^"]+)"/g)].map(m=>m[1]));
   for (const [,target] of overview.matchAll(/href="#([^"]+)"/g)) assert.ok(ids.has(target),target);
   assert.doesNotMatch(overview,/lp-product-card/);
@@ -208,13 +208,15 @@ test("console and organizations share one coherent workspace section", () => {
 });
 
 test("pricing keeps distinct API, deployment, storage, and subscription billing", () => {
-  for (const label of ["MODEL API", "DEPLOYMENTS", "BUCKETS", "CHAT &amp; TEAMS"]) {
+  for (const label of ["MODEL API", "DEPLOYMENTS", "SPARKBOXES", "BUCKETS", "AI SHIELD", "ORGANIZATIONS"]) {
     assert.ok(home.includes("<span>" + label + "</span>"), "Missing billing category " + label);
   }
   assert.match(home, /Storage, requests &amp; transfer/);
   assert.match(home, /Deployment fee \+ usage/);
   assert.match(home, /Model-specific usage/);
-  assert.match(home, /Hosted chat subscriptions/);
+  assert.match(home, /href="sparkboxes.html#pricing"/);
+  assert.match(home, /Shared wallet and seat plans/);
+  assert.match(read("pricing.html"), /id="cloud-plans"/);
 });
 
 test("quickstart precedes pricing and retains all example panels", () => {
@@ -370,54 +372,17 @@ test("bucket docs URLs, logo caption and light quickstart contrast stay correct"
   assert.match(css,/:root:not\(\[data-theme="dark"\]\) \.lp-hero-demo-intro > \.lp-feature-points strong \{[\s\S]*?color:#111a28/);
 });
 
-test("continuous atmospheric canvas is real scroll-linked weather, not cropped side stickers", () => {
-  const weather=read("scripts/home-weather.js");
-  assert.match(home,/<div class="lp-weather" id="lp-weather" aria-hidden="true" data-phase="cloud"><\/div>/);
-  assert.match(home,/<script defer src="scripts\/home-weather\.js"><\/script>/);
-  assert.match(weather,/window\.matchMedia\("\(min-width: 1024px\)"\)/);
-  assert.match(weather,/window\.matchMedia\("\(prefers-reduced-motion: reduce\)"\)/);
-  assert.match(weather,/Boolean\(navigator\.connection && navigator\.connection\.saveData\)/);
-  assert.match(weather,/window\.requestAnimationFrame\(frame\)/);
-  assert.match(weather,/targetScroll=window\.scrollY/);
-  assert.match(weather,/scroll=mix\(scroll,targetScroll,1-Math\.exp\(-delta\/165\)\)/);
-  assert.match(weather,/const shift=scroll\*cloud\.depth\+clock\*/);
-  assert.match(weather,/ctx\.createLinearGradient\(0,0,width,0\)/);
-  assert.match(weather,/ctx\.globalCompositeOperation="destination-in"/);
-  assert.match(weather,/function rainPass\(weight\)/);
-  assert.match(weather,/function electricPass\(weight\)/);
-  assert.match(weather,/function waterPass\(weight\)/);
-  assert.match(weather,/if\(el\) sectionY\[id\]=window\.scrollY/);
-  assert.match(weather,/host\.dataset\.weatherScroll=Math\.round\(scroll\)/);
-  assert.match(weather,/window\.addEventListener\("scroll",onScroll,\{passive:true\}\)/);
-  assert.match(weather,/canvas\.getContext\("2d",\{alpha:true\}\)/);
-  assert.match(weather,/visible=!document\.hidden/);
-  assert.match(css,/\.lp-weather-canvas \{[\s\S]*?width:100%/);
-  assert.match(css,/@media \(max-width:1023px\),\(prefers-reduced-motion:reduce\)/);
-  assert.match(css,/\.lp-weather \{[\s\S]*?pointer-events:none/);
-  assert.doesNotMatch(weather,/setInterval|setTimeout|fetch\(|WebGLRenderer|THREE|measureGutters|lp-weather-rail/);
-  assert.doesNotMatch(css,/\.lp-weather-rail--left|\.lp-weather-rail--right/);
+test("homepage uses separate theme-aware section surfaces without a global animated overlay", () => {
+  assert.doesNotMatch(home,/id="lp-weather"|scripts\/home-weather\.js/);
+  assert.match(css,/--lp-surface-catalog:#ffffff/);
+  assert.match(css,/--lp-surface-infrastructure:#f3f4f5/);
+  assert.match(css,/:root\[data-theme="dark"\] \.lp \{/);
+  for(const [selector,surface] of [["lp-products","muted"],["lp-closing.lp-quickstart","catalog"],["lp-stack","infrastructure"],["lp-compute-storage","compute-storage"],["lp-workflow","workspace"],["lp-more","tools"],["lp-pricing","pricing"]]) {
+    assert.ok(css.includes(".lp > ."+selector+" {background:var(--lp-surface-"+surface+");}"),selector);
+  }
+  assert.match(home,/<h2 id="lp-products-title">Build, deploy and secure AI applications<\/h2>/);
+  assert.doesNotMatch(home,/Your AI stack, in one place|One workspace for your team/);
 });
-
-test("atmosphere tuning keeps cloud motion calm while preserving readable weather", () => {
-  const js=read("scripts/home-weather.js");
-  assert.match(js,/depth:near\?\.13:\.05/);
-  assert.match(js,/cloud\.depth\*\.0065\+\.002/);
-  assert.match(js,/Math\.sin\(clock\*\.000085\+cloud\.sway\*6\)\*18/);
-  assert.match(js,/Math\.sin\(clock\*\.00005\+cloud\.sway\)\*\.022/);
-  assert.match(js,/for\(let i=0;i<78;i\+\+\)/);
-  assert.match(js,/weight\*\(themeDark\?\.46:\.30\)/);
-  assert.match(js,/const length=13\+rand\(i\*8\.33\+6\)\*35/);
-  assert.match(js,/waterPass\(Math\.max\(buckets\*\.96,desktopAI\*\.52,\.06\)\)/);
-  assert.match(js,/electricPass\(Math\.max\(shield\*\.39,lightning\*1\.04,\.07\)\)/);
-  assert.match(js,/ctx\.globalAlpha=power\*\.66/);
-  assert.match(js,/scroll=mix\(scroll,targetScroll,1-Math\.exp\(-delta\/165\)\)/);
-  // Preserve the original accessibility, performance, and layout protections.
-  assert.match(js,/const CANVAS_LIMIT=1\.5, FPS=30/);
-  assert.match(js,/function softenCenter\(\)/);
-  assert.match(js,/reduced\.matches\|\|saveData/);
-  assert.match(js,/window\.addEventListener\("scroll",onScroll,\{passive:true\}\)/);
-});
-
 
 test("six recognizable marks are grouped as customers and startup-program memberships", () => {
   const section = home.match(/<section class="lp-trust" id="customers"[\s\S]*?<\/section>/);
@@ -479,13 +444,13 @@ test("six recognizable marks are grouped as customers and startup-program member
 
 
 test("visual comparison preserves product links and integration boundaries", () => {
-  const comparison = home.slice(home.indexOf('id="lp-topology"'),home.indexOf('class="lp-stack-heading"'));
-  for (const term of ["Example multi-provider stack","With InferencePort","Fewer integrations","Less maintenance","Amazon Bedrock Guardrails","OpenRouter","Azure Blob Storage"]) assert.ok(comparison.includes(term),term);
+  const comparison = home.slice(home.indexOf('id="lp-topology"'),home.indexOf("</section>",home.indexOf('id="lp-topology"')));
+  for (const term of ["Example multi-provider stack","With InferencePort","Fewer services to integrate","Amazon Bedrock Guardrails","OpenRouter","Azure Blob Storage"]) assert.ok(comparison.includes(term),term);
   for (const target of ["shield","api","agents","buckets","deploy","organizations"]) assert.ok(comparison.includes('href="#'+target+'"'),target);
   assert.equal((comparison.match(/<th scope="row">/g)||[]).length,6);
   assert.doesNotMatch(comparison,/lp-integration-note|lp-compare-services|separate S3 credentials/);
   assert.doesNotMatch(comparison,/data-flow-|POST \/|<code>/);
-  assert.match(home,/One account, transparent pricing\./);
+  assert.match(home,/Pricing for your AI workloads/);
   const council = home.slice(home.indexOf('id="lp-tool-preview-council"'), home.indexOf('id="lp-tool-preview-cli"'));
   assert.doesNotMatch(council, /Model [ABC]<\/span>|lp-council-indicator|lp-council-command/);
   for (const id of ["deepseek-v4.1-flash-1017", "claude-sonnet-5", "beam-1.0-501b-a23b"]) assert.ok(council.includes(id));
@@ -513,7 +478,9 @@ test("catalog is a live list-price preview and request examples are optional", (
 
 test("pricing distinguishes wallet charges from subscription plans and preserves plan rates", () => {
   const pricing = read("pricing.html");
-  assert.ok(pricing.indexOf('id="api-wallet"') < pricing.indexOf('id="cloud-plans"'));
+  assert.ok(pricing.indexOf('id="api-wallet"') < pricing.indexOf('id="organizations"'));
+  assert.ok(pricing.indexOf('id="organizations"') < pricing.indexOf('id="cloud-plans"'));
+  assert.equal((pricing.match(/href="sparkboxes.html#pricing"/g)||[]).length,1);
   let depth=0;
   for(const tag of pricing.matchAll(/<\/?div\b[^>]*>/gi)){ depth += tag[0].startsWith("</") ? -1 : 1; assert.ok(depth>=0,"Unexpected closing div"); }
   assert.equal(depth,0,"Unclosed pricing container");
@@ -532,12 +499,19 @@ test("homepage leads with scale and keeps complex exploration below the catalog"
   const hero = home.slice(home.indexOf('class="lp-hero"'), home.indexOf('id="customers"'));
   for (const term of ["OpenAI-compatible API", "500+", "8</dt>", "1k+", "1.2B", "Tokens processed daily", "data-home-model-count"]) assert.ok(hero.includes(term), term);
   assert.doesNotMatch(hero, /id="lp-topology"|lp-api-routing|lp-hero-mark|data-route-model/);
-  assert.match(hero,/<h1 id="lp-title">AI Infrastructure and Models<br\s*\/?><em>(?:All in one|One) unified platform<\/em><\/h1>/);
-  assert.match(hero,/class="lp-hero-signature" aria-hidden="true"/);
-  assert.equal((hero.match(/<ellipse\b/g)||[]).length,4);
-  assert.match(hero,/rotate\(-12 160 75\)/);
-  assert.match(hero,/class="lp-hero-rings-mark"[^>]*fill="#fcd704"/);
-  assert.doesNotMatch(hero,/lp-signature-grid|lp-signal-gradient/);
+  assert.match(hero, /<h1 id="lp-title">AI models and/);
+  assert.match(hero, /class="lp-hero-signature" aria-hidden="true"/);
+  assert.match(hero, /class="lp-hero-rings"/);
+  assert.doesNotMatch(hero, /class="lp-system"|class="lp-connections"/);
+  assert.match(hero, /href="marketplace.html"/);
+  const products = home.slice(home.indexOf('id="products"'),home.indexOf('id="quickstart"'));
+  for (const target of ["#api","#shield","#buckets","#organizations","sparkboxes.html","platform.html"]) {
+    assert.ok(products.includes('href="'+target+'"'), target);
+  }
+  assert.match(navbar, /class="ipn-cta" href="\/console">Open console/);
+  assert.match(platform, /dedicated Sparkbox/);
+  assert.match(platform, /separate S3 credentials/);
+  assert.ok(platform.indexOf('id="organizations"') < platform.indexOf('id="app"'));
   assert.doesNotMatch(home,/Configure each service independently|Select a preview to see|class="lp-catalog-note"/);
   assert.match(home,/text model list rates in USD per million tokens/);
   assert.ok(home.indexOf('class="lp-api-routing"') > home.indexOf('id="api-examples"'));
@@ -553,7 +527,7 @@ test("brand mark illustrates switching models through one endpoint", () => {
   assert.match(home,/M320 45h145L352 233h121L183 580l105-252H183z/);
   assert.doesNotMatch(home,/data-flow-step|data-flow="|scripts\/home-flow\.js/);
   assert.match(js,/ExtrudeGeometry/);
-  assert.match(home,/Switch models\. Keep the same API\./);
+  assert.match(home,/Model routing example/);
   assert.equal((home.match(/data-route-model=/g)||[]).length,3);
   assert.match(js,/id\.textContent=button\.dataset\.routeModel/);
   assert.match(js,/prefers-reduced-motion/);
@@ -588,4 +562,88 @@ test("homepage demo uses two contextual links and one accessible dialog", () => 
   assert.doesNotMatch(js, /video\.play\(|IntersectionObserver/);
   assert.match(css, /\.lp-demo-video\s*\{[^}]*aspect-ratio:16\/9/);
   assert.match(css, /\.lp-demo-dialog::backdrop/);
+});
+
+test("homepage uses original brand art and functional catalog navigation", () => {
+  assert.doesNotMatch(home, /class="lp-layer-art"|class="lp-layer-terminal"|class="lp-layer-console"/);
+  assert.doesNotMatch(home, /class="lp-showcase-crop"|class="lp-product-editorial"/);
+  const showcase=home.match(/<nav class="lp-modality-showcase"[\s\S]*?<\/nav>/)?.[0];
+  assert.ok(showcase);
+  for(const type of ["text","image","video","audio","3d","embedding","realtime","decision"]) {
+    assert.ok(showcase.includes('href="marketplace.html?modality='+type+'"'),type);
+  }
+  assert.doesNotMatch(showcase, /<img\b/);
+  assert.match(home, /data-home-models/);
+  assert.match(home,/class="lp-integration-actions"/);
+  assert.doesNotMatch(home,/class="lp-integration-facts"|class="lp-demo-context lp-film-poster"|<details class="lp-stack-comparison">/);
+  assert.match(css,/\.lp-platform-layers \{display:grid/);
+  assert.match(css,/\.lp-modality-showcase \{display:grid/);
+});
+
+test("product identity palette is theme-aware and integration comparison stays visible",()=>{
+  for(const name of ["inference","compute","security","control","storage","console","org"]){
+    for(const token of ["line","wash"])assert.equal([...css.matchAll(new RegExp("--lp-"+name+"-"+token+":#","g"))].length,2,name+" "+token);
+  }
+  assert.match(css,/\.lp \.lp-platform-layer \{background:var\(--product-wash\)/);
+  const integration=home.slice(home.indexOf('id="lp-topology"'),home.indexOf("</section>",home.indexOf('id="lp-topology"')));
+  assert.match(integration,/<table class="lp-compare-table">/);
+  assert.doesNotMatch(integration,/<details|lp-integration-facts|lp-film-poster/);
+});
+
+test("dimensional hero uses the original bolt geometry, localized rain and a static fallback",()=>{
+  const js=read("scripts/home-hero-scene.js");
+  assert.match(home,/<script defer src="scripts\/home-hero-scene\.js"><\/script>/);
+  assert.match(js,/\[\[320,45\],\[465,45\],\[352,233\],\[473,233\],\[183,580\],\[288,328\],\[183,328\]\]/);
+  assert.match(js,/function project\(/);
+  assert.match(js,/objects\.sort\(\(a,b\)=>a\.z-b\.z\)/);
+  assert.match(js,/const rain = Array\.from/);
+  assert.match(js,/prefers-reduced-motion: reduce/);
+  assert.match(js,/IntersectionObserver/);
+  assert.match(js,/document\.hidden/);
+  assert.match(js,/navigator\.connection\?\.saveData/);
+  assert.doesNotMatch(js,/fetch\(|WebGLRenderer|import\(/);
+  assert.match(css,/\.lp-hero \.lp-hero-signature > \.lp-hero-scene/);
+  assert.doesNotMatch(home,/id="lp-weather"/);
+});
+
+test("homepage brand studies extend through architecture, inference, infrastructure and management without a global overlay",()=>{
+  const js=read("scripts/home-section-scenes.js");
+  const kinds=[...home.matchAll(/data-brand-scene="([^"]+)"/g)].map(m=>m[1]);
+  assert.deepEqual(kinds,["orbit","signal","compute","agent","field","deployment","rain","workspace","electric","pricing"]);
+  assert.match(home,/<script defer src="scripts\/home-section-scenes\.js"><\/script>/);
+  assert.equal((home.match(/class="lp-section-art" data-brand-scene="[^"]+" aria-hidden="true"/g)||[]).length,kinds.length);
+  assert.match(js,/const project=/);
+  assert.match(js,/IntersectionObserver/);
+  assert.match(js,/prefers-reduced-motion: reduce/);
+  assert.match(js,/document\.hidden/);
+  assert.match(js,/1000\/24/);
+  assert.doesNotMatch(js,/fetch\(|import\(|setInterval/);
+  assert.doesNotMatch(home,/id="lp-weather"/);
+});
+
+test("customer-facing copy and desktop composition avoid consecutive full-width cards",()=>{
+  assert.doesNotMatch(home,/<h[23][^>]*>(?:Platform architecture|Integration architecture|Organization management|Infrastructure pricing)<\//);
+  assert.match(home,/<div class="lp-infrastructure-grid">\s*<section class="lp-integration-compare[\s\S]*?<\/section>\s*<article class="lp-proof-agent"/);
+  assert.match(home,/<details class="lp-agent-preview-details"><summary>See how to configure an agent<\/summary>/);
+  assert.match(css,/\.lp \.lp-infrastructure-grid \{display:grid;grid-template-columns:minmax\(0,1\.38fr\) minmax\(0,1fr\)/);
+  assert.match(css,/\.lp \.lp-pricing-rows \{display:grid;grid-template-columns:repeat\(3,minmax\(0,1fr\)\)/);
+  assert.match(home,/class="lp-org-roles"/);
+  assert.match(home,/\$0\.50 <em>\/ deployment \/ month<\/em>/);
+  assert.match(home,/\$0\.000014 <em>\/ vCPU-second<\/em>/);
+  assert.match(home,/\$7\.99 <em>\/ Starter seat \/ month<\/em>/);
+});
+
+test("compute and storage share an independent section and an aligned product grid",()=>{
+  const start=home.indexOf('<section class="lp-section lp-compute-storage"');
+  const end=home.indexOf("</section>",start);
+  assert.ok(start>home.indexOf('id="shield"')&&end<home.indexOf('class="lp-section lp-workflow"'));
+  const section=home.slice(start,end);
+  assert.match(section,/<h2 id="lp-compute-storage-title">Deploy models and store your data<\/h2>/);
+  assert.equal((section.match(/class="lp-pair-intro"/g)||[]).length,2);
+  assert.equal((section.match(/class="lp-proof-footnote"/g)||[]).length,2);
+  assert.equal((section.match(/class="lp-proof-links"/g)||[]).length,2);
+  assert.match(section,/id="deploy"/);
+  assert.match(section,/id="buckets"/);
+  assert.match(css,/grid-template-rows:subgrid/);
+  assert.match(css,/grid-row:1\/span 6/);
 });

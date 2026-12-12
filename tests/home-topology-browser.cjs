@@ -56,9 +56,18 @@ async function checkScene(page,name) {
   assert.equal(await page.locator(".lp-hero-mark svg").count(),1);
   assert.match(await page.locator(".lp-hero-metrics").innerText(),/1.2B/);
   assert.equal(await page.locator(".lp-hero .lp-hero-mark").count(),0);
-  assert.equal(await page.locator(".lp-hero-signature > svg").count(),1);
+  assert.ok(await page.locator(".lp-hero-signature").isVisible());
   assert.equal(await page.locator(".lp-hero-rings ellipse").count(),4);
-  assert.equal(await page.locator(".lp-hero-signature").getAttribute("aria-hidden"),"true");
+  assert.equal(await page.locator(".lp-platform-layer").count(),4);
+  assert.equal(await page.locator(".lp-layer-art").count(),0);
+  assert.equal(await page.locator(".lp-showcase-crop").count(),0);
+  const showcase = page.locator(".lp-modality-showcase");
+  assert.equal(await showcase.getByRole("link").count(),8);
+  assert.equal(await showcase.locator("img").count(),0);
+  assert.equal(await shell.locator(".lp-integration-facts").count(),0);
+  assert.equal(await shell.locator(".lp-film-poster").count(),0);
+  assert.ok(await shell.locator("[data-demo-open]").isVisible());
+  assert.ok(await shell.locator(".lp-compare-table").isVisible());
   assert.equal(await page.locator("#api-examples .lp-api-routing").isVisible(),false);
   await page.locator("#api-examples > summary").click();
   await page.locator("[data-route-model=claude-sonnet-5]").click();
@@ -91,6 +100,7 @@ async function checkScene(page,name) {
   assert.ok(agentsContrast.every(value=>value>=4.5),
     name+" Agent story contrast is not accessible: "+JSON.stringify(agentsContrast));
 
+  await showcase.screenshot({path:path.join(screenshots,name+"-modality-showcase.png")});
   // Visual QA of the areas that used to be cramped card walls.
   assert.equal(await page.locator(".lp-tool-entry").count(),4);
   assert.equal(await page.locator(".lp-proof-compact").count(),2);
@@ -194,93 +204,115 @@ async function checkScene(page,name) {
   assert.ok(measurements.documentWidth<=measurements.viewportWidth+2,
     name+" introduces horizontal overflow "+JSON.stringify(measurements));
   assert.equal(await shell.locator("canvas").count(),0);
+  const layout=await page.evaluate(()=>{
+    const box=sel=>{const r=document.querySelector(sel).getBoundingClientRect();return {x:r.x,y:r.y,width:r.width};};
+    return {viewport:innerWidth,comparison:box("#lp-topology"),agent:box("#agents"),
+      deploy:box("#deploy"),buckets:box("#buckets"),pricing:box(".lp-pricing-layout"),priceRows:box(".lp-pricing-rows")};
+  });
+  if(layout.viewport>1050){
+    assert.ok(Math.abs(layout.comparison.y-layout.agent.y)<3,name+" comparison and agents must align side by side");
+    assert.ok(layout.agent.x>layout.comparison.x+layout.comparison.width-2,name+" infrastructure columns overlap");
+  }
+  assert.equal(await page.locator("#compute-storage #deploy").count(),1);
+  assert.equal(await page.locator("#compute-storage #buckets").count(),1);
+  if(layout.viewport>850){
+    assert.ok(Math.abs(layout.deploy.y-layout.buckets.y)<3,name+" deployments and storage must be adjacent");
+    assert.ok(Math.abs(layout.deploy.width-layout.buckets.width)<2,name+" unequal product columns");
+    const aligned=await page.evaluate(()=>{
+      const rect=sel=>{const r=document.querySelector(sel).getBoundingClientRect();return {top:r.top,bottom:r.bottom,height:r.height};};
+      return [
+        [rect("#deploy .lp-feature-points"),rect("#buckets .lp-feature-points")],
+        [rect("#deploy .lp-proof-link"),rect("#buckets .lp-proof-link")],
+        [rect("#deploy .lp-deploy-preview"),rect("#buckets .lp-bucket-visual")]
+      ];
+    });
+    for(const [left,right] of aligned)assert.ok(Math.abs(left.top-right.top)<3,name+" product rows misaligned "+JSON.stringify(aligned));
+    assert.ok(Math.abs(aligned[2][0].bottom-aligned[2][1].bottom)<3,name+" preview panels unequal height");
+  }
+  await page.locator("#compute-storage").screenshot({path:path.join(screenshots,name+"-compute-storage.png")});
+  assert.ok(layout.priceRows.width/layout.pricing.width>.97,name+" pricing must use the full available width");
+  const agentDetails=page.locator(".lp-agent-preview-details");
+  await agentDetails.locator("summary").click();
+  assert.ok(await agentDetails.locator(".lp-proof-interface").isVisible());
+  await agentDetails.locator("summary").click();
+  await page.locator(".lp-workflow").screenshot({path:path.join(screenshots,name+"-workspace.png")});
+  await page.locator("#pricing").screenshot({path:path.join(screenshots,name+"-pricing.png")});
 
 }
 
 
-async function checkWeather(browser) {
-  const context=await browser.newContext({
-    viewport:{width:1728,height:900},deviceScaleFactor:1,
-    reducedMotion:"no-preference"
-  });
-  try {
-    const page=await context.newPage();
-    const errors=[];
-    page.on("pageerror",error=>errors.push(String(error)));
-    await page.goto(BASE+"/",{waitUntil:"domcontentloaded"});
-    await page.waitForFunction(()=>document.querySelector("#lp-weather canvas")?.width>1400);
-    const weather=page.locator("#lp-weather");
-    const canvas=weather.locator("canvas.lp-weather-canvas");
-    assert.equal(await weather.getAttribute("aria-hidden"),"true");
-    assert.equal(await weather.evaluate(el=>getComputedStyle(el).pointerEvents),"none");
-    assert.equal(await weather.locator(".lp-weather-rail").count(),0,
-      "No more clipped SVG side clouds");
-    const size=await canvas.evaluate(el=>({width:el.width,height:el.height,
-      x:el.getBoundingClientRect().x,y:el.getBoundingClientRect().y}));
-    assert.ok(size.width>=1728&&size.height>=900,
-      "Continuous weather canvas must span the viewport: "+JSON.stringify(size));
-    // Assess the real, final quickstart copy against its own surface, not
-    // a removed hero feature list.
-    const quickstart=await page.locator("#quickstart .lp-quickstart-summary p").evaluate(el=>{
-      const rgb=s=>[...s.matchAll(/[\d.]+/g)].slice(0,3).map(m=>Number(m[0])/255);
-      const lum=s=>rgb(s).map(v=>v<=.04045?v/12.92:Math.pow((v+.055)/1.055,2.4))
-        .reduce((total,v,i)=>total+v*[.2126,.7152,.0722][i],0);
-      const text=lum(getComputedStyle(el).color);
-      const bg=lum(getComputedStyle(document.querySelector("#quickstart")).backgroundColor);
-      return {contrast:(Math.max(text,bg)+.05)/(Math.min(text,bg)+.05),
-        color:getComputedStyle(el).color};
-    });
-    assert.ok(quickstart.contrast>=4.5,
-      "Light-mode final API quickstart text lacks contrast "+JSON.stringify(quickstart));
-    await page.screenshot({path:path.join(screenshots,"atmosphere-light-hero.png")});
-    const initial=Number(await weather.getAttribute("data-weather-scroll"))||0;
-    for(const [id,phase] of [["buckets","rain"],["shield","charged"],["lightning","electric"]]){
-      await page.evaluate(id=>{
-        const el=document.getElementById(id);
-        const center=window.scrollY+el.getBoundingClientRect().top+el.offsetHeight*.42;
-        window.scrollTo(0,center-window.innerHeight*.58);
-      },id);
-      await page.waitForFunction(expected=>document.querySelector("#lp-weather")?.dataset.phase===expected,
-        phase,{timeout:10000});
-      await page.waitForTimeout(240);
-      await page.screenshot({path:path.join(screenshots,"atmosphere-"+phase+".png")});
-    }
-    const motion=Number(await weather.getAttribute("data-weather-scroll"));
-    assert.ok(motion>initial+500,
-      "Clouds must respond continuously to page scrolling: "+initial+" -> "+motion);
-    const centerAlpha=await canvas.evaluate(el=>{
-      const g=el.getContext("2d");
-      return g.getImageData(Math.floor(el.width/2),Math.floor(el.height/2),1,1).data[3];
-    });
-    assert.equal(centerAlpha,0,"Weather must fade fully out over the central product content");
-    await page.evaluate(()=>document.documentElement.setAttribute("data-theme","dark"));
-    await page.waitForTimeout(350);
-    await page.screenshot({path:path.join(screenshots,"atmosphere-dark.png")});
-    const overflow=await page.evaluate(()=>({
-      page:document.documentElement.scrollWidth,viewport:document.documentElement.clientWidth
-    }));
-    assert.ok(overflow.page<=overflow.viewport+2,
-      "Weather must not create horizontal overflow: "+JSON.stringify(overflow));
-    await page.setViewportSize({width:1100,height:820});
-    await page.waitForFunction(()=>document.querySelector("#lp-weather canvas")?.width>=1100);
-    await page.setViewportSize({width:820,height:820});
-    await page.waitForFunction(()=>document.querySelector("#lp-weather")?.children.length===0);
-    assert.equal(await weather.isVisible(),false,"Disable weather when viewport is narrow");
-    assert.deepEqual(errors,[],"Unexpected atmospheric canvas browser errors");
-  }finally{await context.close();}
+async function checkHeroScene(page) {
+  await page.goto(BASE+"/",{waitUntil:"domcontentloaded"});
+  const host=page.locator(".lp-hero-signature");
+  await host.scrollIntoViewIfNeeded();
+  await page.waitForFunction(()=>document.querySelector(".lp-hero-signature")?.dataset.sceneReady==="true");
+  assert.equal(await host.locator("canvas.lp-hero-scene").count(),1);
+  assert.equal(await host.getAttribute("data-scene-running"),"true");
+  const dimensions=await host.locator("canvas").evaluate(c=>({w:c.width,h:c.height}));
+  assert.ok(dimensions.w>100&&dimensions.h>100);
+  await host.screenshot({path:path.join(screenshots,"hero-scene-desktop.png")});
+  await page.locator("#lp-topology").scrollIntoViewIfNeeded();
+  await page.waitForFunction(()=>!document.querySelector(".lp-hero-signature")?.dataset.sceneRunning);
+  await host.scrollIntoViewIfNeeded();
+  await page.waitForFunction(()=>document.querySelector(".lp-hero-signature")?.dataset.sceneRunning==="true");
+  await page.emulateMedia({reducedMotion:"reduce"});
+  await page.waitForFunction(()=>{const host=document.querySelector(".lp-hero-signature");return !host.dataset.sceneRunning&&getComputedStyle(host.querySelector("svg.lp-hero-rings-art")).visibility==="visible";});
+  assert.ok(await host.locator("svg.lp-hero-rings-art").isVisible());
+  await page.emulateMedia({reducedMotion:"no-preference"});
+}
 
-  const still=await browser.newContext({
-    viewport:{width:1728,height:900},reducedMotion:"reduce"
-  });
-  try{
-    const page=await still.newPage();
-    await page.goto(BASE+"/",{waitUntil:"domcontentloaded"});
-    const result=await page.locator("#lp-weather").evaluate(el=>({
-      children:el.children.length,visible:getComputedStyle(el).display
-    }));
-    assert.equal(result.children,0,"Reduced-motion users must get no animation canvas");
-    assert.equal(result.visible,"none");
-  }finally{await still.close();}
+async function checkSectionScenes(page) {
+  const studies=page.locator("[data-brand-scene]");
+  assert.equal(await studies.count(),10);
+  for(const kind of ["orbit","signal","rain","field","workspace","electric"]){
+    const art=page.locator('[data-brand-scene="'+kind+'"]');
+    await art.scrollIntoViewIfNeeded();
+    await page.waitForFunction(kind=>document.querySelector('[data-brand-scene="'+kind+'"]')?.dataset.sceneRunning==="true",kind);
+    const initial=Number(await art.getAttribute("data-scene-frame"));
+    await page.waitForFunction(({kind,initial})=>Number(document.querySelector('[data-brand-scene="'+kind+'"]')?.dataset.sceneFrame)>initial,{kind,initial});
+    assert.ok(await art.locator("canvas").isVisible());
+    await art.screenshot({path:path.join(screenshots,"brand-"+kind+".png")});
+  }
+  await page.emulateMedia({reducedMotion:"reduce"});
+  await page.waitForFunction(()=>!document.querySelector("[data-brand-scene][data-scene-running]"));
+  await page.emulateMedia({reducedMotion:"no-preference"});
+}
+
+async function checkSectionSurfaces(browser) {
+  for(const theme of ["light","dark"]) {
+    const context=await browser.newContext({viewport:{width:1440,height:900},reducedMotion:"reduce"});
+    try{
+      const page=await context.newPage();
+      await page.goto(BASE+"/",{waitUntil:"domcontentloaded"});
+      await page.evaluate(theme=>document.documentElement.setAttribute("data-theme",theme),theme);
+      assert.equal(await page.locator("#lp-weather").count(),0);
+      assert.equal(await page.locator(".lp-hero-signature canvas").count(),0);
+      assert.equal(await page.locator("[data-brand-scene][data-scene-running]").count(),0);
+      const report=await page.evaluate(()=>{
+        const rgb=s=>[...s.matchAll(/[\d.]+/g)].slice(0,3).map(m=>Number(m[0])/255);
+        const lum=s=>rgb(s).map(v=>v<=.04045?v/12.92:Math.pow((v+.055)/1.055,2.4)).reduce((total,v,i)=>total+v*[.2126,.7152,.0722][i],0);
+        return [...document.querySelectorAll(".lp > .lp-section,.lp > .lp-closing")].map(el=>{
+          const style=getComputedStyle(el), heading=el.querySelector("h2");
+          const bg=style.backgroundColor,fg=getComputedStyle(heading).color;
+          return {id:el.id||el.className,bg,contrast:(Math.max(lum(bg),lum(fg))+.05)/(Math.min(lum(bg),lum(fg))+.05)};
+        });
+      });
+      assert.equal(report.length,7);
+      const accents=await page.locator(".lp-platform-layer").evaluateAll(layers=>layers.map(el=>({
+        surface:getComputedStyle(el).backgroundColor,
+        heading:getComputedStyle(el.querySelector("h3")).color
+      })));
+      assert.equal(new Set(accents.map(a=>a.surface)).size,4,theme+" distinct product surfaces");
+      assert.equal(new Set(accents.map(a=>a.heading)).size,4,theme+" distinct product identities");
+      await page.locator("#lp-topology").screenshot({path:path.join(screenshots,"integration-"+theme+".png")});
+      for(let i=0;i<report.length;i++){
+        assert.ok(report[i].contrast>=4.5,theme+" heading contrast "+JSON.stringify(report[i]));
+        if(i)assert.notEqual(report[i].bg,report[i-1].bg,theme+" missing section transition");
+      }
+      await page.locator("#products").screenshot({path:path.join(screenshots,"platform-"+theme+".png")});
+      await page.locator("#quickstart").screenshot({path:path.join(screenshots,"catalog-"+theme+".png")});
+    }finally{await context.close();}
+  }
 }
 
 (async()=>{
@@ -293,10 +325,12 @@ async function checkWeather(browser) {
       reducedMotion:"no-preference"
     });
     const desktopPage=await desktop.newPage();
+    await checkHeroScene(desktopPage);
+    await checkSectionScenes(desktopPage);
     await checkScene(desktopPage,"desktop");
     await checkSparkboxes(desktopPage,"desktop");
     await desktop.close();
-    await checkWeather(browser);
+    await checkSectionSurfaces(browser);
 
     const mobile=await browser.newContext({
       ...devices["iPhone 13"],
