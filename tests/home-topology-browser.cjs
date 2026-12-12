@@ -64,10 +64,9 @@ async function checkScene(page,name) {
   const showcase = page.locator(".lp-modality-showcase");
   assert.equal(await showcase.getByRole("link").count(),8);
   assert.equal(await showcase.locator("img").count(),0);
-  assert.equal(await shell.locator(".lp-stack-comparison").getAttribute("open"),null);
-  assert.ok(await shell.locator(".lp-film-poster").isVisible());
-  assert.equal(await shell.locator(".lp-integration-facts > div").count(),3);
-  await shell.locator(".lp-stack-comparison > summary").click();
+  assert.equal(await shell.locator(".lp-integration-facts").count(),0);
+  assert.equal(await shell.locator(".lp-film-poster").count(),0);
+  assert.ok(await shell.locator("[data-demo-open]").isVisible());
   assert.ok(await shell.locator(".lp-compare-table").isVisible());
   assert.equal(await page.locator("#api-examples .lp-api-routing").isVisible(),false);
   await page.locator("#api-examples > summary").click();
@@ -101,7 +100,6 @@ async function checkScene(page,name) {
   assert.ok(agentsContrast.every(value=>value>=4.5),
     name+" Agent story contrast is not accessible: "+JSON.stringify(agentsContrast));
 
-  await shell.locator(".lp-stack-comparison > summary").click();
   await showcase.screenshot({path:path.join(screenshots,name+"-modality-showcase.png")});
   // Visual QA of the areas that used to be cramped card walls.
   assert.equal(await page.locator(".lp-tool-entry").count(),4);
@@ -210,6 +208,26 @@ async function checkScene(page,name) {
 }
 
 
+async function checkHeroScene(page) {
+  await page.goto(BASE+"/",{waitUntil:"domcontentloaded"});
+  const host=page.locator(".lp-hero-signature");
+  await host.scrollIntoViewIfNeeded();
+  await page.waitForFunction(()=>document.querySelector(".lp-hero-signature")?.dataset.sceneReady==="true");
+  assert.equal(await host.locator("canvas.lp-hero-scene").count(),1);
+  assert.equal(await host.getAttribute("data-scene-running"),"true");
+  const dimensions=await host.locator("canvas").evaluate(c=>({w:c.width,h:c.height}));
+  assert.ok(dimensions.w>100&&dimensions.h>100);
+  await host.screenshot({path:path.join(screenshots,"hero-scene-desktop.png")});
+  await page.locator("#lp-topology").scrollIntoViewIfNeeded();
+  await page.waitForFunction(()=>!document.querySelector(".lp-hero-signature")?.dataset.sceneRunning);
+  await host.scrollIntoViewIfNeeded();
+  await page.waitForFunction(()=>document.querySelector(".lp-hero-signature")?.dataset.sceneRunning==="true");
+  await page.emulateMedia({reducedMotion:"reduce"});
+  await page.waitForFunction(()=>!document.querySelector(".lp-hero-signature canvas"));
+  assert.ok(await host.locator("svg.lp-hero-rings-art").isVisible());
+  await page.emulateMedia({reducedMotion:"no-preference"});
+}
+
 async function checkSectionSurfaces(browser) {
   for(const theme of ["light","dark"]) {
     const context=await browser.newContext({viewport:{width:1440,height:900},reducedMotion:"reduce"});
@@ -218,6 +236,7 @@ async function checkSectionSurfaces(browser) {
       await page.goto(BASE+"/",{waitUntil:"domcontentloaded"});
       await page.evaluate(theme=>document.documentElement.setAttribute("data-theme",theme),theme);
       assert.equal(await page.locator("#lp-weather").count(),0);
+      assert.equal(await page.locator(".lp-hero-signature canvas").count(),0);
       const report=await page.evaluate(()=>{
         const rgb=s=>[...s.matchAll(/[\d.]+/g)].slice(0,3).map(m=>Number(m[0])/255);
         const lum=s=>rgb(s).map(v=>v<=.04045?v/12.92:Math.pow((v+.055)/1.055,2.4)).reduce((total,v,i)=>total+v*[.2126,.7152,.0722][i],0);
@@ -255,6 +274,7 @@ async function checkSectionSurfaces(browser) {
       reducedMotion:"no-preference"
     });
     const desktopPage=await desktop.newPage();
+    await checkHeroScene(desktopPage);
     await checkScene(desktopPage,"desktop");
     await checkSparkboxes(desktopPage,"desktop");
     await desktop.close();

@@ -574,19 +574,34 @@ test("homepage uses original brand art and functional catalog navigation", () =>
   }
   assert.doesNotMatch(showcase, /<img\b/);
   assert.match(home, /data-home-models/);
-  assert.match(home,/class="lp-demo-context lp-film-poster"[\s\S]*?<img src="\/img\/demo\/home-demo-poster.jpg"/);
-  assert.match(home,/<details class="lp-stack-comparison">/);
+  assert.match(home,/class="lp-integration-actions"/);
+  assert.doesNotMatch(home,/class="lp-integration-facts"|class="lp-demo-context lp-film-poster"|<details class="lp-stack-comparison">/);
   assert.match(css,/\.lp-platform-layers \{display:grid/);
   assert.match(css,/\.lp-modality-showcase \{display:grid/);
 });
 
-test("product identity palette is theme-aware and integration facts are grounded in platform capabilities",()=>{
+test("product identity palette is theme-aware and integration comparison stays visible",()=>{
   for(const name of ["inference","compute","security","control","storage","console","org"]){
     for(const token of ["line","wash"])assert.equal([...css.matchAll(new RegExp("--lp-"+name+"-"+token+":#","g"))].length,2,name+" "+token);
   }
   assert.match(css,/\.lp \.lp-platform-layer \{background:var\(--product-wash\)/);
   const integration=home.slice(home.indexOf('id="lp-topology"'),home.indexOf('class="lp-stack-heading"'));
-  for(const term of ["8</dt>","1</dt>","API</dt>","Model modalities","Credit wallet","Scoped access"])assert.ok(integration.includes(term),term);
-  assert.match(integration,/class="lp-integration-facts"/);
-  assert.match(integration,/<details class="lp-stack-comparison">/);
+  assert.match(integration,/<table class="lp-compare-table">/);
+  assert.doesNotMatch(integration,/<details|lp-integration-facts|lp-film-poster/);
+});
+
+test("dimensional hero uses the original bolt geometry, localized rain and a static fallback",()=>{
+  const js=read("scripts/home-hero-scene.js");
+  assert.match(home,/<script defer src="scripts\/home-hero-scene\.js"><\/script>/);
+  assert.match(js,/\[\[320,45\],\[465,45\],\[352,233\],\[473,233\],\[183,580\],\[288,328\],\[183,328\]\]/);
+  assert.match(js,/function project\(/);
+  assert.match(js,/objects\.sort\(\(a,b\)=>a\.z-b\.z\)/);
+  assert.match(js,/const rain = Array\.from/);
+  assert.match(js,/prefers-reduced-motion: reduce/);
+  assert.match(js,/IntersectionObserver/);
+  assert.match(js,/document\.hidden/);
+  assert.match(js,/navigator\.connection\?\.saveData/);
+  assert.doesNotMatch(js,/fetch\(|WebGLRenderer|import\(/);
+  assert.match(css,/\.lp-hero \.lp-hero-signature > \.lp-hero-scene/);
+  assert.doesNotMatch(home,/id="lp-weather"/);
 });
