@@ -28,7 +28,7 @@ function assertNormalizedWav(value){
   const owner="11111111-1111-4111-8111-111111111111";
   const id="22222222-2222-4222-8222-222222222222";
   const sizes=[{vcpus:1,ram_gib:1,usd_per_hour:"0.0666",usd_per_second:"0.0000185"},{vcpus:1,ram_gib:2,usd_per_hour:"0.0828",usd_per_second:"0.000023"},{vcpus:2,ram_gib:4,usd_per_hour:"0.1656",usd_per_second:"0.000046"}];
-  const caps={custom_model_code_supported:true,automatic_ipxml_supported:true,extra_dependencies_supported:true,max_extra_dependencies:24,successful_provision_billing:true,runtime_library_overrides:["torch","transformers","sentence-transformers","torchvision","torchaudio"],sizes,runtimes:["llama.cpp","transformers","sentence-transformers","faster-whisper","kokoro","transcribe.cpp","onnx-mask","ipxml"].map(id=>({id,guest_implemented:true,pipelines:[]})),provisioning_enabled:true,management_enabled:true,runtime_enabled:true,can_manage:true,workspace_id:owner};
+  const caps={custom_model_code_supported:true,automatic_ipxml_supported:true,extra_dependencies_supported:true,max_extra_dependencies:24,successful_provision_billing:true,runtime_library_overrides:["torch","transformers","sentence-transformers","torchvision","torchaudio"],sizes,runtimes:[...["llama.cpp","transformers","sentence-transformers","faster-whisper","kokoro","transcribe.cpp","onnx-mask","ipxml","chatterbox","xtts","qwentts.cpp","audio.cpp-supertonic","future-engine"].map(id=>({id,guest_implemented:true,pipelines:id==="future-engine"?["text-classification"]:[]})),{id:"disabled-engine",guest_implemented:false,pipelines:["text-generation"]}],provisioning_enabled:true,management_enabled:true,runtime_enabled:true,can_manage:true,workspace_id:owner};
   const box={id,workspace_id:owner,model_id:"BAAI/bge-small-en-v1.5",runtime:"sentence-transformers",pipeline:"feature-extraction",vcpus:1,ram_gib:2,keep_alive_seconds:15,state:"queued",phase:"building",ready:false,template_status:"building",status_message:"Building runtime image"};
   await esbuild.build({entryPoints:[path.join(__dirname,"harness.tsx")],bundle:true,outfile:path.join(temp,"app.js"),jsx:"automatic",loader:{".css":"css",".module.css":"local-css"},define:{"process.env.NODE_ENV":'"development"'}});
   const server=http.createServer((req,res)=>{
@@ -57,7 +57,7 @@ function assertNormalizedWav(value){
           else {await route.fulfill({status:404,json:{detail:"Unknown fixture route"}});return;}
           await route.fulfill({json:data});
         });
-        await page.route(/^https:\/\/(raw\.githubusercontent\.com|huggingface\.co|onnxruntime\.ai|dpixehhdbtzsbckfektd\.supabase\.co)\//,route=>route.fulfill({contentType:"image/svg+xml",body:'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><circle cx="5" cy="5" r="4"/></svg>'}));
+        await page.route(/^https:\/\/(raw\.githubusercontent\.com|avatars\.githubusercontent\.com|huggingface\.co|onnxruntime\.ai|dpixehhdbtzsbckfektd\.supabase\.co)\//,route=>route.fulfill({contentType:"image/svg+xml",body:'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><circle cx="5" cy="5" r="4"/></svg>'}));
         await page.goto("http://127.0.0.1:"+server.address().port);
         await page.evaluate(t=>document.documentElement.dataset.theme=t,theme);
         await page.getByText("No Sparkboxes yet.",{exact:false}).waitFor();
@@ -79,16 +79,23 @@ function assertNormalizedWav(value){
         await wizard.waitFor();
         assert.equal(await page.locator("#sb-overview-heading").count(),1,"Workspace must stay mounted beneath the creation wizard");
         assert.equal(await wizard.getAttribute("aria-modal"),"true");
-        const cards=wizard.getByRole("button").filter({hasText:/GGUF|PTH|ONNX|CTranslate2|SafeTensors|YAML \/ REPY/});
-        assert.equal(await cards.count(),8);
+        const cards=wizard.getByRole("button").filter({hasText:/GGUF|PTH|ONNX|CTranslate2|SafeTensors|YAML \/ REPY|Model artifacts/});
+        assert.equal(await cards.count(),13);
+        for(const name of ["Chatterbox","XTTS","qwentts.cpp","audio.cpp (Supertonic)","future-engine"])assert.equal(await cards.filter({hasText:name}).count(),1);
+        assert.equal(await wizard.getByText("disabled-engine",{exact:true}).count(),0);
+        assert.equal(await cards.filter({hasText:"future-engine"}).getByText("text classification",{exact:true}).count(),1);
         const logoSources=await cards.evaluateAll(items=>items.flatMap(el=>Array.from(el.querySelectorAll("img")).map(img=>img.getAttribute("src"))));
         assert(logoSources.some(src=>src.includes("llama-brand")&&src.includes("icon-light.svg")));
         assert(logoSources.some(src=>src.includes("llama-brand")&&src.includes("icon-dark.svg")));
         assert(logoSources.some(src=>src.includes("huggingface.co/front/assets/huggingface_logo.svg")));
         assert(logoSources.some(src=>src.includes("sentence-transformers/main/docs/img/logo.svg")));
         assert(logoSources.some(src=>src.includes("inferenceport-ai-logo.png")));
-        assert(!logoSources.some(src=>src.includes("ORT_icon_for_")));
-        for(const card of await cards.all())assert.equal(await card.locator("img:visible").count(),1,"Each branded runtime has exactly one visible theme-appropriate logo");
+        assert(logoSources.some(src=>src.includes("ORT_icon_for_light_bg.svg")));
+        assert(logoSources.some(src=>src.includes("ORT_icon_for_dark_bg.svg")));
+        for(const card of await cards.all()){
+          const logos=await card.locator("img").count();
+          assert.equal(await card.locator("img:visible").count(),logos?1:0,"Each branded runtime has exactly one visible theme-appropriate logo");
+        }
         for(const card of await cards.all()){
           const info=await card.evaluate(el=>{
             const b=el.getBoundingClientRect();
