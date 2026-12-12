@@ -15,6 +15,31 @@
   <link rel="stylesheet" href="styles/shared.css" />
   <link rel="stylesheet" href="styles/site.css" />
   <link rel="stylesheet" href="styles/sparkboxes.css" />
+  <style>
+    .spark-life-heading {display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:24px;align-items:end;margin-bottom:30px}
+    .spark-life-heading h2,.spark-life-heading p {margin:0}
+    .spark-life-flow {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));list-style:none;padding:0;margin:0;border-block:1px solid var(--border)}
+    .spark-life-flow li {display:flex;flex-direction:column;min-width:0;padding:24px 20px;position:relative}
+    .spark-life-flow li+li {border-left:1px solid var(--border)}
+    .spark-life-flow li:not(:last-child)::after {content:"→";position:absolute;right:-10px;top:22px;z-index:1;background:var(--bg);color:var(--text-muted);padding:0 3px}
+    .spark-life-flow li:nth-child(3) {background:var(--spark-quiet)}
+    .spark-life-number {font:500 .68rem var(--mono);color:var(--text-muted);margin-bottom:22px}
+    .spark-life-flow h3 {font-size:1.12rem;letter-spacing:-.025em;color:var(--ink);margin:0 0 10px}
+    .spark-life-flow p {font-size:.85rem;line-height:1.65;color:var(--text-body);margin:0 0 22px}
+    .spark-life-tag {font:500 .68rem/1.5 var(--mono);color:var(--ink);margin-top:auto;border-top:1px solid var(--border);padding-top:12px}
+    .spark-life-flow li:nth-child(3) .spark-life-tag {color:var(--gold-ink)}
+    .spark-life-loop {display:flex;align-items:center;gap:12px;padding-top:16px;color:var(--text-muted);font-size:.8rem}
+    .spark-life-loop>span {font-size:1.4rem;color:var(--gold-ink)}
+    .spark-life-loop p {margin:0}
+    .spark-life-loop a {margin-left:auto}
+    .spark-pricing-allowances {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;border-block:1px solid var(--border);padding:16px 0;margin:22px 0}
+    .spark-pricing-allowances>div {display:grid;gap:7px}
+    .spark-pricing-allowances>div+div {border-left:1px solid var(--border);padding-left:16px}
+    .spark-pricing-allowances strong {font:600 2rem/1 var(--mono);letter-spacing:-.06em;color:var(--gold-ink)}
+    .spark-pricing-allowances span {font-size:.78rem;line-height:1.5;color:var(--text-body)}
+    @media(max-width:900px){.spark-life-heading {grid-template-columns:1fr;gap:12px}.spark-life-flow {grid-template-columns:repeat(2,minmax(0,1fr))}.spark-life-flow li:nth-child(3){border-left:0}.spark-life-flow li:nth-child(n+3){border-top:1px solid var(--border)}.spark-life-flow li:nth-child(2)::after{display:none}}
+    @media(max-width:520px){.spark-life-flow {grid-template-columns:1fr}.spark-life-flow li+li {border-left:0;border-top:1px solid var(--border)}.spark-life-flow li:not(:last-child)::after {display:none}.spark-life-flow li {padding:20px 12px}.spark-life-number {margin-bottom:12px}.spark-life-loop {flex-wrap:wrap}.spark-life-loop a {margin-left:0}}
+  </style>
   <script src="scripts/theme.js"></script>
   <script src="components/ip-navbar.js"></script>
   <script src="components/ip-footer.js"></script>
@@ -81,20 +106,24 @@
             <div class="spark-machine-foot">Illustrative wake-up sequence, not a latency benchmark or live telemetry. Example compute rates.</div>
           </figure>
         </div>
-        <div class="spark-lifecycle">
-          <div><b>01</b><span>Deploy a model</span></div>
-          <div><b>02</b><span>Hibernate when idle</span></div>
-          <div><b>03</b><span>Resume on request</span></div>
-          <p>Keep the endpoint. Resume from saved state without paying for hibernated compute.</p>
-        </div>
       </div>
     </section>
 
-    <section class="spark-allowance" aria-label="Included hosting and builds">
-      <div class="wrap"><div><strong>10</strong><span>Sparkboxes included<br />per workspace</span></div><div><strong>20</strong><span>New builds included<br />each UTC day</span></div><a href="#pricing">No monthly hosting fee for your first 10 &rarr;</a></div>
+    <section class="spark-section spark-life-section" id="lifecycle" aria-labelledby="spark-life-title">
+      <div class="wrap">
+        <div class="spark-section-copy spark-life-heading">
+          <h2 id="spark-life-title">One deployment. Ready whenever you are.</h2>
+          <p>Build once, keep your dedicated endpoint, and let Sparkboxes manage the runtime between requests.</p>
+        </div>
+        <ol class="spark-life-flow">
+          <li><span class="spark-life-number">01 / BUILD</span><h3>Deploy your model</h3><p>Choose a compatible model and CPU resources. Sparkboxes builds the environment, loads the model and provisions its endpoint.</p><span class="spark-life-tag">Initial setup</span></li>
+          <li><span class="spark-life-number">02 / ACTIVE</span><h3>Serve requests</h3><p>Call your endpoint from your application. The runtime stays warm during the configured keep-alive window.</p><span class="spark-life-tag">Active compute</span></li>
+          <li><span class="spark-life-number">03 / HIBERNATED</span><h3>Scale to zero</h3><p>When the idle window expires, the runtime hibernates with its state saved. Compute charges stop once hibernation is confirmed.</p><span class="spark-life-tag">$0 hibernated compute</span></li>
+          <li><span class="spark-life-number">04 / RESUME</span><h3>Wake on request</h3><p>The next request restores the saved runtime instead of building it again. The same endpoint serves your application.</p><span class="spark-life-tag">Active compute resumes</span></li>
+        </ol>
+        <div class="spark-life-loop"><span aria-hidden="true">↳</span><p>Serve, hibernate, resume — repeat as traffic changes.</p><a class="spark-text-link" href="#integration">Explore the API &rarr;</a></div>
+      </div>
     </section>
-
-    <nav class="spark-subnav" aria-label="Explore Sparkboxes"><div class="wrap"><span>Sparkboxes</span><a href="#runtimes">Runtimes</a><a href="#integration">API integration</a><a href="#pricing">Pricing</a><a href="#faq">FAQ</a></div></nav>
 
     <section class="spark-section" id="runtimes">
       <div class="wrap spark-section-grid">
@@ -153,6 +182,7 @@ print(response.choices[0].message.content)</code></pre>
         <div class="spark-section-copy">
           <h2>Pay for active compute.</h2>
           <p>Keep up to 10 Sparkboxes in a workspace with no monthly hosting fee. Hosting begins at first readiness. Active compute includes successful initialization, resume and keep-alive.</p>
+          <div class="spark-pricing-allowances" aria-label="Included hosting and builds"><div><strong>10</strong><span>Sparkboxes with no monthly hosting fee per workspace</span></div><div><strong>20</strong><span>New builds included per workspace each UTC day</span></div></div>
           <p>Eligible promotional credits cover hosting, new builds and compute.</p>
           <a class="spark-text-link" href="https://console.inferenceport.ai/sparkboxes/">See deployment estimates &rarr;</a>
         </div>
