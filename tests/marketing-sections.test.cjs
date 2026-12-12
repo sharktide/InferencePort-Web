@@ -660,3 +660,19 @@ test("Sparkboxes product page preserves actual runtime scope, pricing and retent
   assert.match(styles,/prefers-reduced-motion:reduce/);
   assert.doesNotMatch(page,/\bcoming soon\b/i);
 });
+
+test("Sparkboxes demonstrates a saved-state cold start without promising a benchmark",()=>{
+  const page=read("sparkboxes.html"),css=read("styles/sparkboxes.css"),script=read("scripts/sparkboxes-lifecycle.js");
+  assert.match(page,/Scale to zero\./);
+  assert.match(page,/Wake on demand\./);
+  assert.match(page,/fast cold starts/);
+  assert.match(page,/id="spark-sleeping" checked/);
+  assert.match(page,/Send example request/);
+  assert.match(page,/not a latency benchmark/);
+  assert.match(page,/Resume latency varies/);
+  assert.match(css,/\.spark-copy h1 span \{color:inherit;\}/);
+  assert.match(css,/\.spark-allowance \{background:var\(--bg-alt\)/);
+  assert.match(css,/spark-request-in/);
+  assert.match(script,/running\.checked=true/);
+  assert.doesNotMatch(script,/fetch\(|XMLHttpRequest|setTimeout/);
+});

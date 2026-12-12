@@ -7,6 +7,7 @@ on:
       - 'sparkboxes.html'
       - 'styles/sparkboxes.css'
       - 'scripts/sparkboxes-pricing.js'
+      - 'scripts/sparkboxes-lifecycle.js'
       - 'styles/landing.css'
       - 'scripts/home-topology.js'
       - 'scripts/home-weather.js'
