@@ -41,7 +41,7 @@ async function checkSparkboxes(page,name) {
   await machine.getByRole("button",{name:"Send example request"}).click();
   assert.equal(await machine.locator(".spark-server-art").count(),1);
   assert.equal(await page.locator(".spark-brand-mark").count(),1);
-  assert.equal(await page.locator(".spark-runtime-grid article").count(),4);
+  assert.equal(await page.locator(".spark-runtime-grid article").count(),5);
   await page.locator("#spark-minutes").fill("120");
   assert.equal(await page.locator("#spark-estimate").innerText(),"$0.33120");
   await page.locator("#spark-minutes").fill("0");
