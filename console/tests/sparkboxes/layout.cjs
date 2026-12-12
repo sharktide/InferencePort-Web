@@ -6,6 +6,23 @@ const http=require("node:http");
 const esbuild=require("esbuild");
 const {chromium}=require("@playwright/test");
 
+// A valid legacy 8-bit, 8 kHz mono WAV, not just a RIFF signature.
+function legacyWav(seconds=1){
+  const frames=8000*seconds,buffer=Buffer.alloc(44+frames,128);
+  buffer.write("RIFF",0);buffer.writeUInt32LE(buffer.length-8,4);buffer.write("WAVEfmt ",8);
+  buffer.writeUInt32LE(16,16);buffer.writeUInt16LE(1,20);buffer.writeUInt16LE(1,22);
+  buffer.writeUInt32LE(8000,24);buffer.writeUInt32LE(8000,28);buffer.writeUInt16LE(1,32);buffer.writeUInt16LE(8,34);
+  buffer.write("data",36);buffer.writeUInt32LE(frames,40);
+  return buffer;
+}
+function assertNormalizedWav(value){
+  const b=Buffer.from(value,"base64");
+  assert.equal(b.toString("ascii",0,4),"RIFF");assert.equal(b.toString("ascii",8,12),"WAVE");
+  assert.equal(b.readUInt16LE(20),1);assert.equal(b.readUInt16LE(22),1);
+  assert.equal(b.readUInt32LE(24),16000);assert.equal(b.readUInt16LE(34),16);
+  assert.equal(b.readUInt32LE(40),32000);assert.equal(b.length,32044);
+}
+
 (async()=>{
   const temp=fs.mkdtempSync(path.join(os.tmpdir(),"sparkboxes-ui-"));
   const owner="11111111-1111-4111-8111-111111111111";
@@ -36,7 +53,7 @@ const {chromium}=require("@playwright/test");
           else if(p.endsWith("/sparkboxes/"+id))data=completed?{...box,state:"hibernated",phase:"ready",ready:true,template_status:"ready",status_message:"Ready to call"}:box;
           else if(p.endsWith("/sparkboxes/33333333-3333-4333-8333-333333333333"))data={...box,id:"33333333-3333-4333-8333-333333333333",model_id:"sentence-transformers/all-MiniLM-L6-v2",...(failedSecond?{state:"failed",phase:"failed",status_message:"Build failed"}:{})};
           else if(p.endsWith("/embeddings"))data={data:[{embedding:[.1,.2]}]};
-          else if(p.endsWith("/predict")){const payload=route.request().postDataJSON();predictions++;if(p.includes("/task-0/"))assert.deepEqual(payload,{question:"What color is the sky?",context:"The sky is blue."});if(p.includes("/task-1/"))assert.deepEqual(payload.candidate_labels,["positive","negative"]);if(p.includes("/task-2/"))assert.equal(payload.image_base64,"iVBORw0KGgo=");if(p.includes("/task-3/"))assert.equal(payload.audio_base64,"UklGRg==");data={data:{result:"fixture result"}};}
+          else if(p.endsWith("/predict")){const payload=route.request().postDataJSON();predictions++;if(p.includes("/task-0/"))assert.deepEqual(payload,{question:"What color is the sky?",context:"The sky is blue."});if(p.includes("/task-1/"))assert.deepEqual(payload.candidate_labels,["positive","negative"]);if(p.includes("/task-2/"))assert.equal(payload.image_base64,"iVBORw0KGgo=");if(p.includes("/task-3/"))assertNormalizedWav(payload.audio_base64);data={data:{result:"fixture result"}};}
           else {await route.fulfill({status:404,json:{detail:"Unknown fixture route"}});return;}
           await route.fulfill({json:data});
         });
@@ -252,9 +269,17 @@ const {chromium}=require("@playwright/test");
             const image=media==="image_base64";
             await chooser.setInputFiles({name:image?"image.png":"audio.wav",mimeType:image?"image/png":"audio/wav",buffer:Buffer.alloc(2*1024*1024+1)});
             await testDialog.getByText("Choose a nonempty file of at most 2 MiB.",{exact:true}).waitFor();
-            await chooser.setInputFiles({name:image?"image.png":"audio.wav",mimeType:image?"image/png":"audio/wav",buffer:Buffer.from(image?"iVBORw0KGgo=":"UklGRg==","base64")});
+            if(!image){
+              await chooser.setInputFiles({name:"invalid.wav",mimeType:"audio/wav",buffer:Buffer.from("RIFF")});
+              await testDialog.getByText("Choose a valid WAV audio file.",{exact:true}).waitFor();
+              await chooser.setInputFiles({name:"long.wav",mimeType:"audio/wav",buffer:legacyWav(21)});
+              await testDialog.getByText("Audio must be nonempty and at most 20 seconds.",{exact:true}).waitFor();
+              assert.equal(predictions,before);
+            }
+            await chooser.setInputFiles({name:image?"image.png":"audio.wav",mimeType:image?"image/png":"audio/wav",buffer:image?Buffer.from("iVBORw0KGgo=","base64"):legacyWav()});
             await testDialog.getByText(image?"image.png attached":"audio.wav attached",{exact:true}).waitFor();
-            assert.equal(JSON.parse(await input.inputValue())[media],image?"iVBORw0KGgo=":"UklGRg==");
+            if(image)assert.equal(JSON.parse(await input.inputValue())[media],"iVBORw0KGgo=");
+            else assertNormalizedWav(JSON.parse(await input.inputValue())[media]);
           }else{
             await input.fill("[]");
             const before=predictions;
