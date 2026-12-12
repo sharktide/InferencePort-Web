@@ -120,8 +120,8 @@
     <section class="lp-section lp-products" id="products" aria-labelledby="lp-products-title">
       <div class="lp-wrap">
         <div class="lp-products-intro">
-          <div><h2 id="lp-products-title">Platform architecture</h2>
-            <p>Managed inference, model deployments, security and organization controls.</p></div>
+          <div><h2 id="lp-products-title">Build, deploy and secure AI applications</h2>
+            <p>Access the models, compute and security services your application needs as it grows.</p></div>
           <div class="lp-section-art" data-brand-scene="orbit" aria-hidden="true"></div>
 
         </div>
@@ -143,7 +143,7 @@
             <div><a href="#shield">AI Shield</a></div>
           </div>
           <div class="lp-platform-layer">
-            <h3>Control plane</h3>
+            <h3>Team management</h3>
             <p>Manage permissions, usage and budgets across your team.</p>
             <div><a href="#organizations">Organizations</a><a href="#console">Console</a><a href="platform.html">Platform guide ↗</a></div>
           </div>
@@ -153,7 +153,7 @@
 
   <section class="lp-closing lp-quickstart" id="quickstart" aria-labelledby="lp-quickstart-title"><div class="lp-wrap" id="api">
     <div class="lp-quickstart-heading">
-      <div><h2 id="lp-quickstart-title">Unified inference API</h2><div class="lp-section-art" data-brand-scene="signal" aria-hidden="true"></div></div>
+      <div><h2 id="lp-quickstart-title">One API, hundreds of AI models</h2><div class="lp-section-art" data-brand-scene="signal" aria-hidden="true"></div></div>
       <div class="lp-quickstart-summary"><p>One API key for eight modalities. Compare text model list rates in USD per million tokens.</p><div class="lp-actions"><a class="lp-button lp-button-dark" href="/console">Get an API key ↗</a><a class="lp-button lp-button-clear" href="https://docs.inferenceport.ai/en/latest/api/p2g-api.html">Read the API docs ↗</a></div></div>
     </div>
     
@@ -291,10 +291,16 @@ asyncio.run(main())</code></pre></div>
 
     <section class="lp-section lp-stack" id="platform-details" aria-labelledby="lp-stack-title">
       <div class="lp-wrap">
+        <div class="lp-stack-heading">
+          <div><h2 id="lp-stack-title">Run models and agents without managing servers</h2></div>
+          <div class="lp-section-art" data-brand-scene="compute" aria-hidden="true"></div>
+          
+        </div>
+        <div class="lp-infrastructure-grid">
         <section class="lp-integration-compare lp-compare-editorial" id="lp-topology" aria-labelledby="lp-integration-title">
           <div class="lp-integration-heading lp-integration-header">
-            <div><h3 id="lp-integration-title">Integration architecture</h3>
-              <p>Compare the services an AI application integrates and operates.</p>
+            <div><h3 id="lp-integration-title">Fewer services to integrate</h3>
+              <p>Spend less time maintaining separate provider integrations.</p>
             </div>
             <div class="lp-integration-actions">
               <a href="platform.html">Platform guide ↗</a>
@@ -313,23 +319,20 @@ asyncio.run(main())</code></pre></div>
             </tbody>
           </table>
         </section>
-        <div class="lp-stack-heading">
-          <div><h2 id="lp-stack-title">Managed AI infrastructure</h2></div>
-          <div class="lp-section-art" data-brand-scene="compute" aria-hidden="true"></div>
-          
-        </div>
+        
         <article class="lp-proof-agent" id="agents" aria-labelledby="lp-agents-title">
           <div class="lp-proof-copy">
-            <span class="lp-proof-kicker">Managed agents</span>
-            <h3 id="lp-agents-title">Agent runtime</h3>
+            <span class="lp-proof-kicker">Agent runtime</span>
+            <h3 id="lp-agents-title">Managed agents</h3>
             <p>Configure a model, instructions and MCP tools. Call your agent through the chat completions API.</p>
-            <ul class="lp-feature-points lp-feature-points--inverse"><li><strong>Connect real tools.</strong> HTTP or SSE MCP servers.</li>
-                <li><strong>Choose who sees it.</strong> Private, unlisted or published.</li>
+            <ul class="lp-feature-points lp-feature-points--inverse"><li><strong>Connect tools.</strong> HTTP or SSE MCP servers.</li>
+                <li><strong>Choose visibility.</strong> Private, unlisted or published.</li>
                 <li><strong>Owner- or caller-paid.</strong> Billing under your agent or organization wallet.</li></ul>
             <div class="lp-proof-key"><span>CALL AS A MODEL</span><code>agent/&lt;username&gt;/&lt;agent-id&gt;</code></div>
             <a class="lp-proof-link" href="/console/agents">Configure an agent <span aria-hidden="true">↗</span></a>
             <div class="lp-section-art" data-brand-scene="agent" aria-hidden="true"></div>
           </div>
+          <details class="lp-agent-preview-details"><summary>See how to configure an agent</summary>
           <div class="lp-proof-interface" aria-label="Illustration of the available agent configuration controls">
             <div class="lp-preview-header"><span>POST /v1/agents</span><span>Illustrative preview</span></div>
             <div class="lp-preview-body">
@@ -342,16 +345,18 @@ asyncio.run(main())</code></pre></div>
             <div class="lp-agent-journey" aria-label="Agent setup workflow"><span><b>1</b> Configure</span><span><b>2</b> Connect tools</span><span><b>3</b> Call via API</span></div>
             <p class="lp-preview-caption">Illustrative control layout</p>
           </div>
+          </details>
         </article>
+        </div>
         <div class="lp-proof-pair">
           <article class="lp-proof-compact lp-proof-compact-deploy" id="deploy">
             <div class="lp-proof-story">
               <div class="lp-proof-compact-header"><span>Model deployments</span></div>
-              <h3>On-demand model deployments</h3>
+              <h3>Deploy open models on demand</h3>
               <p>Choose an open model and deploy it without maintaining GPUs.</p>
-              <ul class="lp-feature-points"><li><strong>See before you deploy.</strong> Check model details and model availability.</li>
-                <li><strong>Use the same API.</strong> Call your deployment through the unified API.</li>
-                <li><strong>Built for teams.</strong> Personal or organization’s workspace.</li></ul>
+              <ul class="lp-feature-points"><li><strong>Check availability.</strong> View model details before deployment.</li>
+                <li><strong>Reuse your API integration.</strong> Call deployments through the unified API.</li>
+                <li><strong>Choose a workspace.</strong> Personal or organization’s workspace.</li></ul>
               <p class="lp-proof-footnote">$0.50 per deployment / month, plus model usage.</p>
               <a class="lp-proof-link" href="/console/deploy">Browse deployments <span aria-hidden="true">↗</span></a>
               <div class="lp-section-art" data-brand-scene="deployment" aria-hidden="true"></div>
@@ -369,7 +374,7 @@ asyncio.run(main())</code></pre></div>
           <article class="lp-proof-compact lp-proof-compact-buckets" id="buckets">
             <div class="lp-proof-story">
               <div class="lp-proof-compact-header"><span>Buckets <small>Preview</small></span></div>
-              <h3>S3-compatible object storage</h3>
+              <h3>Store model weights and application assets</h3>
               <p>S3-compatible storage for weights, datasets and generated assets, backed by Azure Blob Storage.</p>
               <ul class="lp-feature-points"><li><strong>Bring familiar clients.</strong> AWS CLI or compatible SDKs.</li>
                 <li><strong>Scope credentials.</strong> Scoped, revocable SigV4 credentials.</li>
@@ -397,7 +402,7 @@ asyncio.run(main())</code></pre></div>
         <article class="lp-proof-shield" id="shield">
           <div>
             <span class="lp-proof-kicker">AI Shield</span>
-            <h3>Application and AI security</h3>
+            <h3>Protect your applications from abuse</h3>
             <p>One API for account risk, moderation and prompt injection. Get structured decisions your application can act on.</p>
             <ul class="lp-feature-points lp-feature-points-shield"><li><strong>Sign-up and trial abuse.</strong> Bots, disposable identities and referral abuse.</li>
                 <li><strong>Identity and account risk.</strong> Linked accounts and ban evasion.</li>
@@ -435,7 +440,7 @@ asyncio.run(main())</code></pre></div>
     <section class="lp-section lp-workflow" aria-labelledby="lp-workflow-title">
       <div class="lp-wrap">
         <div class="lp-workflow-header">
-          <div><h2 id="lp-workflow-title">Organization management</h2></div>
+          <div><h2 id="lp-workflow-title">Give your team control over AI usage</h2><p>Build, monitor and govern AI applications from a shared workspace.</p></div>
           <div class="lp-section-art" data-brand-scene="workspace" aria-hidden="true"></div>
 
         </div>
@@ -443,6 +448,7 @@ asyncio.run(main())</code></pre></div>
           <article class="lp-workspace-console" id="console">
             <div class="lp-workspace-top"><span>Build and monitor</span></div>
             <h3>Developer console</h3>
+            <p class="lp-workspace-intro">From the first API request to production usage.</p>
             <div class="lp-workspace-rows">
               <div><strong>Try before coding</strong><span>Text, images, video, audio, embeddings and realtime playgrounds</span></div>
               <div><strong>Measure spending</strong><span>Review API, deployment and storage charges alongside Sparkbox compute</span></div>
@@ -454,10 +460,11 @@ asyncio.run(main())</code></pre></div>
           <article class="lp-workspace-org" id="organizations">
             <div class="lp-workspace-top"><span>Team controls</span></div>
             <h3>Organizations</h3>
-
+            <p class="lp-workspace-intro">Manage access and budgets across your team.</p>
+            <div class="lp-org-roles" aria-label="Available organization roles"><span>Owner</span><span>Admin</span><span>Member</span></div>
             <dl class="lp-org-spec">
               <div><dt>Spend controls</dt><dd>Shared wallet, per-member and per-key limits, spend caps and alerts</dd></div>
-              <div><dt>Permissions</dt><dd>Owner, admin and member roles; allowed models and modalities</dd></div>
+              <div><dt>Permissions</dt><dd>Role-based access; allowed models and modalities</dd></div>
               <div><dt>Enterprise access</dt><dd>SAML SSO and verified domains on eligible plans</dd></div>
               <div><dt>Governance</dt><dd>Audit trails, service-aware usage and desktop policies</dd></div>
             </dl>
@@ -469,7 +476,7 @@ asyncio.run(main())</code></pre></div>
 
     <section class="lp-section lp-more" aria-labelledby="lp-more-title">
       <div class="lp-wrap">
-        <div class="lp-more-head"><h2 id="lp-more-title">Developer tools and clients</h2><div class="lp-section-art" data-brand-scene="electric" aria-hidden="true"></div></div>
+        <div class="lp-more-head"><h2 id="lp-more-title">AI tools for your development workflow</h2><div class="lp-section-art" data-brand-scene="electric" aria-hidden="true"></div></div>
         <div class="lp-tools-workspace" data-tools-workspace>
           <div class="lp-tools-list">
             <article class="lp-tool-entry" id="council">
@@ -550,14 +557,14 @@ asyncio.run(main())</code></pre></div>
 
     <section class="lp-section lp-pricing" id="pricing" aria-labelledby="lp-pricing-title">
       <div class="lp-wrap lp-pricing-layout">
-        <div><h2 id="lp-pricing-title">Infrastructure pricing</h2><a href="pricing.html" class="lp-standalone-link">View all pricing ↗</a><div class="lp-section-art" data-brand-scene="pricing" aria-hidden="true"></div></div>
+        <div class="lp-pricing-head"><div><h2 id="lp-pricing-title">Pricing for your AI workloads</h2><p>Compare model rates, compute charges, storage and team plans.</p></div><a href="pricing.html" class="lp-standalone-link">View all pricing ↗</a><div class="lp-section-art" data-brand-scene="pricing" aria-hidden="true"></div></div>
         <div class="lp-pricing-rows">
           <a href="marketplace.html"><span>MODEL API</span><div><strong>Model-specific usage</strong><small>Pay-to-Go credit wallet, model rates and per-request metering.</small></div><b aria-hidden="true">&rarr;</b></a>
-          <a href="/console/deploy"><span>DEPLOYMENTS</span><div><strong>Deployment fee + usage</strong><small>Monthly deployment charge with separate inference costs.</small></div><b aria-hidden="true">&rarr;</b></a>
-          <a href="sparkboxes.html#pricing"><span>SPARKBOXES</span><div><strong>Serverless CPU inference</strong><small>Active compute, builds and applicable hosting fees. Compute charges stop during hibernation.</small></div><b aria-hidden="true">&rarr;</b></a>
+          <a href="/console/deploy"><span>DEPLOYMENTS</span><div><strong>$0.50 <em>/ deployment / month</em></strong><small>Deployment fee + usage. Inference billed separately.</small></div><b aria-hidden="true">&rarr;</b></a>
+          <a href="sparkboxes.html#pricing"><span>SPARKBOXES</span><div><strong>$0.000014 <em>/ vCPU-second</em></strong><small>Serverless CPU inference. Memory, builds and applicable hosting fees billed separately. Compute charges stop during hibernation.</small></div><b aria-hidden="true">&rarr;</b></a>
           <a href="https://docs.inferenceport.ai/en/latest/api/buckets.html"><span>BUCKETS</span><div><strong>Storage, requests &amp; transfer</strong><small>Usage-based S3-compatible storage, tracked separately from API spend.</small></div><b aria-hidden="true">&rarr;</b></a>
           <a href="shield.html"><span>AI SHIELD</span><div><strong>Risk analysis and moderation</strong><small>Check prompts, accounts and uploads before sending requests to models.</small></div><b aria-hidden="true">&rarr;</b></a>
-          <a href="pricing.html#organizations"><span>ORGANIZATIONS</span><div><strong>Shared wallet and seat plans</strong><small>Manage member access and budgets. Usage charges are separate from paid seats.</small></div><b aria-hidden="true">&rarr;</b></a>
+          <a href="pricing.html#organizations"><span>ORGANIZATIONS</span><div><strong>$7.99 <em>/ Starter seat / month</em></strong><small>Shared wallet and seat plans. Usage charges are separate from paid seats.</small></div><b aria-hidden="true">&rarr;</b></a>
         </div>
       </div>
     </section>

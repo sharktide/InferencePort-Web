@@ -159,7 +159,7 @@ test("desktop modules have intentional spacing with tablet and mobile fallbacks"
 test("platform overview presents four connected layers with working links", () => {
   const overview = home.slice(home.indexOf('class="lp-platform-layers"'), home.indexOf('id="quickstart"'));
   assert.equal((overview.match(/class="lp-platform-layer"/g)||[]).length,4);
-  for (const heading of ["Inference","Infrastructure","Cybersecurity","Control plane"]) assert.ok(overview.includes("<h3>"+heading+"</h3>"));
+  for (const heading of ["Inference","Infrastructure","Cybersecurity","Team management"]) assert.ok(overview.includes("<h3>"+heading+"</h3>"));
   const ids = new Set([...home.matchAll(/\bid="([^"]+)"/g)].map(m=>m[1]));
   for (const [,target] of overview.matchAll(/href="#([^"]+)"/g)) assert.ok(ids.has(target),target);
   assert.doesNotMatch(overview,/lp-product-card/);
@@ -380,7 +380,7 @@ test("homepage uses separate theme-aware section surfaces without a global anima
   for(const [selector,surface] of [["lp-products","muted"],["lp-closing.lp-quickstart","catalog"],["lp-stack","infrastructure"],["lp-workflow","workspace"],["lp-more","tools"],["lp-pricing","pricing"]]) {
     assert.ok(css.includes(".lp > ."+selector+" {background:var(--lp-surface-"+surface+");}"),selector);
   }
-  assert.match(home,/<h2 id="lp-products-title">Platform architecture<\/h2>/);
+  assert.match(home,/<h2 id="lp-products-title">Build, deploy and secure AI applications<\/h2>/);
   assert.doesNotMatch(home,/Your AI stack, in one place|One workspace for your team/);
 });
 
@@ -444,13 +444,13 @@ test("six recognizable marks are grouped as customers and startup-program member
 
 
 test("visual comparison preserves product links and integration boundaries", () => {
-  const comparison = home.slice(home.indexOf('id="lp-topology"'),home.indexOf('class="lp-stack-heading"'));
-  for (const term of ["Example multi-provider stack","With InferencePort","Integration architecture","Amazon Bedrock Guardrails","OpenRouter","Azure Blob Storage"]) assert.ok(comparison.includes(term),term);
+  const comparison = home.slice(home.indexOf('id="lp-topology"'),home.indexOf("</section>",home.indexOf('id="lp-topology"')));
+  for (const term of ["Example multi-provider stack","With InferencePort","Fewer services to integrate","Amazon Bedrock Guardrails","OpenRouter","Azure Blob Storage"]) assert.ok(comparison.includes(term),term);
   for (const target of ["shield","api","agents","buckets","deploy","organizations"]) assert.ok(comparison.includes('href="#'+target+'"'),target);
   assert.equal((comparison.match(/<th scope="row">/g)||[]).length,6);
   assert.doesNotMatch(comparison,/lp-integration-note|lp-compare-services|separate S3 credentials/);
   assert.doesNotMatch(comparison,/data-flow-|POST \/|<code>/);
-  assert.match(home,/Infrastructure pricing/);
+  assert.match(home,/Pricing for your AI workloads/);
   const council = home.slice(home.indexOf('id="lp-tool-preview-council"'), home.indexOf('id="lp-tool-preview-cli"'));
   assert.doesNotMatch(council, /Model [ABC]<\/span>|lp-council-indicator|lp-council-command/);
   for (const id of ["deepseek-v4.1-flash-1017", "claude-sonnet-5", "beam-1.0-501b-a23b"]) assert.ok(council.includes(id));
@@ -585,7 +585,7 @@ test("product identity palette is theme-aware and integration comparison stays v
     for(const token of ["line","wash"])assert.equal([...css.matchAll(new RegExp("--lp-"+name+"-"+token+":#","g"))].length,2,name+" "+token);
   }
   assert.match(css,/\.lp \.lp-platform-layer \{background:var\(--product-wash\)/);
-  const integration=home.slice(home.indexOf('id="lp-topology"'),home.indexOf('class="lp-stack-heading"'));
+  const integration=home.slice(home.indexOf('id="lp-topology"'),home.indexOf("</section>",home.indexOf('id="lp-topology"')));
   assert.match(integration,/<table class="lp-compare-table">/);
   assert.doesNotMatch(integration,/<details|lp-integration-facts|lp-film-poster/);
 });
@@ -619,4 +619,16 @@ test("homepage brand studies extend through architecture, inference, infrastruct
   assert.match(js,/1000\/24/);
   assert.doesNotMatch(js,/fetch\(|import\(|setInterval/);
   assert.doesNotMatch(home,/id="lp-weather"/);
+});
+
+test("customer-facing copy and desktop composition avoid consecutive full-width cards",()=>{
+  assert.doesNotMatch(home,/<h[23][^>]*>(?:Platform architecture|Integration architecture|Organization management|Infrastructure pricing)<\//);
+  assert.match(home,/<div class="lp-infrastructure-grid">\s*<section class="lp-integration-compare[\s\S]*?<\/section>\s*<article class="lp-proof-agent"/);
+  assert.match(home,/<details class="lp-agent-preview-details"><summary>See how to configure an agent<\/summary>/);
+  assert.match(css,/\.lp \.lp-infrastructure-grid \{display:grid;grid-template-columns:minmax\(0,1\.38fr\) minmax\(0,1fr\)/);
+  assert.match(css,/\.lp \.lp-pricing-rows \{display:grid;grid-template-columns:repeat\(3,minmax\(0,1fr\)\)/);
+  assert.match(home,/class="lp-org-roles"/);
+  assert.match(home,/\$0\.50 <em>\/ deployment \/ month<\/em>/);
+  assert.match(home,/\$0\.000014 <em>\/ vCPU-second<\/em>/);
+  assert.match(home,/\$7\.99 <em>\/ Starter seat \/ month<\/em>/);
 });

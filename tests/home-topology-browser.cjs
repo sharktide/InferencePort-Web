@@ -204,6 +204,23 @@ async function checkScene(page,name) {
   assert.ok(measurements.documentWidth<=measurements.viewportWidth+2,
     name+" introduces horizontal overflow "+JSON.stringify(measurements));
   assert.equal(await shell.locator("canvas").count(),0);
+  const layout=await page.evaluate(()=>{
+    const box=sel=>{const r=document.querySelector(sel).getBoundingClientRect();return {x:r.x,y:r.y,width:r.width};};
+    return {viewport:innerWidth,comparison:box("#lp-topology"),agent:box("#agents"),
+      deploy:box("#deploy"),buckets:box("#buckets"),pricing:box(".lp-pricing-layout"),priceRows:box(".lp-pricing-rows")};
+  });
+  if(layout.viewport>1050){
+    assert.ok(Math.abs(layout.comparison.y-layout.agent.y)<3,name+" comparison and agents must align side by side");
+    assert.ok(layout.agent.x>layout.comparison.x+layout.comparison.width-2,name+" infrastructure columns overlap");
+  }
+  if(layout.viewport>850)assert.ok(Math.abs(layout.deploy.y-layout.buckets.y)<3,name+" deployments and storage must be adjacent");
+  assert.ok(layout.priceRows.width/layout.pricing.width>.97,name+" pricing must use the full available width");
+  const agentDetails=page.locator(".lp-agent-preview-details");
+  await agentDetails.locator("summary").click();
+  assert.ok(await agentDetails.locator(".lp-proof-interface").isVisible());
+  await agentDetails.locator("summary").click();
+  await page.locator(".lp-workflow").screenshot({path:path.join(screenshots,name+"-workspace.png")});
+  await page.locator("#pricing").screenshot({path:path.join(screenshots,name+"-pricing.png")});
 
 }
 
