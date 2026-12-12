@@ -53,13 +53,12 @@
   <a class="lp-skip" href="#main-content">Skip to content</a>
   <ip-navbar active="home"></ip-navbar>
   <main class="lp" id="main-content">
-    <div class="lp-weather" id="lp-weather" aria-hidden="true" data-phase="cloud"></div>
     <!-- Strong hierarchy, useful sample code and a deliberately compact product story. -->
     <section class="lp-hero" aria-labelledby="lp-title">
       <div class="lp-wrap">
         <div class="lp-hero-grid">
           <div class="lp-hero-copy">
-            <h1 id="lp-title">AI infrastructure and models.<br /><em>One unified platform.</em></h1>
+            <h1 id="lp-title">Cloud infrastructure<br /><em>for production AI.</em></h1>
             <p>Run hundreds of models through one OpenAI-compatible API. Deploy your own models, build agents, secure applications and store assets.</p>
             <div class="lp-actions">
               <a class="lp-button lp-button-primary" href="/console">Open console <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a>
@@ -121,31 +120,12 @@
     <section class="lp-section lp-products" id="products" aria-labelledby="lp-products-title">
       <div class="lp-wrap">
         <div class="lp-products-intro">
-          <div><h2 id="lp-products-title">Your AI stack, in one place.</h2>
-            <p>Models, compute, security and storage for production applications.</p></div>
+          <div><h2 id="lp-products-title">Platform architecture</h2>
+            <p>Managed inference, model deployments, security and organization controls.</p></div>
 
         </div>
 
-        <div class="lp-product-editorial">
-          <div class="lp-modality-showcase" aria-label="Explore model modalities">
-            <a class="lp-showcase-image" href="marketplace.html?modality=image">
-              <div class="lp-showcase-crop"><img src="img/examples/scifi-scene.png" alt="A fox above a glowing animal in a forest, generated with Lightning Image Turbo" width="408" height="377" loading="lazy" decoding="async"></div>
-              <span>Image generation <b aria-hidden="true">↗</b></span>
-            </a>
-            <a class="lp-showcase-3d" href="marketplace.html?modality=3d">
-              <div class="lp-showcase-crop"><img src="img/trellis.jpg" alt="Green and gold dragon model illustration" width="1024" height="1024" loading="lazy" decoding="async"></div>
-              <span>3D generation <b aria-hidden="true">↗</b></span>
-            </a>
-            <div class="lp-showcase-links">
-              <a href="marketplace.html?modality=text">Text <b aria-hidden="true">↗</b></a>
-              <a href="marketplace.html?modality=video">Video <b aria-hidden="true">↗</b></a>
-              <a href="marketplace.html?modality=audio">Audio <b aria-hidden="true">↗</b></a>
-              <a href="marketplace.html?modality=embedding">Embeddings <b aria-hidden="true">↗</b></a>
-              <a href="marketplace.html?modality=realtime">Realtime <b aria-hidden="true">↗</b></a>
-              <a href="marketplace.html?modality=decision">Decisions <b aria-hidden="true">↗</b></a>
-            </div>
-          </div>
-          <div class="lp-platform-layers">
+        <div class="lp-platform-layers">
           <div class="lp-platform-layer">
             <h3>Inference</h3>
             <p>500+ models, eight modalities, one API key.</p>
@@ -167,16 +147,25 @@
             <div><a href="#organizations">Organizations</a><a href="#console">Console</a><a href="platform.html">Platform guide ↗</a></div>
           </div>
         </div>
-        </div>
       </div>
     </section>
 
   <section class="lp-closing lp-quickstart" id="quickstart" aria-labelledby="lp-quickstart-title"><div class="lp-wrap" id="api">
     <div class="lp-quickstart-heading">
-      <div><h2 id="lp-quickstart-title">One gateway across providers.</h2></div>
+      <div><h2 id="lp-quickstart-title">Unified inference API</h2></div>
       <div class="lp-quickstart-summary"><p>One API key for eight modalities. Compare text model list rates in USD per million tokens.</p><div class="lp-actions"><a class="lp-button lp-button-dark" href="/console">Get an API key ↗</a><a class="lp-button lp-button-clear" href="https://docs.inferenceport.ai/en/latest/api/p2g-api.html">Read the API docs ↗</a></div></div>
     </div>
     
+    <nav class="lp-modality-showcase" aria-label="Explore model modalities">
+      <a href="marketplace.html?modality=text">Text <span aria-hidden="true">↗</span></a>
+      <a href="marketplace.html?modality=image">Image <span aria-hidden="true">↗</span></a>
+      <a href="marketplace.html?modality=video">Video <span aria-hidden="true">↗</span></a>
+      <a href="marketplace.html?modality=audio">Audio <span aria-hidden="true">↗</span></a>
+      <a href="marketplace.html?modality=3d">3D <span aria-hidden="true">↗</span></a>
+      <a href="marketplace.html?modality=embedding">Embeddings <span aria-hidden="true">↗</span></a>
+      <a href="marketplace.html?modality=realtime">Realtime <span aria-hidden="true">↗</span></a>
+      <a href="marketplace.html?modality=decision">Decision <span aria-hidden="true">↗</span></a>
+    </nav>
     <div class="lp-catalog-head" id="catalog"><h3>Featured text models</h3><a href="marketplace.html">View model library ↗</a></div>
     <div class="lp-catalog-grid" data-home-models aria-live="polite">
       <p class="lp-catalog-status">Loading published model rates… <a href="marketplace.html">Open the full catalog</a></p>
@@ -184,7 +173,7 @@
     <details class="lp-api-examples" id="api-examples">
       <summary>API request examples <span>8 modalities</span></summary>
           <div class="lp-api-routing" aria-label="Model switching example">
-            <h3>Switch models. Keep the same API.</h3>
+            <h3>Model routing example</h3>
             <div class="lp-route-visual">
               <div class="lp-route-node">Your app</div><span class="lp-route-line" aria-hidden="true"></span>
               <div class="lp-hero-mark" aria-hidden="true">
@@ -303,8 +292,8 @@ asyncio.run(main())</code></pre></div>
       <div class="lp-wrap">
         <section class="lp-integration-compare lp-compare-editorial" id="lp-topology" aria-labelledby="lp-integration-title">
           <div class="lp-integration-heading lp-film-feature">
-            <div><h3 id="lp-integration-title">One platform. Less overhead.</h3>
-            <p>Fewer integrations to manage. Less maintenance for your team.</p><a href="platform.html">Explore the platform guide ↗</a></div>
+            <div><h3 id="lp-integration-title">Integration architecture</h3>
+            <p>Integrate managed inference, compute, storage and security through a common platform.</p><a href="platform.html">Explore the platform guide ↗</a></div>
             <a class="lp-demo-context lp-film-poster" href="/img/demo/home-demo.mp4" data-demo-open aria-haspopup="dialog" aria-controls="demo"><img src="/img/demo/home-demo-poster.jpg" alt="" width="1920" height="1080" loading="lazy" decoding="async"><span><i aria-hidden="true">▶</i> Watch demo · 31 seconds</span></a>
           </div>
           <details class="lp-stack-comparison"><summary>Compare a multi-provider stack with InferencePort</summary>
@@ -322,13 +311,13 @@ asyncio.run(main())</code></pre></div>
           </details>
         </section>
         <div class="lp-stack-heading">
-          <div><h2 id="lp-stack-title">Infrastructure, built for developers.</h2></div>
+          <div><h2 id="lp-stack-title">Managed AI infrastructure</h2></div>
           
         </div>
         <article class="lp-proof-agent" id="agents" aria-labelledby="lp-agents-title">
           <div class="lp-proof-copy">
             <span class="lp-proof-kicker">Managed agents</span>
-            <h3 id="lp-agents-title">Managed agent runtime.</h3>
+            <h3 id="lp-agents-title">Agent runtime</h3>
             <p>Configure a model, instructions and MCP tools. Call your agent through the chat completions API.</p>
             <ul class="lp-feature-points lp-feature-points--inverse"><li><strong>Connect real tools.</strong> HTTP or SSE MCP servers.</li>
                 <li><strong>Choose who sees it.</strong> Private, unlisted or published.</li>
@@ -353,7 +342,7 @@ asyncio.run(main())</code></pre></div>
           <article class="lp-proof-compact lp-proof-compact-deploy" id="deploy">
             <div class="lp-proof-story">
               <div class="lp-proof-compact-header"><span>Model deployments</span></div>
-              <h3>Open models, on demand.</h3>
+              <h3>On-demand model deployments</h3>
               <p>Choose an open model and deploy it without maintaining GPUs.</p>
               <ul class="lp-feature-points"><li><strong>See before you deploy.</strong> Check model details and model availability.</li>
                 <li><strong>Use the same API.</strong> Call your deployment through the unified API.</li>
@@ -374,7 +363,7 @@ asyncio.run(main())</code></pre></div>
           <article class="lp-proof-compact lp-proof-compact-buckets" id="buckets">
             <div class="lp-proof-story">
               <div class="lp-proof-compact-header"><span>Buckets <small>Preview</small></span></div>
-              <h3>Storage for AI workloads.</h3>
+              <h3>S3-compatible object storage</h3>
               <p>S3-compatible storage for weights, datasets and generated assets, backed by Azure Blob Storage.</p>
               <ul class="lp-feature-points"><li><strong>Bring familiar clients.</strong> AWS CLI or compatible SDKs.</li>
                 <li><strong>Scope credentials.</strong> Scoped, revocable SigV4 credentials.</li>
@@ -401,7 +390,7 @@ asyncio.run(main())</code></pre></div>
         <article class="lp-proof-shield" id="shield">
           <div>
             <span class="lp-proof-kicker">AI Shield</span>
-            <h3>Protect every AI request.</h3>
+            <h3>Application and AI security</h3>
             <p>One API for account risk, moderation and prompt injection. Get structured decisions your application can act on.</p>
             <ul class="lp-feature-points lp-feature-points-shield"><li><strong>Sign-up and trial abuse.</strong> Bots, disposable identities and referral abuse.</li>
                 <li><strong>Identity and account risk.</strong> Linked accounts and ban evasion.</li>
@@ -438,7 +427,7 @@ asyncio.run(main())</code></pre></div>
     <section class="lp-section lp-workflow" aria-labelledby="lp-workflow-title">
       <div class="lp-wrap">
         <div class="lp-workflow-header">
-          <div><h2 id="lp-workflow-title">One workspace for your team.</h2></div>
+          <div><h2 id="lp-workflow-title">Organization management</h2></div>
 
         </div>
         <div class="lp-workspace-layout">
@@ -471,7 +460,7 @@ asyncio.run(main())</code></pre></div>
 
     <section class="lp-section lp-more" aria-labelledby="lp-more-title">
       <div class="lp-wrap">
-        <div class="lp-more-head"><h2 id="lp-more-title">Access the platform your way</h2></div>
+        <div class="lp-more-head"><h2 id="lp-more-title">Developer tools and clients</h2></div>
         <div class="lp-tools-workspace" data-tools-workspace>
           <div class="lp-tools-list">
             <article class="lp-tool-entry" id="council">
@@ -552,7 +541,7 @@ asyncio.run(main())</code></pre></div>
 
     <section class="lp-section lp-pricing" id="pricing" aria-labelledby="lp-pricing-title">
       <div class="lp-wrap lp-pricing-layout">
-        <div><h2 id="lp-pricing-title">One account, transparent pricing.</h2><a href="pricing.html" class="lp-standalone-link">View all pricing ↗</a></div>
+        <div><h2 id="lp-pricing-title">Infrastructure pricing</h2><a href="pricing.html" class="lp-standalone-link">View all pricing ↗</a></div>
         <div class="lp-pricing-rows">
           <a href="marketplace.html"><span>MODEL API</span><div><strong>Model-specific usage</strong><small>Pay-to-Go credit wallet, model rates and per-request metering.</small></div><b aria-hidden="true">&rarr;</b></a>
           <a href="/console/deploy"><span>DEPLOYMENTS</span><div><strong>Deployment fee + usage</strong><small>Monthly deployment charge with separate inference costs.</small></div><b aria-hidden="true">&rarr;</b></a>
@@ -563,7 +552,7 @@ asyncio.run(main())</code></pre></div>
         </div>
       </div>
     </section>
-    <dialog class="lp-demo-dialog" id="demo" aria-labelledby="lp-demo-title"><div class="lp-demo-dialog-inner"><header class="lp-demo-dialog-header"><div><h2 id="lp-demo-title">One platform. One key. One bill.</h2><p>See how InferencePort replaces a typical multi-vendor AI stack in 31 seconds.</p></div><button type="button" class="lp-demo-close" data-demo-close aria-label="Close demo" autofocus>×</button></header>
+    <dialog class="lp-demo-dialog" id="demo" aria-labelledby="lp-demo-title"><div class="lp-demo-dialog-inner"><header class="lp-demo-dialog-header"><div><h2 id="lp-demo-title">Platform integration overview</h2><p>A 31-second illustrative comparison of multi-provider and integrated infrastructure.</p></div><button type="button" class="lp-demo-close" data-demo-close aria-label="Close demo" autofocus>×</button></header>
         <figure class="lp-demo-player" data-demo-video>
           <video class="lp-demo-video" width="1920" height="1080" controls muted playsinline preload="none" poster="/img/demo/home-demo-poster.jpg" aria-describedby="lp-demo-caption">
             <source src="/img/demo/home-demo.webm" type="video/webm" />
@@ -633,6 +622,5 @@ asyncio.run(main())</code></pre></div>
   <script defer src="scripts/home-product-preview.js"></script>
   <script defer src="scripts/home-demo-video.js"></script>
   <script defer src="scripts/home-brand-mark.js"></script>
-  <script defer src="scripts/home-weather.js"></script>
 </body>
 </html>

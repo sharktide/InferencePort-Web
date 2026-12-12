@@ -60,14 +60,10 @@ async function checkScene(page,name) {
   assert.equal(await page.locator(".lp-hero-rings ellipse").count(),4);
   assert.equal(await page.locator(".lp-platform-layer").count(),4);
   assert.equal(await page.locator(".lp-layer-art").count(),0);
-  assert.equal(await page.locator(".lp-product-editorial .lp-showcase-crop").count(),2);
+  assert.equal(await page.locator(".lp-showcase-crop").count(),0);
   const showcase = page.locator(".lp-modality-showcase");
   assert.equal(await showcase.getByRole("link").count(),8);
-  for (const img of await showcase.locator("img").all()) {
-    await img.scrollIntoViewIfNeeded();
-    await img.evaluate(el=>el.decode());
-    assert.ok(await img.evaluate(el=>el.naturalWidth>0));
-  }
+  assert.equal(await showcase.locator("img").count(),0);
   assert.equal(await shell.locator(".lp-stack-comparison").getAttribute("open"),null);
   assert.ok(await shell.locator(".lp-film-poster").isVisible());
   await shell.locator(".lp-stack-comparison > summary").click();
@@ -213,89 +209,32 @@ async function checkScene(page,name) {
 }
 
 
-async function checkWeather(browser) {
-  const context=await browser.newContext({
-    viewport:{width:1728,height:900},deviceScaleFactor:1,
-    reducedMotion:"no-preference"
-  });
-  try {
-    const page=await context.newPage();
-    const errors=[];
-    page.on("pageerror",error=>errors.push(String(error)));
-    await page.goto(BASE+"/",{waitUntil:"domcontentloaded"});
-    await page.waitForFunction(()=>document.querySelector("#lp-weather canvas")?.width>1400);
-    const weather=page.locator("#lp-weather");
-    const canvas=weather.locator("canvas.lp-weather-canvas");
-    assert.equal(await weather.getAttribute("aria-hidden"),"true");
-    assert.equal(await weather.evaluate(el=>getComputedStyle(el).pointerEvents),"none");
-    assert.equal(await weather.locator(".lp-weather-rail").count(),0,
-      "No more clipped SVG side clouds");
-    const size=await canvas.evaluate(el=>({width:el.width,height:el.height,
-      x:el.getBoundingClientRect().x,y:el.getBoundingClientRect().y}));
-    assert.ok(size.width>=1728&&size.height>=900,
-      "Continuous weather canvas must span the viewport: "+JSON.stringify(size));
-    // Assess the real, final quickstart copy against its own surface, not
-    // a removed hero feature list.
-    const quickstart=await page.locator("#quickstart .lp-quickstart-summary p").evaluate(el=>{
-      const rgb=s=>[...s.matchAll(/[\d.]+/g)].slice(0,3).map(m=>Number(m[0])/255);
-      const lum=s=>rgb(s).map(v=>v<=.04045?v/12.92:Math.pow((v+.055)/1.055,2.4))
-        .reduce((total,v,i)=>total+v*[.2126,.7152,.0722][i],0);
-      const text=lum(getComputedStyle(el).color);
-      const bg=lum(getComputedStyle(document.querySelector("#quickstart")).backgroundColor);
-      return {contrast:(Math.max(text,bg)+.05)/(Math.min(text,bg)+.05),
-        color:getComputedStyle(el).color};
-    });
-    assert.ok(quickstart.contrast>=4.5,
-      "Light-mode final API quickstart text lacks contrast "+JSON.stringify(quickstart));
-    await page.screenshot({path:path.join(screenshots,"atmosphere-light-hero.png")});
-    const initial=Number(await weather.getAttribute("data-weather-scroll"))||0;
-    for(const [id,phase] of [["buckets","rain"],["shield","charged"],["lightning","electric"]]){
-      await page.evaluate(id=>{
-        const el=document.getElementById(id);
-        const center=window.scrollY+el.getBoundingClientRect().top+el.offsetHeight*.42;
-        window.scrollTo(0,center-window.innerHeight*.58);
-      },id);
-      await page.waitForFunction(expected=>document.querySelector("#lp-weather")?.dataset.phase===expected,
-        phase,{timeout:10000});
-      await page.waitForTimeout(240);
-      await page.screenshot({path:path.join(screenshots,"atmosphere-"+phase+".png")});
-    }
-    const motion=Number(await weather.getAttribute("data-weather-scroll"));
-    assert.ok(motion>initial+500,
-      "Clouds must respond continuously to page scrolling: "+initial+" -> "+motion);
-    const centerAlpha=await canvas.evaluate(el=>{
-      const g=el.getContext("2d");
-      return g.getImageData(Math.floor(el.width/2),Math.floor(el.height/2),1,1).data[3];
-    });
-    assert.equal(centerAlpha,0,"Weather must fade fully out over the central product content");
-    await page.evaluate(()=>document.documentElement.setAttribute("data-theme","dark"));
-    await page.waitForTimeout(350);
-    await page.screenshot({path:path.join(screenshots,"atmosphere-dark.png")});
-    const overflow=await page.evaluate(()=>({
-      page:document.documentElement.scrollWidth,viewport:document.documentElement.clientWidth
-    }));
-    assert.ok(overflow.page<=overflow.viewport+2,
-      "Weather must not create horizontal overflow: "+JSON.stringify(overflow));
-    await page.setViewportSize({width:1100,height:820});
-    await page.waitForFunction(()=>document.querySelector("#lp-weather canvas")?.width>=1100);
-    await page.setViewportSize({width:820,height:820});
-    await page.waitForFunction(()=>document.querySelector("#lp-weather")?.children.length===0);
-    assert.equal(await weather.isVisible(),false,"Disable weather when viewport is narrow");
-    assert.deepEqual(errors,[],"Unexpected atmospheric canvas browser errors");
-  }finally{await context.close();}
-
-  const still=await browser.newContext({
-    viewport:{width:1728,height:900},reducedMotion:"reduce"
-  });
-  try{
-    const page=await still.newPage();
-    await page.goto(BASE+"/",{waitUntil:"domcontentloaded"});
-    const result=await page.locator("#lp-weather").evaluate(el=>({
-      children:el.children.length,visible:getComputedStyle(el).display
-    }));
-    assert.equal(result.children,0,"Reduced-motion users must get no animation canvas");
-    assert.equal(result.visible,"none");
-  }finally{await still.close();}
+async function checkSectionSurfaces(browser) {
+  for(const theme of ["light","dark"]) {
+    const context=await browser.newContext({viewport:{width:1440,height:900},reducedMotion:"reduce"});
+    try{
+      const page=await context.newPage();
+      await page.goto(BASE+"/",{waitUntil:"domcontentloaded"});
+      await page.evaluate(theme=>document.documentElement.setAttribute("data-theme",theme),theme);
+      assert.equal(await page.locator("#lp-weather").count(),0);
+      const report=await page.evaluate(()=>{
+        const rgb=s=>[...s.matchAll(/[\d.]+/g)].slice(0,3).map(m=>Number(m[0])/255);
+        const lum=s=>rgb(s).map(v=>v<=.04045?v/12.92:Math.pow((v+.055)/1.055,2.4)).reduce((total,v,i)=>total+v*[.2126,.7152,.0722][i],0);
+        return [...document.querySelectorAll(".lp > .lp-section,.lp > .lp-closing")].map(el=>{
+          const style=getComputedStyle(el), heading=el.querySelector("h2");
+          const bg=style.backgroundColor,fg=getComputedStyle(heading).color;
+          return {id:el.id||el.className,bg,contrast:(Math.max(lum(bg),lum(fg))+.05)/(Math.min(lum(bg),lum(fg))+.05)};
+        });
+      });
+      assert.equal(report.length,6);
+      for(let i=0;i<report.length;i++){
+        assert.ok(report[i].contrast>=4.5,theme+" heading contrast "+JSON.stringify(report[i]));
+        if(i)assert.notEqual(report[i].bg,report[i-1].bg,theme+" missing section transition");
+      }
+      await page.locator("#products").screenshot({path:path.join(screenshots,"platform-"+theme+".png")});
+      await page.locator("#quickstart").screenshot({path:path.join(screenshots,"catalog-"+theme+".png")});
+    }finally{await context.close();}
+  }
 }
 
 (async()=>{
@@ -311,7 +250,7 @@ async function checkWeather(browser) {
     await checkScene(desktopPage,"desktop");
     await checkSparkboxes(desktopPage,"desktop");
     await desktop.close();
-    await checkWeather(browser);
+    await checkSectionSurfaces(browser);
 
     const mobile=await browser.newContext({
       ...devices["iPhone 13"],
