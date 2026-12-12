@@ -30,7 +30,7 @@ const {chromium}=require("@playwright/test");
           const p=new URL(route.request().url()).pathname;
           let data;
           if(p.endsWith("/capabilities"))data=caps;
-          else if(p.endsWith("/compatibility")){if(route.request().postDataJSON().runtime==="sentence-transformers")assert.deepEqual(route.request().postDataJSON().extra_dependencies,["pillow>=10","einops"]);data={compatible:true,provisionable:true,issues:[],manifest:{pipeline:"feature-extraction",revision:"a".repeat(40)},estimated_weight_bytes:134000000,estimated_ram_bytes:1800000000,recommended_size:{vcpus:1,ram_gib:2},compatible_sizes:sizes.slice(1)};}
+          else if(p.endsWith("/compatibility")){if(route.request().postDataJSON().runtime==="sentence-transformers")assert.deepEqual(route.request().postDataJSON().extra_dependencies,["pillow>=10","einops"]);data={compatible:true,provisionable:true,issues:[],manifest:{runtime:route.request().postDataJSON().runtime==="auto"?"ipxml":"sentence-transformers",pipeline:route.request().postDataJSON().runtime==="auto"?"custom":"feature-extraction",revision:"a".repeat(40)},estimated_weight_bytes:134000000,estimated_ram_bytes:1800000000,recommended_size:{vcpus:1,ram_gib:2},compatible_sizes:sizes.slice(1)};}
           else if(p.endsWith("/sparkboxes")&&route.request().method()==="POST"){assert.equal(route.request().postDataJSON().ram_gib,2);assert.equal(route.request().postDataJSON().keep_alive_seconds,30);assert.deepEqual(route.request().postDataJSON().extra_dependencies,["pillow>=10","einops"]);deployed=true;data=box;}
           else if(p.endsWith("/sparkboxes"))data={data:taskFixtures?[...["question-answering","zero-shot-classification","image-classification","automatic-speech-recognition"].map((pipeline,i)=>({...box,id:"task-"+i,model_id:"example/"+pipeline,runtime:"transformers",pipeline,state:"hibernated",phase:"ready",ready:true,template_status:"ready",status_message:"Ready to call"}))]:deployed?[completed?{...box,state:"hibernated",phase:"ready",ready:true,template_status:"ready",status_message:"Ready to call"}:box,...(mixed?[...(!failedSecond?[{...box,id:"33333333-3333-4333-8333-333333333333",model_id:"sentence-transformers/all-MiniLM-L6-v2"}]:[]),{...box,id:"44444444-4444-4444-8444-444444444444",model_id:"example/failed-model",state:"failed",phase:"failed",status_message:"Build failed"}]:[])]:[]};
           else if(p.endsWith("/sparkboxes/"+id))data=completed?{...box,state:"hibernated",phase:"ready",ready:true,template_status:"ready",status_message:"Ready to call"}:box;
@@ -84,6 +84,17 @@ const {chromium}=require("@playwright/test");
         }
         assert(await wizard.evaluate(el=>el.getBoundingClientRect().width<=innerWidth),"Wizard exceeds viewport");
         assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),"Page horizontally overflows");
+        await wizard.getByRole("button",{name:"Detect runtime automatically"}).click();
+        await wizard.getByLabel("Hugging Face model ID").fill("example/graph");
+        await wizard.getByRole("button",{name:"Check model",exact:true}).click();
+        await wizard.getByText(/takes named numeric tensors/).waitFor();
+        await wizard.getByRole("button",{name:"Continue",exact:true}).click();
+        await wizard.getByText("Automatic graph recipe",{exact:true}).waitFor();
+        await wizard.getByText("custom",{exact:true}).waitFor();
+        assert.equal(deployed,false);
+        await page.keyboard.press("Escape");
+        await wizard.waitFor({state:"hidden"});
+        await page.getByRole("button",{name:"Create Sparkbox",exact:true}).click();
         await wizard.getByRole("button",{name:/IPXml/}).click();
         await wizard.getByLabel("Hugging Face model ID").fill("example/model");
         assert(await wizard.getByRole("button",{name:"Check model",exact:true}).isDisabled());
@@ -101,7 +112,7 @@ const {chromium}=require("@playwright/test");
         await page.getByRole("button",{name:"Create Sparkbox",exact:true}).click();
         await wizard.getByRole("button",{name:/Sentence Transformers/}).click();
         await wizard.getByLabel("Hugging Face model ID").fill("BAAI/bge-small-en-v1.5");
-        const advanced=wizard.locator("details").filter({has: wizard.getByText("Advanced runtime configuration",{exact:true})});
+        const advanced=wizard.locator("details").filter({has: page.getByText("Advanced runtime configuration",{exact:true})});
         assert.equal(await advanced.evaluate(el=>el.open),false,"Advanced settings are collapsed initially");
         await wizard.getByText("Advanced runtime configuration",{exact:true}).click();
         const trust=wizard.getByRole("checkbox",{name:"Allow custom model code"});
