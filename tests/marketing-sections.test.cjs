@@ -647,3 +647,32 @@ test("compute and storage share an independent section and an aligned product gr
   assert.match(css,/grid-template-rows:subgrid/);
   assert.match(css,/grid-row:1\/span 6/);
 });
+
+test("Sparkboxes product page preserves actual runtime scope, pricing and retention disclosure",()=>{
+  const page=read("sparkboxes.html"),styles=read("styles/sparkboxes.css"),calculator=read("scripts/sparkboxes-pricing.js");
+  assert.match(page,/class="spark-brand-mark"/);
+  assert.match(page,/class="spark-server-art"/);
+  assert.equal((page.match(/<article class="spark-runtime /g)||[]).length,4);
+  for(const text of ["10 Sparkboxes","20 per workspace per UTC day","$0.05","$0.000014","$0.0000045","full-memory hibernation snapshots","Private and gated repositories","streaming are not supported","Custom model code requires explicit opt-in","Only successful new builds","confirmed build failures do not count"])assert.ok(page.includes(text),text);
+  assert.match(page,/id="spark-calculator"/);
+  assert.match(calculator,/0\.000014/);
+  assert.match(calculator,/0\.0000045/);
+  assert.match(styles,/prefers-reduced-motion:reduce/);
+  assert.doesNotMatch(page,/\bcoming soon\b/i);
+});
+
+test("Sparkboxes demonstrates a saved-state cold start without promising a benchmark",()=>{
+  const page=read("sparkboxes.html"),css=read("styles/sparkboxes.css"),script=read("scripts/sparkboxes-lifecycle.js");
+  assert.match(page,/Scale to zero\./);
+  assert.match(page,/Wake on demand\./);
+  assert.match(page,/fast cold starts/);
+  assert.match(page,/id="spark-sleeping" checked/);
+  assert.match(page,/Send example request/);
+  assert.match(page,/not a latency benchmark/);
+  assert.match(page,/Resume latency varies/);
+  assert.match(css,/\.spark-copy h1 span \{color:inherit;\}/);
+  assert.match(css,/\.spark-allowance \{background:var\(--bg-alt\)/);
+  assert.match(css,/spark-request-in/);
+  assert.match(script,/running\.checked=true/);
+  assert.doesNotMatch(script,/fetch\(|XMLHttpRequest|setTimeout/);
+});

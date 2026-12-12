@@ -24,50 +24,68 @@
   <main>
     <section class="spark-masthead">
       <div class="wrap spark-intro">
-        <div class="spark-product-name"><svg viewBox="170 30 320 565" width="13" height="23" fill="currentColor" aria-hidden="true"><path d="M320 45h145L352 233h121L183 580l105-252H183z"/></svg> Sparkboxes <span>InferencePort Cloud</span></div>
+        <div class="spark-product-name"><svg class="spark-brand-mark" viewBox="0 0 116 110" fill="none" aria-hidden="true" focusable="false"><path d="M36 37C38 25 48 22 57 22C61 9 73 5 84 9C94 12 100 20 101 28C113 30 116 39 111 49C108 55 103 59 96 59" stroke="#fcd704" stroke-width="5.5" stroke-linecap="round"/><g stroke="currentColor" stroke-width="4.6" stroke-linejoin="round" stroke-linecap="round"><path d="M39 39H34Q29 39 24 42L7 55Q3 58 6 62L20 71Q24 73 30 73H39M69 39H73Q78 39 83 42L96 50Q101 53 100 58L84 70Q81 73 76 73H58"/><path d="M5 59V80Q5 84 10 87L20 93Q24 95 30 95H78Q82 95 87 92L98 83Q100 81 100 76V57"/><path d="M5 82V99Q5 103 10 106L20 111" transform="translate(0 -3)"/><path d="M5 80V96Q5 100 10 103L20 108H78L98 96Q100 94 100 90V79"/><path d="M88 78L95 73M88 97L95 92"/></g><path d="M52 40H63L54 51H65L43 67L49 55H38Z" fill="#fcd704"/><g fill="#fcd704"><circle cx="64" cy="84" r="2.8"/><circle cx="74" cy="84" r="2.8"/><circle cx="64" cy="103" r="2.8"/><circle cx="74" cy="103" r="2.8"/></g></svg><strong>Sparkboxes</strong><span>InferencePort Cloud</span></div>
         <div class="spark-hero">
           <div class="spark-copy">
-            <h1>Serverless CPU<br class="spark-desktop-break" /> inference<span>.</span></h1>
-            <p>Deploy your own AI models on demand. A dedicated endpoint, configurable CPU and memory, and automatic hibernation when requests stop.</p>
+            <h1>Scale to zero.<br class="spark-desktop-break" /> <span>Wake on demand.</span></h1>
+            <p>Serverless CPU inference for open-weight AI models. Sparkboxes resume from a saved runtime state for fast cold starts, with dedicated endpoints and automatic hibernation when idle.</p>
             <div class="h-cta">
               <a class="btn-brand" href="https://console.inferenceport.ai/sparkboxes/">Deploy a Sparkbox &rarr;</a>
               <a class="spark-text-link" href="#pricing">View pricing</a>
             </div>
-            <div class="spark-hero-fact"><strong>$0</strong><span>compute charges<br />while hibernated</span></div>
+            <div class="spark-hero-facts">
+              <div><strong>Fast wake-ups</strong><span>Resume from a saved runtime state</span></div>
+              <div><strong>$0</strong><span>Compute charges while hibernated</span></div>
+            </div><p class="spark-hero-note">Resume latency varies by deployment. Hosting and build charges are separate.</p>
           </div>
           <figure class="spark-machine">
-            <figcaption><span>Inside a Sparkbox</span><span>Interactive illustration</span></figcaption>
+            <figcaption><span>See a Sparkbox wake up</span><span>Interactive illustration</span></figcaption>
             <fieldset class="spark-state">
               <legend>Explore the execution lifecycle</legend>
-              <input type="radio" name="spark-state" id="spark-running" checked />
-              <input type="radio" name="spark-state" id="spark-sleeping" />
-              <div class="spark-switch"><label for="spark-running">Processing a request</label><label for="spark-sleeping">Hibernated</label></div>
+              <input type="radio" name="spark-state" id="spark-running" />
+              <input type="radio" name="spark-state" id="spark-sleeping" checked />
+              <div class="spark-switch"><label for="spark-running">Active</label><label for="spark-sleeping">Hibernated</label></div>
               <div class="spark-machine-body">
-                <div class="spark-wire"><span>API request</span><i aria-hidden="true"></i><span>Dedicated endpoint</span></div>
-                <div class="spark-chassis">
-                  <div class="spark-chassis-top"><span>SPARKBOX / 01</span><span class="spark-status spark-active-only">ACTIVE</span><span class="spark-status spark-idle-only">HIBERNATED</span></div>
-                  <div class="spark-chip">
-                    <div class="spark-chip-die"><svg viewBox="170 30 320 565" fill="currentColor" aria-hidden="true"><path d="M320 45h145L352 233h121L183 580l105-252H183z"/></svg><span>CPU</span></div>
-                    <div class="spark-chip-info"><strong>2 vCPU</strong><span>4 GiB memory</span><span>Sentence Transformers</span></div>
-                  </div>
-                  <div class="spark-model"><span>Model</span><strong>BAAI/bge-small-en-v1.5</strong></div>
+                <div class="spark-scene"><svg class="spark-server-art" viewBox="0 0 520 300" role="img" aria-label="Illustration of a dimensional Sparkbox server with a lightning bolt and an orbital signal">
+<defs><linearGradient id="spark-top" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#414a55"/><stop offset="1" stop-color="#222931"/></linearGradient><linearGradient id="spark-front" x2="0" y2="1"><stop stop-color="#242b33"/><stop offset="1" stop-color="#13191f"/></linearGradient><linearGradient id="spark-side" x1="0" x2="1"><stop stop-color="#141b22"/><stop offset="1" stop-color="#2a3239"/></linearGradient><radialGradient id="spark-ground"><stop stop-color="#b48d1d" stop-opacity=".18"/><stop offset="1" stop-color="#b48d1d" stop-opacity="0"/></radialGradient><linearGradient id="spark-bolt" x2=".4" y2="1"><stop stop-color="#fff1a0"/><stop offset=".55" stop-color="#fcd704"/><stop offset="1" stop-color="#c79a0a"/></linearGradient></defs>
+<ellipse cx="260" cy="234" rx="234" ry="64" fill="url(#spark-ground)"/>
+<g fill="none" stroke="#6c6140" stroke-width="1"><ellipse cx="260" cy="225" rx="215" ry="56"/><ellipse cx="260" cy="225" rx="178" ry="43"/><ellipse cx="260" cy="225" rx="139" ry="31"/></g>
+<g class="spark-packet" fill="none" stroke="#fcd704" stroke-width="2" stroke-linecap="round"><ellipse cx="260" cy="225" rx="215" ry="56" stroke-dasharray="18 620" pathLength="638"/><ellipse cx="260" cy="225" rx="178" ry="43" stroke-dasharray="9 629" pathLength="638"/></g>
+<g class="spark-wake-signal" fill="none" stroke-linecap="round" aria-hidden="true">
+  <path d="M26 88H80L119 107" stroke="#8090a0" stroke-width="1.2" stroke-dasharray="3 5"/>
+  <path class="spark-request-trace" d="M26 88H80L119 107" stroke="#fcd704" stroke-width="2.4" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100"/>
+  <circle cx="26" cy="88" r="3" fill="#fcd704" stroke="none"/>
+</g>
+<g class="spark-server-stack" stroke-linejoin="round">
+<path d="M119 166L260 121 401 166 260 216Z" fill="url(#spark-top)" stroke="#66727c"/><path d="M119 166L260 216V255L119 205Z" fill="url(#spark-front)" stroke="#66727c"/><path d="M260 216L401 166V205L260 255Z" fill="url(#spark-side)" stroke="#66727c"/>
+<path d="M119 107L260 62 401 107 260 157Z" fill="url(#spark-top)" stroke="#82909b"/><path d="M119 107L260 157V196L119 146Z" fill="url(#spark-front)" stroke="#82909b"/><path d="M260 157L401 107V146L260 196Z" fill="url(#spark-side)" stroke="#82909b"/>
+<path d="M142 113L260 77 378 113 260 151Z" fill="none" stroke="#606b75" stroke-width=".8"/>
+<path d="M160 127L200 141M160 186L200 200M338 163L375 150M338 222L375 209" stroke="#69737d" stroke-width="3" stroke-linecap="round"/>
+<g class="spark-server-lights" fill="#fcd704"><ellipse cx="229" cy="169" rx="3.5" ry="4.5"/><ellipse cx="242" cy="174" rx="3.5" ry="4.5"/><ellipse cx="229" cy="228" rx="3.5" ry="4.5"/><ellipse cx="242" cy="233" rx="3.5" ry="4.5"/></g>
+<g class="spark-server-bolt" transform="translate(226 87) skewX(-18) scale(.15 .10) translate(-170 -30)"><path d="M320 45h145L352 233h121L183 580l105-252H183z" fill="url(#spark-bolt)" stroke="#ffe77e" stroke-width="4"/></g>
+</g>
+<path class="spark-cloud-outline" d="M190 50C190 36 204 26 220 28C225 10 246 2 263 10C274 14 282 24 284 35C300 32 313 43 313 56" fill="none" stroke="#fcd704" stroke-width="1.6" stroke-linecap="round" opacity=".7"/>
+</svg><div class="spark-scene-status"><span class="spark-status spark-active-only">ACTIVE</span><span class="spark-status spark-idle-only">HIBERNATED</span></div><span class="spark-snapshot-label spark-idle-only">Saved runtime state</span><span class="spark-snapshot-label spark-active-only">Processing requests</span></div>
+                <div class="spark-wake-controls" hidden>
+                  <button type="button" class="spark-wake-button">Send example request <span aria-hidden="true">↗</span></button>
+                  <span class="spark-wake-message" role="status" aria-live="polite">Ready to resume on request.</span>
                 </div>
+                <div class="spark-machine-spec"><div><span>Example model</span><strong>BAAI/bge-small-en-v1.5</strong></div><div><span>Resources</span><strong>2 vCPU · 4 GiB</strong></div></div>
                 <div class="spark-meter">
                   <div><span>Compute rate</span><strong class="spark-active-only">$0.00276 / min</strong><strong class="spark-idle-only">$0 / min</strong></div>
-                  <div class="spark-meter-track" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-                  <p class="spark-active-only">The runtime processes requests and stays warm for the configured idle window.</p>
-                  <p class="spark-idle-only">The runtime is paused. The next request resumes it from its saved state.</p>
+                  <p class="spark-active-only">Processes requests and stays warm for the configured idle window.</p>
+                  <p class="spark-idle-only">The runtime is paused with its state saved. Send a request to resume it.</p>
                 </div>
               </div>
             </fieldset>
-            <div class="spark-machine-foot">Example configuration. Rates are illustrative, not live telemetry.</div>
+            <div class="spark-machine-foot">Illustrative wake-up sequence, not a latency benchmark or live telemetry. Example compute rates.</div>
           </figure>
         </div>
         <div class="spark-lifecycle">
           <div><b>01</b><span>Deploy a model</span></div>
-          <div><b>02</b><span>Send requests</span></div>
-          <div><b>03</b><span>Hibernate when idle</span></div>
-          <p>Keep the endpoint. Stop paying for idle compute.</p>
+          <div><b>02</b><span>Hibernate when idle</span></div>
+          <div><b>03</b><span>Resume on request</span></div>
+          <p>Keep the endpoint. Resume from saved state without paying for hibernated compute.</p>
         </div>
       </div>
     </section>
@@ -76,25 +94,22 @@
       <div class="wrap"><div><strong>10</strong><span>Sparkboxes included<br />per workspace</span></div><div><strong>20</strong><span>New builds included<br />each UTC day</span></div><a href="#pricing">No monthly hosting fee for your first 10 &rarr;</a></div>
     </section>
 
+    <nav class="spark-subnav" aria-label="Explore Sparkboxes"><div class="wrap"><span>Sparkboxes</span><a href="#runtimes">Runtimes</a><a href="#integration">API integration</a><a href="#pricing">Pricing</a><a href="#faq">FAQ</a></div></nav>
+
     <section class="spark-section" id="runtimes">
       <div class="wrap spark-section-grid">
         <div class="spark-section-copy">
-          <h2>One deployment.<br />Four runtimes.</h2>
-          <p>Choose a public Hugging Face repository and a runtime. Sparkboxes pins the model revision, builds the environment and checks that the model can run before exposing the endpoint.</p>
-          <p>Use your personal or organization workspace, API keys and credit wallet. No separate infrastructure account is required.</p>
+          <h2>Choose the right runtime for your model.</h2>
+          <p>Choose a compatible public Hugging Face model. Sparkboxes pins its revision, builds the environment and checks compatibility before exposing a dedicated endpoint.</p>
         </div>
         <div class="spark-runtime-wrap">
-          <h3>Supported runtimes</h3>
-          <table class="spark-table spark-runtime-table">
-            <thead><tr><th scope="col">Runtime</th><th scope="col">Workloads</th></tr></thead>
-            <tbody>
-              <tr><th scope="row">Transformers<small>SafeTensors</small></th><td>Text, vision and audio pipelines on compatible architectures.</td></tr>
-              <tr><th scope="row">Sentence Transformers<small>SafeTensors</small></th><td>Embeddings and sentence similarity.</td></tr>
-              <tr><th scope="row">llama.cpp<small>GGUF</small></th><td>Non-streaming text generation and pooled embeddings.</td></tr>
-              <tr><th scope="row">IPXml <span class="spark-preview">Preview</span><small>YAML or REPY + ONNX</small></th><td>Custom typed inference pipelines using an uploaded recipe and declared artifacts.</td></tr>
-            </tbody>
-          </table>
-          <p class="spark-note">Compatible public models only. Private and gated repositories, custom model code, pickle weights and streaming are not supported. Compatibility checks do not guarantee successful execution or performance.</p>
+          <div class="spark-runtime-grid">
+  <article class="spark-runtime spark-runtime-transformers"><span class="spark-runtime-index">01 / GENERAL PURPOSE</span><h3>Transformers</h3><p>Text, vision and audio pipelines on compatible architectures.</p><span class="spark-runtime-format">SafeTensors</span></article>
+  <article class="spark-runtime spark-runtime-sentence"><span class="spark-runtime-index">02 / EMBEDDINGS</span><h3>Sentence Transformers</h3><p>Embeddings and sentence similarity.</p><span class="spark-runtime-format">SafeTensors</span></article>
+  <article class="spark-runtime spark-runtime-llama"><span class="spark-runtime-index">03 / QUANTIZED MODELS</span><h3>llama.cpp</h3><p>Non-streaming text generation and pooled embeddings.</p><span class="spark-runtime-format">GGUF</span></article>
+  <article class="spark-runtime spark-runtime-ipxml"><span class="spark-runtime-index">04 / CUSTOM PIPELINES · PREVIEW</span><h3><svg viewBox="170 30 320 565" width="10" height="18" fill="currentColor" aria-hidden="true"><path d="M320 45h145L352 233h121L183 580l105-252H183z"/></svg> IPXml</h3><p>Run compatible ONNX graphs with named tensors or supply a custom recipe.</p><span class="spark-runtime-format">YAML or REPY + ONNX</span></article>
+</div>
+          <p class="spark-note">Compatible public models only. Private and gated repositories and streaming are not supported. Custom model code requires explicit opt-in. Only enable it for repositories you trust. A metadata check cannot guarantee successful inference.</p>
         </div>
       </div>
     </section>
@@ -102,7 +117,7 @@
     <section class="spark-section spark-subtle spark-integration" id="integration">
       <div class="wrap spark-section-grid">
         <div class="spark-section-copy">
-          <h2>Bring your existing code.</h2>
+          <h2>Connect with the code you already use.</h2>
           <p>Each deployment has a dedicated base URL. OpenAI-compatible chat and embedding requests work with supported models; other pipelines use the typed prediction endpoint.</p>
           <dl class="spark-endpoints">
             <div><dt>Chat</dt><dd><code>POST /v1/chat/completions</code></dd></div>
@@ -135,8 +150,8 @@ print(response.choices[0].message.content)</code></pre>
     <section class="spark-section" id="pricing">
       <div class="wrap spark-section-grid">
         <div class="spark-section-copy">
-          <h2>Pricing</h2>
-          <p>Keep up to 10 Sparkboxes in a workspace with no monthly hosting fee. Compute is billed for the time your deployment is active, including initialization, resume and keep-alive.</p>
+          <h2>Pay for active compute.</h2>
+          <p>Keep up to 10 Sparkboxes in a workspace with no monthly hosting fee. Hosting begins at first readiness. Active compute includes successful initialization, resume and keep-alive.</p>
           <p>Eligible promotional credits cover hosting, new builds and compute.</p>
           <a class="spark-text-link" href="https://console.inferenceport.ai/sparkboxes/">See deployment estimates &rarr;</a>
         </div>
@@ -151,24 +166,36 @@ print(response.choices[0].message.content)</code></pre>
               <tr><th scope="row">Hibernated compute</th><td><strong>$0</strong></td></tr>
             </tbody>
           </table>
-          <p class="spark-note">Indicative compute rates; verify current pricing in the console. Cached builds do not count toward the daily allowance. Admitted builds may incur fees if provider work fails. Applicable hosting fees continue while deployments are retained.</p>
+          <p class="spark-note">Only successful new builds count toward the allowance. Cached builds and confirmed build failures do not count. A successful build still counts if initialization later fails. Hosting fees continue during hibernation. Check the console for current rates.</p>
         </div>
+        <form class="spark-calculator" id="spark-calculator">
+          <div><h3>Estimate compute costs</h3><p>Enter resources and total active minutes. The estimate covers compute alone. See the console for available CPU and memory combinations.</p></div>
+          <div class="spark-calc-inputs">
+            <label for="spark-cpu">vCPU<input id="spark-cpu" type="number" min="1" max="8" step="1" value="2" required inputmode="numeric"></label>
+            <label for="spark-memory">Memory (GiB)<input id="spark-memory" type="number" min="1" max="8" step="1" value="4" required inputmode="decimal"></label>
+            <label for="spark-minutes">Active minutes<input id="spark-minutes" type="number" min="0" max="44640" step="any" value="60" required inputmode="decimal"></label>
+          </div>
+          <div class="spark-calc-result"><span>Estimated compute</span><output id="spark-estimate" for="spark-cpu spark-memory spark-minutes" aria-live="polite">$0.16560</output><small>Excludes hosting and builds.</small></div>
+          <noscript><p>Enable JavaScript to update the estimate. Default example: 2 vCPU, 4 GiB and 60 active minutes.</p></noscript>
+        </form>
       </div>
     </section>
 
     <section class="spark-section spark-details" id="faq">
       <div class="wrap spark-section-grid">
-        <div class="spark-section-copy"><h2>Deployment details</h2></div>
+        <div class="spark-section-copy"><h2>Questions before you deploy?</h2></div>
         <div>
-          <details><summary>What happens when a Sparkbox is idle?</summary><p>After the configured keep-alive window, the runtime hibernates. Compute charges stop once hibernation is confirmed. The next request resumes the runtime and can experience cold-start latency. Any applicable hosting fees remain separate.</p></details>
+          <details><summary>How do cold starts and hibernation work?</summary><p>After the configured keep-alive window, the runtime hibernates and compute charges stop once hibernation is confirmed. The next request restores its saved runtime state, rather than requiring a fresh deployment build. Resume and first-inference latency vary with the model, resources and runtime; initial model loading is separate from a hibernation resume. Any applicable hosting fees remain separate.</p></details>
           <details><summary>Can I deploy any Hugging Face model?</summary><p>No. Use compatible public models with supported architectures and weight formats. The deployment wizard checks compatibility. You are responsible for complying with the model license.</p></details>
           <details><summary>Can teams share deployments?</summary><p>Yes. Owners and admins manage organization deployments. Authorized members can call them using scoped credentials and the organization wallet.</p></details>
           <details><summary>Does Sparkboxes offer zero data retention?</summary><p>No. Deployment configuration is retained and full-memory hibernation snapshots may contain residual inference data. See our <a href="security.html#privacy">Privacy Policy</a> and <a href="security.html#terms">Terms of Service</a>.</p></details>
         </div>
       </div>
     </section>
-    <div class="wrap spark-bottom"><div><h2>Your next model, on Sparkboxes.</h2><p>Configure a deployment in the InferencePort Console.</p></div><a class="btn-brand" href="https://console.inferenceport.ai/sparkboxes/">Open Sparkboxes &rarr;</a><a class="spark-text-link" href="https://docs.inferenceport.ai">Documentation &rarr;</a></div>
+    <div class="wrap spark-bottom"><div><h2>Deploy your first Sparkbox.</h2><p>Configure a deployment in the InferencePort Console.</p></div><a class="btn-brand" href="https://console.inferenceport.ai/sparkboxes/">Open Sparkboxes &rarr;</a><a class="spark-text-link" href="https://docs.inferenceport.ai">Documentation &rarr;</a></div>
   </main>
   <ip-footer></ip-footer>
+  <script defer src="scripts/sparkboxes-pricing.js"></script>
+  <script defer src="scripts/sparkboxes-lifecycle.js"></script>
 </body>
 </html>

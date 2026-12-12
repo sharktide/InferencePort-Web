@@ -20,21 +20,50 @@ const BASE=process.env.HOME_TEST_URL||"http://127.0.0.1:4173";
 async function checkSparkboxes(page,name) {
   await page.goto(BASE+"/sparkboxes.html",{waitUntil:"domcontentloaded"});
   const machine=page.locator(".spark-machine");
-  assert.equal(await machine.locator("#spark-running").isChecked(),true);
-  assert.equal(await machine.locator(".spark-status.spark-active-only").isVisible(),true);
-  assert.equal(await machine.locator(".spark-status.spark-idle-only").isVisible(),false);
-  await machine.locator('label[for="spark-sleeping"]').click();
+  assert.equal(await machine.locator("#spark-sleeping").isChecked(),true);
+  assert.equal(await machine.locator(".spark-status.spark-active-only").isVisible(),false);
+  assert.equal(await machine.locator(".spark-status.spark-idle-only").isVisible(),true);
   assert.equal(await machine.locator("#spark-sleeping").isChecked(),true);
   assert.equal(await machine.locator(".spark-status.spark-idle-only").isVisible(),true);
   assert.equal(await machine.locator(".spark-status.spark-active-only").isVisible(),false);
   assert.equal(await machine.locator(".spark-meter strong.spark-idle-only").innerText(),"$0 / min");
-  await machine.locator('label[for="spark-running"]').click();
+  await machine.getByRole("button",{name:"Send example request"}).click();
+  assert.equal(await machine.locator("#spark-running").isChecked(),true);
+  assert.equal(await machine.locator(".spark-status.spark-active-only").isVisible(),true);
   assert.equal(await machine.locator(".spark-meter strong.spark-active-only").innerText(),"$0.00276 / min");
+  assert.match(await machine.locator(".spark-wake-message").innerText(),/Saved state restored/);
+  assert.ok(await machine.locator(".spark-machine-body").evaluate(el=>el.classList.contains("is-requested")));
+  await machine.getByRole("button",{name:"Send example request"}).click();
+  assert.match(await machine.locator(".spark-wake-message").innerText(),/Request received/);
+  await machine.locator('label[for="spark-sleeping"]').click();
+  assert.ok(await machine.locator(".spark-machine-body").evaluate(el=>!el.classList.contains("is-requested")));
+  assert.equal(await machine.locator(".spark-meter strong.spark-idle-only").innerText(),"$0 / min");
+  await machine.getByRole("button",{name:"Send example request"}).click();
+  assert.equal(await machine.locator(".spark-server-art").count(),1);
+  assert.equal(await page.locator(".spark-brand-mark").count(),1);
+  assert.equal(await page.locator(".spark-runtime-grid article").count(),4);
+  await page.locator("#spark-minutes").fill("120");
+  assert.equal(await page.locator("#spark-estimate").innerText(),"$0.33120");
+  await page.locator("#spark-minutes").fill("0");
+  assert.equal(await page.locator("#spark-estimate").innerText(),"$0.00000");
+  await page.locator("#spark-cpu").fill("0");
+  assert.equal(await page.locator("#spark-estimate").innerText(),"—");
+  await page.locator("#spark-cpu").fill("2");
+  await page.locator("#spark-minutes").fill("60");
+  assert.equal(await page.locator("#spark-estimate").innerText(),"$0.16560");
+  await page.emulateMedia({reducedMotion:"reduce"});
+  assert.equal(await machine.locator(".spark-server-stack").evaluate(el=>getComputedStyle(el).animationName),"none");
+  await page.emulateMedia({reducedMotion:"no-preference"});
   for(const theme of ["light","dark"]) {
     await page.evaluate(value=>document.documentElement.setAttribute("data-theme",value),theme);
+    const colors=await page.evaluate(()=>({heading:getComputedStyle(document.querySelector(".spark-copy h1")).color,accent:getComputedStyle(document.querySelector(".spark-copy h1 span")).color,allowance:getComputedStyle(document.querySelector(".spark-allowance")).backgroundColor}));
+    assert.equal(colors.heading,colors.accent);
+    assert.notEqual(colors.allowance,"rgb(252, 215, 4)");
     const dimensions=await page.evaluate(()=>({width:document.documentElement.scrollWidth,viewport:document.documentElement.clientWidth}));
     assert.ok(dimensions.width<=dimensions.viewport+2,name+" Sparkboxes horizontal overflow: "+JSON.stringify(dimensions));
     await page.locator(".spark-masthead").screenshot({path:path.join(screenshots,"sparkboxes-"+name+"-"+theme+".png")});
+    await page.locator("#runtimes").screenshot({path:path.join(screenshots,"sparkboxes-runtimes-"+name+"-"+theme+".png")});
+    await page.locator("#pricing").screenshot({path:path.join(screenshots,"sparkboxes-pricing-"+name+"-"+theme+".png")});
   }
 }
 
