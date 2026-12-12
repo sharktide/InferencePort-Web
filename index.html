@@ -348,57 +348,7 @@ asyncio.run(main())</code></pre></div>
           </details>
         </article>
         </div>
-        <div class="lp-proof-pair">
-          <article class="lp-proof-compact lp-proof-compact-deploy" id="deploy">
-            <div class="lp-proof-story">
-              <div class="lp-proof-compact-header"><span>Model deployments</span></div>
-              <h3>Deploy open models on demand</h3>
-              <p>Choose an open model and deploy it without maintaining GPUs.</p>
-              <ul class="lp-feature-points"><li><strong>Check availability.</strong> View model details before deployment.</li>
-                <li><strong>Reuse your API integration.</strong> Call deployments through the unified API.</li>
-                <li><strong>Choose a workspace.</strong> Personal or organization’s workspace.</li></ul>
-              <p class="lp-proof-footnote">$0.50 per deployment / month, plus model usage.</p>
-              <a class="lp-proof-link" href="/console/deploy">Browse deployments <span aria-hidden="true">↗</span></a>
-              <div class="lp-section-art" data-brand-scene="deployment" aria-hidden="true"></div>
-            </div>
-            <div class="lp-deploy-preview" aria-label="Illustrative deployment setup controls">
-              <div class="lp-preview-heading"><strong>Set up a deployment</strong><span>Illustrative preview</span></div>
-              <div class="lp-deploy-preview-status"><span class="lp-preview-status-dot" aria-hidden="true"></span> Ready to configure <span>Cloud deployment</span></div>
-              <div class="lp-deploy-preview-field"><span>Model catalog</span><strong><code>GET /v1/deploy/models</code></strong></div>
-              <div class="lp-model-catalog" aria-label="Deployment API sequence"><div><strong>Check availability</strong><span><code>GET /v1/deploy/model-status/{model_id}</code></span></div><div><strong>Deploy</strong><span><code>POST /v1/deploy</code> · model_id</span></div><div><strong>Run inference</strong><span><code>POST /v1/chat/completions</code> · display_model_id</span></div></div>
-              <div class="lp-deploy-preview-field"><span>Destination</span><strong>Personal or organization <i aria-hidden="true">⌄</i></strong></div>
-              <div class="lp-deploy-preview-field"><span>Model details</span><strong>Returned display_model_id is the inference model ID</strong></div>
-              <div class="lp-deploy-preview-footer"><span>Deployment fee and inference usage are billed separately.</span><a class="lp-preview-action" href="/console/deploy">Deploy model ↗</a></div>
-            </div>
-          </article>
-          <article class="lp-proof-compact lp-proof-compact-buckets" id="buckets">
-            <div class="lp-proof-story">
-              <div class="lp-proof-compact-header"><span>Buckets <small>Preview</small></span></div>
-              <h3>Store model weights and application assets</h3>
-              <p>S3-compatible storage for weights, datasets and generated assets, backed by Azure Blob Storage.</p>
-              <ul class="lp-feature-points"><li><strong>Bring familiar clients.</strong> AWS CLI or compatible SDKs.</li>
-                <li><strong>Scope credentials.</strong> Scoped, revocable SigV4 credentials.</li>
-                <li><strong>Track storage separately.</strong> Separate request, transfer and storage metering.</li></ul>
-              <div class="lp-proof-links"><a class="lp-proof-link" href="/console/buckets">Open Buckets <span aria-hidden="true">↗</span></a><a href="https://docs.inferenceport.ai/en/latest/api/buckets.html">Connection guide ↗</a></div>
-              <div class="lp-section-art" data-brand-scene="rain" aria-hidden="true"></div>
-            </div>
-            <div class="lp-bucket-visual">
-              <div class="lp-preview-heading"><strong>Connect your workspace</strong><span>Illustrative preview</span></div>
-              <div class="lp-bucket-preview-symbol" aria-hidden="true"><span class="lp-bucket-preview-mark">▱</span><div><strong>Your object storage</strong><small>S3-compatible access</small></div></div>
-              <div class="lp-bucket-visual-row"><span>Protocol</span><strong>S3-compatible / AWS Signature V4</strong></div>
-              <div class="lp-bucket-visual-row"><span>Access</span><strong>Scoped, revocable credentials</strong></div>
-              <div class="lp-bucket-visual-row"><span>Workspace endpoint</span><strong><code>/{owner_id}/s3</code></strong></div>
-              <div class="lp-bucket-files" aria-label="Example objects in a model-artifacts bucket">
-                <div class="lp-bucket-files-head"><strong>model-artifacts</strong><span>Example contents</span></div>
-                <div><span class="lp-bucket-object-icon" aria-hidden="true">▤</span><strong>weights/</strong><small>Folder</small></div>
-                <div><span class="lp-bucket-object-icon" aria-hidden="true">◇</span><strong>checkpoint.safetensors</strong><small>Model weights</small></div>
-                <div><span class="lp-bucket-object-icon" aria-hidden="true">≡</span><strong>training-data.jsonl</strong><small>Dataset</small></div>
-              </div>
-              <div class="lp-s3-example"><div>Connect with AWS CLI <span>Your workspace endpoint</span></div><pre><code>aws --endpoint-url "$IP_S3_ENDPOINT" \
-  s3 ls "s3://$BUCKET/"</code></pre></div>
-            </div>
-          </article>
-        </div>
+        
         <article class="lp-proof-shield" id="shield">
           <div>
             <span class="lp-proof-kicker">AI Shield</span>
@@ -434,6 +384,71 @@ asyncio.run(main())</code></pre></div>
             <div class="lp-shield-actions" aria-label="Possible security actions"><span>Allow</span><span>Challenge</span><span>Review</span><span>Rate limit</span><span class="lp-shield-actions-selected">Block</span></div>
           </div>
         </article>
+      </div>
+    </section>
+
+    <section class="lp-section lp-compute-storage" id="compute-storage" aria-labelledby="lp-compute-storage-title">
+      <div class="lp-wrap">
+        <div class="lp-pair-heading">
+          <h2 id="lp-compute-storage-title">Deploy models and store your data</h2>
+          <p>Managed model hosting and S3-compatible object storage for production AI workloads.</p>
+        </div>
+        <div class="lp-proof-pair">
+          <article class="lp-proof-compact lp-proof-compact-deploy" id="deploy">
+            <div class="lp-proof-story">
+              <div class="lp-pair-intro">
+              <div class="lp-proof-compact-header"><span>Model deployments</span></div>
+              <h3>Deploy open models on demand</h3>
+              <p>Choose an open model and deploy it without maintaining GPUs.</p>
+              </div>
+              <ul class="lp-feature-points"><li><strong>Check availability.</strong> View model details and model availability.</li>
+                <li><strong>Reuse your API integration.</strong> Call deployments through the unified API.</li>
+                <li><strong>Choose a workspace.</strong> Personal or organization’s workspace.</li></ul>
+              <p class="lp-proof-footnote">$0.50 per deployment / month, plus model usage.</p>
+              <div class="lp-proof-links"><a class="lp-proof-link" href="/console/deploy">Browse deployments <span aria-hidden="true">↗</span></a></div>
+              <div class="lp-section-art" data-brand-scene="deployment" aria-hidden="true"></div>
+            </div>
+            <div class="lp-deploy-preview" aria-label="Illustrative deployment setup controls">
+              <div class="lp-preview-heading"><strong>Set up a deployment</strong><span>Illustrative preview</span></div>
+              <div class="lp-deploy-preview-status"><span class="lp-preview-status-dot" aria-hidden="true"></span> Ready to configure <span>Cloud deployment</span></div>
+              <div class="lp-deploy-preview-field"><span>Model catalog</span><strong><code>GET /v1/deploy/models</code></strong></div>
+              <div class="lp-model-catalog" aria-label="Deployment API sequence"><div><strong>Check availability</strong><span><code>GET /v1/deploy/model-status/{model_id}</code></span></div><div><strong>Deploy</strong><span><code>POST /v1/deploy</code> · model_id</span></div><div><strong>Run inference</strong><span><code>POST /v1/chat/completions</code> · display_model_id</span></div></div>
+              <div class="lp-deploy-preview-field"><span>Destination</span><strong>Personal or organization <i aria-hidden="true">⌄</i></strong></div>
+              <div class="lp-deploy-preview-field"><span>Model details</span><strong>Returned display_model_id is the inference model ID</strong></div>
+              <div class="lp-deploy-preview-footer"><span>Deployment fee and inference usage are billed separately.</span><a class="lp-preview-action" href="/console/deploy">Deploy model ↗</a></div>
+            </div>
+          </article>
+          <article class="lp-proof-compact lp-proof-compact-buckets" id="buckets">
+            <div class="lp-proof-story">
+              <div class="lp-pair-intro">
+              <div class="lp-proof-compact-header"><span>Buckets <small>Preview</small></span></div>
+              <h3>Store and manage AI assets</h3>
+              <p>S3-compatible storage for weights, datasets and generated assets, backed by Azure Blob Storage.</p>
+              </div>
+              <ul class="lp-feature-points"><li><strong>Bring familiar clients.</strong> AWS CLI or compatible SDKs.</li>
+                <li><strong>Scope credentials.</strong> Scoped, revocable SigV4 credentials.</li>
+                <li><strong>Track storage separately.</strong> Separate request, transfer and storage metering.</li></ul>
+              <p class="lp-proof-footnote">Usage-based storage, requests and transfer.</p>
+              <div class="lp-proof-links"><a class="lp-proof-link" href="/console/buckets">Open Buckets <span aria-hidden="true">↗</span></a><a href="https://docs.inferenceport.ai/en/latest/api/buckets.html">Connection guide ↗</a></div>
+              <div class="lp-section-art" data-brand-scene="rain" aria-hidden="true"></div>
+            </div>
+            <div class="lp-bucket-visual">
+              <div class="lp-preview-heading"><strong>Connect your workspace</strong><span>Illustrative preview</span></div>
+              <div class="lp-bucket-preview-symbol" aria-hidden="true"><span class="lp-bucket-preview-mark">▱</span><div><strong>Your object storage</strong><small>S3-compatible access</small></div></div>
+              <div class="lp-bucket-visual-row"><span>Protocol</span><strong>S3-compatible / AWS Signature V4</strong></div>
+              <div class="lp-bucket-visual-row"><span>Access</span><strong>Scoped, revocable credentials</strong></div>
+              <div class="lp-bucket-visual-row"><span>Workspace endpoint</span><strong><code>/{owner_id}/s3</code></strong></div>
+              <div class="lp-bucket-files" aria-label="Example objects in a model-artifacts bucket">
+                <div class="lp-bucket-files-head"><strong>model-artifacts</strong><span>Example contents</span></div>
+                <div><span class="lp-bucket-object-icon" aria-hidden="true">▤</span><strong>weights/</strong><small>Folder</small></div>
+                <div><span class="lp-bucket-object-icon" aria-hidden="true">◇</span><strong>checkpoint.safetensors</strong><small>Model weights</small></div>
+                <div><span class="lp-bucket-object-icon" aria-hidden="true">≡</span><strong>training-data.jsonl</strong><small>Dataset</small></div>
+              </div>
+              <div class="lp-s3-example"><div>Connect with AWS CLI <span>Your workspace endpoint</span></div><pre><code>aws --endpoint-url "$IP_S3_ENDPOINT" \
+  s3 ls "s3://$BUCKET/"</code></pre></div>
+            </div>
+          </article>
+        </div>
       </div>
     </section>
 

@@ -377,7 +377,7 @@ test("homepage uses separate theme-aware section surfaces without a global anima
   assert.match(css,/--lp-surface-catalog:#ffffff/);
   assert.match(css,/--lp-surface-infrastructure:#f3f4f5/);
   assert.match(css,/:root\[data-theme="dark"\] \.lp \{/);
-  for(const [selector,surface] of [["lp-products","muted"],["lp-closing.lp-quickstart","catalog"],["lp-stack","infrastructure"],["lp-workflow","workspace"],["lp-more","tools"],["lp-pricing","pricing"]]) {
+  for(const [selector,surface] of [["lp-products","muted"],["lp-closing.lp-quickstart","catalog"],["lp-stack","infrastructure"],["lp-compute-storage","compute-storage"],["lp-workflow","workspace"],["lp-more","tools"],["lp-pricing","pricing"]]) {
     assert.ok(css.includes(".lp > ."+selector+" {background:var(--lp-surface-"+surface+");}"),selector);
   }
   assert.match(home,/<h2 id="lp-products-title">Build, deploy and secure AI applications<\/h2>/);
@@ -609,7 +609,7 @@ test("dimensional hero uses the original bolt geometry, localized rain and a sta
 test("homepage brand studies extend through architecture, inference, infrastructure and management without a global overlay",()=>{
   const js=read("scripts/home-section-scenes.js");
   const kinds=[...home.matchAll(/data-brand-scene="([^"]+)"/g)].map(m=>m[1]);
-  assert.deepEqual(kinds,["orbit","signal","compute","agent","deployment","rain","field","workspace","electric","pricing"]);
+  assert.deepEqual(kinds,["orbit","signal","compute","agent","field","deployment","rain","workspace","electric","pricing"]);
   assert.match(home,/<script defer src="scripts\/home-section-scenes\.js"><\/script>/);
   assert.equal((home.match(/class="lp-section-art" data-brand-scene="[^"]+" aria-hidden="true"/g)||[]).length,kinds.length);
   assert.match(js,/const project=/);
@@ -631,4 +631,19 @@ test("customer-facing copy and desktop composition avoid consecutive full-width 
   assert.match(home,/\$0\.50 <em>\/ deployment \/ month<\/em>/);
   assert.match(home,/\$0\.000014 <em>\/ vCPU-second<\/em>/);
   assert.match(home,/\$7\.99 <em>\/ Starter seat \/ month<\/em>/);
+});
+
+test("compute and storage share an independent section and an aligned product grid",()=>{
+  const start=home.indexOf('<section class="lp-section lp-compute-storage"');
+  const end=home.indexOf("</section>",start);
+  assert.ok(start>home.indexOf('id="shield"')&&end<home.indexOf('class="lp-section lp-workflow"'));
+  const section=home.slice(start,end);
+  assert.match(section,/<h2 id="lp-compute-storage-title">Deploy models and store your data<\/h2>/);
+  assert.equal((section.match(/class="lp-pair-intro"/g)||[]).length,2);
+  assert.equal((section.match(/class="lp-proof-footnote"/g)||[]).length,2);
+  assert.equal((section.match(/class="lp-proof-links"/g)||[]).length,2);
+  assert.match(section,/id="deploy"/);
+  assert.match(section,/id="buckets"/);
+  assert.match(css,/grid-template-rows:subgrid/);
+  assert.match(css,/grid-row:1\/span 6/);
 });

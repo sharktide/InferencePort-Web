@@ -213,7 +213,23 @@ async function checkScene(page,name) {
     assert.ok(Math.abs(layout.comparison.y-layout.agent.y)<3,name+" comparison and agents must align side by side");
     assert.ok(layout.agent.x>layout.comparison.x+layout.comparison.width-2,name+" infrastructure columns overlap");
   }
-  if(layout.viewport>850)assert.ok(Math.abs(layout.deploy.y-layout.buckets.y)<3,name+" deployments and storage must be adjacent");
+  assert.equal(await page.locator("#compute-storage #deploy").count(),1);
+  assert.equal(await page.locator("#compute-storage #buckets").count(),1);
+  if(layout.viewport>850){
+    assert.ok(Math.abs(layout.deploy.y-layout.buckets.y)<3,name+" deployments and storage must be adjacent");
+    assert.ok(Math.abs(layout.deploy.width-layout.buckets.width)<2,name+" unequal product columns");
+    const aligned=await page.evaluate(()=>{
+      const rect=sel=>{const r=document.querySelector(sel).getBoundingClientRect();return {top:r.top,bottom:r.bottom,height:r.height};};
+      return [
+        [rect("#deploy .lp-feature-points"),rect("#buckets .lp-feature-points")],
+        [rect("#deploy .lp-proof-link"),rect("#buckets .lp-proof-link")],
+        [rect("#deploy .lp-deploy-preview"),rect("#buckets .lp-bucket-visual")]
+      ];
+    });
+    for(const [left,right] of aligned)assert.ok(Math.abs(left.top-right.top)<3,name+" product rows misaligned "+JSON.stringify(aligned));
+    assert.ok(Math.abs(aligned[2][0].bottom-aligned[2][1].bottom)<3,name+" preview panels unequal height");
+  }
+  await page.locator("#compute-storage").screenshot({path:path.join(screenshots,name+"-compute-storage.png")});
   assert.ok(layout.priceRows.width/layout.pricing.width>.97,name+" pricing must use the full available width");
   const agentDetails=page.locator(".lp-agent-preview-details");
   await agentDetails.locator("summary").click();
@@ -281,7 +297,7 @@ async function checkSectionSurfaces(browser) {
           return {id:el.id||el.className,bg,contrast:(Math.max(lum(bg),lum(fg))+.05)/(Math.min(lum(bg),lum(fg))+.05)};
         });
       });
-      assert.equal(report.length,6);
+      assert.equal(report.length,7);
       const accents=await page.locator(".lp-platform-layer").evaluateAll(layers=>layers.map(el=>({
         surface:getComputedStyle(el).backgroundColor,
         heading:getComputedStyle(el.querySelector("h3")).color
