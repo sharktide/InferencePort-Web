@@ -80,8 +80,8 @@ function assertNormalizedWav(value,rate=16000){
         assert.equal(await page.locator("#sb-overview-heading").count(),1,"Workspace must stay mounted beneath the creation wizard");
         assert.equal(await wizard.getAttribute("aria-modal"),"true");
         const cards=wizard.getByRole("button").filter({hasText:/GGUF|PTH|ONNX|CTranslate2|SafeTensors|YAML \/ REPY|Model artifacts/});
-        assert.equal(await cards.count(),13);
-        for(const name of ["Chatterbox","XTTS","qwentts.cpp","audio.cpp (Supertonic)","audio.cpp (KittenTTS)","audio.cpp (Piper)","audio.cpp (PocketTTS Small)","audio.cpp (PocketTTS)","audio.cpp (Kokoro)","audio.cpp (Moonshine)","audio.cpp (Parakeet)","audio.cpp (Silero VAD)","audio.cpp (Demucs)","future-engine"])assert.equal(await cards.filter({hasText:name}).count(),1);
+        assert.equal(await cards.count(),caps.runtimes.filter(r=>r.guest_implemented||r.id==="ipxml").length);
+        for(const name of ["Chatterbox","XTTS","qwentts.cpp","audio.cpp (Supertonic)","audio.cpp (KittenTTS)","audio.cpp (Piper)","audio.cpp (PocketTTS Small)","audio.cpp (PocketTTS)","audio.cpp (Kokoro)","audio.cpp (Moonshine)","audio.cpp (Parakeet)","audio.cpp (Silero VAD)","audio.cpp (Demucs)","future-engine"])assert.equal(await cards.filter({has:page.getByText(name,{exact:true})}).count(),1);
         assert.equal(await wizard.getByText("disabled-engine",{exact:true}).count(),0);
         assert.equal(await cards.filter({hasText:"future-engine"}).getByText("text classification",{exact:true}).count(),1);
         const logoSources=await cards.evaluateAll(items=>items.flatMap(el=>Array.from(el.querySelectorAll("img")).map(img=>img.getAttribute("src"))));
