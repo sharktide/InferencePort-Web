@@ -15,12 +15,12 @@ function legacyWav(seconds=1){
   buffer.write("data",36);buffer.writeUInt32LE(frames,40);
   return buffer;
 }
-function assertNormalizedWav(value){
+function assertNormalizedWav(value,rate=16000){
   const b=Buffer.from(value,"base64");
   assert.equal(b.toString("ascii",0,4),"RIFF");assert.equal(b.toString("ascii",8,12),"WAVE");
   assert.equal(b.readUInt16LE(20),1);assert.equal(b.readUInt16LE(22),1);
-  assert.equal(b.readUInt32LE(24),16000);assert.equal(b.readUInt16LE(34),16);
-  assert.equal(b.readUInt32LE(40),32000);assert.equal(b.length,32044);
+  assert.equal(b.readUInt32LE(24),rate);assert.equal(b.readUInt16LE(34),16);
+  assert.equal(b.readUInt32LE(40),rate*2);assert.equal(b.length,44+rate*2);
 }
 
 (async()=>{
@@ -28,7 +28,7 @@ function assertNormalizedWav(value){
   const owner="11111111-1111-4111-8111-111111111111";
   const id="22222222-2222-4222-8222-222222222222";
   const sizes=[{vcpus:1,ram_gib:1,usd_per_hour:"0.0666",usd_per_second:"0.0000185"},{vcpus:1,ram_gib:2,usd_per_hour:"0.0828",usd_per_second:"0.000023"},{vcpus:2,ram_gib:4,usd_per_hour:"0.1656",usd_per_second:"0.000046"}];
-  const caps={custom_model_code_supported:true,automatic_ipxml_supported:true,extra_dependencies_supported:true,max_extra_dependencies:24,successful_provision_billing:true,runtime_library_overrides:["torch","transformers","sentence-transformers","torchvision","torchaudio"],sizes,runtimes:[...["llama.cpp","transformers","sentence-transformers","faster-whisper","kokoro","transcribe.cpp","onnx-mask","ipxml","chatterbox","xtts","qwentts.cpp","audio.cpp-supertonic","future-engine"].map(id=>({id,guest_implemented:true,pipelines:id==="future-engine"?["text-classification"]:[]})),{id:"disabled-engine",guest_implemented:false,pipelines:["text-generation"]}],provisioning_enabled:true,management_enabled:true,runtime_enabled:true,can_manage:true,workspace_id:owner};
+  const caps={custom_model_code_supported:true,automatic_ipxml_supported:true,extra_dependencies_supported:true,max_extra_dependencies:24,successful_provision_billing:true,runtime_library_overrides:["torch","transformers","sentence-transformers","torchvision","torchaudio"],sizes,runtimes:[...["llama.cpp","transformers","sentence-transformers","faster-whisper","kokoro","transcribe.cpp","onnx-mask","ipxml","chatterbox","xtts","qwentts.cpp","audio.cpp-supertonic","audio.cpp-kitten","audio.cpp-piper","audio.cpp-pocket-small","audio.cpp-pocket","audio.cpp-kokoro","audio.cpp-moonshine","audio.cpp-parakeet","audio.cpp-silero","audio.cpp-demucs","future-engine"].map(id=>({id,guest_implemented:true,pipelines:id==="future-engine"?["text-classification"]:[]})),{id:"disabled-engine",guest_implemented:false,pipelines:["text-generation"]}],provisioning_enabled:true,management_enabled:true,runtime_enabled:true,can_manage:true,workspace_id:owner};
   const box={id,workspace_id:owner,model_id:"BAAI/bge-small-en-v1.5",runtime:"sentence-transformers",pipeline:"feature-extraction",vcpus:1,ram_gib:2,keep_alive_seconds:15,state:"queued",phase:"building",ready:false,template_status:"building",status_message:"Building runtime image"};
   await esbuild.build({entryPoints:[path.join(__dirname,"harness.tsx")],bundle:true,outfile:path.join(temp,"app.js"),jsx:"automatic",loader:{".css":"css",".module.css":"local-css"},define:{"process.env.NODE_ENV":'"development"'}});
   const server=http.createServer((req,res)=>{
@@ -49,11 +49,11 @@ function assertNormalizedWav(value){
           if(p.endsWith("/capabilities"))data=caps;
           else if(p.endsWith("/compatibility")){if(route.request().postDataJSON().runtime==="sentence-transformers")assert.deepEqual(route.request().postDataJSON().extra_dependencies,["pillow>=10","einops"]);data={compatible:true,provisionable:true,issues:[],manifest:{runtime:route.request().postDataJSON().runtime==="auto"?"ipxml":"sentence-transformers",pipeline:route.request().postDataJSON().runtime==="auto"?"custom":"feature-extraction",revision:"a".repeat(40)},estimated_weight_bytes:134000000,estimated_ram_bytes:1800000000,recommended_size:{vcpus:1,ram_gib:2},compatible_sizes:sizes.slice(1)};}
           else if(p.endsWith("/sparkboxes")&&route.request().method()==="POST"){assert.equal(route.request().postDataJSON().ram_gib,2);assert.equal(route.request().postDataJSON().keep_alive_seconds,30);assert.deepEqual(route.request().postDataJSON().extra_dependencies,["pillow>=10","einops"]);deployed=true;data=box;}
-          else if(p.endsWith("/sparkboxes"))data={data:taskFixtures?[...["question-answering","zero-shot-classification","image-classification","automatic-speech-recognition"].map((pipeline,i)=>({...box,id:"task-"+i,model_id:"example/"+pipeline,runtime:"transformers",pipeline,state:"hibernated",phase:"ready",ready:true,template_status:"ready",status_message:"Ready to call"}))]:deployed?[completed?{...box,state:"hibernated",phase:"ready",ready:true,template_status:"ready",status_message:"Ready to call"}:box,...(mixed?[...(!failedSecond?[{...box,id:"33333333-3333-4333-8333-333333333333",model_id:"sentence-transformers/all-MiniLM-L6-v2"}]:[]),{...box,id:"44444444-4444-4444-8444-444444444444",model_id:"example/failed-model",state:"failed",phase:"failed",status_message:"Build failed"}]:[])]:[]};
+          else if(p.endsWith("/sparkboxes"))data={data:taskFixtures?[...["question-answering","zero-shot-classification","image-classification","automatic-speech-recognition","voice-activity-detection","audio-to-audio"].map((pipeline,i)=>({...box,id:"task-"+i,model_id:"example/"+pipeline,runtime:"transformers",pipeline,state:"hibernated",phase:"ready",ready:true,template_status:"ready",status_message:"Ready to call"}))]:deployed?[completed?{...box,state:"hibernated",phase:"ready",ready:true,template_status:"ready",status_message:"Ready to call"}:box,...(mixed?[...(!failedSecond?[{...box,id:"33333333-3333-4333-8333-333333333333",model_id:"sentence-transformers/all-MiniLM-L6-v2"}]:[]),{...box,id:"44444444-4444-4444-8444-444444444444",model_id:"example/failed-model",state:"failed",phase:"failed",status_message:"Build failed"}]:[])]:[]};
           else if(p.endsWith("/sparkboxes/"+id))data=completed?{...box,state:"hibernated",phase:"ready",ready:true,template_status:"ready",status_message:"Ready to call"}:box;
           else if(p.endsWith("/sparkboxes/33333333-3333-4333-8333-333333333333"))data={...box,id:"33333333-3333-4333-8333-333333333333",model_id:"sentence-transformers/all-MiniLM-L6-v2",...(failedSecond?{state:"failed",phase:"failed",status_message:"Build failed"}:{})};
           else if(p.endsWith("/embeddings"))data={data:[{embedding:[.1,.2]}]};
-          else if(p.endsWith("/predict")){const payload=route.request().postDataJSON();predictions++;if(p.includes("/task-0/"))assert.deepEqual(payload,{question:"What color is the sky?",context:"The sky is blue."});if(p.includes("/task-1/"))assert.deepEqual(payload.candidate_labels,["positive","negative"]);if(p.includes("/task-2/"))assert.equal(payload.image_base64,"iVBORw0KGgo=");if(p.includes("/task-3/"))assertNormalizedWav(payload.audio_base64);data={data:{result:"fixture result"}};}
+          else if(p.endsWith("/predict")){const payload=route.request().postDataJSON();predictions++;if(p.includes("/task-0/"))assert.deepEqual(payload,{question:"What color is the sky?",context:"The sky is blue."});if(p.includes("/task-1/"))assert.deepEqual(payload.candidate_labels,["positive","negative"]);if(p.includes("/task-2/"))assert.equal(payload.image_base64,"iVBORw0KGgo=");if(p.includes("/task-3/")||p.includes("/task-4/"))assertNormalizedWav(payload.audio_base64);if(p.includes("/task-5/"))assertNormalizedWav(payload.audio_base64,44100);data={data:{result:"fixture result"}};}
           else {await route.fulfill({status:404,json:{detail:"Unknown fixture route"}});return;}
           await route.fulfill({json:data});
         });
@@ -81,7 +81,7 @@ function assertNormalizedWav(value){
         assert.equal(await wizard.getAttribute("aria-modal"),"true");
         const cards=wizard.getByRole("button").filter({hasText:/GGUF|PTH|ONNX|CTranslate2|SafeTensors|YAML \/ REPY|Model artifacts/});
         assert.equal(await cards.count(),13);
-        for(const name of ["Chatterbox","XTTS","qwentts.cpp","audio.cpp (Supertonic)","future-engine"])assert.equal(await cards.filter({hasText:name}).count(),1);
+        for(const name of ["Chatterbox","XTTS","qwentts.cpp","audio.cpp (Supertonic)","audio.cpp (KittenTTS)","audio.cpp (Piper)","audio.cpp (PocketTTS Small)","audio.cpp (PocketTTS)","audio.cpp (Kokoro)","audio.cpp (Moonshine)","audio.cpp (Parakeet)","audio.cpp (Silero VAD)","audio.cpp (Demucs)","future-engine"])assert.equal(await cards.filter({hasText:name}).count(),1);
         assert.equal(await wizard.getByText("disabled-engine",{exact:true}).count(),0);
         assert.equal(await cards.filter({hasText:"future-engine"}).getByText("text classification",{exact:true}).count(),1);
         const logoSources=await cards.evaluateAll(items=>items.flatMap(el=>Array.from(el.querySelectorAll("img")).map(img=>img.getAttribute("src"))));
@@ -249,7 +249,7 @@ function assertNormalizedWav(value){
         await progressGroup.waitFor({state:"hidden"});
         taskFixtures=true;
         await page.getByRole("button",{name:"Refresh",exact:true}).click();
-        for(const task of ["question-answering","zero-shot-classification","image-classification","automatic-speech-recognition"]){
+        for(const task of ["question-answering","zero-shot-classification","image-classification","automatic-speech-recognition","voice-activity-detection","audio-to-audio"]){
           await search.fill(task);
           const row=page.getByRole("article").filter({hasText:"example/"+task});
           await row.waitFor();
@@ -257,7 +257,7 @@ function assertNormalizedWav(value){
           await connect.getByText("Code examples",{exact:true}).click();
           const code=connect.locator("pre");
           assert((await code.textContent()).includes("/predict"));
-          const media=task==="image-classification"?"image_base64":task==="automatic-speech-recognition"?"audio_base64":null;
+          const media=task==="image-classification"?"image_base64":["automatic-speech-recognition","voice-activity-detection","audio-to-audio"].includes(task)?"audio_base64":null;
           assert((await code.textContent()).includes(media|| (task==="question-answering"?"question":"candidate_labels")));
           await connect.getByRole("button",{name:"Python",exact:true}).click();
           assert((await code.textContent()).includes("json.loads"));
@@ -280,13 +280,13 @@ function assertNormalizedWav(value){
               await chooser.setInputFiles({name:"invalid.wav",mimeType:"audio/wav",buffer:Buffer.from("RIFF")});
               await testDialog.getByText("Choose a valid WAV audio file.",{exact:true}).waitFor();
               await chooser.setInputFiles({name:"long.wav",mimeType:"audio/wav",buffer:legacyWav(21)});
-              await testDialog.getByText("Audio must be nonempty and at most 20 seconds.",{exact:true}).waitFor();
+              await testDialog.getByText(`Audio must be nonempty and at most ${task==="audio-to-audio"?3:20} seconds.`,{exact:true}).waitFor();
               assert.equal(predictions,before);
             }
             await chooser.setInputFiles({name:image?"image.png":"audio.wav",mimeType:image?"image/png":"audio/wav",buffer:image?Buffer.from("iVBORw0KGgo=","base64"):legacyWav()});
             await testDialog.getByText(image?"image.png attached":"audio.wav attached",{exact:true}).waitFor();
             if(image)assert.equal(JSON.parse(await input.inputValue())[media],"iVBORw0KGgo=");
-            else assertNormalizedWav(JSON.parse(await input.inputValue())[media]);
+            else assertNormalizedWav(JSON.parse(await input.inputValue())[media],task==="audio-to-audio"?44100:16000);
             await chooser.setInputFiles({name:image?"oversized.png":"oversized.wav",mimeType:image?"image/png":"audio/wav",buffer:Buffer.alloc(2*1024*1024+1)});
             await testDialog.getByText("Choose a nonempty file of at most 2 MiB.",{exact:true}).waitFor();
             assert(JSON.parse(await input.inputValue())[media].startsWith("BASE64_"));
@@ -308,7 +308,7 @@ function assertNormalizedWav(value){
           await testDialog.getByRole("button",{name:"Close dialog"}).click();
           assert.equal(await search.inputValue(),task);
         }
-        assert.equal(predictions,4);
+        assert.equal(predictions,6);
         await search.fill("");
         await page.getByRole("tab",{name:"Pricing",exact:true}).click();
         await page.getByRole("heading",{name:"Compute pricing"}).waitFor();
