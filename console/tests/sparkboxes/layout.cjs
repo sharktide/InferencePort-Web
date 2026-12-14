@@ -190,7 +190,6 @@ function assertNormalizedWav(value,rate=16000){
         await progress.getByRole("heading",{name:"Your Sparkbox is ready"}).waitFor();
         assert.equal(await progress.getByRole("alert").filter({hasText:"Detail temporarily unavailable"}).count(),0);
         completed=true;
-        await page.getByRole("button",{name:"Refresh",exact:true}).click();
         await progress.getByRole("button",{name:"Open Sparkbox",exact:true}).click();
         const connect=page.getByRole("dialog",{name:"Connect to Sparkbox",exact:true});
         await connect.getByText("/spark/"+owner+"/"+id+"/v1/embeddings",{exact:false}).first().waitFor();
