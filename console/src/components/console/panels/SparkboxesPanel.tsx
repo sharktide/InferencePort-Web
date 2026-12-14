@@ -9,7 +9,7 @@ import BucketDialog from "./BucketDialog";
 
 type Size={vcpus:number;ram_gib:number;usd_per_hour:string;usd_per_second:string};
 type Runtime={id:string;guest_implemented:boolean;pipelines:string[]};
-type Caps={automatic_ipxml_supported?:boolean;custom_model_code_supported?:boolean;extra_dependencies_supported?:boolean;successful_provision_billing?:boolean;max_extra_dependencies?:number;runtime_library_overrides?:string[];sizes:Size[];runtimes:Runtime[];provisioning_enabled:boolean;management_enabled:boolean;runtime_enabled:boolean;can_manage?:boolean;workspace_id?:string;included_deployments?:number;additional_deployment_monthly_usd?:number|string;free_builds_per_day?:number;additional_build_usd?:number|string;build_allowance_reset?:string;promotional_compute_credits?:boolean};
+type Caps={create_idempotency?:boolean;automatic_ipxml_supported?:boolean;custom_model_code_supported?:boolean;extra_dependencies_supported?:boolean;successful_provision_billing?:boolean;max_extra_dependencies?:number;runtime_library_overrides?:string[];sizes:Size[];runtimes:Runtime[];provisioning_enabled:boolean;management_enabled:boolean;runtime_enabled:boolean;can_manage?:boolean;workspace_id?:string;included_deployments?:number;additional_deployment_monthly_usd?:number|string;free_builds_per_day?:number;additional_build_usd?:number|string;build_allowance_reset?:string;promotional_compute_credits?:boolean};
 type Box={first_ready_at?:string|null;trust_remote_code?:boolean;extra_dependencies?:string[];library_versions?:Record<string,string>;id:string;model_id:string;workspace_id?:string;runtime:string;pipeline:string;vcpus:number;ram_gib:number;keep_alive_seconds:number;state:string;phase?:string;ready?:boolean;desired_state?:string;status_message?:string;template_status?:string;compute_credits?:number|string;active_seconds?:number|string};
 type Fit={vcpus:number;ram_gib:number};
 type Report={compatible:boolean;provisionable:boolean;issues:string[];manifest:{runtime:string;pipeline:string;revision:string};estimated_weight_bytes:number|null;estimated_ram_bytes?:number|null;recommended_size?:Fit|null;compatible_sizes?:Fit[]};
@@ -169,6 +169,9 @@ function WorkspacePanel({token,apiBase,workspace,userId}:{token:string;apiBase:s
   const [search,setSearch]=useState("");
   const [statusFilter,setStatusFilter]=useState<"all"|"ready"|"progress"|"attention">("all");
   const action=useRef<AbortController|null>(null);
+  // Retain the key across uncertain responses and wizard retries, but start
+  // a new logical creation after the server confirms the deployment.
+  const pendingCreate=useRef<{payload:string;key:string}|null>(null);
   useEffect(()=>()=>{action.current?.abort();mediaRequest.current++;recipeRead.current++;},[]);
   const api=useCallback(async(path:string,opts:RequestInit={})=>{
     const timeout=AbortSignal.timeout(120000);
@@ -196,7 +199,7 @@ function WorkspacePanel({token,apiBase,workspace,userId}:{token:string;apiBase:s
   useEffect(()=>{if(!detailId||!overlay)return;const c=new AbortController();let timer:ReturnType<typeof setTimeout>;const poll=async()=>{try{const d:Box=await api(prefix+"/"+encodeURIComponent(detailId),{signal:c.signal});if(!c.signal.aborted)setTrackedBox(d);}catch{}if(!c.signal.aborted)timer=setTimeout(()=>void poll(),4000);};void poll();return()=>{c.abort();clearTimeout(timer);};},[api,prefix,detailId,overlay,refresh]);
   const selected=caps?.sizes.find(s=>key(s)===size);
   const owner=caps?.workspace_id||workspace?.id||userId;
-  const available=caps?.provisioning_enabled===true&&!capsError;
+  const available=caps?.provisioning_enabled===true&&caps.create_idempotency===true&&!capsError;
   const canManage=caps?.can_manage??(!workspace||["owner","admin"].includes(workspace.role));
   const clearRecipe=()=>{recipeRead.current++;setRecipe("");setRecipeName("");setArtifacts("");setRecipeFormat("yaml");setReadingRecipe(false);};
   const supportsVersions=(runtime==="transformers"||runtime==="sentence-transformers")&&!!caps?.runtime_library_overrides?.length;
@@ -256,8 +259,12 @@ function WorkspacePanel({token,apiBase,workspace,userId}:{token:string;apiBase:s
   async function deploy(){
     if(busy||!selected||!report?.compatible||!report.provisionable||!available||!recipeReady||invalidVersions||invalidExtras)return;
     const c=controller();setBusy(true);setError("");
-    try{const d:Box=await api(prefix,{method:"POST",signal:c.signal,body:JSON.stringify({model_id:model.trim(),runtime:resolvedRuntime,vcpus:selected.vcpus,ram_gib:selected.ram_gib,keep_alive_seconds:idle,...recipePayload(),...versionPayload()})});
-      if(!c.signal.aborted){setBoxes(prev=>!visibleBox(d)?prev.filter(b=>b.id!==d.id):[d,...prev.filter(b=>b.id!==d.id)]);setStatusFilter("all");setSearch("");open(d,"progress");clearRecipe();setView("home");setRefresh(n=>n+1);}
+    try{
+      const payload=JSON.stringify({model_id:model.trim(),runtime:resolvedRuntime,vcpus:selected.vcpus,ram_gib:selected.ram_gib,keep_alive_seconds:idle,...recipePayload(),...versionPayload()});
+      if(pendingCreate.current?.payload!==payload)pendingCreate.current={payload,key:crypto.randomUUID()};
+      const d:Box=await api(prefix,{method:"POST",signal:c.signal,headers:{"Idempotency-Key":pendingCreate.current.key},body:payload});
+      if(!d||typeof d.id!=="string"||!d.id)throw new Error("Deployment response could not be confirmed. Retry this configuration to recover it without creating a duplicate.");
+      if(!c.signal.aborted){pendingCreate.current=null;setBoxes(prev=>!visibleBox(d)?prev.filter(b=>b.id!==d.id):[d,...prev.filter(b=>b.id!==d.id)]);setStatusFilter("all");setSearch("");open(d,"progress");clearRecipe();setView("home");setRefresh(n=>n+1);}
     }catch(e){if(!c.signal.aborted)setError(errorText(e));}
     finally{if(!c.signal.aborted)setBusy(false);}
   }
