@@ -147,7 +147,7 @@ function WorkspacePanel({token,apiBase,workspace,userId}:{token:string;apiBase:s
   const base=apiBase.replace(/\/$/,"");
   const prefix=workspace?"/v1/orgs/"+encodeURIComponent(workspace.slug)+"/sparkboxes":"/v1/sparkboxes";
   const [caps,setCaps]=useState<Caps|null>(null),[boxes,setBoxes]=useState<Box[]>([]),[loaded,setLoaded]=useState(false);
-  const [loadError,setLoadError]=useState(""),[error,setError]=useState(""),[refresh,setRefresh]=useState(0);
+  const [loadError,setLoadError]=useState(""),[capsError,setCapsError]=useState(""),[error,setError]=useState(""),[refresh,setRefresh]=useState(0);
   const [view,setView]=useState<"home"|"create">("home"),[step,setStep]=useState(1);
   const [libraryVersions,setLibraryVersions]=useState<Record<string,string>>({});
   const [extraDependencies,setExtraDependencies]=useState("");
@@ -179,7 +179,7 @@ function WorkspacePanel({token,apiBase,workspace,userId}:{token:string;apiBase:s
   },[base,token]);
   useEffect(()=>{
     const c=new AbortController();
-    api(prefix+"/capabilities",{signal:c.signal}).then(d=>{if(!c.signal.aborted){setCaps(d);setLoadError("");}}).catch(e=>{if(!c.signal.aborted)setLoadError(errorText(e));});
+    api(prefix+"/capabilities",{signal:c.signal}).then(d=>{if(!c.signal.aborted){setCaps(d);setCapsError("");}}).catch(e=>{if(!c.signal.aborted)setCapsError(errorText(e));});
     return()=>c.abort();
   },[api,prefix,refresh]);
   useEffect(()=>{
@@ -195,7 +195,7 @@ function WorkspacePanel({token,apiBase,workspace,userId}:{token:string;apiBase:s
   useEffect(()=>{if(!detailId||!overlay)return;const c=new AbortController();let timer:ReturnType<typeof setTimeout>;const poll=async()=>{try{const d:Box=await api(prefix+"/"+encodeURIComponent(detailId),{signal:c.signal});if(!c.signal.aborted)setTrackedBox(d);}catch{}if(!c.signal.aborted)timer=setTimeout(()=>void poll(),4000);};void poll();return()=>{c.abort();clearTimeout(timer);};},[api,prefix,detailId,overlay,refresh]);
   const selected=caps?.sizes.find(s=>key(s)===size);
   const owner=caps?.workspace_id||workspace?.id||userId;
-  const available=caps?.provisioning_enabled===true;
+  const available=caps?.provisioning_enabled===true&&!capsError;
   const canManage=caps?.can_manage??(!workspace||["owner","admin"].includes(workspace.role));
   const clearRecipe=()=>{recipeRead.current++;setRecipe("");setRecipeName("");setArtifacts("");setRecipeFormat("yaml");setReadingRecipe(false);};
   const supportsVersions=(runtime==="transformers"||runtime==="sentence-transformers")&&!!caps?.runtime_library_overrides?.length;
@@ -301,7 +301,7 @@ function WorkspacePanel({token,apiBase,workspace,userId}:{token:string;apiBase:s
     <section className={`${panel.card} ${panel.wide} ${styles.pageHeader}`}>
       <div className={ui.header}><div className={ui.intro}><h1 className={panel.heading}><ProductLogo className={styles.headerLogo}/>Sparkboxes</h1><p>Serverless CPU inference · {workspace?.name||"Personal"} workspace</p><p>Deploy public open-weight models with dedicated endpoints that wake on request and scale to zero after the keep-alive window.</p></div><button type="button" onClick={()=>setRefresh(n=>n+1)}>Refresh</button></div>
       <div className={styles.headerGuide}><div><span>Deployment lifecycle</span><div className={styles.lifecycleLine}><strong>Build</strong><span aria-hidden="true">→</span><strong>Serve</strong><span aria-hidden="true">→</span><strong>Hibernate</strong></div></div><div><span>Compute pricing</span><p><strong>$0</strong> while hibernated{startingRate!==null?<> · from <strong>{money(startingRate)}/h</strong> active</>:""} <button type="button" className={ui.link} onClick={()=>setSection("pricing")}>View pricing</button></p></div></div>
-      <details className={styles.help}><summary>Model requirements, access and billing</summary><ul><li>Private or gated models and custom model code are not supported.</li><li>Initialization, wake-up, inference and keep-alive consume {caps?.promotional_compute_credits?"wallet credits (including eligible promotional credits)":"paid credits"}. Sleeping compute is free; memory estimates are not performance guarantees.</li><li>Use the API key for this workspace. Organization owners and admins manage deployments; authorized members can call their endpoints within spending limits.</li><li>Sparkboxes is not a zero-data-retention service: full-memory hibernation may retain request data.</li></ul></details>
+      <details className={styles.help}><summary>Model requirements, access and billing</summary><ul><li>Private or gated models are not supported. {caps?.custom_model_code_supported?"Custom model code requires explicit opt-in and a compatible Transformers runtime.":"Custom model code is unavailable on this server."}</li><li>Initialization, wake-up, inference and keep-alive consume {caps?.promotional_compute_credits?"wallet credits (including eligible promotional credits)":"paid credits"}. Sleeping compute is free; memory estimates are not performance guarantees.</li><li>Use the API key for this workspace. Organization owners and admins manage deployments; authorized members can call their endpoints within spending limits.</li><li>Sparkboxes is not a zero-data-retention service: full-memory hibernation may retain request data.</li></ul></details>
     </section>
     <section className={`${panel.card} ${panel.wide} ${styles.navigationCard}`}>
       <div role="tablist" aria-label="Sparkbox tools" className={`${panel.tabs} ${styles.workspaceTabs}`}>
@@ -312,6 +312,7 @@ function WorkspacePanel({token,apiBase,workspace,userId}:{token:string;apiBase:s
     <>
       <section className={`${panel.card} ${panel.wide} ${styles.workspaceCard}`} aria-labelledby="sb-overview-heading">
         <div className={ui.sectionHeading}><div><h2 id="sb-overview-heading" className={panel.heading}>Your Sparkboxes</h2><p>Workspace overview</p></div>{canManage&&<button className={ui.primaryAction} disabled={!available} onClick={()=>begin()}>Create Sparkbox</button>}</div>
+        {capsError&&<div className={styles.error} role="alert">Could not load Sparkbox capabilities: {capsError} <button onClick={()=>setRefresh(n=>n+1)}>Retry</button></div>}
         {loadError&&<div className={styles.error} role="alert">{loadError} <button onClick={()=>setRefresh(n=>n+1)}>Retry</button></div>}
         {!loaded&&!loadError&&<LoadingState label="Loading Sparkboxes" compact/>}
         {loaded&&!loadError&&<div className={styles.homeStats} aria-label="Workspace summary">
@@ -344,7 +345,7 @@ function WorkspacePanel({token,apiBase,workspace,userId}:{token:string;apiBase:s
     <div role="tabpanel" id="sparkbox-panel-pricing" aria-labelledby="sparkbox-tab-pricing" hidden={section!=="pricing"} className={ui.tabPanel}>
       <section className={`${panel.card} ${panel.wide}`}><div className={ui.intro}><h2 className={panel.heading}>Compute pricing</h2><p>Pay for active CPU and memory time. There is no compute charge while a Sparkbox is hibernated.</p>{caps?.included_deployments!=null&&caps.additional_deployment_monthly_usd!=null&&<p>The first {caps.included_deployments} deployments in this workspace have no monthly hosting fee. Additional deployments cost ${Number(caps.additional_deployment_monthly_usd).toFixed(2)} each per month, including while hibernated. Compute is billed separately.</p>}{caps?.free_builds_per_day!=null&&caps.additional_build_usd!=null&&<p>{caps.free_builds_per_day} new builds per workspace per UTC day are included. Additional new builds cost ${Number(caps.additional_build_usd).toFixed(2)} each {caps.successful_provision_billing?"after successful completion. Failed builds and cached templates are free.":"at admission. Cached builds are free; provider failures or uncertain submissions may still incur the fixed charge."}</p>}</div>
       <div className={ui.tableScroll} tabIndex={0}><table className={ui.bucketTable}><thead><tr><th>CPU</th><th>Memory</th><th>Active hour</th><th>Active second</th></tr></thead><tbody>{caps?.sizes.map(s=><tr key={key(s)}><td data-label="CPU">{s.vcpus} vCPU</td><td data-label="Memory">{s.ram_gib} GiB</td><td data-label="Active hour">{money(s.usd_per_hour)}</td><td data-label="Active second">${Number(s.usd_per_second).toFixed(7)}</td></tr>)}</tbody></table></div>
-      {!caps&&<p className={ui.helperText}>Compute pricing is currently unavailable. Refresh to retry.</p>}<p className={ui.helperText}>Initialization, inference and keep-alive consume {caps?.promotional_compute_credits?"wallet credits (including eligible promotional credits)":"paid credits"}. Charges reflect confirmed provider compute time. Full-memory snapshots may retain request data.</p></section>
+      {(!caps||capsError)&&<p className={ui.helperText}>Compute pricing {caps?"may be outdated":"is currently unavailable"}. Refresh to retry.</p>}<p className={ui.helperText}>Initialization, inference and keep-alive consume {caps?.promotional_compute_credits?"wallet credits (including eligible promotional credits)":"paid credits"}. Charges reflect confirmed provider compute time. Full-memory snapshots may retain request data.</p></section>
     </div>
     {(view==="create"||overlay)&&<BucketDialog title={view==="create"?"Create Sparkbox":overlay==="connect"?"Connect to Sparkbox":overlay==="test"?"Test inference":overlay==="progress"?"Deployment progress":"Sparkbox details"} description={view==="create"?"Deploy a model in this workspace.":current?.model_id} busy={busy||testing||deleting} onClose={view==="create"?back:closeOverlay}>
       {view==="create"?<div ref={wizardRef} tabIndex={-1} className={`${styles.wizard} ${styles.modalWizard}`}>
