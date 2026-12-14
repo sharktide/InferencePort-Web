@@ -41,7 +41,7 @@ function assertNormalizedWav(value,rate=16000){
     browser=await chromium.launch({headless:true});
     for(const width of [320,393,450,800,1440])for(const theme of ["light","dark"]){
       const page=await browser.newPage({viewport:{width,height:1000}});
-      let deployed=false,completed=false,mixed=false,failedSecond=false,taskFixtures=false,predictions=0,capsFail=true;
+      let deployed=false,completed=false,mixed=false,failedSecond=false,previouslyReadyFailure=false,taskFixtures=false,predictions=0,capsFail=true;
       try{
         await page.route("**/api/**",async route=>{
           const p=new URL(route.request().url()).pathname;
@@ -49,7 +49,7 @@ function assertNormalizedWav(value,rate=16000){
           if(p.endsWith("/capabilities")){if(capsFail){await route.fulfill({status:503,json:{detail:"Temporary capability outage"}});return;}data=caps;}
           else if(p.endsWith("/compatibility")){if(route.request().postDataJSON().runtime==="sentence-transformers")assert.deepEqual(route.request().postDataJSON().extra_dependencies,["pillow>=10","einops"]);data={compatible:true,provisionable:true,issues:[],manifest:{runtime:route.request().postDataJSON().runtime==="auto"?"ipxml":"sentence-transformers",pipeline:route.request().postDataJSON().runtime==="auto"?"custom":"feature-extraction",revision:"a".repeat(40)},estimated_weight_bytes:134000000,estimated_ram_bytes:1800000000,recommended_size:{vcpus:1,ram_gib:2},compatible_sizes:sizes.slice(1)};}
           else if(p.endsWith("/sparkboxes")&&route.request().method()==="POST"){assert.equal(route.request().postDataJSON().ram_gib,2);assert.equal(route.request().postDataJSON().keep_alive_seconds,30);assert.deepEqual(route.request().postDataJSON().extra_dependencies,["pillow>=10","einops"]);deployed=true;data=box;}
-          else if(p.endsWith("/sparkboxes"))data={data:taskFixtures?[...["question-answering","zero-shot-classification","image-classification","automatic-speech-recognition","voice-activity-detection","audio-to-audio"].map((pipeline,i)=>({...box,id:"task-"+i,model_id:"example/"+pipeline,runtime:"transformers",pipeline,state:"hibernated",phase:"ready",ready:true,template_status:"ready",status_message:"Ready to call"}))]:deployed?[completed?{...box,state:"hibernated",phase:"ready",ready:true,template_status:"ready",status_message:"Ready to call"}:box,...(mixed?[...(!failedSecond?[{...box,id:"33333333-3333-4333-8333-333333333333",model_id:"sentence-transformers/all-MiniLM-L6-v2"}]:[]),{...box,id:"44444444-4444-4444-8444-444444444444",model_id:"example/failed-model",state:"failed",phase:"failed",status_message:"Build failed"}]:[])]:[]};
+          else if(p.endsWith("/sparkboxes"))data={data:taskFixtures?[...["question-answering","zero-shot-classification","image-classification","automatic-speech-recognition","voice-activity-detection","audio-to-audio"].map((pipeline,i)=>({...box,id:"task-"+i,model_id:"example/"+pipeline,runtime:"transformers",pipeline,state:"hibernated",phase:"ready",ready:true,template_status:"ready",status_message:"Ready to call"}))]:deployed?[completed?{...box,state:"hibernated",phase:"ready",ready:true,template_status:"ready",status_message:"Ready to call"}:box,...(mixed?[...(!failedSecond?[{...box,id:"33333333-3333-4333-8333-333333333333",model_id:"sentence-transformers/all-MiniLM-L6-v2"}]:[]),{...box,id:"44444444-4444-4444-8444-444444444444",model_id:"example/failed-model",state:"failed",phase:"failed",status_message:"Build failed"},...(previouslyReadyFailure?[{...box,id:"55555555-5555-4555-8555-555555555555",model_id:"example/previously-ready",state:"failed",phase:"failed",ready:false,first_ready_at:"2026-12-10T00:00:00Z",status_message:"Deployment stopped"}]:[])]:[])]:[]};
           else if(p.endsWith("/sparkboxes/"+id))data=completed?{...box,state:"hibernated",phase:"ready",ready:true,template_status:"ready",status_message:"Ready to call"}:box;
           else if(p.endsWith("/sparkboxes/33333333-3333-4333-8333-333333333333"))data={...box,id:"33333333-3333-4333-8333-333333333333",model_id:"sentence-transformers/all-MiniLM-L6-v2",...(failedSecond?{state:"failed",phase:"failed",status_message:"Build failed"}:{})};
           else if(p.endsWith("/embeddings"))data={data:[{embedding:[.1,.2]}]};
@@ -254,6 +254,14 @@ function assertNormalizedWav(value,rate=16000){
         await progress.getByText("Build failed",{exact:true}).waitFor();
         await progress.getByRole("button",{name:"Close dialog"}).click();
         await progressGroup.waitFor({state:"hidden"});
+        previouslyReadyFailure=true;
+        await page.getByRole("button",{name:"Refresh",exact:true}).click();
+        await attentionGroup.waitFor();
+        const failedRow=attentionGroup.getByRole("article").filter({hasText:"example/previously-ready"});
+        await failedRow.waitFor();
+        assert.equal(await failedRow.getByRole("button",{name:"Test",exact:true}).count(),0);
+        assert.equal(await failedRow.getByText("Deployment stopped",{exact:true}).count(),1);
+        assert.equal(await page.getByText("example/failed-model",{exact:true}).count(),0);
         taskFixtures=true;
         await page.getByRole("button",{name:"Refresh",exact:true}).click();
         for(const task of ["question-answering","zero-shot-classification","image-classification","automatic-speech-recognition","voice-activity-detection","audio-to-audio"]){
