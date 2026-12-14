@@ -58,6 +58,7 @@ const visibleBox=(b:Box)=>phase(b)!=="failed"||!!b.first_ready_at;
 const ready=(b:Box)=>b.desired_state!=="deleted"&&(b.ready??["active","hibernated"].includes(b.state));
 const key=(s:Fit)=>s.vcpus+":"+s.ram_gib;
 const money=(n:number|string|undefined)=>n==null?"—":"$"+Number(n).toFixed(4);
+class SparkboxApiError extends Error { constructor(message:string,readonly status:number){super(message);} }
 const errorText=(e:unknown)=>e instanceof Error?e.message:"Request failed.";
 const isEmbedding=(b:Box)=>["feature-extraction","sentence-similarity"].includes(b.pipeline);
 const sample=(b:Box)=>isEmbedding(b)?"Semantic search with my model":b.pipeline==="text-generation"?"Explain embeddings in one sentence.":"This product is easy to use.";
@@ -155,6 +156,7 @@ function WorkspacePanel({token,apiBase,workspace,userId}:{token:string;apiBase:s
   const [trustModelCode,setTrustModelCode]=useState(false);
   const [autoRecipe,setAutoRecipe]=useState(false);
   const [trackedBox,setTrackedBox]=useState<Box|null>(null);
+  const [detailError,setDetailError]=useState(""),[detailMissing,setDetailMissing]=useState(false);
   const [runtime,setRuntime]=useState(""),[model,setModel]=useState(""),[report,setReport]=useState<Report|null>(null);
   const [recipe,setRecipe]=useState(""),[recipeName,setRecipeName]=useState(""),[recipeFormat,setRecipeFormat]=useState<"yaml"|"repy">("yaml"),[artifacts,setArtifacts]=useState(""),[readingRecipe,setReadingRecipe]=useState(false);
   const recipeRead=useRef(0);
@@ -178,7 +180,7 @@ function WorkspacePanel({token,apiBase,workspace,userId}:{token:string;apiBase:s
     const signal=opts.signal?AbortSignal.any([opts.signal,timeout]):timeout;
     const response=await fetch(base+path,{...opts,signal,cache:"no-store",headers:{Authorization:"Bearer "+token,"Content-Type":"application/json",...opts.headers}});
     const data=await response.json().catch(()=>({}));
-    if(!response.ok)throw new Error(typeof data.detail==="string"?data.detail:"Request failed ("+response.status+").");
+    if(!response.ok)throw new SparkboxApiError(typeof data.detail==="string"?data.detail:"Request failed ("+response.status+").",response.status);
     return data;
   },[base,token]);
   useEffect(()=>{
@@ -195,8 +197,14 @@ function WorkspacePanel({token,apiBase,workspace,userId}:{token:string;apiBase:s
     };
     void poll();return()=>{c.abort();clearTimeout(timer);};
   },[api,prefix,refresh]);
-  const current=boxes.find(b=>b.id===detailId)||(trackedBox?.id===detailId?trackedBox:undefined);
-  useEffect(()=>{if(!detailId||!overlay)return;const c=new AbortController();let timer:ReturnType<typeof setTimeout>;const poll=async()=>{try{const d:Box=await api(prefix+"/"+encodeURIComponent(detailId),{signal:c.signal});if(!c.signal.aborted)setTrackedBox(d);}catch{}if(!c.signal.aborted)timer=setTimeout(()=>void poll(),4000);};void poll();return()=>{c.abort();clearTimeout(timer);};},[api,prefix,detailId,overlay,refresh]);
+  // The detail endpoint is authoritative for an open dialog; a slower or
+  // stale workspace list must not overwrite its status.
+  const current=detailMissing?undefined:trackedBox?.id===detailId?trackedBox:boxes.find(b=>b.id===detailId);
+  useEffect(()=>{if(!detailId||!overlay)return;const c=new AbortController();let timer:ReturnType<typeof setTimeout>;
+    const poll=async()=>{try{const d:Box=await api(prefix+"/"+encodeURIComponent(detailId),{signal:c.signal});if(d?.id!==detailId)throw new Error("Invalid deployment status response.");if(!c.signal.aborted){setTrackedBox(d);setDetailError("");setDetailMissing(false);}}
+      catch(e){if(!c.signal.aborted){setDetailError(errorText(e));setDetailMissing(e instanceof SparkboxApiError&&e.status===404);}}
+      if(!c.signal.aborted)timer=setTimeout(()=>void poll(),4000);};
+    void poll();return()=>{c.abort();clearTimeout(timer);};},[api,prefix,detailId,overlay,refresh]);
   const selected=caps?.sizes.find(s=>key(s)===size);
   const owner=caps?.workspace_id||workspace?.id||userId;
   const available=caps?.provisioning_enabled===true&&caps.create_idempotency===true&&!capsError;
@@ -213,8 +221,8 @@ function WorkspacePanel({token,apiBase,workspace,userId}:{token:string;apiBase:s
 
   const recipePayload=()=>runtime==="ipxml"&&!autoRecipe?{recipe_source:recipe,recipe_format:recipeFormat,recipe_files:artifacts.split(/\r?\n/).map(p=>p.trim()).filter(Boolean)}:{};
   const begin=(preset?:{runtime:string;model:string})=>{clearRecipe();setLibraryVersions({});setExtraDependencies("");setTrustModelCode(false);setAutoRecipe(false);setError("");setRuntime(preset?.runtime||"");setModel(preset?.model||"");setReport(null);setSize("");setIdle(15);setStep(preset?2:1);setView("create");};
-  const open=(b:Box,mode:Overlay)=>{mediaRequest.current++;setAttaching(false);setMediaName("");setDetailId(b.id);setTrackedBox(b);setInput(initialInput(b));setOutput("");setTestError("");setConfirmDelete(false);setError("");setLanguage("curl");setOverlay(mode);};
-  const closeOverlay=()=>{if(testing||deleting)return;mediaRequest.current++;setAttaching(false);setMediaName("");setInput("");setOutput("");setTestError("");setOverlay(null);setDetailId("");setTrackedBox(null);setConfirmDelete(false);setError("");};
+  const open=(b:Box,mode:Overlay)=>{mediaRequest.current++;setAttaching(false);setMediaName("");setDetailId(b.id);setTrackedBox(b);setDetailError("");setDetailMissing(false);setInput(initialInput(b));setOutput("");setTestError("");setConfirmDelete(false);setError("");setLanguage("curl");setOverlay(mode);};
+  const closeOverlay=()=>{if(testing||deleting)return;mediaRequest.current++;setAttaching(false);setMediaName("");setInput("");setOutput("");setTestError("");setOverlay(null);setDetailId("");setTrackedBox(null);setDetailError("");setDetailMissing(false);setConfirmDelete(false);setError("");};
   const back=()=>{if(busy)return;clearRecipe();setError("");setView("home");};
   const category=(b:Box)=>ready(b)?"ready":["failed","recovering","review","hosting_due"].includes(phase(b))?"attention":"progress";
   const counts={all:boxes.length,ready:boxes.filter(b=>category(b)==="ready").length,progress:boxes.filter(b=>category(b)==="progress").length,attention:boxes.filter(b=>category(b)==="attention").length};
@@ -369,6 +377,7 @@ function WorkspacePanel({token,apiBase,workspace,userId}:{token:string;apiBase:s
       {step===4&&report&&selected&&<><header className={styles.wizardHeading}><h1>Review deployment</h1><p>Confirm the configuration and billing before creating your endpoint.</p></header><dl className={styles.reviewFacts}><div><dt>Model</dt><dd>{model}</dd></div><div><dt>Runtime</dt><dd>{chosen?.name}</dd></div><div><dt>Pipeline</dt><dd>{report.manifest.pipeline}</dd></div>{supportsVersions&&<div><dt>Library versions</dt><dd>{versionEntries.length?versionEntries.map(([k,v])=>`${k} ${v}`).join(", "):"Automatic"}</dd></div>}{supportsCustomCode&&trustModelCode&&<div><dt>Custom model code</dt><dd>Enabled</dd></div>}{supportsExtras&&extraEntries.length>0&&<div><dt>Extra dependencies</dt><dd>{extraEntries.join(", ")}</dd></div>}{resolvedRuntime==="ipxml"&&<div><dt>Recipe</dt><dd>{runtime==="auto"||autoRecipe?"Automatic graph recipe":recipeName}</dd></div>}<div><dt>Compute</dt><dd>{selected.vcpus} vCPU · {selected.ram_gib} GiB RAM</dd></div><div><dt>Active compute rate</dt><dd>{money(selected.usd_per_hour)} / hour</dd></div><div><dt>Sleeping compute</dt><dd>$0 / hour</dd></div>{caps?.included_deployments!=null&&caps.additional_deployment_monthly_usd!=null&&<div><dt>Monthly hosting</dt><dd>First {caps.included_deployments} included; ${Number(caps.additional_deployment_monthly_usd).toFixed(2)} / month for each additional deployment</dd></div>}{caps?.free_builds_per_day!=null&&caps.additional_build_usd!=null&&<div><dt>Runtime builds</dt><dd>First {caps.free_builds_per_day} per UTC day included; ${Number(caps.additional_build_usd).toFixed(2)} each thereafter</dd></div>}</dl>{caps?.included_deployments!=null&&<p>{caps.successful_provision_billing?"Hosting starts only when a deployment first becomes ready. Failed attempts do not count toward included deployments.":"Additional hosting fees are charged at creation and renewed monthly while the deployment exists."} The free allowance is shared within this workspace.</p>}{caps?.free_builds_per_day!=null&&<p>{caps.successful_provision_billing?"Only successful new builds count toward the daily allowance. Failed builds and cached templates are free.":"New builds are charged at admission after the included allowance; cached builds do not count. Failed or uncertain provider submissions may still incur a build charge."}</p>}<label className={styles.keepAlive}>Keep-alive <select disabled={busy} value={idle} onChange={e=>setIdle(Number(e.target.value))}>{[0,5,15,30,60,120,300].map(n=><option key={n} value={n}>{n?n+"s":"Immediate"}</option>)}</select></label><p className={styles.muted}>{caps?.successful_provision_billing?"Successful initialization, wake-up, inference and keep-alive are billable; failed initialization is free.":"Initialization, wake-up, inference and keep-alive are billable."} Full-memory hibernation may retain request data.</p><div className={styles.wizardFooter}><button className={styles.primary} disabled={busy||!report.provisionable||!available||!(report.compatible_sizes?.some(x=>key(x)===key(selected))??true)} onClick={()=>void deploy()}>{busy?"Creating…":"Deploy Sparkbox"}</button></div></>}
       <div className={styles.wizardCancel}><button type="button" className={styles.secondary} disabled={busy} onClick={back}>Cancel</button></div>
       </div>:<div className={`${styles.root} ${ui.panel} ${styles.modalContent}`}>
+        {detailError&&<div role="alert" className={styles.error}>Could not refresh deployment status: {detailError} <button type="button" onClick={()=>setRefresh(n=>n+1)}>Retry status</button></div>}
         {!current?<p role="status">{loaded?"Deployment no longer available.":"Loading deployment…"}</p>:<>
           {overlay==="progress"&&(()=>{
             const p=phase(current),done=ready(current),failed=p==="failed",deleted=p==="deleting";

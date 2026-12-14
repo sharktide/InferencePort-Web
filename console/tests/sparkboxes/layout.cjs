@@ -41,7 +41,7 @@ function assertNormalizedWav(value,rate=16000){
     browser=await chromium.launch({headless:true});
     for(const width of [320,393,450,800,1440])for(const theme of ["light","dark"]){
       const page=await browser.newPage({viewport:{width,height:1000}});
-      let createKey=null,createAttempts=0,deployed=false,completed=false,mixed=false,failedSecond=false,previouslyReadyFailure=false,taskFixtures=false,predictions=0,capsFail=true;
+      let createKey=null,createAttempts=0,deployed=false,completed=false,detailCompleted=false,detailUnavailable=false,mixed=false,failedSecond=false,previouslyReadyFailure=false,taskFixtures=false,predictions=0,capsFail=true;
       try{
         await page.route("**/api/**",async route=>{
           const p=new URL(route.request().url()).pathname;
@@ -50,7 +50,8 @@ function assertNormalizedWav(value,rate=16000){
           else if(p.endsWith("/compatibility")){if(route.request().postDataJSON().runtime==="sentence-transformers")assert.deepEqual(route.request().postDataJSON().extra_dependencies,["pillow>=10","einops"]);data={compatible:true,provisionable:true,issues:[],manifest:{runtime:route.request().postDataJSON().runtime==="auto"?"ipxml":"sentence-transformers",pipeline:route.request().postDataJSON().runtime==="auto"?"custom":"feature-extraction",revision:"a".repeat(40)},estimated_weight_bytes:134000000,estimated_ram_bytes:1800000000,recommended_size:{vcpus:1,ram_gib:2},compatible_sizes:sizes.slice(1)};}
           else if(p.endsWith("/sparkboxes")&&route.request().method()==="POST"){assert.equal(route.request().postDataJSON().ram_gib,2);assert.equal(route.request().postDataJSON().keep_alive_seconds,30);assert.deepEqual(route.request().postDataJSON().extra_dependencies,["pillow>=10","einops"]);const key=route.request().headers()["idempotency-key"];assert.match(key,/^[0-9a-f-]{36}$/i);createAttempts++;if(createAttempts===1){createKey=key;deployed=true;await route.fulfill({status:503,json:{detail:"Creation response lost"}});return;}assert.equal(key,createKey,"Uncertain creation must reuse the original key");deployed=true;data=box;}
           else if(p.endsWith("/sparkboxes"))data={data:taskFixtures?[...["question-answering","zero-shot-classification","image-classification","automatic-speech-recognition","voice-activity-detection","audio-to-audio"].map((pipeline,i)=>({...box,id:"task-"+i,model_id:"example/"+pipeline,runtime:"transformers",pipeline,state:"hibernated",phase:"ready",ready:true,template_status:"ready",status_message:"Ready to call"}))]:deployed?[completed?{...box,state:"hibernated",phase:"ready",ready:true,template_status:"ready",status_message:"Ready to call"}:box,...(mixed?[...(!failedSecond?[{...box,id:"33333333-3333-4333-8333-333333333333",model_id:"sentence-transformers/all-MiniLM-L6-v2"}]:[]),{...box,id:"44444444-4444-4444-8444-444444444444",model_id:"example/failed-model",state:"failed",phase:"failed",status_message:"Build failed"},...(previouslyReadyFailure?[{...box,id:"55555555-5555-4555-8555-555555555555",model_id:"example/previously-ready",state:"failed",phase:"failed",ready:false,first_ready_at:"2026-12-10T00:00:00Z",status_message:"Deployment stopped"}]:[])]:[])]:[]};
-          else if(p.endsWith("/sparkboxes/"+id))data=completed?{...box,state:"hibernated",phase:"ready",ready:true,template_status:"ready",status_message:"Ready to call"}:box;
+          else if(p.endsWith("/sparkboxes/"+id)){if(detailUnavailable){await route.fulfill({status:503,json:{detail:"Detail temporarily unavailable"}});return;}data=detailCompleted||completed?{...box,state:"hibernated",phase:"ready",ready:true,template_status:"ready",status_message:"Ready to call"}:box;}
+          else if(/\/sparkboxes\/task-[0-5]$/.test(p)){const i=Number(p.slice(-1));const pipeline=["question-answering","zero-shot-classification","image-classification","automatic-speech-recognition","voice-activity-detection","audio-to-audio"][i];data={...box,id:"task-"+i,model_id:"example/"+pipeline,runtime:"transformers",pipeline,state:"hibernated",phase:"ready",ready:true,template_status:"ready",status_message:"Ready to call"};}
           else if(p.endsWith("/sparkboxes/33333333-3333-4333-8333-333333333333"))data={...box,id:"33333333-3333-4333-8333-333333333333",model_id:"sentence-transformers/all-MiniLM-L6-v2",...(failedSecond?{state:"failed",phase:"failed",status_message:"Build failed"}:{})};
           else if(p.endsWith("/embeddings"))data={data:[{embedding:[.1,.2]}]};
           else if(p.endsWith("/predict")){const payload=route.request().postDataJSON();predictions++;if(p.includes("/task-0/"))assert.deepEqual(payload,{question:"What color is the sky?",context:"The sky is blue."});if(p.includes("/task-1/"))assert.deepEqual(payload.candidate_labels,["positive","negative"]);if(p.includes("/task-2/"))assert.equal(payload.image_base64,"iVBORw0KGgo=");if(p.includes("/task-3/")||p.includes("/task-4/"))assertNormalizedWav(payload.audio_base64);if(p.includes("/task-5/"))assertNormalizedWav(payload.audio_base64,44100);data={data:{result:"fixture result"}};}
@@ -181,9 +182,14 @@ function assertNormalizedWav(value,rate=16000){
         await progress.waitFor({state:"hidden"});
         await page.getByRole("button",{name:"View progress",exact:true}).click();
         await progress.waitFor();
-        completed=true;
+        detailUnavailable=true;
         await progress.getByRole("button",{name:"Refresh status",exact:true}).click();
+        await progress.getByRole("alert").filter({hasText:"Detail temporarily unavailable"}).waitFor();
+        detailUnavailable=false;detailCompleted=true;
+        await progress.getByRole("button",{name:"Retry status",exact:true}).click();
         await progress.getByRole("heading",{name:"Your Sparkbox is ready"}).waitFor();
+        assert.equal(await progress.getByRole("alert").filter({hasText:"Detail temporarily unavailable"}).count(),0);
+        completed=true;
         await progress.getByRole("button",{name:"Open Sparkbox",exact:true}).click();
         const connect=page.getByRole("dialog",{name:"Connect to Sparkbox",exact:true});
         await connect.getByText("/spark/"+owner+"/"+id+"/v1/embeddings",{exact:false}).first().waitFor();
