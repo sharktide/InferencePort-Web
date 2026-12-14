@@ -41,12 +41,12 @@ function assertNormalizedWav(value,rate=16000){
     browser=await chromium.launch({headless:true});
     for(const width of [320,393,450,800,1440])for(const theme of ["light","dark"]){
       const page=await browser.newPage({viewport:{width,height:1000}});
-      let deployed=false,completed=false,mixed=false,failedSecond=false,taskFixtures=false,predictions=0;
+      let deployed=false,completed=false,mixed=false,failedSecond=false,taskFixtures=false,predictions=0,capsFail=true;
       try{
         await page.route("**/api/**",async route=>{
           const p=new URL(route.request().url()).pathname;
           let data;
-          if(p.endsWith("/capabilities"))data=caps;
+          if(p.endsWith("/capabilities")){if(capsFail){await route.fulfill({status:503,json:{detail:"Temporary capability outage"}});return;}data=caps;}
           else if(p.endsWith("/compatibility")){if(route.request().postDataJSON().runtime==="sentence-transformers")assert.deepEqual(route.request().postDataJSON().extra_dependencies,["pillow>=10","einops"]);data={compatible:true,provisionable:true,issues:[],manifest:{runtime:route.request().postDataJSON().runtime==="auto"?"ipxml":"sentence-transformers",pipeline:route.request().postDataJSON().runtime==="auto"?"custom":"feature-extraction",revision:"a".repeat(40)},estimated_weight_bytes:134000000,estimated_ram_bytes:1800000000,recommended_size:{vcpus:1,ram_gib:2},compatible_sizes:sizes.slice(1)};}
           else if(p.endsWith("/sparkboxes")&&route.request().method()==="POST"){assert.equal(route.request().postDataJSON().ram_gib,2);assert.equal(route.request().postDataJSON().keep_alive_seconds,30);assert.deepEqual(route.request().postDataJSON().extra_dependencies,["pillow>=10","einops"]);deployed=true;data=box;}
           else if(p.endsWith("/sparkboxes"))data={data:taskFixtures?[...["question-answering","zero-shot-classification","image-classification","automatic-speech-recognition","voice-activity-detection","audio-to-audio"].map((pipeline,i)=>({...box,id:"task-"+i,model_id:"example/"+pipeline,runtime:"transformers",pipeline,state:"hibernated",phase:"ready",ready:true,template_status:"ready",status_message:"Ready to call"}))]:deployed?[completed?{...box,state:"hibernated",phase:"ready",ready:true,template_status:"ready",status_message:"Ready to call"}:box,...(mixed?[...(!failedSecond?[{...box,id:"33333333-3333-4333-8333-333333333333",model_id:"sentence-transformers/all-MiniLM-L6-v2"}]:[]),{...box,id:"44444444-4444-4444-8444-444444444444",model_id:"example/failed-model",state:"failed",phase:"failed",status_message:"Build failed"}]:[])]:[]};
@@ -61,6 +61,13 @@ function assertNormalizedWav(value,rate=16000){
         await page.goto("http://127.0.0.1:"+server.address().port);
         await page.evaluate(t=>document.documentElement.dataset.theme=t,theme);
         await page.getByText("No Sparkboxes yet.",{exact:false}).waitFor();
+        const capAlert=page.getByRole("alert").filter({hasText:"Could not load Sparkbox capabilities: Temporary capability outage"});
+        await capAlert.waitFor();
+        assert(await page.getByRole("button",{name:"Create Sparkbox",exact:true}).isDisabled());
+        capsFail=false;
+        await capAlert.getByRole("button",{name:"Retry",exact:true}).click();
+        await capAlert.waitFor({state:"hidden"});
+        assert(await page.getByRole("button",{name:"Create Sparkbox",exact:true}).isEnabled());
         const overview=page.getByRole("region",{name:"Your Sparkboxes",exact:true});
         const empty=page.getByRole("region",{name:"Deployments",exact:true});
         const introduction=page.locator("section").filter({has:page.getByRole("heading",{name:"Sparkboxes",exact:true})});
