@@ -149,6 +149,8 @@ function WorkspacePanel({token,apiBase,workspace,userId}:{token:string;apiBase:s
   const base=apiBase.replace(/\/$/,"");
   const prefix=workspace?"/v1/orgs/"+encodeURIComponent(workspace.slug)+"/sparkboxes":"/v1/sparkboxes";
   const [caps,setCaps]=useState<Caps|null>(null),[boxes,setBoxes]=useState<Box[]>([]),[loaded,setLoaded]=useState(false);
+  const [pageCursors,setPageCursors]=useState<string[]>([]),[nextCursor,setNextCursor]=useState<string|null>(null);
+  const pageCursor=pageCursors.at(-1);
   const [loadError,setLoadError]=useState(""),[capsError,setCapsError]=useState(""),[error,setError]=useState(""),[refresh,setRefresh]=useState(0);
   const [view,setView]=useState<"home"|"create">("home"),[step,setStep]=useState(1);
   const [libraryVersions,setLibraryVersions]=useState<Record<string,string>>({});
@@ -191,12 +193,13 @@ function WorkspacePanel({token,apiBase,workspace,userId}:{token:string;apiBase:s
   useEffect(()=>{
     const c=new AbortController();let timer:ReturnType<typeof setTimeout>;
     const poll=async()=>{
-      try{const d=await api(prefix,{signal:c.signal});if(!c.signal.aborted){setBoxes(Array.isArray(d.data)?d.data.filter(visibleBox):[]);setLoaded(true);setLoadError("");}}
+      try{const d=await api(prefix+(pageCursor?"?cursor="+encodeURIComponent(pageCursor):""),{signal:c.signal});if(!c.signal.aborted){if(!Array.isArray(d.data))throw new Error("Invalid deployment list response.");setBoxes(d.data.filter(visibleBox));setNextCursor(typeof d.next_cursor==="string"&&d.next_cursor!==pageCursor?d.next_cursor:null);setLoaded(true);setLoadError("");}}
       catch(e){if(!c.signal.aborted){setLoadError(errorText(e));setLoaded(true);}}
       if(!c.signal.aborted)timer=setTimeout(()=>void poll(),4000);
     };
     void poll();return()=>{c.abort();clearTimeout(timer);};
-  },[api,prefix,refresh]);
+  },[api,prefix,refresh,pageCursor]);
+  const changePage=(forward:boolean)=>{setLoaded(false);setLoadError("");setBoxes([]);setNextCursor(null);setPageCursors(prev=>forward&&nextCursor?[...prev,nextCursor]:prev.slice(0,-1));};
   // The detail endpoint is authoritative for an open dialog; a slower or
   // stale workspace list must not overwrite its status.
   const current=detailMissing?undefined:trackedBox?.id===detailId?trackedBox:boxes.find(b=>b.id===detailId);
@@ -272,7 +275,7 @@ function WorkspacePanel({token,apiBase,workspace,userId}:{token:string;apiBase:s
       if(pendingCreate.current?.payload!==payload)pendingCreate.current={payload,key:crypto.randomUUID()};
       const d:Box=await api(prefix,{method:"POST",signal:c.signal,headers:{"Idempotency-Key":pendingCreate.current.key},body:payload});
       if(!d||typeof d.id!=="string"||!d.id)throw new Error("Deployment response could not be confirmed. Retry this configuration to recover it without creating a duplicate.");
-      if(!c.signal.aborted){pendingCreate.current=null;setBoxes(prev=>!visibleBox(d)?prev.filter(b=>b.id!==d.id):[d,...prev.filter(b=>b.id!==d.id)]);setStatusFilter("all");setSearch("");open(d,"progress");clearRecipe();setView("home");setRefresh(n=>n+1);}
+      if(!c.signal.aborted){pendingCreate.current=null;setPageCursors([]);setNextCursor(null);setBoxes(prev=>!visibleBox(d)?prev.filter(b=>b.id!==d.id):[d,...prev.filter(b=>b.id!==d.id)]);setStatusFilter("all");setSearch("");open(d,"progress");clearRecipe();setView("home");setRefresh(n=>n+1);}
     }catch(e){if(!c.signal.aborted)setError(errorText(e));}
     finally{if(!c.signal.aborted)setBusy(false);}
   }
@@ -327,12 +330,12 @@ function WorkspacePanel({token,apiBase,workspace,userId}:{token:string;apiBase:s
     <div role="tabpanel" id="sparkbox-panel-deployments" aria-labelledby="sparkbox-tab-deployments" hidden={section!=="deployments"} className={ui.tabPanel}>
     <>
       <section className={`${panel.card} ${panel.wide} ${styles.workspaceCard}`} aria-labelledby="sb-overview-heading">
-        <div className={ui.sectionHeading}><div><h2 id="sb-overview-heading" className={panel.heading}>Your Sparkboxes</h2><p>Workspace overview</p></div>{canManage&&<button className={ui.primaryAction} disabled={!available} onClick={()=>begin()}>Create Sparkbox</button>}</div>
+        <div className={ui.sectionHeading}><div><h2 id="sb-overview-heading" className={panel.heading}>Your Sparkboxes</h2><p>{pageCursors.length||nextCursor?"Current page overview":"Workspace overview"}</p></div>{canManage&&<button className={ui.primaryAction} disabled={!available} onClick={()=>begin()}>Create Sparkbox</button>}</div>
         {capsError&&<div className={styles.error} role="alert">Could not load Sparkbox capabilities: {capsError} <button onClick={()=>setRefresh(n=>n+1)}>Retry</button></div>}
         {loadError&&<div className={styles.error} role="alert">{loadError} <button onClick={()=>setRefresh(n=>n+1)}>Retry</button></div>}
         {!loaded&&!loadError&&<LoadingState label="Loading Sparkboxes" compact/>}
         {loaded&&!loadError&&<div className={styles.homeStats} aria-label="Workspace summary">
-            <div><span>Total Sparkboxes</span><strong>{boxes.length}</strong><small>{counts.ready} ready to serve</small></div>
+            <div><span>{pageCursors.length||nextCursor?"Sparkboxes on this page":"Total Sparkboxes"}</span><strong>{boxes.length}</strong><small>{counts.ready} ready to serve</small></div>
             <div><span>Compute activity</span><strong>{activeCount} <small>active</small></strong><small>{sleepingCount} scaled to zero</small></div>
             <div><span>Deployment activity</span><strong>{counts.progress} <small>in progress</small></strong><small>{counts.attention} need attention</small></div>
             <div><span>Settled compute spend</span><strong>{money(settledSpend)}</strong><small>Across listed deployments</small></div>
@@ -340,7 +343,8 @@ function WorkspacePanel({token,apiBase,workspace,userId}:{token:string;apiBase:s
         {loaded&&!loadError&&boxes.length>0&&<div className={styles.overviewFilters}><div className={styles.toolbar}>
             <label>Search deployments <input aria-label="Search deployments" value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search by model, runtime or status"/></label>
             <label>Status <select aria-label="Status" value={statusFilter} onChange={e=>setStatusFilter(e.target.value as typeof statusFilter)}>{([{id:"all",label:"All"},{id:"ready",label:"Ready"},{id:"progress",label:"In progress"},{id:"attention",label:"Needs attention"}] as const).map(item=><option key={item.id} value={item.id}>{item.label} ({counts[item.id]})</option>)}</select></label>
-          </div><p className={styles.muted}>{filtered.length} of {boxes.length} deployments</p></div>}
+          </div><p className={styles.muted}>{filtered.length} of {boxes.length} deployments{pageCursors.length||nextCursor?" on this page":""}</p></div>}
+        {(pageCursors.length>0||nextCursor)&&<div className={styles.rowActions}><button type="button" className={styles.secondary} disabled={!loaded||!pageCursors.length} onClick={()=>changePage(false)}>Previous page</button><span>Page {pageCursors.length+1}</span><button type="button" className={styles.secondary} disabled={!loaded||!nextCursor||!!loadError} onClick={()=>changePage(true)}>Next page</button></div>}
         {caps&&!available&&<p className={ui.helperText}>{canManage?"New deployments are currently unavailable.":"Workspace owners and admins can create Sparkboxes."}</p>}
       </section>
       {loaded&&!loadError&&<>
@@ -354,7 +358,7 @@ function WorkspacePanel({token,apiBase,workspace,userId}:{token:string;apiBase:s
               <div className={styles.rowActions}>{ready(b)&&<><Copy value={base+endpoint(b,owner)} label="Copy URL"/><button className={styles.secondary} onClick={()=>open(b,"test")}>Test</button></>}{(ready(b)||category(b)==="progress")&&<button className={styles.secondary} onClick={()=>open(b,ready(b)?"connect":"progress")}>{ready(b)?"Connect":"View progress"}</button>}<button className={styles.secondary} onClick={()=>open(b,"settings")}>Details</button></div>
               {(!ready(b)||b.state==="hibernated")&&<p className={styles.rowMessage}>{ready(b)&&b.state==="hibernated"?"Scaled to zero · wakes on the next request":b.status_message||labels[phase(b)]||phase(b)}</p>}
             </article>)}
-          </div></section>;})}</>:<section className={`${panel.card} ${panel.wide} ${styles.workspaceCard}`} aria-labelledby="sb-empty-heading"><h2 id="sb-empty-heading" className={panel.heading}>Deployments</h2><div className={styles.emptyDeployment}><ProductLogo className={styles.emptyLogo}/><div><h3>No Sparkboxes yet.</h3><p>{canManage?"Deploy your own model or start with an example.":"An owner or admin can deploy a model in this workspace."}</p></div>{canManage&&starterAvailable&&<button type="button" onClick={()=>begin({runtime:"sentence-transformers",model:"BAAI/bge-small-en-v1.5"})}>Try an embedding model</button>}</div></section>}
+          </div></section>;})}</>:<section className={`${panel.card} ${panel.wide} ${styles.workspaceCard}`} aria-labelledby="sb-empty-heading"><h2 id="sb-empty-heading" className={panel.heading}>Deployments</h2><div className={styles.emptyDeployment}><ProductLogo className={styles.emptyLogo}/><div><h3>{pageCursors.length?"No deployments on this page.":"No Sparkboxes yet."}</h3><p>{canManage?"Deploy your own model or start with an example.":"An owner or admin can deploy a model in this workspace."}</p></div>{canManage&&starterAvailable&&<button type="button" onClick={()=>begin({runtime:"sentence-transformers",model:"BAAI/bge-small-en-v1.5"})}>Try an embedding model</button>}</div></section>}
       </>}
     </>
     </div>
