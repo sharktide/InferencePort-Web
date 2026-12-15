@@ -30,8 +30,6 @@ const runtimes:Record<string,RuntimeDisplay>={
   "transcribe.cpp":{name:"transcribe.cpp",logo:"https://avatars.githubusercontent.com/u/254852949?s=128&v=4",description:"Transcribe speech or detect voice activity with compatible audio checkpoints.",format:"Audio GGUF"},
   "onnx-mask":{name:"Foreground masks",logo:"https://onnxruntime.ai/images/logos/onnxruntime/ORT_icon_for_light_bg.svg",darkLogo:"https://onnxruntime.ai/images/logos/onnxruntime/ORT_icon_for_dark_bg.svg",description:"Separate foreground from background with a single-channel image model.",format:"ONNX"},
   "faster-whisper":{name:"Faster Whisper",logo:"https://avatars.githubusercontent.com/u/1520500?s=128&v=4",description:"Transcribe speech with Whisper models converted to CTranslate2.",format:"CTranslate2"},
-  "xtts":{name:"XTTS",description:"Offline speech synthesis with bundled preset speakers.",format:"PTH"},
-  "qwentts.cpp":{name:"qwentts.cpp",description:"CPU speech synthesis with matching talker and codec models.",format:"Audio GGUF"},
   "audio.cpp-supertonic":{name:"audio.cpp (Supertonic)",description:"CPU speech synthesis with a compatible Supertonic checkpoint.",format:"Audio GGUF"},
   "audio.cpp-kitten":{name:"audio.cpp (KittenTTS)",description:"Lightweight speech synthesis with a bundled preset voice.",format:"Audio GGUF"},
   "audio.cpp-piper":{name:"audio.cpp (Piper)",description:"Offline speech synthesis using a compatible Piper voice.",format:"Audio GGUF"},
