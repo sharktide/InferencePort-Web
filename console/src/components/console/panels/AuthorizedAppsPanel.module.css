@@ -6,3 +6,16 @@
 .panel :global(.oauthErrorCard) { border-radius: 8px; box-shadow: none; }
 .panel :global(.oauthStateBlock) { border-radius: 8px; }
 .panel :global(.oauthGrantFooter) { padding-top: .8rem; border-top: 1px solid var(--border); }
+
+.registrationHeader { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; margin-bottom: 1rem; }
+.registrationHeader h2 { margin: 0; }
+.registrationDialog { color: var(--text); background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-2); box-shadow: var(--shadow-lg); padding: 1.5rem; width: min(520px, calc(100% - 2rem)); max-height: calc(100dvh - 2rem); overflow: auto; margin: auto; }
+.registrationDialog::backdrop { background: var(--overlay); }
+.registrationDialog h2 { margin: 0 0 1rem; }
+.registrationForm { display: flex; flex-direction: column; gap: .85rem; }
+.registrationForm p { margin: 0; }
+.registrationField { display: flex; flex-direction: column; gap: .4rem; font-size: .875rem; font-weight: 600; }
+.registrationField input, .registrationField textarea, .registrationField select { width: 100%; box-sizing: border-box; font: inherit; }
+.registrationField textarea { resize: vertical; }
+.registrationActions { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: .65rem; margin-top: .5rem; }
+.registrationActions button { width: auto; }
