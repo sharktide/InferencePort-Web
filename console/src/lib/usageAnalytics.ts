@@ -57,6 +57,20 @@ export const amountSpent = (entry: UsageLedgerRow): number => {
   return Number.isFinite(amount) ? Math.max(0, -amount) : 0;
 };
 
+/** Fractional batches book multiple inference requests in one ledger row.
+ * Trust the count only for the server's known fractional sources. */
+export function usageEventCount(entry: UsageLedgerRow): number {
+  if (entry.entry_type !== "usage") return 0;
+  const kind = entry.usage_kind;
+  const count = entry.metadata?.request_count;
+  if ((kind === "text" || kind === "embedding" || kind === "decision") &&
+      entry.source === "fractional_" + kind &&
+      typeof count === "number" && Number.isSafeInteger(count) && count >= 1 && count <= 64) {
+    return count;
+  }
+  return 1;
+}
+
 export function recentUsage(entries: UsageLedgerRow[], period: UsagePeriod, now = Date.now()): UsageLedgerRow[] {
   const cutoff = period === "all" ? null : now - PERIOD_MS[period];
   return entries.filter((entry) => {
@@ -81,7 +95,7 @@ export function usageGroups(entries: UsageLedgerRow[], by: UsageGroupBy): UsageG
     }
     const group = groups.get(key) || { key, label: by === "service" ? SERVICE_NAMES[key as Exclude<UsageService, "all">] : by === "resource" ? usageResource(entry) : key, credits: 0, requests: 0 };
     group.credits += amountSpent(entry);
-    group.requests++;
+    group.requests += usageEventCount(entry);
     groups.set(key, group);
   }
   return Array.from(groups.values());
@@ -96,14 +110,14 @@ export function usageHours(entries: UsageLedgerRow[]): UsageGroup[] {
     const key = new Date(time).toISOString().slice(0, 13);
     const group = groups.get(key) || { key, label: key, credits: 0, requests: 0 };
     group.credits += amountSpent(entry);
-    group.requests += 1;
+    group.requests += usageEventCount(entry);
     groups.set(key, group);
   }
   return [...groups.values()];
 }
 
 export function totals(entries: UsageLedgerRow[]) {
-  return { credits: entries.reduce((sum, entry) => sum + amountSpent(entry), 0), requests: entries.length };
+  return { credits: entries.reduce((sum, entry) => sum + amountSpent(entry), 0), requests: entries.reduce((sum, entry) => sum + usageEventCount(entry), 0) };
 }
 
 /** Prevent a model name or metadata value from being interpreted as a spreadsheet formula. */
@@ -114,9 +128,9 @@ export function csvCell(value: unknown): string {
 }
 
 export function usageCsv(entries: UsageLedgerRow[]): string {
-  const columns = ["Date", "Service", "Model or resource", "Modality", "Credits used", "Units", "Unit"];
+  const columns = ["Date", "Service", "Model or resource", "Modality", "Credits used", "Units", "Unit", "Usage events"];
   const lines = entries.map((entry) =>
-    [entry.created_at, SERVICE_NAMES[usageService(entry)], usageResource(entry, true), entry.usage_kind, amountSpent(entry).toFixed(4), entry.units, entry.unit_label].map(csvCell).join(",")
+    [entry.created_at, SERVICE_NAMES[usageService(entry)], usageResource(entry, true), entry.usage_kind, amountSpent(entry).toFixed(4), entry.units, entry.unit_label, usageEventCount(entry)].map(csvCell).join(",")
   );
   return [columns.map(csvCell).join(","), ...lines].join("\r\n") + "\r\n";
 }
