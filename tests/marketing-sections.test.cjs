@@ -652,7 +652,14 @@ test("Sparkboxes product page preserves actual runtime scope, pricing and retent
   const page=read("sparkboxes.html"),styles=read("styles/sparkboxes.css"),calculator=read("scripts/sparkboxes-pricing.js");
   assert.match(page,/class="spark-brand-mark"/);
   assert.match(page,/class="spark-server-art"/);
-  assert.equal((page.match(/<article class="spark-runtime /g)||[]).length,5);
+  const tracks=[...page.matchAll(/<ul class="spark-runtime-list[^"]*"[^>]*>([\s\S]*?)<\/ul>/g)].map(m=>[...m[1].matchAll(/<li class="spark-runtime-item">([\s\S]*?)<\/li>/g)].map(x=>x[1]));
+  assert.equal(tracks.length,2);
+  assert.equal(tracks[0].length,18);
+  assert.deepEqual(tracks[0],tracks[1]);
+  assert.equal(new Set(tracks[0]).size,18);
+  for(const item of tracks[0])assert.match(item,/<img src=|<img class=/);
+  for(const name of ["Supertonic","KittenTTS","Piper","PocketTTS Small","PocketTTS","Kokoro","Moonshine","Parakeet","Silero VAD","Demucs"])assert.ok(tracks[0].some(item=>item.includes("audio.cpp ("+name+")")),name);
+  assert.doesNotMatch(tracks[0].join(""),/XTTS|qwentts\.cpp|Chatterbox/i);
   for(const text of ["10 Sparkboxes","20 per workspace per UTC day","$0.05","$0.000014","$0.0000045","full-memory hibernation snapshots","Private and gated repositories","streaming are not supported","Custom model code requires explicit opt-in","Only successful new builds","confirmed build failures do not count"])assert.ok(page.includes(text),text);
   assert.match(page,/id="spark-calculator"/);
   assert.match(calculator,/0\.000014/);
