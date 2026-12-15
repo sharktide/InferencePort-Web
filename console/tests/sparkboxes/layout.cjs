@@ -104,6 +104,10 @@ function assertNormalizedWav(value,rate=16000){
         assert(logoSources.some(src=>src.includes("inferenceport-ai-logo.png")));
         assert(logoSources.some(src=>src.includes("ORT_icon_for_light_bg.svg")));
         assert(logoSources.some(src=>src.includes("ORT_icon_for_dark_bg.svg")));
+        for(const name of ["audio.cpp (Supertonic)","audio.cpp (KittenTTS)","audio.cpp (Piper)","audio.cpp (PocketTTS Small)","audio.cpp (PocketTTS)","audio.cpp (Kokoro)","audio.cpp (Moonshine)","audio.cpp (Parakeet)","audio.cpp (Silero VAD)","audio.cpp (Demucs)"]){
+          const card=cards.filter({has:page.getByText(name,{exact:true})});
+          assert.equal(await card.locator("img").count(),1,"Missing audio runtime logo: "+name);
+        }
         for(const card of await cards.all()){
           const logos=await card.locator("img").count();
           assert.equal(await card.locator("img:visible").count(),logos?1:0,"Each branded runtime has exactly one visible theme-appropriate logo");
