@@ -67,7 +67,7 @@ async function checkSparkboxes(page,name) {
   await page.emulateMedia({reducedMotion:"no-preference"});
   for(const theme of ["light","dark"]) {
     await page.evaluate(value=>document.documentElement.setAttribute("data-theme",value),theme);
-    const colors=await page.evaluate(()=>({heading:getComputedStyle(document.querySelector(".spark-copy h1")).color,accent:getComputedStyle(document.querySelector(".spark-copy h1 span")).color,allowance:getComputedStyle(document.querySelector(".spark-allowance")).backgroundColor}));
+    const colors=await page.evaluate(()=>({heading:getComputedStyle(document.querySelector(".spark-copy h1")).color,accent:getComputedStyle(document.querySelector(".spark-copy h1 span")).color,allowance:getComputedStyle(document.querySelector(".spark-pricing-allowances")).backgroundColor}));
     assert.equal(colors.heading,colors.accent);
     assert.notEqual(colors.allowance,"rgb(252, 215, 4)");
     const dimensions=await page.evaluate(()=>({width:document.documentElement.scrollWidth,viewport:document.documentElement.clientWidth}));
