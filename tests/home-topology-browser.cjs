@@ -41,7 +41,16 @@ async function checkSparkboxes(page,name) {
   await machine.getByRole("button",{name:"Send example request"}).click();
   assert.equal(await machine.locator(".spark-server-art").count(),1);
   assert.equal(await page.locator(".spark-brand-mark").count(),1);
-  assert.equal(await page.locator(".spark-runtime-grid article").count(),5);
+  const garden=page.locator(".spark-runtime-marquee");
+  const primary=garden.locator(".spark-runtime-list:not(.spark-runtime-copy) .spark-runtime-item");
+  const duplicate=garden.locator(".spark-runtime-copy .spark-runtime-item");
+  assert.equal(await primary.count(),18);
+  assert.deepEqual(await primary.allTextContents(),await duplicate.allTextContents());
+  assert.equal(await primary.locator("img:visible").count(),18);
+  assert.equal(await garden.locator(".spark-runtime-copy").getAttribute("aria-hidden"),"true");
+  await page.locator("#spark-runtime-pause").check();
+  assert.equal(await garden.locator(".spark-runtime-track").evaluate(el=>getComputedStyle(el).animationPlayState),"paused");
+  await page.locator("#spark-runtime-pause").uncheck();
   await page.locator("#spark-minutes").fill("120");
   assert.equal(await page.locator("#spark-estimate").innerText(),"$0.33120");
   await page.locator("#spark-minutes").fill("0");
@@ -53,10 +62,12 @@ async function checkSparkboxes(page,name) {
   assert.equal(await page.locator("#spark-estimate").innerText(),"$0.16560");
   await page.emulateMedia({reducedMotion:"reduce"});
   assert.equal(await machine.locator(".spark-server-stack").evaluate(el=>getComputedStyle(el).animationName),"none");
+  assert.equal(await garden.locator(".spark-runtime-track").evaluate(el=>getComputedStyle(el).animationName),"none");
+  assert.equal(await garden.locator(".spark-runtime-copy").isVisible(),false);
   await page.emulateMedia({reducedMotion:"no-preference"});
   for(const theme of ["light","dark"]) {
     await page.evaluate(value=>document.documentElement.setAttribute("data-theme",value),theme);
-    const colors=await page.evaluate(()=>({heading:getComputedStyle(document.querySelector(".spark-copy h1")).color,accent:getComputedStyle(document.querySelector(".spark-copy h1 span")).color,allowance:getComputedStyle(document.querySelector(".spark-allowance")).backgroundColor}));
+    const colors=await page.evaluate(()=>({heading:getComputedStyle(document.querySelector(".spark-copy h1")).color,accent:getComputedStyle(document.querySelector(".spark-copy h1 span")).color,allowance:getComputedStyle(document.querySelector(".spark-pricing-allowances")).backgroundColor}));
     assert.equal(colors.heading,colors.accent);
     assert.notEqual(colors.allowance,"rgb(252, 215, 4)");
     const dimensions=await page.evaluate(()=>({width:document.documentElement.scrollWidth,viewport:document.documentElement.clientWidth}));
