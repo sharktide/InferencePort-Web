@@ -110,7 +110,7 @@ test("fractional batches count requests, including zero-credit rows, without cha
   const c = {...a,source:"v1_chat",delta_credits:-0.1,metadata:{request_count:64}};
   const usage = recentUsage([a,b,c],"24h",now);
   assert.equal(totals(usage).requests,20);
-  assert.equal(totals(usage).credits,0.1001);
+  assert.ok(Math.abs(totals(usage).credits - 0.1001) < 1e-12);
   assert.equal(usageGroups(usage,"model")[0].requests,20);
   assert.equal(usageHours(usage)[0].requests,20);
   assert.equal(usageEventCount({...a,metadata:{request_count:0}}),1);
