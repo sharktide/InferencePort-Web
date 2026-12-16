@@ -163,7 +163,7 @@ body.material-site {
 .material-site .closer h2 {color:#f3f1e8;}
 .material-site .closer .btn-ghost {border-color:#777569;}
 .material-site .closer .btn-ghost:hover {background:#f3f1e8;}
-/* HOME: a procedural electrical field inhabits the unused outer gutter.
+/* HOME: a symmetrical electrical circuit inhabits the unused outer gutter.
    It stays behind the wrap, outside the copy, and is hidden on smaller screens. */
 .material-home .lp-hero {isolation:isolate;}
 .material-home .lp-hero .material-storm {display:none;}
@@ -173,21 +173,19 @@ body.material-site {
     display:block;position:absolute;inset:0 auto auto 0;width:min(49%,820px);height:100%;
     pointer-events:none;z-index:0;
     --storm-field:#a49a7b;
-    --storm-branch:#a48132;
     --storm-core:#886004;
     --storm-charge:#d89400;
     --storm-halo:#e9bb3870;
   }
   :root[data-theme="dark"] .material-home .lp-hero .material-storm {
     --storm-field:#88816a;
-    --storm-branch:#b09651;
     --storm-core:#e9c464;
     --storm-charge:#ffe08a;
     --storm-halo:#eec65064;
   }
   .material-home .lp-hero .material-storm-control:not([hidden]) {
-    display:grid;place-items:center;position:absolute;z-index:2;left:16px;top:16px;
-    width:32px;height:32px;padding:0;border:1px solid var(--border);border-radius:4px;
+    display:grid;place-items:center;position:absolute;z-index:2;
+    width:28px;height:28px;padding:0;border:1px solid var(--border);border-radius:4px;
     background:var(--bg-alt);color:var(--text-muted);font:600 13px/1 var(--mono);cursor:pointer;
   }
   .material-home .lp-hero .material-storm-control:hover {color:var(--ink);border-color:var(--material-accent);}

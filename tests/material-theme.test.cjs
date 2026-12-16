@@ -80,3 +80,23 @@ test("product illustration heroes preserve the functional technical walkthroughs
   assert.match(read("platform.html"), /src="\/img\/motion\/platform\.webp"/);
   assert.match(read("install.html"), /class="material-app-plate"><img src="img\/examples\/cucumber\.png"/);
 });
+
+
+test("public navigation groups products by purpose and uses the same deployment label", () => {
+  const nav = read("components/ip-navbar.js");
+  const columns = [...nav.matchAll(/<div class="ipn-col"><h5>([^<]+)<\/h5>([\s\S]*?)<\/div>/g)]
+    .map(([,title,items])=>[title,[...items.matchAll(/mi\("[^"]+","[^"]+","[^"]+","([^"]+)"/g)].map(([,name])=>name)]);
+  assert.deepEqual(columns, [
+    ["Models &amp; agents",["Model API","IPAI-3","Managed Agents","Model Catalog"]],
+    ["Compute &amp; storage",["Model Deployments","Sparkboxes","Buckets (Preview)"]],
+    ["Tools &amp; apps",["Lightning Chat","Desktop App","ipx CLI","Council MCP","Tools Registry"]],
+    ["Security &amp; workspace",["AI Shield","Organizations","Developer Console"]]
+  ]);
+  assert.doesNotMatch(nav, /GPU deployments/i);
+  assert.doesNotMatch(read("index.html"), /GPU deployments/i);
+  assert.match(read("index.html"), /<h3>Model deployments<\/h3>/);
+  assert.match(read("components/ip-footer.js"), /Model Deployments/);
+  const shared = read("styles/shared.css");
+  assert.match(shared, /\.ipn-mega \{[^}]+grid-template-columns: repeat\(4, minmax\(0, 1fr\)\)/);
+  assert.match(shared, /@media \(min-width: 992px\) and \(max-width: 1159px\) \{[^}]+grid-template-columns: repeat\(2, minmax\(0, 1fr\)\)/);
+});

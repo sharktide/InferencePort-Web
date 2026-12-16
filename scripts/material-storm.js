@@ -1,6 +1,6 @@
-/* A restrained, procedural electrical leader: field contours, branching
-   discharges and a moving charge along the path. No assets, libraries, or
-   high-frequency flashes. The canvas never paints over the hero copy. */
+/* A precision-etched electrical field: four regular hexagonal cells on a
+   common axis, mirrored conductive paths, and synchronized outward charges.
+   No assets, libraries, random angles, or high-frequency flashes. */
 (() => {
   const hero = document.querySelector(".material-home .lp-hero");
   if (!hero) return;
@@ -50,33 +50,50 @@
     canvas.height = Math.round(area.height * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-    // The main leader stays completely in the left gutter. Tributaries can
-    // emerge into the space above and below the copy, never across its text.
-    const gutter = clamp(text.left - area.left - 20, 12, w * .72);
-    const top = clamp(text.top - area.top - 25, 0, h);
-    const bottom = clamp(text.bottom - area.top + 26, 0, h);
-    const x = f => gutter * f;
-    const y = f => h * f;
-    const stemPoints = [
-      [x(.32), -12], [x(.48), y(.09)], [x(.31), y(.17)],
-      [x(.69), y(.26)], [x(.55), y(.33)], [x(.75), y(.43)],
-      [x(.39), y(.51)], [x(.60), y(.63)], [x(.29), y(.71)],
-      [x(.49), y(.79)], [x(.23), y(.91)], [x(.40), h + 15]
-    ];
-    const stem = makePath(stemPoints);
-    const branches = [
-      makePath([stemPoints[3], [x(.43), y(.23)], [x(.24), y(.30)], [x(.15), y(.28)], [-10, y(.36)]]),
-      makePath([stemPoints[5], [x(.88), y(.38)], [x(.96), y(.31)], [x(.98), y(.19)]]),
-      makePath([stemPoints[6], [x(.14), y(.56)], [x(.17), y(.63)], [-8, y(.68)]]),
-      makePath([stemPoints[9], [x(.79), y(.82)], [x(.85), y(.90)], [x(1), y(.93)]]),
-      makePath([stemPoints[2], [x(.76), y(.12)], [x(.93), y(.075)], [Math.min(w * .61, gutter + 100), Math.min(top * .45, y(.055))]]),
-      makePath([stemPoints[10], [x(.61), y(.94)], [x(.82), y(.90)], [Math.min(w * .58, gutter + 94), Math.max(bottom + 6, y(.94))]])
-    ];
+    // Keep the complete motif in the available gutter. Do not crop the
+    // geometry or push the animation under text at intermediate widths.
+    const gutter = Math.min(text.left - area.left - 24, w);
+    if (gutter < 64 || h < 250) { model = null; return; }
+
+    // The radius, spacing and coordinates are derived from one regular
+    // point-up hexagon. Both axes are mirrored exactly, including branches.
+    const r = Math.min(60, (gutter - 28) / 2.4, (h - 96) / 9.4);
+    const cx = gutter / 2, cy = h / 2;
+    const dx = Math.sqrt(3) * r / 2;
+    const gap = r * .35;
+    const start = gap / 2;
+    const extent = start + 4 * r + gap;
+    const point = (x, y) => [cx + x, cy + y];
+    const routes = [];
+    const cells = [];
+    const landmarks = [];
+    for (const vertical of [-1, 1]) {
+      for (const horizontal of [-1, 1]) {
+        const points = [point(0, 0)];
+        for (let i = 0; i < 2; i++) {
+          const offset = start + i * (2 * r + gap);
+          points.push(point(0, vertical * offset),
+            point(horizontal * dx, vertical * (offset + .5 * r)),
+            point(horizontal * dx, vertical * (offset + 1.5 * r)),
+            point(0, vertical * (offset + 2 * r)));
+        }
+        routes.push(makePath(points));
+      }
+      for (let i = 0; i < 2; i++) {
+        const offset = start + i * (2 * r + gap);
+        cells.push({mid: cy + vertical * (offset + r)});
+        landmarks.push(point(0, vertical * offset), point(0, vertical * (offset + 2 * r)));
+      }
+    }
     const css = getComputedStyle(canvas);
     const color = name => css.getPropertyValue("--storm-" + name).trim();
-    model = {w, h, areaHeight: area.height, gutter, top, bottom, stem, branches,
-      field:color("field"), branch:color("branch"), core:color("core"),
+    model = {w, h, areaHeight:area.height, gutter, cx, cy, r, dx, extent, routes, cells, landmarks,
+      field:color("field"), core:color("core"),
       charge:color("charge"), halo:color("halo")};
+    // Center the optional pause control below the motif rather than at
+    // an unrelated corner of the page.
+    control.style.left = `${cx - 14}px`;
+    control.style.top = `${cy + extent + 10}px`;
   }
 
   // Draw a tapered moving band along the polyline, rather than flickering
@@ -110,54 +127,59 @@
     const m = model;
     ctx.clearRect(0, 0, m.w, m.areaHeight);
     ctx.save();
-    // Negative space around the copy and the metric row is hard-clipped.
     ctx.beginPath();
     ctx.rect(0, 0, m.gutter, m.h);
-    if (m.top > 0) ctx.rect(0, 0, m.w * .67, m.top);
-    if (m.bottom < m.h) ctx.rect(0, m.bottom, m.w * .61, m.h - m.bottom);
     ctx.clip();
-    ctx.lineJoin = "round";
+    ctx.lineJoin = "miter";
     ctx.lineCap = "round";
 
-    // Pressure-map-like field contours follow the electrical leader.
+    // A thin, symmetrical instrument frame with calibrated horizontal ticks.
+    // All elements use the same centerline and hexagonal pitch.
+    const rail = m.dx + 12;
+    const line = (a, b) => trace(makePath([a, b]));
     ctx.strokeStyle = m.field;
+    ctx.globalAlpha = .5;
     ctx.lineWidth = .85;
-    for (let n = 0; n < 8; n++) {
-      const offset = (n - 3.5) * 24;
-      ctx.globalAlpha = .22 + (3.5 - Math.abs(n - 3.5)) * .065;
-      ctx.beginPath();
-      for (let py = -15; py <= m.h + 15; py += 8) {
-        const t = py / m.h;
-        const px = m.gutter * (.50 + .15 * Math.sin(t * Math.PI * 2.3)) + offset
-          + 12 * Math.sin(t * Math.PI * 5 + n * .13);
-        if (py === -15) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    for (const sign of [-1, 1]) {
+      const x = m.cx + sign * rail;
+      line([x, m.cy - m.extent], [x, m.cy + m.extent]);
+      for (const {mid} of m.cells) {
+        line([x, mid], [x - sign * 6, mid]);
+        line([x, mid - m.r / 2], [x - sign * 3, mid - m.r / 2]);
+        line([x, mid + m.r / 2], [x - sign * 3, mid + m.r / 2]);
       }
-      ctx.stroke();
+      line([x, m.cy], [x - sign * 10, m.cy]);
+    }
+    for (const sign of [-1, 1]) {
+      const y = m.cy + sign * m.extent;
+      line([m.cx - rail, y], [m.cx - rail + 8, y]);
+      line([m.cx + rail - 8, y], [m.cx + rail, y]);
     }
 
-    ctx.strokeStyle = m.branch;
-    ctx.globalAlpha = .68;
-    ctx.lineWidth = 1.2;
-    m.branches.forEach(trace);
-    ctx.globalAlpha = .9;
+    // Four identical 60-degree circuits; charge travels equally in both
+    // directions on both sides of the central axis.
     ctx.strokeStyle = m.core;
-    ctx.lineWidth = 1.55;
-    trace(m.stem);
-    // Subtle nodes evoke an instrument plot, even with motion disabled.
+    ctx.globalAlpha = .86;
+    ctx.lineWidth = 1.35;
+    m.routes.forEach(trace);
     ctx.fillStyle = m.core;
-    ctx.globalAlpha = .72;
-    for (const i of [2, 3, 5, 6, 9, 10]) {
+    ctx.globalAlpha = .85;
+    for (const [x, y] of m.landmarks) {
       ctx.beginPath();
-      ctx.arc(...m.stem.points[i], 2.2, 0, Math.PI * 2);
+      ctx.arc(x, y, 2, 0, Math.PI * 2);
       ctx.fill();
     }
-    ctx.globalAlpha = 1;
-    const phase = still ? .39 : (time % 6800) / 6800;
-    pulse(m.stem, phase, 2.6, .95, m);
-    m.branches.forEach((branch, i) => {
-      const local = (phase - [.17, .34, .43, .67, .13, .82][i]) * 3.6;
-      if (local > 0 && local < 1) pulse(branch, local, 1.7, .68, m);
-    });
+    const center = m.r * .13;
+    ctx.beginPath();
+    ctx.moveTo(m.cx, m.cy - center);
+    ctx.lineTo(m.cx + center, m.cy);
+    ctx.lineTo(m.cx, m.cy + center);
+    ctx.lineTo(m.cx - center, m.cy);
+    ctx.closePath();
+    ctx.fill();
+
+    const phase = still ? .42 : (time % 5200) / 5200;
+    m.routes.forEach(route => pulse(route, phase, 2.4, .95, m));
     ctx.restore();
   }
 

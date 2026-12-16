@@ -13,6 +13,7 @@ class IpNavbar extends HTMLElement {
 		app: `<rect x="3" y="4" width="18" height="12"/><path d="M8 20h8M12 16v4"/>`,
 		chat: `<path d="M13 3L5 13.5h6L10 21l8-10.5h-6z"/>`,
 		catalog: `<path d="M12 3l9 5-9 5-9-5zM3 13l9 5 9-5"/>`,
+		tools: `<rect x="3" y="7" width="18" height="13" rx="1"/><path d="M9 7V4h6v3M3 12h18M9 11v3m6-3v3"/>`,
 		shield: `<path d="M12 3l8 3v6c0 4.5-3.2 8-8 9-4.8-1-8-4.5-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/>`,
 		orgs: `<circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6M16 5.5a3 3 0 010 5.8M18 14.5c1.9.8 3 2.8 3 5.5"/>`,
 		console: `<rect x="3" y="3" width="18" height="18"/><path d="M9 3v18M13 9h5M13 14h5"/>`,
@@ -43,27 +44,29 @@ class IpNavbar extends HTMLElement {
 					<button class="ipn-link ipn-dd${on("platform", "install", "lightning", "shield", "solutions", "ipx", "tools", "decision", "ipai-3", "sparkboxes")}" type="button" aria-expanded="false">Products ${CARET}</button>
 					<div class="ipn-menu">
 						<div class="ipn-mega">
-							<div class="ipn-col"><h5>Build</h5>
+							<div class="ipn-col"><h5>Models &amp; agents</h5>
 								${mi("/index.html#api","api","c-api","Model API","Hosted models across eight modalities.", "model-api")}
-								${mi("/ipai-3.html","chat","c-chat","IPAI-3","Adaptive intelligence powered by Helix.", "ipai-3")}
-								${mi("/index.html#agents","agents","c-console","Managed Agents","Host and call your own agents.", "agents")}
-								${mi("/index.html#council","council","c-console","Council MCP","Model answers reviewed by a council.", "council")}
-								${mi("/ipx.html","cli","c-api","ipx CLI","Use the platform from terminal and CI.", "ipx")}
-							</div>
-							<div class="ipn-col"><h5>Deploy &amp; run</h5>
-								${mi("/index.html#deploy","deploy","c-org","GPU Deployments","Run open models on demand.", "deployments")}
-								${mi("/sparkboxes.html","deploy","c-org","Sparkboxes","Serverless CPU inference that scales to zero.", "sparkboxes")}
-								${mi("/index.html#buckets","buckets","c-buckets","Buckets (Preview)","Store weights, datasets and artifacts.")}
-								${mi("/install.html","app","c-app","Desktop App","Run local models and tools.", "install")}
-								${mi("/lightning.html","chat","c-chat","Lightning Chat","Fast hosted chat.", "lightning")}
+								${mi("/ipai-3.html","chat","c-chat","IPAI-3","Adaptive models powered by Helix.", "ipai-3")}
+								${mi("/index.html#agents","agents","c-console","Managed Agents","Host agents with tool execution.", "agents")}
 								${mi("/marketplace.html","catalog","c-app","Model Catalog","Browse cloud and local models.", "marketplace")}
 							</div>
-							<div class="ipn-col"><h5>Protect &amp; manage</h5>
-								${mi("/shield.html","shield","c-shield","AI Shield","Fraud, abuse and prompt-attack detection in one call.", "shield")}
-								${mi("/platform.html#organizations","orgs","c-org","Organizations","Shared wallet, SSO, policy, budgets and audit for your team.")}
-								${mi("/tools.html","catalog","c-app","Tools Registry","Browse tools for the desktop app.", "tools")}
-								${mi("/console","console","c-console","Developer Console","Manage keys, credits, usage and agents.")}
-								<a class="ipn-all" href="/platform.html">How it all fits together &rarr;</a>
+							<div class="ipn-col"><h5>Compute &amp; storage</h5>
+								${mi("/index.html#deploy","deploy","c-org","Model Deployments","Deploy open models on demand.", "deployments")}
+								${mi("/sparkboxes.html","deploy","c-org","Sparkboxes","Serverless CPU model hosting.", "sparkboxes")}
+								${mi("/index.html#buckets","buckets","c-buckets","Buckets (Preview)","S3-compatible object storage.")}
+							</div>
+							<div class="ipn-col"><h5>Tools &amp; apps</h5>
+								${mi("/lightning.html","chat","c-chat","Lightning Chat","Fast hosted AI chat.", "lightning")}
+								${mi("/install.html","app","c-app","Desktop App","Run local models and tools.", "install")}
+								${mi("/ipx.html","cli","c-api","ipx CLI","Use the platform from terminal and CI.", "ipx")}
+								${mi("/index.html#council","council","c-console","Council MCP","Model answers reviewed by a council.", "council")}
+								${mi("/tools.html","tools","c-app","Tools Registry","Discover desktop-compatible tools.", "tools")}
+							</div>
+							<div class="ipn-col"><h5>Security &amp; workspace</h5>
+								${mi("/shield.html","shield","c-shield","AI Shield","Abuse and prompt-attack detection.", "shield")}
+								${mi("/platform.html#organizations","orgs","c-org","Organizations","Team billing, budgets and policy.")}
+								${mi("/console","console","c-console","Developer Console","Manage keys, credits and usage.")}
+								<a class="ipn-all" href="/platform.html">Platform guide &rarr;</a>
 							</div>
 						</div>
 					</div>
