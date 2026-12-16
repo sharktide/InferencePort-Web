@@ -45,6 +45,8 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles/shared.css" />
   <link rel="stylesheet" href="styles/landing.css" />
+  <link rel="stylesheet" href="styles/inference-motion.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&amp;display=swap" rel="stylesheet" />
   <script src="scripts/theme.js"></script>
   <script src="components/ip-navbar.js"></script>
   <script src="components/ip-footer.js"></script>
@@ -58,7 +60,7 @@
       <div class="lp-wrap">
         <div class="lp-hero-grid">
           <div class="lp-hero-copy">
-            <h1 id="lp-title">AI models and<br /><em>managed infrastructure.</em></h1>
+            <h1 id="lp-title">AI infrastructure,<br /><em>from request to runtime.</em></h1>
             <p>Run AI models through an OpenAI-compatible API, or deploy your own. Manage compute, agents, storage and security in the same workspace.</p>
             <div class="lp-actions">
               <a class="lp-button lp-button-primary" href="/console">Open console <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a>
@@ -66,19 +68,35 @@
               <a class="lp-button lp-button-outline lp-demo-trigger" href="/img/demo/home-demo.mp4" data-demo-open aria-haspopup="dialog" aria-controls="demo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4v16l13-8Z"/></svg> Watch demo</a>
             </div>
           </div>
-          <div class="lp-hero-signature" aria-hidden="true">
-            <svg viewBox="0 0 320 150" focusable="false" class="lp-hero-rings-art">
-              <g class="lp-hero-rings" fill="none" stroke="currentColor" transform="rotate(-12 160 75)">
-                <ellipse cx="160" cy="75" rx="48" ry="18" opacity=".55"/>
-                <ellipse cx="160" cy="75" rx="71" ry="30" opacity=".45"/>
-                <ellipse cx="160" cy="75" rx="94" ry="42" opacity=".35"/>
-                <ellipse cx="160" cy="75" rx="117" ry="54" opacity=".25"/>
-              </g>
-              <svg class="lp-hero-rings-mark" x="130" y="27" width="60" height="96" viewBox="170 30 320 565" fill="#fcd704">
-                <path d="M320 45h145L352 233h121L183 580l105-252H183z"/>
+          <figure class="ip-motion-figure">
+            <figcaption class="ip-motion-caption"><span>Inference in motion</span><span>01 / Request paths</span></figcaption>
+            <fieldset class="ip-motion-options">
+              <legend>Explore a workload</legend>
+              <input type="radio" name="ip-route" id="ip-route-model" checked>
+              <input type="radio" name="ip-route" id="ip-route-spark">
+              <input type="radio" name="ip-route" id="ip-route-agent">
+              <div class="ip-motion-controls"><label for="ip-route-model">Model API</label><label for="ip-route-spark">Sparkboxes</label><label for="ip-route-agent">Agents</label></div>
+              <svg class="ip-motion-map" viewBox="0 0 540 320" aria-hidden="true" focusable="false">
+                <defs><pattern id="ip-map-grid" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0V20" fill="none" stroke="#35382f" stroke-width=".55"/></pattern><linearGradient id="ip-engine-top" x1="0" y1="0" x2=".85" y2="1"><stop stop-color="#73766b"/><stop offset="1" stop-color="#30342a"/></linearGradient></defs>
+                <rect x="1" y="1" width="538" height="318" fill="url(#ip-map-grid)" stroke="#35382f"/>
+                <g fill="none" stroke="#62665b" stroke-width=".7"><path d="M12 30V12H30M510 12H528V30M12 290V308H30M510 308H528V290"/><ellipse cx="242" cy="162" rx="109" ry="52" transform="rotate(-22 242 162)" stroke-dasharray="3 5"/><ellipse cx="242" cy="162" rx="86" ry="38" transform="rotate(-22 242 162)"/></g>
+                <g font-family="JetBrains Mono,monospace" font-size="10" fill="#b9bcb2"><text x="17" y="48">CLIENT</text><text x="207" y="288">GATEWAY</text><text x="405" y="20">EXECUTION</text></g>
+                <g stroke="#85897b" fill="#262922"><path d="M21 132H115V190H21Z"/><path d="M21 132l7 -7h94v58l-7 7" fill="none"/><path d="M35 146h66v30H35Z" fill="#171918"/><path d="M45 153l7 6-7 6m12 2h15" stroke="#fcd704" fill="none"/></g>
+                <text x="68" y="209" fill="#e0e0d8" font-size="11" text-anchor="middle" font-family="Inter,sans-serif">Your app</text>
+                <path d="M122 160H169" class="ip-path"/>
+                <g stroke-linejoin="round" stroke="#a3a698" stroke-width="1.1"><path d="M169 144L241 107 313 144 241 182Z" fill="url(#ip-engine-top)"/><path d="M169 144L241 182V222L169 184Z" fill="#34382e"/><path d="M241 182L313 144V184L241 222Z" fill="#20231d"/><path d="M183 144L241 114 299 144 241 174Z" fill="none" stroke="#c1b574"/></g>
+                <g transform="translate(241 145) skewX(-22) scale(.066 .063) translate(-325 -300)"><path d="M320 45h145L352 233h121L183 580l105-252H183z" fill="#fcd704"/></g>
+                <g fill="#fcd704"><circle cx="184" cy="174" r="2.5"/><circle cx="193" cy="179" r="2.5"/></g>
+                <g class="ip-branch ip-branch-model"><path d="M313 160H350V58H390" class="ip-path"/><path d="M313 160H350V58H390" pathLength="100" class="ip-packet"/><rect x="390" y="30" width="136" height="56" fill="#2b2e25" stroke="#fcd704"/><path d="M396 36h5v5h-5Z" fill="#fcd704"/><text x="458" y="56" fill="#f5f3ec" font-size="14" font-weight="600" font-family="Inter,sans-serif" text-anchor="middle">Model API</text><text x="458" y="72" fill="#b9bcb2" font-size="10" font-family="Inter,sans-serif" text-anchor="middle">Hosted inference</text></g><g class="ip-branch ip-branch-spark"><path d="M313 160H350V160H390" class="ip-path"/><path d="M313 160H350V160H390" pathLength="100" class="ip-packet"/><rect x="390" y="132" width="136" height="56" fill="#2b2e25" stroke="#fcd704"/><path d="M396 138h5v5h-5Z" fill="#fcd704"/><text x="458" y="158" fill="#f5f3ec" font-size="14" font-weight="600" font-family="Inter,sans-serif" text-anchor="middle">Sparkboxes</text><text x="458" y="174" fill="#b9bcb2" font-size="10" font-family="Inter,sans-serif" text-anchor="middle">Dedicated CPU</text></g><g class="ip-branch ip-branch-agent"><path d="M313 160H350V262H390" class="ip-path"/><path d="M313 160H350V262H390" pathLength="100" class="ip-packet"/><rect x="390" y="234" width="136" height="56" fill="#2b2e25" stroke="#fcd704"/><path d="M396 240h5v5h-5Z" fill="#fcd704"/><text x="458" y="260" fill="#f5f3ec" font-size="14" font-weight="600" font-family="Inter,sans-serif" text-anchor="middle">Agents</text><text x="458" y="276" fill="#b9bcb2" font-size="10" font-family="Inter,sans-serif" text-anchor="middle">Tool execution</text></g>
               </svg>
-            </svg>
-          </div>
+              <div class="ip-motion-readout">
+                <div class="ip-read-model"><strong>Request → hosted model → response</strong><p>Call the unified API with a model ID. Switch between compatible models without changing the request format.</p></div>
+                <div class="ip-read-spark"><strong>Resume → run inference → hibernate</strong><p>Call your dedicated endpoint. An idle Sparkbox restores its saved runtime state and hibernates again when idle.</p></div>
+                <div class="ip-read-agent"><strong>Request → agent tools → response</strong><p>Call your configured agent and let it use connected MCP tools when needed.</p></div>
+              </div>
+            </fieldset>
+            <p class="ip-map-note">Illustrative request paths, not live network traffic.</p>
+          </figure>
             <dl class="lp-hero-metrics" aria-label="Platform scale">
               <div><dt data-home-model-count>500+</dt><dd>AI models</dd></div>
               <div><dt>8</dt><dd>Model modalities</dd></div>
@@ -278,6 +296,8 @@ asyncio.run(main())</code></pre></div>
     </details>
   </div></section>
 
+    <section class="lp-section lp-research-feature" id="ipai-research" aria-labelledby="lp-research-title"><div class="lp-wrap lp-research-layout"><div><span class="lp-proof-kicker">InferencePort Research / IPAI-3</span><h2 id="lp-research-title">Intelligence through adaptive computation.</h2><p>Helix selects when to reason, verify, collaborate or execute code. Explore the IPAI-3 family and its published evaluation details.</p><a class="lp-proof-link" href="ipai-3.html">Explore IPAI-3 <span aria-hidden="true">↗</span></a></div><figure class="ip-product-art ip-art-helix"><svg viewBox="0 0 360 132" aria-hidden="true" focusable="false"><g fill="none" stroke="#4d5046" stroke-width=".6"><path d="M8 113H352M8 19H352M22 7V124M338 7V124"/><path d="M18 19h8m-4-4v8M334 113h8m-4-4v8"/></g><g transform="translate(180 66)" fill="none" stroke-width="1.1"><ellipse rx="120" ry="33" transform="rotate(-16)" stroke="#7b7e70"/><ellipse rx="120" ry="33" transform="rotate(16)" stroke="#7b7e70"/><ellipse rx="55" ry="53" stroke="#a2a495" stroke-dasharray="2 4"/><ellipse rx="85" ry="25" transform="rotate(-37)" stroke="#fcd704" stroke-width="1.5"/><ellipse rx="85" ry="25" transform="rotate(37)" stroke="#fcd704" stroke-width="1.5"/><circle r="17" fill="#34362c" stroke="#e9d57a"/><path d="M-4 -12H6L-1 -2H7L-9 13l5-11h-7Z" fill="#fcd704" stroke="none"/><circle cx="-71" cy="39" r="4" fill="#fcd704"/><circle cx="65" cy="40" r="4" fill="#fcd704"/><circle cx="107" cy="-24" r="3" fill="#d0d2c4"/><circle cx="-106" cy="-24" r="3" fill="#d0d2c4"/></g><g stroke="#7b7e70" fill="none"><path d="M30 44H64L95 30M265 100l26 13h39"/></g></svg><figcaption><span>Research / adaptive compute</span><span>Concept illustration</span></figcaption></figure></div></section>
+
     <section class="lp-section lp-stack" id="platform-details" aria-labelledby="lp-stack-title">
       <div class="lp-wrap">
         <div class="lp-stack-heading">
@@ -290,6 +310,7 @@ asyncio.run(main())</code></pre></div>
           <span class="lp-proof-kicker">Serverless CPU inference</span>
           <h3 id="lp-integration-title">Your model. Ready when you need it.</h3>
           <p>Deploy open-weight models on Sparkboxes with dedicated endpoints and automatic hibernation.</p>
+          <figure class="ip-product-art ip-art-spark"><svg viewBox="0 0 360 132" aria-hidden="true" focusable="false"><g fill="none" stroke="#4d5046" stroke-width=".6"><path d="M8 113H352M8 19H352M22 7V124M338 7V124"/><path d="M18 19h8m-4-4v8M334 113h8m-4-4v8"/></g><g stroke="#92958b" stroke-width="1" stroke-linejoin="round"><path d="M108 86l72 -20 72 20 -72 22Z" fill="#3a3d34"/><path d="M108 86l72 22v15l-72 -22Z" fill="#2a2d27"/><path d="M180 108l72 -22v15l-72 22Z" fill="#161915"/><path d="M108 56l72 -20 72 20 -72 22Z" fill="#3a3d34"/><path d="M108 56l72 22v15l-72 -22Z" fill="#2a2d27"/><path d="M180 78l72 -22v15l-72 22Z" fill="#161915"/><path d="M108 26l72 -20 72 20 -72 22Z" fill="#e3c529"/><path d="M108 26l72 22v15l-72 -22Z" fill="#2a2d27"/><path d="M180 48l72 -22v15l-72 22Z" fill="#161915"/></g><g stroke="#fcd704" stroke-dasharray="3 4" fill="none"><path d="M90 24V108M270 24V108M84 24h12m-12 84h12M264 24h12m-12 84h12"/></g><path d="M169 14h15l-8 9h11l-24 16 9-13h-10Z" fill="#161915"/><g fill="#fcd704"><circle cx="118" cy="48" r="2"/><circle cx="118" cy="78" r="2"/><circle cx="118" cy="108" r="2"/></g></svg><figcaption><span>Compute / saved runtime</span><span>Concept illustration</span></figcaption></figure>
           <ol class="lp-spark-lifecycle" aria-label="Sparkbox lifecycle">
             <li><strong>Deploy</strong><span>Choose a model and runtime.</span></li>
             <li><strong>Hibernate</strong><span>Save runtime state when idle.</span></li>
@@ -325,6 +346,7 @@ asyncio.run(main())</code></pre></div>
                 <li><strong>Prompt and agent protection.</strong> Prompt injection and risky tool interactions.</li>
                 <li><strong>Actionable decisions.</strong> Allow, challenge, review, rate-limit or block.</li></ul>
             <a class="lp-proof-link" href="shield.html">Explore Shield <span aria-hidden="true">↗</span></a>
+            <figure class="ip-product-art ip-art-shield"><svg viewBox="0 0 360 132" aria-hidden="true" focusable="false"><g fill="none" stroke="#4d5046" stroke-width=".6"><path d="M8 113H352M8 19H352M22 7V124M338 7V124"/><path d="M18 19h8m-4-4v8M334 113h8m-4-4v8"/></g><g stroke-linejoin="round" stroke-width="1.2"><path d="M100 24l44 18v40l-44 25 -44 -25V42Z" fill="#33372e" fill-opacity=".84" stroke="#84877c"/><path d="M156 24l44 18v40l-44 25 -44 -25V42Z" fill="#72642e" fill-opacity=".84" stroke="#fcd704"/><path d="M212 24l44 18v40l-44 25 -44 -25V42Z" fill="#33372e" fill-opacity=".84" stroke="#84877c"/></g><g fill="none" stroke="#fcd704"><path d="M18 66H56M244 66H342"/><path d="M336 61l6 5-6 5"/><path d="M143 61l9 10 17 -19" stroke-width="2"/></g><g fill="#fcd704"><circle cx="22" cy="66" r="3"/><circle cx="272" cy="66" r="3"/></g><g fill="#a8aaa0"><circle cx="38" cy="45" r="2"/><circle cx="38" cy="87" r="2"/></g><path d="M38 45H78M38 87H78" stroke="#85887d" stroke-dasharray="3 3"/></svg><figcaption><span>Security / decision layers</span><span>Concept illustration</span></figcaption></figure>
             
           </div>
           <div class="lp-shield-schema lp-shield-demo" aria-label="Illustrative Shield API request and response">
@@ -389,6 +411,7 @@ asyncio.run(main())</code></pre></div>
               <div class="lp-proof-links"><a class="lp-proof-link" href="/console/buckets">Open Buckets <span aria-hidden="true">↗</span></a><a href="https://docs.inferenceport.ai/en/latest/api/buckets.html">Connection guide ↗</a></div>
               
             </div>
+            <figure class="ip-product-art ip-art-buckets"><svg viewBox="0 0 360 132" aria-hidden="true" focusable="false"><g fill="none" stroke="#4d5046" stroke-width=".6"><path d="M8 113H352M8 19H352M22 7V124M338 7V124"/><path d="M18 19h8m-4-4v8M334 113h8m-4-4v8"/></g><g stroke="#92958b" stroke-linejoin="round" stroke-width=".8"><path d="M180 10l39 14 -39 14 -39 -14Z" fill="#e0c22c"/><path d="M141 24l39 14v22l-39 -14Z" fill="#2b2e27"/><path d="M180 38l39 -14v22l-39 14Z" fill="#1b1d18"/><path d="M138 36l39 14 -39 14 -39 -14Z" fill="#43463c"/><path d="M99 50l39 14v22l-39 -14Z" fill="#2b2e27"/><path d="M138 64l39 -14v22l-39 14Z" fill="#1b1d18"/><path d="M222 36l39 14 -39 14 -39 -14Z" fill="#43463c"/><path d="M183 50l39 14v22l-39 -14Z" fill="#2b2e27"/><path d="M222 64l39 -14v22l-39 14Z" fill="#1b1d18"/><path d="M96 62l39 14 -39 14 -39 -14Z" fill="#43463c"/><path d="M57 76l39 14v22l-39 -14Z" fill="#2b2e27"/><path d="M96 90l39 -14v22l-39 14Z" fill="#1b1d18"/><path d="M180 62l39 14 -39 14 -39 -14Z" fill="#43463c"/><path d="M141 76l39 14v22l-39 -14Z" fill="#2b2e27"/><path d="M180 90l39 -14v22l-39 14Z" fill="#1b1d18"/><path d="M264 62l39 14 -39 14 -39 -14Z" fill="#43463c"/><path d="M225 76l39 14v22l-39 -14Z" fill="#2b2e27"/><path d="M264 90l39 -14v22l-39 14Z" fill="#1b1d18"/></g><g fill="#fcd704"><circle cx="185" cy="48" r="2"/><circle cx="143" cy="74" r="2"/><circle cx="227" cy="74" r="2"/><circle cx="101" cy="100" r="2"/><circle cx="185" cy="100" r="2"/><circle cx="269" cy="100" r="2"/></g></svg><figcaption><span>Storage / object namespaces</span><span>Concept illustration</span></figcaption></figure>
             <div class="lp-technical-example"><span>Connect with the AWS CLI</span><pre><code>aws --endpoint-url "$IP_S3_ENDPOINT" \
   s3 ls "s3://$BUCKET/"</code></pre><p>Use scoped SigV4 credentials for your workspace.</p></div>
           </article>
@@ -597,6 +620,5 @@ asyncio.run(main())</code></pre></div>
   <script defer src="scripts/home-product-preview.js"></script>
   <script defer src="scripts/home-demo-video.js"></script>
   <script defer src="scripts/home-brand-mark.js"></script>
-  <script defer src="scripts/home-hero-scene.js"></script>
 </body>
 </html>
