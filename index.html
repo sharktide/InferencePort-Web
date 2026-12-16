@@ -59,25 +59,19 @@
         <div class="lp-hero-grid">
           <div class="lp-hero-copy">
             <h1 id="lp-title"><span data-home-model-count>500+</span> models.<br /><em>One unified API.</em></h1>
-            <p>Switch providers with the OpenAI SDK or deploy your own models and agents.</p>
+            <p>One cloud for model inference, dedicated deployments and managed agents. Build with the OpenAI SDK or explore the platform in the console.</p>
             <div class="lp-actions">
               <a class="lp-button lp-button-primary" href="/console">Get an API key <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a>
               <a class="lp-button lp-button-outline" href="marketplace.html">Browse models <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
+              <a class="lp-hero-demo-link" href="/img/demo/home-demo.mp4" data-demo-open aria-haspopup="dialog" aria-controls="demo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg> Watch platform demo</a>
             </div>
           </div>
-          <div class="lp-hero-signature" aria-hidden="true">
-            <svg viewBox="0 0 320 150" focusable="false" class="lp-hero-rings-art">
-              <g class="lp-hero-rings" fill="none" stroke="currentColor" transform="rotate(-12 160 75)">
-                <ellipse cx="160" cy="75" rx="48" ry="18" opacity=".55"/>
-                <ellipse cx="160" cy="75" rx="71" ry="30" opacity=".45"/>
-                <ellipse cx="160" cy="75" rx="94" ry="42" opacity=".35"/>
-                <ellipse cx="160" cy="75" rx="117" ry="54" opacity=".25"/>
-              </g>
-              <svg class="lp-hero-rings-mark" x="130" y="27" width="60" height="96" viewBox="170 30 320 565" fill="#fcd704">
-                <path d="M320 45h145L352 233h121L183 580l105-252H183z"/>
-              </svg>
-            </svg>
-          </div>
+          <figure class="lp-hero-product" aria-labelledby="lp-hero-product-title">
+            <div class="lp-hero-product-top"><span id="lp-hero-product-title"><svg viewBox="170 30 320 565" aria-hidden="true"><path d="M320 45h145L352 233h121L183 580l105-252H183z"/></svg> Developer console</span><a href="/console" aria-label="Open the developer console">Open console <span aria-hidden="true">↗</span></a></div>
+            <a class="lp-hero-product-image" href="/console" aria-label="Open InferencePort developer console"><img src="/img/motion/console.webp" width="1440" height="758" fetchpriority="high" decoding="async" alt="InferencePort console overview showing the playground, API key creation, model deployments, agents and usage controls" /></a>
+            <figcaption><span>Build, deploy and manage your AI workloads.</span><span>Console overview</span></figcaption>
+            <div class="lp-hero-endpoint"><div><span>OpenAI-compatible inference</span><code>POST /v1/chat/completions</code></div><a href="#api">View API examples <span aria-hidden="true">↗</span></a></div>
+          </figure>
         </div>
             <dl class="lp-hero-metrics" aria-label="Platform scale">
               <div><dt>8</dt><dd>Model modalities</dd></div>
@@ -116,7 +110,7 @@
           </div>
           <div class="lp-actions">
             <a class="lp-button lp-button-primary" href="#api">Explore the API ↓</a>
-              <a class="lp-button lp-button-outline lp-demo-trigger" href="/img/demo/home-demo.mp4" data-demo-open aria-haspopup="dialog" aria-controls="demo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4v16l13-8Z"/></svg> Watch demo</a>
+
           </div>
         </div>
         <nav class="lp-modality-showcase" aria-label="Explore model modalities">
@@ -132,7 +126,7 @@
 
         <div class="lp-platform-layers">
           <a class="lp-platform-layer" href="sparkboxes.html"><img src="/img/motion/sparkboxes.svg" alt="" /><span>02 / Compute</span><h3>Sparkboxes <span class="plate-arrow" aria-hidden="true">→</span></h3><p>Wake a saved runtime on demand.</p></a>
-          <a class="lp-platform-layer" href="ipai-3.html"><img src="/img/motion/ipai-3.svg" alt="" /><span>03 / Inference</span><h3>IPAI-3 <span class="plate-arrow" aria-hidden="true">→</span></h3><p>Adapt reasoning to the task.</p></a>
+          <a class="lp-platform-layer lp-platform-layer--ipai" href="ipai-3.html"><div class="lp-platform-visual lp-platform-visual--ipai"><img src="/img/ipai-3-ide.webp" width="1622" height="970" loading="lazy" decoding="async" alt="IPAI-3 Flash analyzing a repository and tracking tasks in a coding agent" /></div><span>03 / Inference</span><h3>IPAI-3 <span class="plate-arrow" aria-hidden="true">→</span></h3><p>Adaptive computation, from reasoning to code execution.</p></a>
           <a class="lp-platform-layer" href="#shield"><img src="/img/motion/shield.svg" alt="" /><span>04 / Protection</span><h3>AI Shield ↓</h3><p>Screen requests for abuse.</p></a>
           <a class="lp-platform-layer" href="#buckets"><img src="/img/motion/buckets.svg" alt="" /><span>05 / Storage</span><h3>Buckets ↓</h3><p>Store weights and datasets over S3.</p></a>
         </div>
@@ -437,7 +431,7 @@ asyncio.run(main())</code></pre></div>
             <div class="lp-workspace-top"><span>Build and monitor</span></div>
             <h3>Developer console</h3>
             <p class="lp-workspace-intro">Test models, manage API keys and track API, deployment and storage charges.</p>
-            <img class="console-crop" src="/img/motion/console.webp" width="1440" height="758" loading="lazy" alt="Console overview with workspace credits, API key creation and playground access" />
+            <div class="lp-workspace-rows"><div><strong>Playgrounds</strong><span>Test models before integrating them.</span></div><div><strong>API keys</strong><span>Manage access and spending limits.</span></div><div><strong>Usage</strong><span>Review model, deployment and storage charges.</span></div><div><strong>Resources</strong><span>Manage agents, Sparkboxes and Buckets.</span></div></div>
             <a class="lp-proof-link" href="/console">Open the console <span class="plate-arrow" aria-hidden="true">→</span></a>
           </article>
           <article class="lp-workspace-org" id="organizations">
@@ -622,6 +616,5 @@ asyncio.run(main())</code></pre></div>
   <script defer src="scripts/home-demo-video.js"></script>
   <script defer src="scripts/home-brand-mark.js"></script>
   <script defer src="scripts/request-paths.js"></script>
-  <script defer src="scripts/home-hero-scene.js"></script>
 </body>
 </html>
