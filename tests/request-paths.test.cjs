@@ -38,3 +38,16 @@ test("product illustrations and console crop ship in the static build", () => {
   }
   assert.match(read("build.sh"), /for d in img styles components schemas scripts/);
 });
+
+test("the unified API leads the hero and the explorer is optional", () => {
+  const hero = html.slice(html.indexOf('class="lp-hero-grid"'), html.indexOf('class="lp-hero-metrics"'));
+  assert.match(hero, /<h1[^>]*>.*models\.<br \/><em>One unified API\.<\/em><\/h1>/);
+  assert.match(hero, /class="lp-hero-signature" aria-hidden="true"/);
+  assert.doesNotMatch(hero, /<button|<figcaption|data-demo-open/);
+  const products = html.slice(html.indexOf('id="products"'), html.indexOf('id="quickstart"'));
+  assert.match(products, /<details class="route-explorer">[\s\S]*<figure class="route"/);
+  assert.equal(new Set([...products.matchAll(/marketplace.html\?modality=(\w+)/g)].map(m => m[1])).size, 8);
+  for (const [, target] of products.matchAll(/href="#([^"]+)"/g)) {
+    assert.ok(html.includes('id="' + target + '"'), target);
+  }
+});

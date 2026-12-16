@@ -58,55 +58,32 @@
       <div class="lp-wrap">
         <div class="lp-hero-grid">
           <div class="lp-hero-copy">
-            <h1 id="lp-title">AI infrastructure,<br />from request<br /><em>to runtime.</em></h1>
-            <p>Call hosted models through an OpenAI-compatible API or deploy your own. Run agents and store their files in the same workspace.</p>
+            <h1 id="lp-title"><span data-home-model-count>500+</span> models.<br /><em>One unified API.</em></h1>
+            <p>Switch providers with the OpenAI SDK or deploy your own models and agents.</p>
             <div class="lp-actions">
-              <a class="lp-button lp-button-primary" href="/console">Open console <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a>
+              <a class="lp-button lp-button-primary" href="/console">Get an API key <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a>
               <a class="lp-button lp-button-outline" href="marketplace.html">Browse models <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
-              <a class="lp-button lp-button-outline lp-demo-trigger" href="/img/demo/home-demo.mp4" data-demo-open aria-haspopup="dialog" aria-controls="demo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4v16l13-8Z"/></svg> Watch demo</a>
             </div>
           </div>
-          <figure class="route" data-path="api">
-            <figcaption>Fig. 01 &nbsp; / &nbsp; Request paths <span>Select a destination</span></figcaption>
-            <div class="route-map">
-              <svg viewBox="0 0 600 300" preserveAspectRatio="none" fill="none" aria-hidden="true">
-                <path class="feed" d="M75 150H210"/>
-                <path class="api" d="M210 150H316Q332 150 332 134V53.5Q332 37.5 348 37.5H438"/>
-                <path class="spark" d="M210 150H352Q368 150 368 134V128.5Q368 112.5 384 112.5H438"/>
-                <path class="agent" d="M210 150H352Q368 150 368 166V171.5Q368 187.5 384 187.5H438"/>
-                <path class="storage" d="M210 150H316Q332 150 332 166V246.5Q332 262.5 348 262.5H438"/>
+          <div class="lp-hero-signature" aria-hidden="true">
+            <svg viewBox="0 0 320 150" focusable="false" class="lp-hero-rings-art">
+              <g class="lp-hero-rings" fill="none" stroke="currentColor" transform="rotate(-12 160 75)">
+                <ellipse cx="160" cy="75" rx="48" ry="18" opacity=".55"/>
+                <ellipse cx="160" cy="75" rx="71" ry="30" opacity=".45"/>
+                <ellipse cx="160" cy="75" rx="94" ry="42" opacity=".35"/>
+                <ellipse cx="160" cy="75" rx="117" ry="54" opacity=".25"/>
+              </g>
+              <svg class="lp-hero-rings-mark" x="130" y="27" width="60" height="96" viewBox="170 30 320 565" fill="#fcd704">
+                <path d="M320 45h145L352 233h121L183 580l105-252H183z"/>
               </svg>
-              <span class="route-source">Your app</span>
-              <div class="lp-hero-signature" aria-hidden="true">
-                <svg viewBox="0 0 320 150" focusable="false" class="lp-hero-rings-art">
-                  <g class="lp-hero-rings" fill="none" stroke="currentColor" transform="rotate(-12 160 75)">
-                    <ellipse cx="160" cy="75" rx="48" ry="18" opacity=".55"/>
-                    <ellipse cx="160" cy="75" rx="71" ry="30" opacity=".45"/>
-                    <ellipse cx="160" cy="75" rx="94" ry="42" opacity=".35"/>
-                    <ellipse cx="160" cy="75" rx="117" ry="54" opacity=".25"/>
-                  </g>
-                  <svg class="lp-hero-rings-mark" x="130" y="27" width="60" height="96" viewBox="170 30 320 565" fill="#fcd704">
-                    <path d="M320 45h145L352 233h121L183 580l105-252H183z"/>
-                  </svg>
-                </svg>
-              </div>
-              <div class="route-options" role="group" aria-label="Request destination">
-                <button type="button" data-path="api" aria-pressed="true" data-steps="Choose a model → Send a prompt → Stream tokens" data-target="#api">Model API</button>
-                <button type="button" data-path="spark" aria-pressed="false" data-steps="Resume runtime → Run inference → Hibernate when idle" data-target="#lp-topology">Sparkboxes</button>
-                <button type="button" data-path="agent" aria-pressed="false" data-steps="Call an agent → Run tools → Return an answer" data-target="#agents">Agents</button>
-                <button type="button" data-path="storage" aria-pressed="false" data-steps="Sign an S3 request → Upload a file → Retrieve by key" data-target="#buckets">Buckets</button>
-              </div>
-            </div>
-            <a class="route-steps" href="#api" aria-live="polite">Choose a model → Send a prompt → Stream tokens</a>
-          </figure>
+            </svg>
+          </div>
+        </div>
             <dl class="lp-hero-metrics" aria-label="Platform scale">
-              <div><dt data-home-model-count>500+</dt><dd>AI models</dd></div>
               <div><dt>8</dt><dd>Model modalities</dd></div>
               <div><dt>1.2B</dt><dd>Tokens processed daily</dd></div>
               <div><dt>1k+</dt><dd>Teams and enterprises</dd></div>
             </dl>
-
-        </div>
 
         <section class="lp-trust" id="customers" aria-label="Customers">
           <div class="lp-trust-row lp-trust-row--customers">
@@ -129,8 +106,29 @@
     <section class="lp-section lp-products" id="products" aria-labelledby="lp-products-title">
       <div class="lp-wrap">
         <div class="lp-products-intro">
-          <h2 id="lp-products-title">The AI infrastructure stack</h2>
+          <h2 id="lp-products-title">Explore the platform</h2>
         </div>
+
+        <div class="api-intro">
+          <div>
+            <h3>Unified API</h3>
+            <p>Use one API key across eight modalities. Switch compatible models by changing the model ID.</p>
+          </div>
+          <div class="lp-actions">
+            <a class="lp-button lp-button-primary" href="#api">Explore the API ↓</a>
+              <a class="lp-button lp-button-outline lp-demo-trigger" href="/img/demo/home-demo.mp4" data-demo-open aria-haspopup="dialog" aria-controls="demo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4v16l13-8Z"/></svg> Watch demo</a>
+          </div>
+        </div>
+        <nav class="lp-modality-showcase" aria-label="Explore model modalities">
+          <a href="marketplace.html?modality=text">Text <span class="plate-arrow" aria-hidden="true">→</span></a>
+          <a href="marketplace.html?modality=image">Image <span class="plate-arrow" aria-hidden="true">→</span></a>
+          <a href="marketplace.html?modality=video">Video <span class="plate-arrow" aria-hidden="true">→</span></a>
+          <a href="marketplace.html?modality=audio">Audio <span class="plate-arrow" aria-hidden="true">→</span></a>
+          <a href="marketplace.html?modality=3d">3D <span class="plate-arrow" aria-hidden="true">→</span></a>
+          <a href="marketplace.html?modality=embedding">Embeddings <span class="plate-arrow" aria-hidden="true">→</span></a>
+          <a href="marketplace.html?modality=realtime">Realtime <span class="plate-arrow" aria-hidden="true">→</span></a>
+          <a href="marketplace.html?modality=decision">Decision <span class="plate-arrow" aria-hidden="true">→</span></a>
+        </nav>
 
         <div class="lp-platform-layers">
           <a class="lp-platform-layer" href="sparkboxes.html"><img src="/img/motion/sparkboxes.svg" alt="" /><span>02 / Compute</span><h3>Sparkboxes <span class="plate-arrow" aria-hidden="true">→</span></h3><p>Wake a saved runtime on demand.</p></a>
@@ -139,28 +137,54 @@
           <a class="lp-platform-layer" href="#buckets"><img src="/img/motion/buckets.svg" alt="" /><span>05 / Storage</span><h3>Buckets ↓</h3><p>Store weights and datasets over S3.</p></a>
         </div>
         <nav class="stack-index" aria-label="Platform directory">
-          <a href="#api">API gateway</a><a href="#catalog">Model catalog</a><a href="#agents">Agents</a><a href="#deploy">Deployments</a>
-          <a href="#organizations">Organizations</a><a href="#console">Console</a><a href="platform.html">Platform guide <span class="plate-arrow" aria-hidden="true">→</span></a>
+          <div><h3>Models &amp; compute</h3>
+            <a href="#catalog">Model catalog</a><a href="decision.html">Decision Models</a>
+            <a href="#deploy">GPU deployments</a><a href="#agents">Managed agents</a>
+          </div>
+          <div><h3>Developer tools</h3>
+            <a href="#council">Council MCP</a><a href="#cli">ipx CLI</a>
+            <a href="tools.html">Tools registry</a><a href="#console">Developer console</a>
+          </div>
+          <div><h3>Apps &amp; teams</h3>
+            <a href="lightning.html">Lightning Chat</a><a href="install.html">Desktop app</a>
+            <a href="#organizations">Organizations</a><a href="platform.html">Platform guide</a>
+          </div>
         </nav>
+        <details class="route-explorer">
+          <summary>Explore how requests move through InferencePort</summary>
+          <figure class="route" data-path="api">
+            <figcaption>Fig. 01 &nbsp; / &nbsp; Request paths <span>Select a destination</span></figcaption>
+            <div class="route-map">
+              <svg viewBox="0 0 600 300" preserveAspectRatio="none" fill="none" aria-hidden="true">
+                <path class="feed" d="M75 150H210"/>
+                <path class="api" d="M210 150H316Q332 150 332 134V53.5Q332 37.5 348 37.5H438"/>
+                <path class="spark" d="M210 150H352Q368 150 368 134V128.5Q368 112.5 384 112.5H438"/>
+                <path class="agent" d="M210 150H352Q368 150 368 166V171.5Q368 187.5 384 187.5H438"/>
+                <path class="storage" d="M210 150H316Q332 150 332 166V246.5Q332 262.5 348 262.5H438"/>
+              </svg>
+              <span class="route-source">Your app</span>
+              <svg class="route-hub" viewBox="170 30 320 565" aria-hidden="true">
+                <path d="M320 45h145L352 233h121L183 580l105-252H183z"/>
+              </svg>
+              <div class="route-options" role="group" aria-label="Request destination">
+                <button type="button" data-path="api" aria-pressed="true" data-steps="Choose a model → Send a prompt → Stream tokens" data-target="#api">Model API</button>
+                <button type="button" data-path="spark" aria-pressed="false" data-steps="Resume runtime → Run inference → Hibernate when idle" data-target="#lp-topology">Sparkboxes</button>
+                <button type="button" data-path="agent" aria-pressed="false" data-steps="Call an agent → Run tools → Return an answer" data-target="#agents">Agents</button>
+                <button type="button" data-path="storage" aria-pressed="false" data-steps="Sign an S3 request → Upload a file → Retrieve by key" data-target="#buckets">Buckets</button>
+              </div>
+            </div>
+            <a class="route-steps" href="#api" aria-live="polite">Choose a model → Send a prompt → Stream tokens</a>
+          </figure>
+        </details>
       </div>
     </section>
 
   <section class="lp-closing lp-quickstart" id="quickstart" aria-labelledby="lp-quickstart-title"><div class="lp-wrap" id="api">
     <div class="lp-quickstart-heading">
-      <div><h2 id="lp-quickstart-title">Start with the model API</h2></div>
-      <div class="lp-quickstart-summary"><p>Switch text models by changing the model ID. Published text model rates are in USD per million tokens.</p><div class="lp-actions"><a class="lp-button lp-button-dark" href="/console">Get an API key <span class="plate-arrow" aria-hidden="true">→</span></a><a class="lp-button lp-button-clear" href="https://docs.inferenceport.ai/en/latest/api/p2g-api.html">Read the API docs <span class="plate-arrow" aria-hidden="true">→</span></a></div></div>
+      <div><h2 id="lp-quickstart-title">Unified API quickstart</h2></div>
+      <div class="lp-quickstart-summary"><p>Compare text model prices in USD per million tokens, then copy an example request.</p><div class="lp-actions"><a class="lp-button lp-button-dark" href="/console">Get an API key <span class="plate-arrow" aria-hidden="true">→</span></a><a class="lp-button lp-button-clear" href="https://docs.inferenceport.ai/en/latest/api/p2g-api.html">Read the API docs <span class="plate-arrow" aria-hidden="true">→</span></a></div></div>
     </div>
     
-    <nav class="lp-modality-showcase" aria-label="Explore model modalities">
-      <a href="marketplace.html?modality=text">Text <span class="plate-arrow" aria-hidden="true">→</span></a>
-      <a href="marketplace.html?modality=image">Image <span class="plate-arrow" aria-hidden="true">→</span></a>
-      <a href="marketplace.html?modality=video">Video <span class="plate-arrow" aria-hidden="true">→</span></a>
-      <a href="marketplace.html?modality=audio">Audio <span class="plate-arrow" aria-hidden="true">→</span></a>
-      <a href="marketplace.html?modality=3d">3D <span class="plate-arrow" aria-hidden="true">→</span></a>
-      <a href="marketplace.html?modality=embedding">Embeddings <span class="plate-arrow" aria-hidden="true">→</span></a>
-      <a href="marketplace.html?modality=realtime">Realtime <span class="plate-arrow" aria-hidden="true">→</span></a>
-      <a href="marketplace.html?modality=decision">Decision <span class="plate-arrow" aria-hidden="true">→</span></a>
-    </nav>
     <div class="lp-catalog-head" id="catalog"><h3>Featured text models</h3><a href="marketplace.html">View model library <span class="plate-arrow" aria-hidden="true">→</span></a></div>
     <div class="lp-catalog-grid" data-home-models aria-live="polite">
       <p class="lp-catalog-status">Loading published model rates… <a href="marketplace.html">Open the full catalog</a></p>

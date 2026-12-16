@@ -526,19 +526,11 @@ html, body { overflow-x: clip; }
 }
 @media (prefers-reduced-motion:reduce) {.ipf-startup-list > a {transition:none;}}
 
-/* InferencePort display type and product navigation */
-@font-face {
-  font-family: "Space Grotesk";
-  src: url("/styles/fonts/space-grotesk-latin-wght-normal.woff2") format("woff2");
-  font-weight: 300 700;
-  font-display: swap;
-}
+/* Marketing palette and product previews */
 :root {
-  --display: "Space Grotesk", Inter, sans-serif;
   --carbon: #151515;
   --ivory: #f4f2e9;
   --titanium: #898477;
 }
-.ipn .ipn-m .ipn-ic { display:grid; place-items:center; background: var(--ivory); color: var(--carbon); border: none; }
+.ipn .ipn-m .ipn-ic { display:grid; place-items:center; background:var(--ivory); color:var(--carbon); border:none; }
 .ipn-ic img { width:100%; height:100%; }
-.ipn .ipn-brand, .spark-hero h1, .ipai-hero h1, .hero-section .hero-title { font-family:var(--display); }

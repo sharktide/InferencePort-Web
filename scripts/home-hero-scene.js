@@ -22,9 +22,8 @@
     speed:.09+(i%5)*.017,length:8+(i%7)*2
   }));
   let visible=false,frame=0,previous=0,clock=0,w=0,h=0,disposed=false;
-  let px=0,py=0,tx=0,ty=0,dark=false,attached=false;
+  let px=0,py=0,tx=0,ty=0,attached=false;
   const allowed=()=>!disposed&&visible&&desktop.matches&&!reduced.matches&&!document.hidden;
-  const readTheme=()=>{dark=host.closest(".route") !== null || document.documentElement.dataset.theme==="dark";};
   function resize(){
     w=host.clientWidth;h=host.clientHeight;
     if(!w||!h)return;
@@ -56,7 +55,7 @@
     for(const drop of rain){
       const x=drop.x*w, y=((drop.y+clock*drop.speed*.001)%1.16-.08)*h;
       const fade=Math.sin(Math.PI*Math.max(0,Math.min(1,y/h)))*(.35+.65*Math.sin(Math.PI*drop.x));
-      ctx.strokeStyle=dark?"rgba(135,169,203,"+(.25*fade)+")":"rgba(81,111,145,"+(.24*fade)+")";
+      ctx.strokeStyle="rgba(244,242,233,"+(.22*fade)+")";
       ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x-4,y+drop.length);ctx.stroke();
     }
     const objects=[];
@@ -76,19 +75,23 @@
       const j=(i+1)%vertices.length;
       add([back[i],back[j],front[j],front[i]],i%2?"#b58b17":"#d6a51e","#8f701c",.65);
     }
-    add(front,face,dark?"#ffe879":"#b38b15",.9);
+    add(front,face,"#ffe879",.9);
     // Four concentric ellipses in a tilted plane, with real perspective occlusion.
     for(let ring=0;ring<4;ring++){
       const radius=1.02+ring*.41;
-      const point=a=>rotate([Math.cos(a)*radius,0,Math.sin(a)*radius*.76],-.18,.40+py*.05);
+      const point=a=>{
+        const [x,y,z]=rotate([Math.cos(a)*radius,0,Math.sin(a)*radius*.76],-.18,.45+py*.05);
+        const roll=.35+px*.09;
+        return [x*Math.cos(roll)-y*Math.sin(roll),x*Math.sin(roll)+y*Math.cos(roll),z];
+      };
       const count=96;
       for(let i=0;i<count;i++){
         const a=i/count*Math.PI*2,b=(i+1)/count*Math.PI*2;
-        add([point(a),point(b)],null,dark?"rgba(244,205,73,.36)":"rgba(156,119,20,.44)",.85);
+        add([point(a),point(b)],null,"rgba(244,205,73,.52)",.85);
       }
       const angle=clock*.00029+ring*1.63;
       const trail=Array.from({length:8},(_,i)=>point(angle-i*.037));
-      add(trail,null,dark?"#ffe18a":"#9c7211",1.7);
+      add(trail,null,"#ffe18a",1.7);
     }
     objects.sort((a,b)=>a.z-b.z);
     for(const item of objects){
@@ -125,7 +128,6 @@
     visible=entries[0].isIntersecting;reconcile();
   });
   const size=new ResizeObserver(()=>{if(attached){resize();if(allowed())render();}});
-  const theme=new MutationObserver(()=>{readTheme();if(attached&&allowed())render();});
   const hero=host.closest(".lp-hero");
   hero?.addEventListener("pointermove",event=>{
     const r=host.getBoundingClientRect();
@@ -133,14 +135,12 @@
     ty=Math.max(-.5,Math.min(.5,(event.clientY-r.top)/Math.max(1,r.height)-.5));
   },{passive:true});
   hero?.addEventListener("pointerleave",()=>{tx=ty=0;});
-  readTheme();
   intersection.observe(host);size.observe(host);
-  theme.observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]});
   reduced.addEventListener("change",reconcile);desktop.addEventListener("change",reconcile);
   document.addEventListener("visibilitychange",reconcile);
   window.addEventListener("pagehide",event=>{
     if(event.persisted){if(frame)cancelAnimationFrame(frame);frame=0;previous=0;delete host.dataset.sceneRunning;return;}
-    disposed=true;reconcile();intersection.disconnect();size.disconnect();theme.disconnect();
+    disposed=true;reconcile();intersection.disconnect();size.disconnect();
     reduced.removeEventListener("change",reconcile);desktop.removeEventListener("change",reconcile);
     document.removeEventListener("visibilitychange",reconcile);
   });
