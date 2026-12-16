@@ -65,7 +65,21 @@ body.material-site {
   --material-plate-edge:#655f52;
   --material-shadow:0 25px 54px -32px #0009;
 }
-.material-site :is(.ipn,.ipf) {background:var(--bg);}
+.material-site .ipn {background:var(--bg);}
+/* The footer is a full-bleed surface, not a light panel inside a dark host.
+   Set the foreground and the logo treatments together with that surface. */
+.material-site ip-footer {background:var(--bg-alt);color:var(--text-body);border-top:1px solid var(--border);}
+.material-site .ipf {background:transparent;color:var(--text-body);}
+.material-site .ipf-brand {color:var(--ink);}
+.material-site .ipf-brand em {color:var(--material-accent);}
+.material-site .ipf :is(.ipf-blurb,h4,.ipf-startup-caption,.ipf-bottom,.ipf-openrouter-badge small) {color:var(--text-muted);}
+.material-site .ipf a {color:var(--text-body);}
+.material-site .ipf a:hover {color:var(--ink);text-decoration:underline;text-underline-offset:3px;}
+.material-site .ipf :is(.ipf-bottom,.ipf-startup-programs,.ipf-startup-list > a + a) {border-color:var(--border);}
+.material-site .ipf-startup-list > a:first-child img {filter:none;mix-blend-mode:multiply;}
+.material-site .ipf-openrouter-badge img {filter:brightness(0);}
+:root[data-theme="dark"] .material-site .ipf-startup-list > a:first-child img {filter:invert(1);mix-blend-mode:screen;}
+:root[data-theme="dark"] .material-site .ipf-openrouter-badge img {filter:brightness(0) invert(1);}
 .material-site .ipn-menu {border-color:var(--border);}
 .material-site .ipn .ipn-m .ipn-ic {border-radius:5px;overflow:hidden;}
 .material-site :is(.btn-brand,.ipn-cta,.btn-plan-primary) {border-radius:5px;box-shadow:none;}
@@ -149,36 +163,37 @@ body.material-site {
 .material-site .closer h2 {color:#f3f1e8;}
 .material-site .closer .btn-ghost {border-color:#777569;}
 .material-site .closer .btn-ghost:hover {background:#f3f1e8;}
-/* HOME: preserve the approved stripped masthead and use a light, static etched pattern
-   strictly behind the left column. A single short signal pass is optional. */
-.material-home .lp-hero-copy {position:relative;isolation:isolate;}
-@media(min-width:1200px) {
-  .material-home .lp-hero-copy::before {
-    content:"";position:absolute;z-index:-1;pointer-events:none;
-    inset:-76px -35px -68px -14vw;
-    background:
-      repeating-radial-gradient(ellipse at 22% 68%,transparent 0 36px,var(--hero-orbit) 37px 38px,transparent 39px 74px),
-      linear-gradient(125deg,transparent 48%,var(--hero-orbit) 48.2%,transparent 48.4%);
-    opacity:.12;
-    mask-image:linear-gradient(90deg,#000 0%,#0009 24%,transparent 80%);
+/* HOME: a procedural electrical field inhabits the unused outer gutter.
+   It stays behind the wrap, outside the copy, and is hidden on smaller screens. */
+.material-home .lp-hero {isolation:isolate;}
+.material-home .lp-hero .material-storm {display:none;}
+.material-home .lp-hero .material-storm-control {display:none;}
+@media(min-width:1440px) {
+  .material-home .lp-hero .material-storm {
+    display:block;position:absolute;inset:0 auto auto 0;width:min(49%,820px);height:100%;
+    pointer-events:none;z-index:0;
+    --storm-field:#a49a7b;
+    --storm-branch:#a48132;
+    --storm-core:#886004;
+    --storm-charge:#d89400;
+    --storm-halo:#e9bb3870;
   }
-  .material-home .lp-hero-copy::after {
-    content:"";position:absolute;pointer-events:none;z-index:-1;
-    left:-9vw;bottom:-40px;width:clamp(140px,22vw,350px);height:1px;
-    background:linear-gradient(90deg,transparent,var(--hero-orbit) 28%,var(--hero-orbit) 70%,transparent);
-    opacity:.32;
+  :root[data-theme="dark"] .material-home .lp-hero .material-storm {
+    --storm-field:#88816a;
+    --storm-branch:#b09651;
+    --storm-core:#e9c464;
+    --storm-charge:#ffe08a;
+    --storm-halo:#eec65064;
   }
+  .material-home .lp-hero .material-storm-control:not([hidden]) {
+    display:grid;place-items:center;position:absolute;z-index:2;left:16px;top:16px;
+    width:32px;height:32px;padding:0;border:1px solid var(--border);border-radius:4px;
+    background:var(--bg-alt);color:var(--text-muted);font:600 13px/1 var(--mono);cursor:pointer;
+  }
+  .material-home .lp-hero .material-storm-control:hover {color:var(--ink);border-color:var(--material-accent);}
 }
-@media(min-width:1200px) and (prefers-reduced-motion:no-preference) {
-  .material-home .lp-hero-copy::after {
-    background:linear-gradient(90deg,transparent 10%,var(--gold) 47%,transparent 78%);
-    background-size:200% 100%;
-    animation:material-signal-pass 6s ease-in-out 2 both;
-  }
-  @keyframes material-signal-pass {
-    0%,100% {background-position:100% 50%;opacity:.22;}
-    50% {background-position:0% 50%;opacity:.39;}
-  }
+@media(prefers-reduced-motion:reduce) {
+  .material-home .lp-hero .material-storm-control:not([hidden]) {display:none;}
 }
 /* Product details: smaller material plates identify the service without duplicating the
    large product gallery, while code/response examples remain useful functional visuals. */
@@ -190,10 +205,12 @@ body.material-site {
   width:clamp(82px,8vw,120px);height:auto;aspect-ratio:720/539;object-fit:cover;flex:none;
   border:1px solid var(--border);border-radius:5px;
 }
-.material-home .lp #agents > .lp-proof-copy {background:var(--bg);color:var(--text-body);}
+/* Match both halves of the legacy forced dark-panel declaration. */
+.material-home .lp #agents > .lp-proof-copy {background:var(--surface)!important;color:var(--text-body)!important;}
 .material-home .lp #agents > .lp-proof-copy h3 {color:var(--ink)!important;}
 .material-home .lp #agents > .lp-proof-copy > p,.material-home .lp #agents .lp-feature-points li {color:var(--text-body)!important;}
-.material-home .lp #agents .lp-feature-points strong,.material-home .lp #agents .lp-proof-link {color:var(--ink);}
+.material-home .lp #agents .lp-feature-points strong {color:var(--ink);}
+.material-home .lp #agents .lp-proof-link {color:#151513;}
 .material-home .lp #agents .lp-proof-kicker,.material-home .lp #agents .lp-proof-key > span {color:var(--text-muted)!important;}
 .material-home .lp #agents .lp-proof-key code {color:var(--material-accent)!important;}
 .material-home .lp #agents .lp-proof-key {border:1px solid var(--border);border-radius:5px;background:var(--bg-alt);padding:13px;}

@@ -27,10 +27,45 @@ test("every public sitemap page opts into the material theme, after its page sty
   assert.match(css, /:root\[data-theme="dark"\] body\.material-site\s*\{/);
 });
 
-test("homepage left-side signal is decorative, desktop-only, and respects reduced motion", () => {
-  assert.match(css, /@media\(min-width:1200px\)\s*\{\s*\.material-home \.lp-hero-copy::before\s*\{[^}]*pointer-events:none/);
-  assert.match(css, /@media\(min-width:1200px\) and \(prefers-reduced-motion:no-preference\)\s*\{[\s\S]*animation:material-signal-pass 6s ease-in-out 2 both/);
-  assert.equal((css.match(/animation:material-signal-pass/g) || []).length, 1);
+test("homepage electrical field is decorative, desktop-only and does not cover the copy", () => {
+  const homepage = read("index.html");
+  assert.match(homepage, /<canvas class="material-storm" aria-hidden="true"><\/canvas>/);
+  assert.match(homepage, /class="material-storm-control" aria-label="Pause electrical field animation" hidden/);
+  assert.match(css, /@media\(min-width:1440px\)\s*\{\s*\.material-home \.lp-hero \.material-storm\s*\{[^}]*pointer-events:none/);
+  assert.match(css, /@media\(prefers-reduced-motion:reduce\)/);
+  assert.match(homepage, /scripts\/material-storm\.js/);
+});
+
+test("material footer host and inner container use the same theme, including every text level and logo", () => {
+  assert.match(css, /\.material-site ip-footer \{background:var\(--bg-alt\);color:var\(--text-body\)/);
+  assert.match(css, /\.material-site \.ipf \{background:transparent;color:var\(--text-body\)/);
+  assert.match(css, /\.material-site \.ipf-brand \{color:var\(--ink\)/);
+  assert.match(css, /\.material-site \.ipf a \{color:var\(--text-body\)/);
+  assert.match(css, /\.material-site \.ipf-startup-list > a:first-child img \{filter:none;mix-blend-mode:multiply/);
+  assert.match(css, /:root\[data-theme="dark"\] \.material-site \.ipf-startup-list > a:first-child img \{filter:invert\(1\)/);
+});
+
+test("agent surface overrides the legacy important dark background along with its foreground", () => {
+  assert.match(css, /\.material-home \.lp #agents > \.lp-proof-copy \{background:var\(--surface\)!important;color:var\(--text-body\)!important/);
+  assert.match(css, /#agents > \.lp-proof-copy h3 \{color:var\(--ink\)!important/);
+  const agent = read("index.html").split('id="agents" aria-labelledby')[1].split('</article>')[0];
+  assert.doesNotMatch(agent, /lp-feature-points--inverse/);
+  // The surface, text, muted label, and accent must have WCAG AA text contrast in both themes.
+  const luminance = hex => {
+    const rgb = hex.match(/[0-9a-f]{2}/gi).map(x => parseInt(x, 16) / 255)
+      .map(c => c <= .04045 ? c / 12.92 : ((c + .055) / 1.055) ** 2.4);
+    return .2126 * rgb[0] + .7152 * rgb[1] + .0722 * rgb[2];
+  };
+  const contrast = (a,b) => (Math.max(luminance(a),luminance(b)) + .05) /
+    (Math.min(luminance(a),luminance(b)) + .05);
+  for (const selector of [/body\.material-site \{([^}]+)\}/, /:root\[data-theme="dark"\] body\.material-site \{([^}]+)\}/]) {
+    const vars = Object.fromEntries([...css.match(selector)[1].matchAll(/--([a-z-]+):#([0-9a-f]{3}|[0-9a-f]{6});/g)].map(([,name,value]) => [name,value.length === 3 ? value.split("").map(c => c+c).join("") : value]));
+    for (const background of ["surface","bg-alt"]) {
+      for (const text of ["ink","text-body","text-muted","material-accent"]) {
+        assert.ok(contrast(vars[background],vars[text]) >= 4.5, `${background}/${text}`);
+      }
+    }
+  }
 });
 
 test("product illustration heroes preserve the functional technical walkthroughs", () => {
