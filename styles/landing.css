@@ -2620,3 +2620,44 @@ body:has(.lp-demo-dialog[open]) { overflow:hidden; }
 @media(max-width:900px){
   .lp .lp-compute-storage .lp-proof-story .lp-section-art {display:none;}
 }
+
+/* Homepage editorial refinement: quieter surfaces, fewer competing visuals. */
+.homepage .lp .lp-section { padding-block:clamp(40px,5vw,72px); }
+.homepage .lp .lp-products-intro,
+.homepage .lp .lp-stack-heading,
+.homepage .lp .lp-workflow-header,
+.homepage .lp .lp-more-head { margin-bottom:clamp(20px,3vw,34px); }
+.homepage .lp .lp-platform-layer { background:var(--bg); box-shadow:none; }
+.homepage .lp .lp-platform-layer h3 { color:var(--ink); }
+.homepage .lp .lp-platform-layer a::after { color:var(--text-muted); }
+.homepage .lp .lp-infrastructure-grid { align-items:stretch; }
+.homepage .lp .lp-spark-feature {
+  min-width:0; display:flex; flex-direction:column; align-items:flex-start;
+  padding:clamp(22px,3vw,38px); border:1px solid var(--border);
+  border-top:3px solid var(--lp-yellow); border-radius:3px; background:var(--bg);
+}
+.homepage .lp .lp-spark-feature h3 { font-size:clamp(1.7rem,2.7vw,2.65rem); line-height:1.12; margin:12px 0; color:var(--ink); letter-spacing:-.045em; }
+.homepage .lp .lp-spark-feature > p { font-size:.94rem; line-height:1.65; color:var(--text-body); }
+.homepage .lp .lp-spark-lifecycle { width:100%; margin:22px 0 18px; padding:0; list-style:none; counter-reset:spark-step; border-top:1px solid var(--border); }
+.homepage .lp .lp-spark-lifecycle li { counter-increment:spark-step; display:grid; grid-template-columns:2rem minmax(0,1fr); align-items:start; gap:3px 10px; padding:12px 0; border-bottom:1px solid var(--border); }
+.homepage .lp .lp-spark-lifecycle li::before { content:"0" counter(spark-step); grid-row:span 2; font:600 .75rem/1.8 var(--mono); color:var(--text-muted); }
+.homepage .lp .lp-spark-lifecycle strong { color:var(--ink); font-size:.94rem; }
+.homepage .lp .lp-spark-lifecycle span { grid-column:2; color:var(--text-body); font-size:.82rem; line-height:1.5; }
+.homepage .lp .lp-spark-feature .lp-spark-note { font-size:.78rem; color:var(--text-muted); margin:0 0 20px; }
+.homepage .lp .lp-spark-links { display:flex; flex-wrap:wrap; align-items:center; gap:12px 18px; margin-top:auto; }
+.homepage .lp .lp-spark-links > a:not(.lp-button) { color:var(--ink); font-size:.84rem; font-weight:600; text-decoration:underline; text-underline-offset:4px; }
+.homepage .lp .lp-compute-storage .lp-proof-pair { grid-template-rows:none; }
+.homepage .lp .lp-compute-storage .lp-proof-pair > .lp-proof-compact { display:flex; flex-direction:column; grid-row:auto; grid-column:auto; gap:20px; }
+.homepage .lp .lp-compute-storage .lp-proof-compact .lp-proof-story { display:flex; flex-direction:column; gap:14px; flex:1; }
+.homepage .lp .lp-technical-example { min-width:0; display:flex; flex-direction:column; gap:9px; padding:18px; border:1px solid var(--border); background:var(--bg); border-radius:3px; }
+.homepage .lp .lp-technical-example > span { font-size:.75rem; font-weight:650; color:var(--text-muted); }
+.homepage .lp .lp-technical-example code { font:500 .79rem/1.6 var(--mono); color:var(--ink); overflow-wrap:anywhere; }
+.homepage .lp .lp-technical-example pre { margin:0; white-space:pre-wrap; }
+.homepage .lp .lp-technical-example p { margin:0; color:var(--text-body); font-size:.8rem; line-height:1.5; }
+.homepage .lp .lp-pricing-rows a:nth-child(n) { background:var(--bg); min-height:0; }
+.homepage .lp .lp-pricing-rows a:hover { background:var(--bg-alt); }
+@media(max-width:560px) {
+  .homepage .lp .lp-section { padding-block:38px; }
+  .homepage .lp .lp-spark-feature { padding:20px; }
+  .homepage .lp .lp-technical-example { padding:14px; }
+}
