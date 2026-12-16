@@ -35,7 +35,7 @@ class IpFooter extends HTMLElement {
 		<div>
 			<h4>Company</h4>
 			<ul>
-				<li><a href="/index.html#customers">Customers &amp; programs</a></li>
+				<li><a href="/index.html#customers">Customers</a></li>
 				<li><a href="/pricing.html">Pricing</a></li>
 				<li><a href="/platform.html">Platform guide</a></li>
 				<li><a href="/security.html#security">Security</a></li>
