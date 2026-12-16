@@ -24,7 +24,7 @@
   let visible=false,frame=0,previous=0,clock=0,w=0,h=0,disposed=false;
   let px=0,py=0,tx=0,ty=0,dark=false,attached=false;
   const allowed=()=>!disposed&&visible&&desktop.matches&&!reduced.matches&&!document.hidden;
-  const readTheme=()=>{dark=document.documentElement.dataset.theme==="dark";};
+  const readTheme=()=>{dark=host.closest(".route") !== null || document.documentElement.dataset.theme==="dark";};
   function resize(){
     w=host.clientWidth;h=host.clientHeight;
     if(!w||!h)return;

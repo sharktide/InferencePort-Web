@@ -58,27 +58,47 @@
       <div class="lp-wrap">
         <div class="lp-hero-grid">
           <div class="lp-hero-copy">
-            <h1 id="lp-title">AI models and<br /><em>managed infrastructure.</em></h1>
-            <p>Run AI models through an OpenAI-compatible API, or deploy your own. Manage compute, agents, storage and security in the same workspace.</p>
+            <h1 id="lp-title">AI infrastructure,<br />from request<br /><em>to runtime.</em></h1>
+            <p>Call hosted models through an OpenAI-compatible API or deploy your own. Run agents and store their files in the same workspace.</p>
             <div class="lp-actions">
               <a class="lp-button lp-button-primary" href="/console">Open console <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a>
-              <a class="lp-button lp-button-outline" href="marketplace.html">Browse models <span aria-hidden="true">↗</span></a>
+              <a class="lp-button lp-button-outline" href="marketplace.html">Browse models <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
               <a class="lp-button lp-button-outline lp-demo-trigger" href="/img/demo/home-demo.mp4" data-demo-open aria-haspopup="dialog" aria-controls="demo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4v16l13-8Z"/></svg> Watch demo</a>
             </div>
           </div>
-          <div class="lp-hero-signature" aria-hidden="true">
-            <svg viewBox="0 0 320 150" focusable="false" class="lp-hero-rings-art">
-              <g class="lp-hero-rings" fill="none" stroke="currentColor" transform="rotate(-12 160 75)">
-                <ellipse cx="160" cy="75" rx="48" ry="18" opacity=".55"/>
-                <ellipse cx="160" cy="75" rx="71" ry="30" opacity=".45"/>
-                <ellipse cx="160" cy="75" rx="94" ry="42" opacity=".35"/>
-                <ellipse cx="160" cy="75" rx="117" ry="54" opacity=".25"/>
-              </g>
-              <svg class="lp-hero-rings-mark" x="130" y="27" width="60" height="96" viewBox="170 30 320 565" fill="#fcd704">
-                <path d="M320 45h145L352 233h121L183 580l105-252H183z"/>
+          <figure class="route" data-path="api">
+            <figcaption>Fig. 01 &nbsp; / &nbsp; Request paths <span>Select a destination</span></figcaption>
+            <div class="route-map">
+              <svg viewBox="0 0 600 300" preserveAspectRatio="none" fill="none" aria-hidden="true">
+                <path class="feed" d="M75 150H210"/>
+                <path class="api" d="M210 150H316Q332 150 332 134V53.5Q332 37.5 348 37.5H438"/>
+                <path class="spark" d="M210 150H352Q368 150 368 134V128.5Q368 112.5 384 112.5H438"/>
+                <path class="agent" d="M210 150H352Q368 150 368 166V171.5Q368 187.5 384 187.5H438"/>
+                <path class="storage" d="M210 150H316Q332 150 332 166V246.5Q332 262.5 348 262.5H438"/>
               </svg>
-            </svg>
-          </div>
+              <span class="route-source">Your app</span>
+              <div class="lp-hero-signature" aria-hidden="true">
+                <svg viewBox="0 0 320 150" focusable="false" class="lp-hero-rings-art">
+                  <g class="lp-hero-rings" fill="none" stroke="currentColor" transform="rotate(-12 160 75)">
+                    <ellipse cx="160" cy="75" rx="48" ry="18" opacity=".55"/>
+                    <ellipse cx="160" cy="75" rx="71" ry="30" opacity=".45"/>
+                    <ellipse cx="160" cy="75" rx="94" ry="42" opacity=".35"/>
+                    <ellipse cx="160" cy="75" rx="117" ry="54" opacity=".25"/>
+                  </g>
+                  <svg class="lp-hero-rings-mark" x="130" y="27" width="60" height="96" viewBox="170 30 320 565" fill="#fcd704">
+                    <path d="M320 45h145L352 233h121L183 580l105-252H183z"/>
+                  </svg>
+                </svg>
+              </div>
+              <div class="route-options" role="group" aria-label="Request destination">
+                <button type="button" data-path="api" aria-pressed="true" data-steps="Choose a model → Send a prompt → Stream tokens" data-target="#api">Model API</button>
+                <button type="button" data-path="spark" aria-pressed="false" data-steps="Resume runtime → Run inference → Hibernate when idle" data-target="#lp-topology">Sparkboxes</button>
+                <button type="button" data-path="agent" aria-pressed="false" data-steps="Call an agent → Run tools → Return an answer" data-target="#agents">Agents</button>
+                <button type="button" data-path="storage" aria-pressed="false" data-steps="Sign an S3 request → Upload a file → Retrieve by key" data-target="#buckets">Buckets</button>
+              </div>
+            </div>
+            <a class="route-steps" href="#api" aria-live="polite">Choose a model → Send a prompt → Stream tokens</a>
+          </figure>
             <dl class="lp-hero-metrics" aria-label="Platform scale">
               <div><dt data-home-model-count>500+</dt><dd>AI models</dd></div>
               <div><dt>8</dt><dd>Model modalities</dd></div>
@@ -109,54 +129,39 @@
     <section class="lp-section lp-products" id="products" aria-labelledby="lp-products-title">
       <div class="lp-wrap">
         <div class="lp-products-intro">
-          <div><h2 id="lp-products-title">The AI infrastructure stack</h2>
-            </div>
-          
-
+          <h2 id="lp-products-title">The AI infrastructure stack</h2>
         </div>
 
         <div class="lp-platform-layers">
-          <div class="lp-platform-layer">
-            <h3>Inference</h3>
-            <p>Hosted models, available on demand.</p>
-            <div><a href="#api">API gateway</a><a href="#catalog">Model catalog</a></div>
-          </div>
-          <div class="lp-platform-layer">
-            <h3>Infrastructure</h3>
-            <p>Deploy open models, run agents and store assets.</p>
-            <div><a href="sparkboxes.html">Sparkboxes</a><a href="#agents">Agents</a><a href="#deploy">Deployments</a><a href="#buckets">Buckets</a></div>
-          </div>
-          <div class="lp-platform-layer">
-            <h3>Cybersecurity</h3>
-            <p>Detect abuse, risky accounts and unsafe AI inputs.</p>
-            <div><a href="#shield">AI Shield</a></div>
-          </div>
-          <div class="lp-platform-layer">
-            <h3>Workspace</h3>
-            <p>Manage permissions, usage and budgets across your team.</p>
-            <div><a href="#organizations">Organizations</a><a href="#console">Console</a><a href="platform.html">Platform guide ↗</a></div>
-          </div>
+          <a class="lp-platform-layer" href="sparkboxes.html"><img src="/img/motion/sparkboxes.svg" alt="" /><span>02 / Compute</span><h3>Sparkboxes <span class="plate-arrow" aria-hidden="true">→</span></h3><p>Wake a saved runtime on demand.</p></a>
+          <a class="lp-platform-layer" href="ipai-3.html"><img src="/img/motion/ipai-3.svg" alt="" /><span>03 / Inference</span><h3>IPAI-3 <span class="plate-arrow" aria-hidden="true">→</span></h3><p>Adapt reasoning to the task.</p></a>
+          <a class="lp-platform-layer" href="#shield"><img src="/img/motion/shield.svg" alt="" /><span>04 / Protection</span><h3>AI Shield ↓</h3><p>Screen requests for abuse.</p></a>
+          <a class="lp-platform-layer" href="#buckets"><img src="/img/motion/buckets.svg" alt="" /><span>05 / Storage</span><h3>Buckets ↓</h3><p>Store weights and datasets over S3.</p></a>
         </div>
+        <nav class="stack-index" aria-label="Platform directory">
+          <a href="#api">API gateway</a><a href="#catalog">Model catalog</a><a href="#agents">Agents</a><a href="#deploy">Deployments</a>
+          <a href="#organizations">Organizations</a><a href="#console">Console</a><a href="platform.html">Platform guide <span class="plate-arrow" aria-hidden="true">→</span></a>
+        </nav>
       </div>
     </section>
 
   <section class="lp-closing lp-quickstart" id="quickstart" aria-labelledby="lp-quickstart-title"><div class="lp-wrap" id="api">
     <div class="lp-quickstart-heading">
       <div><h2 id="lp-quickstart-title">Start with the model API</h2></div>
-      <div class="lp-quickstart-summary"><p>Switch text models by changing the model ID. Published text model rates are in USD per million tokens.</p><div class="lp-actions"><a class="lp-button lp-button-dark" href="/console">Get an API key ↗</a><a class="lp-button lp-button-clear" href="https://docs.inferenceport.ai/en/latest/api/p2g-api.html">Read the API docs ↗</a></div></div>
+      <div class="lp-quickstart-summary"><p>Switch text models by changing the model ID. Published text model rates are in USD per million tokens.</p><div class="lp-actions"><a class="lp-button lp-button-dark" href="/console">Get an API key <span class="plate-arrow" aria-hidden="true">→</span></a><a class="lp-button lp-button-clear" href="https://docs.inferenceport.ai/en/latest/api/p2g-api.html">Read the API docs <span class="plate-arrow" aria-hidden="true">→</span></a></div></div>
     </div>
     
     <nav class="lp-modality-showcase" aria-label="Explore model modalities">
-      <a href="marketplace.html?modality=text">Text <span aria-hidden="true">↗</span></a>
-      <a href="marketplace.html?modality=image">Image <span aria-hidden="true">↗</span></a>
-      <a href="marketplace.html?modality=video">Video <span aria-hidden="true">↗</span></a>
-      <a href="marketplace.html?modality=audio">Audio <span aria-hidden="true">↗</span></a>
-      <a href="marketplace.html?modality=3d">3D <span aria-hidden="true">↗</span></a>
-      <a href="marketplace.html?modality=embedding">Embeddings <span aria-hidden="true">↗</span></a>
-      <a href="marketplace.html?modality=realtime">Realtime <span aria-hidden="true">↗</span></a>
-      <a href="marketplace.html?modality=decision">Decision <span aria-hidden="true">↗</span></a>
+      <a href="marketplace.html?modality=text">Text <span class="plate-arrow" aria-hidden="true">→</span></a>
+      <a href="marketplace.html?modality=image">Image <span class="plate-arrow" aria-hidden="true">→</span></a>
+      <a href="marketplace.html?modality=video">Video <span class="plate-arrow" aria-hidden="true">→</span></a>
+      <a href="marketplace.html?modality=audio">Audio <span class="plate-arrow" aria-hidden="true">→</span></a>
+      <a href="marketplace.html?modality=3d">3D <span class="plate-arrow" aria-hidden="true">→</span></a>
+      <a href="marketplace.html?modality=embedding">Embeddings <span class="plate-arrow" aria-hidden="true">→</span></a>
+      <a href="marketplace.html?modality=realtime">Realtime <span class="plate-arrow" aria-hidden="true">→</span></a>
+      <a href="marketplace.html?modality=decision">Decision <span class="plate-arrow" aria-hidden="true">→</span></a>
     </nav>
-    <div class="lp-catalog-head" id="catalog"><h3>Featured text models</h3><a href="marketplace.html">View model library ↗</a></div>
+    <div class="lp-catalog-head" id="catalog"><h3>Featured text models</h3><a href="marketplace.html">View model library <span class="plate-arrow" aria-hidden="true">→</span></a></div>
     <div class="lp-catalog-grid" data-home-models aria-live="polite">
       <p class="lp-catalog-status">Loading published model rates… <a href="marketplace.html">Open the full catalog</a></p>
     </div>
@@ -274,7 +279,7 @@ asyncio.run(main())</code></pre></div>
       <div class="lp-code-bottom"><span>Use your <code>IP_API_KEY</code> environment variable. Video and 3D create asynchronous jobs.</span><button type="button" class="lp-copy" data-copy-request>Copy example ↗</button></div>
       <div class="lp-copy-status" role="status" aria-live="polite"></div>
     </div>
-    <div class="lp-workbench-notes"><span>Realtime uses a server-side WebSocket connection rather than an HTTP POST.</span><a href="https://docs.inferenceport.ai/en/latest/api/realtime-api.html">Realtime protocol ↗</a></div>
+    <div class="lp-workbench-notes"><span>Realtime uses a server-side WebSocket connection rather than an HTTP POST.</span><a href="https://docs.inferenceport.ai/en/latest/api/realtime-api.html">Realtime protocol <span class="plate-arrow" aria-hidden="true">→</span></a></div>
     </details>
   </div></section>
 
@@ -296,7 +301,7 @@ asyncio.run(main())</code></pre></div>
             <li><strong>Resume</strong><span>Restore the runtime for new requests.</span></li>
           </ol>
           <p class="lp-spark-note">Compute charges stop once hibernation is confirmed. Applicable hosting fees continue.</p>
-          <div class="lp-spark-links"><a class="lp-button lp-button-primary" href="sparkboxes.html">Explore Sparkboxes <span aria-hidden="true">↗</span></a><a href="platform.html">Platform guide ↗</a></div>
+          <div class="lp-spark-links"><a class="lp-button lp-button-primary" href="sparkboxes.html">Explore Sparkboxes <span class="plate-arrow" aria-hidden="true">→</span></a><a href="platform.html">Platform guide <span class="plate-arrow" aria-hidden="true">→</span></a></div>
         </section>
 
         <article class="lp-proof-agent" id="agents" aria-labelledby="lp-agents-title">
@@ -308,7 +313,7 @@ asyncio.run(main())</code></pre></div>
                 <li><strong>Choose visibility.</strong> Private, unlisted or published.</li>
                 <li><strong>Owner- or caller-paid.</strong> Billing under your agent or organization wallet.</li></ul>
             <div class="lp-proof-key"><span>CALL AS A MODEL</span><code>agent/&lt;username&gt;/&lt;agent-id&gt;</code></div>
-            <a class="lp-proof-link" href="/console/agents">Configure an agent <span aria-hidden="true">↗</span></a>
+            <a class="lp-proof-link" href="/console/agents">Configure an agent <span class="plate-arrow" aria-hidden="true">→</span></a>
             
           </div>
         </article>
@@ -324,7 +329,7 @@ asyncio.run(main())</code></pre></div>
                 <li><strong>Content moderation.</strong> Spam, scams and risky content.</li>
                 <li><strong>Prompt and agent protection.</strong> Prompt injection and risky tool interactions.</li>
                 <li><strong>Actionable decisions.</strong> Allow, challenge, review, rate-limit or block.</li></ul>
-            <a class="lp-proof-link" href="shield.html">Explore Shield <span aria-hidden="true">↗</span></a>
+            <a class="lp-proof-link" href="shield.html">Explore Shield <span class="plate-arrow" aria-hidden="true">→</span></a>
             
           </div>
           <div class="lp-shield-schema lp-shield-demo" aria-label="Illustrative Shield API request and response">
@@ -370,7 +375,7 @@ asyncio.run(main())</code></pre></div>
                 <li><strong>Reuse your API integration.</strong> Call deployments through the unified API.</li>
                 <li><strong>Choose a workspace.</strong> Personal or organization’s workspace.</li></ul>
               <p class="lp-proof-footnote">$0.50 per deployment / month, plus model usage.</p>
-              <div class="lp-proof-links"><a class="lp-proof-link" href="/console/deploy">Browse deployments <span aria-hidden="true">↗</span></a></div>
+              <div class="lp-proof-links"><a class="lp-proof-link" href="/console/deploy">Browse deployments <span class="plate-arrow" aria-hidden="true">→</span></a></div>
               
             </div>
             <div class="lp-technical-example"><span>Deployment API</span><code>GET /v1/deploy/models</code><code>POST /v1/deploy</code><p>Use the returned <code>display_model_id</code> in your inference request.</p></div>
@@ -386,7 +391,7 @@ asyncio.run(main())</code></pre></div>
                 <li><strong>Scope credentials.</strong> Scoped, revocable SigV4 credentials.</li>
                 <li><strong>Track storage separately.</strong> Separate request, transfer and storage metering.</li></ul>
               <p class="lp-proof-footnote">Usage-based storage, requests and transfer.</p>
-              <div class="lp-proof-links"><a class="lp-proof-link" href="/console/buckets">Open Buckets <span aria-hidden="true">↗</span></a><a href="https://docs.inferenceport.ai/en/latest/api/buckets.html">Connection guide ↗</a></div>
+              <div class="lp-proof-links"><a class="lp-proof-link" href="/console/buckets">Open Buckets <span class="plate-arrow" aria-hidden="true">→</span></a><a href="https://docs.inferenceport.ai/en/latest/api/buckets.html">Connection guide <span class="plate-arrow" aria-hidden="true">→</span></a></div>
               
             </div>
             <div class="lp-technical-example"><span>Connect with the AWS CLI</span><pre><code>aws --endpoint-url "$IP_S3_ENDPOINT" \
@@ -407,14 +412,9 @@ asyncio.run(main())</code></pre></div>
           <article class="lp-workspace-console" id="console">
             <div class="lp-workspace-top"><span>Build and monitor</span></div>
             <h3>Developer console</h3>
-            <p class="lp-workspace-intro">Test models, manage API keys and track usage.</p>
-            <div class="lp-workspace-rows">
-              <div><strong>Try before coding</strong><span>Text, images, video, audio, embeddings and realtime playgrounds</span></div>
-              <div><strong>Measure spending</strong><span>Review API, deployment and storage charges alongside Sparkbox compute</span></div>
-              <div><strong>Build and protect</strong><span>API keys, limits, managed agents, Buckets and Shield</span></div>
-              <div><strong>Manage billing</strong><span>Credit packs, receipts, rewards and organization workspaces</span></div>
-            </div>
-            <a class="lp-proof-link" href="/console">Open the console <span aria-hidden="true">↗</span></a>
+            <p class="lp-workspace-intro">Test models, manage API keys and track API, deployment and storage charges.</p>
+            <img class="console-crop" src="/img/motion/console.webp" width="1440" height="758" loading="lazy" alt="Console overview with workspace credits, API key creation and playground access" />
+            <a class="lp-proof-link" href="/console">Open the console <span class="plate-arrow" aria-hidden="true">→</span></a>
           </article>
           <article class="lp-workspace-org" id="organizations">
             <div class="lp-workspace-top"><span>Team controls</span></div>
@@ -427,7 +427,7 @@ asyncio.run(main())</code></pre></div>
               <div><dt>Enterprise access</dt><dd>SAML SSO and verified domains on eligible plans</dd></div>
               <div><dt>Governance</dt><dd>Audit trails, service-aware usage and desktop policies</dd></div>
             </dl>
-            <a class="lp-proof-link" href="platform.html#organizations">Explore organizations <span aria-hidden="true">↗</span></a>
+            <a class="lp-proof-link" href="platform.html#organizations">Explore organizations <span class="plate-arrow" aria-hidden="true">→</span></a>
           </article>
         </div>
       </div>
@@ -440,19 +440,19 @@ asyncio.run(main())</code></pre></div>
           <div class="lp-tools-list">
             <article class="lp-tool-entry" id="council">
               <h3>Council MCP</h3><p>Multi-model review from Claude Code, Cursor, VS Code, Claude Desktop and other MCP clients. 1–3 review rounds; OAuth or API key.</p>
-              <div class="lp-tool-actions"><a href="ipx.html">Explore Council ↗</a><button type="button" data-tool-select="council" aria-controls="lp-tool-preview-council" aria-pressed="false" hidden>Preview</button></div>
+              <div class="lp-tool-actions"><a href="ipx.html">Explore Council <span class="plate-arrow" aria-hidden="true">→</span></a><button type="button" data-tool-select="council" aria-controls="lp-tool-preview-council" aria-pressed="false" hidden>Preview</button></div>
             </article>
             <article class="lp-tool-entry" id="cli">
               <h3>ipx CLI</h3><p>Automate with stdin support, JSON output and exit codes. Install with npm, pip or Cargo.</p>
-              <div class="lp-tool-actions"><a href="ipx.html">Explore ipx ↗</a><button type="button" data-tool-select="cli" aria-controls="lp-tool-preview-cli" aria-pressed="false" hidden>Preview</button></div>
+              <div class="lp-tool-actions"><a href="ipx.html">Explore ipx <span class="plate-arrow" aria-hidden="true">→</span></a><button type="button" data-tool-select="cli" aria-controls="lp-tool-preview-cli" aria-pressed="false" hidden>Preview</button></div>
             </article>
             <article class="lp-tool-entry" id="lightning">
               <h3>Lightning chat</h3><p>Chat in your browser with Lightning Text v2 and Lightning Image Turbo. For programmatic requests and usage-based billing, use the <a href="#api">Pay-to-Go model API</a>.</p>
-              <div class="lp-tool-actions"><a href="chat/">Try Lightning chat ↗</a><a href="lightning.html">About Lightning ↗</a><button type="button" data-tool-select="lightning" aria-controls="lp-tool-preview-lightning" aria-pressed="false" hidden>Preview</button></div>
+              <div class="lp-tool-actions"><a href="chat/">Try Lightning chat <span class="plate-arrow" aria-hidden="true">→</span></a><a href="lightning.html">About Lightning <span class="plate-arrow" aria-hidden="true">→</span></a><button type="button" data-tool-select="lightning" aria-controls="lp-tool-preview-lightning" aria-pressed="false" hidden>Preview</button></div>
             </article>
             <article class="lp-tool-entry" id="app">
               <h3>InferencePort Desktop</h3><p>Run Ollama models or import GGUF files. Chat offline and keep conversations on your device.</p>
-              <div class="lp-tool-actions"><a href="install.html#install">Download the desktop app ↗</a><a href="install.html">About the app ↗</a><button type="button" data-tool-select="app" aria-controls="lp-tool-preview-app" aria-pressed="false" hidden>Preview</button></div>
+              <div class="lp-tool-actions"><a href="install.html#install">Download the desktop app <span class="plate-arrow" aria-hidden="true">→</span></a><a href="install.html">About the app <span class="plate-arrow" aria-hidden="true">→</span></a><button type="button" data-tool-select="app" aria-controls="lp-tool-preview-app" aria-pressed="false" hidden>Preview</button></div>
             </article>
           </div>
           <div class="lp-tools-previews" aria-label="Product previews">
@@ -510,13 +510,13 @@ asyncio.run(main())</code></pre></div>
             </div>
           </div>
         </div>
-        <div class="lp-more-bottom"><span>Explore the ecosystem</span><a href="marketplace.html">Model catalog ↗</a><a href="decision.html">Decision models ↗</a><a href="tools.html">Tool registry ↗</a><a href="platform.html">All product details ↗</a></div>
+        <div class="lp-more-bottom"><span>Explore the ecosystem</span><a href="marketplace.html">Model catalog <span class="plate-arrow" aria-hidden="true">→</span></a><a href="decision.html">Decision models <span class="plate-arrow" aria-hidden="true">→</span></a><a href="tools.html">Tool registry <span class="plate-arrow" aria-hidden="true">→</span></a><a href="platform.html">All product details <span class="plate-arrow" aria-hidden="true">→</span></a></div>
       </div>
     </section>
 
     <section class="lp-section lp-pricing" id="pricing" aria-labelledby="lp-pricing-title">
       <div class="lp-wrap lp-pricing-layout">
-        <div class="lp-pricing-head"><div><h2 id="lp-pricing-title">Usage-based pricing</h2><p>Model rates, compute, storage and team plans.</p></div><a href="pricing.html" class="lp-standalone-link">View all pricing ↗</a></div>
+        <div class="lp-pricing-head"><div><h2 id="lp-pricing-title">Usage-based pricing</h2><p>Model rates, compute, storage and team plans.</p></div><a href="pricing.html" class="lp-standalone-link">View all pricing <span class="plate-arrow" aria-hidden="true">→</span></a></div>
         <div class="lp-pricing-rows">
           <a href="marketplace.html"><span>MODEL API</span><div><strong>Model-specific usage</strong><small>Pay-to-Go credit wallet, model rates and per-request metering.</small></div><b aria-hidden="true">&rarr;</b></a>
           <a href="/console/deploy"><span>DEPLOYMENTS</span><div><strong>$0.50 <em>/ deployment / month</em></strong><small>Deployment fee + usage. Inference billed separately.</small></div><b aria-hidden="true">&rarr;</b></a>
@@ -597,6 +597,7 @@ asyncio.run(main())</code></pre></div>
   <script defer src="scripts/home-product-preview.js"></script>
   <script defer src="scripts/home-demo-video.js"></script>
   <script defer src="scripts/home-brand-mark.js"></script>
+  <script defer src="scripts/request-paths.js"></script>
   <script defer src="scripts/home-hero-scene.js"></script>
 </body>
 </html>

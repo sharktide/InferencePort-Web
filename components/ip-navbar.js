@@ -17,7 +17,11 @@ class IpNavbar extends HTMLElement {
 		orgs: `<circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6M16 5.5a3 3 0 010 5.8M18 14.5c1.9.8 3 2.8 3 5.5"/>`,
 		console: `<rect x="3" y="3" width="18" height="18"/><path d="M9 3v18M13 9h5M13 14h5"/>`,
 	};
-		const mi = (href, ic, cls, title, desc, ...ids) => `<a class="ipn-m ${cls}${on(...ids)}" href="${href}"${current(...ids)}><span class="ipn-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">${IC[ic]}</svg></span><div><b>${title}</b><span>${desc}</span></div></a>`;
+		const mi = (href, ic, cls, title, desc, ...ids) => {
+      const art = ic === "buckets" ? "buckets" : ["sparkboxes", "ipai-3", "shield"].find(id => ids.includes(id));
+      const preview = art ? `<img src="/img/motion/${art}.svg" alt="" width="38" height="38">` : `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">${IC[ic]}</svg>`;
+      return `<a class="ipn-m ${cls}${on(...ids)}" href="${href}"${current(...ids)}><span class="ipn-ic">${preview}</span><div><b>${title}</b><span>${desc}</span></div></a>`;
+    };
 		const MARK = `<svg class="ipn-mark" viewBox="170 30 320 565" fill="#FCD704" aria-hidden="true"><path d="M320 45h145L352 233h121L183 580l105-252H183z"/></svg>`;
 		const CARET = `<svg class="ipn-caret" viewBox="0 0 10 10" fill="none" aria-hidden="true"><path d="M1 3l4 4 4-4" stroke="currentColor" stroke-width="1.5"/></svg>`;
 		const themeButton = (placement) => `<button type="button" class="ipn-theme ipn-theme-${placement}" data-site-theme-toggle aria-label="Dark mode" aria-pressed="false" title="Switch to dark mode">

@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-150 -120 300 240">
+<defs>
+  <linearGradient id="steel" x2=".9" y2=".45">
+    <stop stop-color="#898477"/><stop offset=".25" stop-color="#f4f2e9"/><stop offset=".52" stop-color="#bcb9ae"/><stop offset=".81" stop-color="#fff"/><stop offset="1" stop-color="#a4a093"/>
+  </linearGradient>
+  <linearGradient id="gold" x2=".8" y2=".6">
+    <stop stop-color="#775007"/><stop offset=".26" stop-color="#fcd704"/><stop offset=".45" stop-color="#fff6ae"/><stop offset=".65" stop-color="#fcd704"/><stop offset=".95" stop-color="#956307"/>
+  </linearGradient>
+  <linearGradient id="carbon" x2=".95" y2=".3">
+    <stop stop-color="#151515"/><stop offset=".51" stop-color="#67655e"/><stop offset=".52" stop-color="#151515"/><stop offset="1" stop-color="#45433e"/>
+  </linearGradient>
+  <pattern id="ribs" width="4" height="4" patternUnits="userSpaceOnUse"><path stroke="#151515" d="M0 0v4"/></pattern>
+  <radialGradient id="base"><stop stop-opacity=".22"/><stop offset="1" stop-opacity="0"/></radialGradient>
+  <g id="glass" stroke="#898477">
+    <path fill="url(#carbon)" d="M-110 0v6L0 57l110-51V0Z"/>
+    <path fill="url(#steel)" fill-opacity=".56" d="M0-51 110 0 0 51-110 0Z"/>
+    <path fill="none" stroke="#fff" d="M0-45 97 0 0 45-97 0Z"/>
+  </g>
+</defs>
+<ellipse cy="96" rx="112" ry="21" fill="url(#base)"/>
+<use href="#glass" y="50"/>
+<path d="M-14 18v68M14 18v55" stroke="#898477" stroke-dasharray="4 4"/>
+<use href="#glass" y="10"/>
+<path d="M-14-45V9M14-45V-1" stroke="#fcd704" stroke-width="3"/>
+<use href="#glass" y="-30"/>
+<path stroke="#898477" stroke-width="2" d="M-48-95v64M48-95v64"/>
+<path stroke="#fcd704" stroke-width="3" d="M-14-113v85M14-113v76"/>
+<g fill="#fcd704" stroke="#fff"><circle cx="-48" cy="-31" r="5"/><circle cx="48" cy="-31" r="5"/></g>
+</svg>
