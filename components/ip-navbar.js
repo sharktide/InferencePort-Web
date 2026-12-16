@@ -3,26 +3,16 @@ class IpNavbar extends HTMLElement {
 		const active = this.getAttribute("active") || "";
 		const on = (...ids) => (ids.includes(active) ? " active" : "");
 		const current = (...ids) => ids.includes(active) ? ' aria-current="page"' : "";
-		const IC = {
-		api: `<path d="M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16"/>`,
-		agents: `<rect x="4" y="8" width="16" height="11"/><path d="M12 4v4M9 13h.01M15 13h.01M9 16h6"/>`,
-		council: `<circle cx="12" cy="6" r="2.6"/><circle cx="5.5" cy="17" r="2.6"/><circle cx="18.5" cy="17" r="2.6"/><path d="M10.6 8.4L7 14.5M13.4 8.4L17 14.5M8.2 17h7.6"/>`,
-		deploy: `<rect x="3" y="4" width="18" height="6"/><rect x="3" y="14" width="18" height="6"/><path d="M7 7h.01M7 17h.01"/>`,
-		buckets: `<path d="m3 7 9-4 9 4-9 4-9-4Z"/><path d="M3 7v10l9 4 9-4V7M12 11v10"/>`,
-		cli: `<rect x="3" y="4" width="18" height="16"/><path d="M7 9l3 3-3 3M12 15h5"/>`,
-		app: `<rect x="3" y="4" width="18" height="12"/><path d="M8 20h8M12 16v4"/>`,
-		chat: `<path d="M13 3L5 13.5h6L10 21l8-10.5h-6z"/>`,
-		catalog: `<path d="M12 3l9 5-9 5-9-5zM3 13l9 5 9-5"/>`,
-		tools: `<rect x="3" y="7" width="18" height="13" rx="1"/><path d="M9 7V4h6v3M3 12h18M9 11v3m6-3v3"/>`,
-		shield: `<path d="M12 3l8 3v6c0 4.5-3.2 8-8 9-4.8-1-8-4.5-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/>`,
-		orgs: `<circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6M16 5.5a3 3 0 010 5.8M18 14.5c1.9.8 3 2.8 3 5.5"/>`,
-		console: `<rect x="3" y="3" width="18" height="18"/><path d="M9 3v18M13 9h5M13 14h5"/>`,
-	};
+		const ART = {
+      api:"model-api", agents:"agents", council:"nav-council", deploy:"deployments",
+      buckets:"buckets", cli:"nav-cli", app:"nav-desktop", chat:"lightning",
+      catalog:"nav-catalog", tools:"nav-tools", shield:"shield",
+      orgs:"nav-organizations", console:"nav-console"
+    };
 		const mi = (href, ic, cls, title, desc, ...ids) => {
-      const art = ["sparkboxes", "ipai-3", "shield", "agents", "deployments", "model-api"].find(id => ids.includes(id))
-        || ({buckets:"buckets"}[ic]);
-      const asset = art || (ids.includes("lightning") ? "lightning" : null);
-      const preview = asset ? `<img src="/img/motion/${asset}.webp" alt="" width="38" height="38">` : `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">${IC[ic]}</svg>`;
+      const asset = ids.includes("sparkboxes") ? "sparkboxes"
+        : ids.includes("ipai-3") ? "ipai-3" : ART[ic];
+      const preview = `<img src="/img/motion/${asset}.webp" alt="" width="38" height="38" decoding="async">`;
       return `<a class="ipn-m ${cls}${on(...ids)}" href="${href}"${current(...ids)}><span class="ipn-ic">${preview}</span><div><b>${title}</b><span>${desc}</span></div></a>`;
     };
 		const MARK = `<svg class="ipn-mark" viewBox="170 30 320 565" fill="#FCD704" aria-hidden="true"><path d="M320 45h145L352 233h121L183 580l105-252H183z"/></svg>`;
