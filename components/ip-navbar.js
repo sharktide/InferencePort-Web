@@ -19,7 +19,7 @@ class IpNavbar extends HTMLElement {
 	};
 		const mi = (href, ic, cls, title, desc, ...ids) => {
       const art = ic === "buckets" ? "buckets" : ["sparkboxes", "ipai-3", "shield"].find(id => ids.includes(id));
-      const preview = art ? `<img src="/img/motion/${art}.svg" alt="" width="38" height="38">` : `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">${IC[ic]}</svg>`;
+      const preview = art ? `<img src="/img/motion/${art}.webp" alt="" width="38" height="38">` : `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">${IC[ic]}</svg>`;
       return `<a class="ipn-m ${cls}${on(...ids)}" href="${href}"${current(...ids)}><span class="ipn-ic">${preview}</span><div><b>${title}</b><span>${desc}</span></div></a>`;
     };
 		const MARK = `<svg class="ipn-mark" viewBox="170 30 320 565" fill="#FCD704" aria-hidden="true"><path d="M320 45h145L352 233h121L183 580l105-252H183z"/></svg>`;

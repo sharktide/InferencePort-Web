@@ -32,7 +32,7 @@ test("each request path selects one destination and links to its walkthrough", (
 });
 
 test("product illustrations and console crop ship in the static build", () => {
-  for (const name of ["sparkboxes.svg","ipai-3.svg","shield.svg","buckets.svg","console.webp"]) {
+  for (const name of ["sparkboxes.webp","ipai-3.webp","shield.webp","buckets.webp","console.webp"]) {
     assert.ok(html.includes('src="/img/motion/' + name + '"'));
     assert.ok(read("img/motion/" + name).length);
   }
@@ -42,8 +42,10 @@ test("product illustrations and console crop ship in the static build", () => {
 test("the unified API leads the hero and the explorer is optional", () => {
   const hero = html.slice(html.indexOf('class="lp-hero-grid"'), html.indexOf('class="lp-hero-metrics"'));
   assert.match(hero, /<h1[^>]*>.*models\.<br \/><em>One unified API\.<\/em><\/h1>/);
-  assert.match(hero, /class="lp-hero-signature" aria-hidden="true"/);
-  assert.doesNotMatch(hero, /<button|<figcaption|data-demo-open/);
+  assert.match(hero, /class="lp-hero-product"/);
+  assert.match(hero, /src="\/img\/motion\/console\.webp"/);
+  assert.match(hero, /client\.chat\.completions\.create/);
+  assert.match(hero, /data-demo-open/);
   const products = html.slice(html.indexOf('id="products"'), html.indexOf('id="quickstart"'));
   assert.match(products, /<details class="route-explorer">[\s\S]*<figure class="route"/);
   assert.equal(new Set([...products.matchAll(/marketplace.html\?modality=(\w+)/g)].map(m => m[1])).size, 8);

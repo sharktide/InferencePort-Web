@@ -45,6 +45,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles/shared.css" />
   <link rel="stylesheet" href="styles/landing.css" />
+  <link rel="stylesheet" href="styles/home-showcase.css" />
   <script src="scripts/theme.js"></script>
   <script src="components/ip-navbar.js"></script>
   <script src="components/ip-footer.js"></script>
@@ -59,19 +60,39 @@
         <div class="lp-hero-grid">
           <div class="lp-hero-copy">
             <h1 id="lp-title"><span data-home-model-count>500+</span> models.<br /><em>One unified API.</em></h1>
-            <p>One cloud for model inference, dedicated deployments and managed agents. Build with the OpenAI SDK or explore the platform in the console.</p>
+            <p>Run frontier models, deploy your own and build agents through a single AI cloud.</p>
             <div class="lp-actions">
               <a class="lp-button lp-button-primary" href="/console">Get an API key <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a>
               <a class="lp-button lp-button-outline" href="marketplace.html">Browse models <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
               <a class="lp-hero-demo-link" href="/img/demo/home-demo.mp4" data-demo-open aria-haspopup="dialog" aria-controls="demo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg> Watch platform demo</a>
             </div>
           </div>
-          <figure class="lp-hero-product" aria-labelledby="lp-hero-product-title">
-            <div class="lp-hero-product-top"><span id="lp-hero-product-title"><svg viewBox="170 30 320 565" aria-hidden="true"><path d="M320 45h145L352 233h121L183 580l105-252H183z"/></svg> Developer console</span><a href="/console" aria-label="Open the developer console">Open console <span aria-hidden="true">↗</span></a></div>
-            <a class="lp-hero-product-image" href="/console" aria-label="Open InferencePort developer console"><img src="/img/motion/console.webp" width="1440" height="758" fetchpriority="high" decoding="async" alt="InferencePort console overview showing the playground, API key creation, model deployments, agents and usage controls" /></a>
-            <figcaption><span>Build, deploy and manage your AI workloads.</span><span>Console overview</span></figcaption>
-            <div class="lp-hero-endpoint"><div><span>OpenAI-compatible inference</span><code>POST /v1/chat/completions</code></div><a href="#api">View API examples <span aria-hidden="true">↗</span></a></div>
-          </figure>
+          <div class="lp-hero-stage">
+            <div class="lp-hero-stage-orbits" aria-hidden="true">
+              <svg viewBox="0 0 640 480" fill="none" focusable="false"><ellipse cx="330" cy="240" rx="295" ry="137" transform="rotate(-24 330 240)"/><ellipse cx="330" cy="240" rx="263" ry="121" transform="rotate(-24 330 240)"/><ellipse cx="330" cy="240" rx="228" ry="104" transform="rotate(-24 330 240)"/></svg>
+            </div>
+            <figure class="lp-hero-product" aria-labelledby="lp-hero-product-title">
+              <div class="lp-hero-product-top">
+                <span id="lp-hero-product-title"><svg viewBox="170 30 320 565" aria-hidden="true"><path d="M320 45h145L352 233h121L183 580l105-252H183z"/></svg> console.inferenceport.ai</span>
+                <a href="/console" aria-label="Open the developer console">Open console <span aria-hidden="true">↗</span></a>
+              </div>
+              <a class="lp-hero-product-image" href="/console" aria-label="Open InferencePort developer console"><img src="/img/motion/console.webp" width="1440" height="758" fetchpriority="high" decoding="async" alt="Developer console preview with playground, model catalog, API keys, deployments, agents and usage controls" /></a>
+            </figure>
+            <div class="lp-hero-request" aria-label="Example model API request">
+              <div class="lp-hero-request-bar"><span><i aria-hidden="true"></i> example.py</span><a href="#api-examples">API examples ↗</a></div>
+              <pre><code><span class="ip-h-code-muted"># OpenAI SDK · example</span>
+<span class="ip-h-code-keyword">import</span> os
+<span class="ip-h-code-keyword">from</span> openai <span class="ip-h-code-keyword">import</span> OpenAI
+client = OpenAI(
+    base_url=<span class="ip-h-code-string">"https://api.inferenceport.ai/v1"</span>,
+    api_key=os.environ["IP_API_KEY"]
+)
+client.chat.completions.create(
+    model=<span class="ip-h-code-string">"deepseek-v4.1-flash-1017"</span>,
+    messages=[{"role": "user", "content": "Hello!"}]
+)</code></pre>
+            </div>
+          </div>
         </div>
             <dl class="lp-hero-metrics" aria-label="Platform scale">
               <div><dt>8</dt><dd>Model modalities</dd></div>
@@ -114,21 +135,21 @@
           </div>
         </div>
         <nav class="lp-modality-showcase" aria-label="Explore model modalities">
-          <a href="marketplace.html?modality=text">Text <span class="plate-arrow" aria-hidden="true">→</span></a>
-          <a href="marketplace.html?modality=image">Image <span class="plate-arrow" aria-hidden="true">→</span></a>
-          <a href="marketplace.html?modality=video">Video <span class="plate-arrow" aria-hidden="true">→</span></a>
-          <a href="marketplace.html?modality=audio">Audio <span class="plate-arrow" aria-hidden="true">→</span></a>
-          <a href="marketplace.html?modality=3d">3D <span class="plate-arrow" aria-hidden="true">→</span></a>
-          <a href="marketplace.html?modality=embedding">Embeddings <span class="plate-arrow" aria-hidden="true">→</span></a>
-          <a href="marketplace.html?modality=realtime">Realtime <span class="plate-arrow" aria-hidden="true">→</span></a>
-          <a href="marketplace.html?modality=decision">Decision <span class="plate-arrow" aria-hidden="true">→</span></a>
+          <a href="marketplace.html?modality=text"><svg class="lp-modality-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h12M4 18h8"/></svg><span class="lp-modality-name">Text</span><span class="plate-arrow" aria-hidden="true">→</span></a>
+          <a href="marketplace.html?modality=image"><svg class="lp-modality-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8" cy="8" r="1.5"/><path d="m3 17 5-5 4 4 3-3 6 6"/></svg><span class="lp-modality-name">Image</span><span class="plate-arrow" aria-hidden="true">→</span></a>
+          <a href="marketplace.html?modality=video"><svg class="lp-modality-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="m10 8 5 4-5 4z"/></svg><span class="lp-modality-name">Video</span><span class="plate-arrow" aria-hidden="true">→</span></a>
+          <a href="marketplace.html?modality=audio"><svg class="lp-modality-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10v4m4-7v10m5-14v18m5-14v10m4-7v4"/></svg><span class="lp-modality-name">Audio</span><span class="plate-arrow" aria-hidden="true">→</span></a>
+          <a href="marketplace.html?modality=3d"><svg class="lp-modality-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 9 5v8l-9 5-9-5V8zM3 8l9 5 9-5m-9 5v8"/></svg><span class="lp-modality-name">3D</span><span class="plate-arrow" aria-hidden="true">→</span></a>
+          <a href="marketplace.html?modality=embedding"><svg class="lp-modality-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="5" r="2"/><circle cx="19" cy="6" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="6" cy="19" r="2"/><circle cx="19" cy="19" r="2"/><path d="m7 6 4 4m6-3-4 4m-2 2-4 4m7-4 4 4"/></svg><span class="lp-modality-name">Embeddings</span><span class="plate-arrow" aria-hidden="true">→</span></a>
+          <a href="marketplace.html?modality=realtime"><svg class="lp-modality-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg><span class="lp-modality-name">Realtime</span><span class="plate-arrow" aria-hidden="true">→</span></a>
+          <a href="marketplace.html?modality=decision"><svg class="lp-modality-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v5m0 0-7 5v6m7-11 7 5v6"/><path d="m3 17 2 2 2-2m10 0 2 2 2-2"/><circle cx="12" cy="3" r="1"/></svg><span class="lp-modality-name">Decision</span><span class="plate-arrow" aria-hidden="true">→</span></a>
         </nav>
 
         <div class="lp-platform-layers">
-          <a class="lp-platform-layer" href="sparkboxes.html"><img src="/img/motion/sparkboxes.svg" alt="" /><span>02 / Compute</span><h3>Sparkboxes <span class="plate-arrow" aria-hidden="true">→</span></h3><p>Wake a saved runtime on demand.</p></a>
-          <a class="lp-platform-layer lp-platform-layer--ipai" href="ipai-3.html"><div class="lp-platform-visual lp-platform-visual--ipai"><img src="/img/ipai-3-ide.webp" width="1622" height="970" loading="lazy" decoding="async" alt="IPAI-3 Flash analyzing a repository and tracking tasks in a coding agent" /></div><span>03 / Inference</span><h3>IPAI-3 <span class="plate-arrow" aria-hidden="true">→</span></h3><p>Adaptive computation, from reasoning to code execution.</p></a>
-          <a class="lp-platform-layer" href="#shield"><img src="/img/motion/shield.svg" alt="" /><span>04 / Protection</span><h3>AI Shield ↓</h3><p>Screen requests for abuse.</p></a>
-          <a class="lp-platform-layer" href="#buckets"><img src="/img/motion/buckets.svg" alt="" /><span>05 / Storage</span><h3>Buckets ↓</h3><p>Store weights and datasets over S3.</p></a>
+          <a class="lp-platform-layer" href="sparkboxes.html"><div class="lp-platform-visual"><img src="/img/motion/sparkboxes.webp" width="720" height="539" loading="lazy" decoding="async" alt="" /></div><div class="lp-platform-copy"><h3>Sparkboxes</h3><span class="lp-platform-arrow" aria-hidden="true">↗</span><p>Serverless CPU inference. Deploy, hibernate and resume on demand.</p></div></a>
+          <a class="lp-platform-layer lp-platform-layer--ipai" href="ipai-3.html"><div class="lp-platform-visual"><img src="/img/motion/ipai-3.webp" width="720" height="539" loading="lazy" decoding="async" alt="" /></div><div class="lp-platform-copy"><h3>IPAI-3</h3><span class="lp-platform-arrow" aria-hidden="true">↗</span><p>Our adaptive model family, built around the Helix architecture.</p></div></a>
+          <a class="lp-platform-layer" href="#shield"><div class="lp-platform-visual"><img src="/img/motion/shield.webp" width="720" height="539" loading="lazy" decoding="async" alt="" /></div><div class="lp-platform-copy"><h3>AI Shield</h3><span class="lp-platform-arrow" aria-hidden="true">↘</span><p>Screen requests for abuse before they reach your models.</p></div></a>
+          <a class="lp-platform-layer" href="#buckets"><div class="lp-platform-visual"><img src="/img/motion/buckets.webp" width="720" height="539" loading="lazy" decoding="async" alt="" /></div><div class="lp-platform-copy"><h3>Buckets</h3><span class="lp-platform-arrow" aria-hidden="true">↘</span><p>S3-compatible storage for model weights, datasets and outputs.</p></div></a>
         </div>
         <nav class="stack-index" aria-label="Platform directory">
           <div><h3>Models &amp; compute</h3>
