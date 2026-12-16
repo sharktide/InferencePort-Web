@@ -54,16 +54,16 @@
   <a class="lp-skip" href="#main-content">Skip to content</a>
   <ip-navbar active="home"></ip-navbar>
   <main class="lp" id="main-content">
-    <!-- Lead with inference, customer proof and the core platform. -->
+    <!-- Lead with the complete AI cloud and customer proof. -->
     <section class="lp-hero" aria-labelledby="lp-title">
       <div class="lp-wrap">
         <div class="lp-hero-grid">
           <div class="lp-hero-copy">
-            <h1 id="lp-title"><span data-home-model-count>500+</span> models.<br /><em>One unified API.</em></h1>
-            <p>Run frontier models, deploy your own and build agents through a single AI cloud.</p>
+            <h1 id="lp-title">Build, deploy<br /><em>and run AI.</em></h1>
+            <p>Frontier models, managed agents, CPU and GPU compute, storage and security — in one AI cloud.</p>
             <div class="lp-actions">
-              <a class="lp-button lp-button-primary" href="/console">Get an API key <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a>
-              <a class="lp-button lp-button-outline" href="marketplace.html">Browse models <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
+              <a class="lp-button lp-button-primary" href="/console">Open console <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a>
+              <a class="lp-button lp-button-outline" href="#products">Explore the platform <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
               <a class="lp-hero-demo-link" href="/img/demo/home-demo.mp4" data-demo-open aria-haspopup="dialog" aria-controls="demo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg> Watch platform demo</a>
             </div>
           </div>
@@ -78,23 +78,17 @@
               </div>
               <a class="lp-hero-product-image" href="/console" aria-label="Open InferencePort developer console"><img src="/img/motion/console.webp" width="1440" height="758" fetchpriority="high" decoding="async" alt="Developer console preview with playground, model catalog, API keys, deployments, agents and usage controls" /></a>
             </figure>
-            <div class="lp-hero-request" aria-label="Example model API request">
-              <div class="lp-hero-request-bar"><span><i aria-hidden="true"></i> example.py</span><a href="#api-examples">API examples ↗</a></div>
-              <pre><code><span class="ip-h-code-muted"># OpenAI SDK · example</span>
-<span class="ip-h-code-keyword">import</span> os
-<span class="ip-h-code-keyword">from</span> openai <span class="ip-h-code-keyword">import</span> OpenAI
-client = OpenAI(
-    base_url=<span class="ip-h-code-string">"https://api.inferenceport.ai/v1"</span>,
-    api_key=os.environ["IP_API_KEY"]
-)
-client.chat.completions.create(
-    model=<span class="ip-h-code-string">"deepseek-v4.1-flash-1017"</span>,
-    messages=[{"role": "user", "content": "Hello!"}]
-)</code></pre>
-            </div>
+            <nav class="lp-hero-services" aria-label="Core platform capabilities">
+              <a href="#api"><img src="/img/motion/model-api.webp" width="720" height="539" alt="" /><span>Models</span></a>
+              <a href="#deploy"><img src="/img/motion/deployments.webp" width="720" height="539" alt="" /><span>Compute</span></a>
+              <a href="#agents"><img src="/img/motion/agents.webp" width="720" height="539" alt="" /><span>Agents</span></a>
+              <a href="#buckets"><img src="/img/motion/buckets.webp" width="720" height="539" alt="" /><span>Storage</span></a>
+              <a href="#shield"><img src="/img/motion/shield.webp" width="720" height="539" alt="" /><span>Security</span></a>
+            </nav>
           </div>
         </div>
             <dl class="lp-hero-metrics" aria-label="Platform scale">
+              <div><dt data-home-model-count>500+</dt><dd>AI models</dd></div>
               <div><dt>8</dt><dd>Model modalities</dd></div>
               <div><dt>1.2B</dt><dd>Tokens processed daily</dd></div>
               <div><dt>1k+</dt><dd>Teams and enterprises</dd></div>
@@ -124,51 +118,33 @@ client.chat.completions.create(
           <h2 id="lp-products-title">Explore the platform</h2>
         </div>
 
-        <div class="api-intro">
-          <div>
-            <h3>Unified API</h3>
-            <p>Use one API key across eight modalities. Switch compatible models by changing the model ID.</p>
-          </div>
-          <div class="lp-actions">
-            <a class="lp-button lp-button-primary" href="#api">Explore the API ↓</a>
-
-          </div>
-        </div>
-        <nav class="lp-modality-showcase" aria-label="Explore model modalities">
-          <a href="marketplace.html?modality=text"><svg class="lp-modality-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h12M4 18h8"/></svg><span class="lp-modality-name">Text</span><span class="plate-arrow" aria-hidden="true">→</span></a>
-          <a href="marketplace.html?modality=image"><svg class="lp-modality-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8" cy="8" r="1.5"/><path d="m3 17 5-5 4 4 3-3 6 6"/></svg><span class="lp-modality-name">Image</span><span class="plate-arrow" aria-hidden="true">→</span></a>
-          <a href="marketplace.html?modality=video"><svg class="lp-modality-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="m10 8 5 4-5 4z"/></svg><span class="lp-modality-name">Video</span><span class="plate-arrow" aria-hidden="true">→</span></a>
-          <a href="marketplace.html?modality=audio"><svg class="lp-modality-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10v4m4-7v10m5-14v18m5-14v10m4-7v4"/></svg><span class="lp-modality-name">Audio</span><span class="plate-arrow" aria-hidden="true">→</span></a>
-          <a href="marketplace.html?modality=3d"><svg class="lp-modality-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 9 5v8l-9 5-9-5V8zM3 8l9 5 9-5m-9 5v8"/></svg><span class="lp-modality-name">3D</span><span class="plate-arrow" aria-hidden="true">→</span></a>
-          <a href="marketplace.html?modality=embedding"><svg class="lp-modality-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="5" r="2"/><circle cx="19" cy="6" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="6" cy="19" r="2"/><circle cx="19" cy="19" r="2"/><path d="m7 6 4 4m6-3-4 4m-2 2-4 4m7-4 4 4"/></svg><span class="lp-modality-name">Embeddings</span><span class="plate-arrow" aria-hidden="true">→</span></a>
-          <a href="marketplace.html?modality=realtime"><svg class="lp-modality-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg><span class="lp-modality-name">Realtime</span><span class="plate-arrow" aria-hidden="true">→</span></a>
-          <a href="marketplace.html?modality=decision"><svg class="lp-modality-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v5m0 0-7 5v6m7-11 7 5v6"/><path d="m3 17 2 2 2-2m10 0 2 2 2-2"/><circle cx="12" cy="3" r="1"/></svg><span class="lp-modality-name">Decision</span><span class="plate-arrow" aria-hidden="true">→</span></a>
-        </nav>
-
         <div class="lp-platform-layers">
+          <a class="lp-platform-layer" href="#api"><div class="lp-platform-visual"><img src="/img/motion/model-api.webp" width="720" height="539" loading="lazy" decoding="async" alt="" /></div><div class="lp-platform-copy"><h3>Model API</h3><span class="lp-platform-arrow" aria-hidden="true">↘</span><p>Access hundreds of hosted models across eight modalities.</p></div></a>
+          <a class="lp-platform-layer" href="ipai-3.html"><div class="lp-platform-visual"><img src="/img/motion/ipai-3.webp" width="720" height="539" loading="lazy" decoding="async" alt="" /></div><div class="lp-platform-copy"><h3>IPAI-3</h3><span class="lp-platform-arrow" aria-hidden="true">↗</span><p>Our adaptive model family, powered by the Helix architecture.</p></div></a>
           <a class="lp-platform-layer" href="sparkboxes.html"><div class="lp-platform-visual"><img src="/img/motion/sparkboxes.webp" width="720" height="539" loading="lazy" decoding="async" alt="" /></div><div class="lp-platform-copy"><h3>Sparkboxes</h3><span class="lp-platform-arrow" aria-hidden="true">↗</span><p>Serverless CPU inference. Deploy, hibernate and resume on demand.</p></div></a>
-          <a class="lp-platform-layer lp-platform-layer--ipai" href="ipai-3.html"><div class="lp-platform-visual"><img src="/img/motion/ipai-3.webp" width="720" height="539" loading="lazy" decoding="async" alt="" /></div><div class="lp-platform-copy"><h3>IPAI-3</h3><span class="lp-platform-arrow" aria-hidden="true">↗</span><p>Our adaptive model family, built around the Helix architecture.</p></div></a>
+          <a class="lp-platform-layer" href="#deploy"><div class="lp-platform-visual"><img src="/img/motion/deployments.webp" width="720" height="539" loading="lazy" decoding="async" alt="" /></div><div class="lp-platform-copy"><h3>GPU deployments</h3><span class="lp-platform-arrow" aria-hidden="true">↘</span><p>Run dedicated open-model deployments on demand.</p></div></a>
+          <a class="lp-platform-layer" href="#agents"><div class="lp-platform-visual"><img src="/img/motion/agents.webp" width="720" height="539" loading="lazy" decoding="async" alt="" /></div><div class="lp-platform-copy"><h3>Managed agents</h3><span class="lp-platform-arrow" aria-hidden="true">↘</span><p>Host agents with tool execution and reusable workflows.</p></div></a>
+          <a class="lp-platform-layer" href="#buckets"><div class="lp-platform-visual"><img src="/img/motion/buckets.webp" width="720" height="539" loading="lazy" decoding="async" alt="" /></div><div class="lp-platform-copy"><h3>Buckets</h3><span class="lp-platform-arrow" aria-hidden="true">↘</span><p>S3-compatible storage for weights, datasets and outputs.</p></div></a>
           <a class="lp-platform-layer" href="#shield"><div class="lp-platform-visual"><img src="/img/motion/shield.webp" width="720" height="539" loading="lazy" decoding="async" alt="" /></div><div class="lp-platform-copy"><h3>AI Shield</h3><span class="lp-platform-arrow" aria-hidden="true">↘</span><p>Screen requests for abuse before they reach your models.</p></div></a>
-          <a class="lp-platform-layer" href="#buckets"><div class="lp-platform-visual"><img src="/img/motion/buckets.webp" width="720" height="539" loading="lazy" decoding="async" alt="" /></div><div class="lp-platform-copy"><h3>Buckets</h3><span class="lp-platform-arrow" aria-hidden="true">↘</span><p>S3-compatible storage for model weights, datasets and outputs.</p></div></a>
+          <a class="lp-platform-layer" href="lightning.html"><div class="lp-platform-visual"><img src="/img/motion/lightning.webp" width="720" height="539" loading="lazy" decoding="async" alt="" /></div><div class="lp-platform-copy"><h3>Lightning Chat</h3><span class="lp-platform-arrow" aria-hidden="true">↗</span><p>Generate text and images in a browser-based AI workspace.</p></div></a>
         </div>
-        <nav class="stack-index" aria-label="Platform directory">
-          <div><h3>Models &amp; compute</h3>
-            <a href="#catalog">Model catalog</a><a href="decision.html">Decision Models</a>
-            <a href="#deploy">GPU deployments</a><a href="#agents">Managed agents</a>
-          </div>
-          <div><h3>Developer tools</h3>
-            <a href="#council">Council MCP</a><a href="#cli">ipx CLI</a>
-            <a href="tools.html">Tools registry</a><a href="#console">Developer console</a>
-          </div>
-          <div><h3>Apps &amp; teams</h3>
-            <a href="lightning.html">Lightning Chat</a><a href="install.html">Desktop app</a>
-            <a href="#organizations">Organizations</a><a href="platform.html">Platform guide</a>
-          </div>
-        </nav>
+        <div class="lp-platform-addons">
+          <h3>Developer tools &amp; workspace</h3>
+          <nav class="lp-addon-grid" aria-label="Developer tools and workspace">
+            <a href="#council">Council MCP <span aria-hidden="true">↗</span></a>
+            <a href="#organizations">Organizations <span aria-hidden="true">↗</span></a>
+            <a href="#cli">ipx CLI <span aria-hidden="true">↗</span></a>
+            <a href="tools.html">Tools registry <span aria-hidden="true">↗</span></a>
+            <a href="install.html">Desktop app <span aria-hidden="true">↗</span></a>
+            <a href="#console">Developer console <span aria-hidden="true">↗</span></a>
+            <a href="marketplace.html">Model catalog <span aria-hidden="true">↗</span></a>
+            <a href="platform.html">Platform guide <span aria-hidden="true">↗</span></a>
+          </nav>
+        </div>
         <details class="route-explorer">
           <summary>Explore how requests move through InferencePort</summary>
           <figure class="route" data-path="api">
-            <figcaption>Fig. 01 &nbsp; / &nbsp; Request paths <span>Select a destination</span></figcaption>
+            <figcaption>Request paths <span>Select a destination</span></figcaption>
             <div class="route-map">
               <svg viewBox="0 0 600 300" preserveAspectRatio="none" fill="none" aria-hidden="true">
                 <path class="feed" d="M75 150H210"/>
@@ -196,10 +172,20 @@ client.chat.completions.create(
 
   <section class="lp-closing lp-quickstart" id="quickstart" aria-labelledby="lp-quickstart-title"><div class="lp-wrap" id="api">
     <div class="lp-quickstart-heading">
-      <div><h2 id="lp-quickstart-title">Unified API quickstart</h2></div>
+      <div><h2 id="lp-quickstart-title">Model API quickstart</h2></div>
       <div class="lp-quickstart-summary"><p>Compare text model prices in USD per million tokens, then copy an example request.</p><div class="lp-actions"><a class="lp-button lp-button-dark" href="/console">Get an API key <span class="plate-arrow" aria-hidden="true">→</span></a><a class="lp-button lp-button-clear" href="https://docs.inferenceport.ai/en/latest/api/p2g-api.html">Read the API docs <span class="plate-arrow" aria-hidden="true">→</span></a></div></div>
     </div>
     
+    <nav class="lp-modality-showcase" aria-label="Explore model modalities">
+          <a href="marketplace.html?modality=text"><svg class="lp-modality-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h12M4 18h8"/></svg><span class="lp-modality-name">Text</span><span class="plate-arrow" aria-hidden="true">→</span></a>
+          <a href="marketplace.html?modality=image"><svg class="lp-modality-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8" cy="8" r="1.5"/><path d="m3 17 5-5 4 4 3-3 6 6"/></svg><span class="lp-modality-name">Image</span><span class="plate-arrow" aria-hidden="true">→</span></a>
+          <a href="marketplace.html?modality=video"><svg class="lp-modality-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="m10 8 5 4-5 4z"/></svg><span class="lp-modality-name">Video</span><span class="plate-arrow" aria-hidden="true">→</span></a>
+          <a href="marketplace.html?modality=audio"><svg class="lp-modality-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10v4m4-7v10m5-14v18m5-14v10m4-7v4"/></svg><span class="lp-modality-name">Audio</span><span class="plate-arrow" aria-hidden="true">→</span></a>
+          <a href="marketplace.html?modality=3d"><svg class="lp-modality-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 9 5v8l-9 5-9-5V8zM3 8l9 5 9-5m-9 5v8"/></svg><span class="lp-modality-name">3D</span><span class="plate-arrow" aria-hidden="true">→</span></a>
+          <a href="marketplace.html?modality=embedding"><svg class="lp-modality-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="5" r="2"/><circle cx="19" cy="6" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="6" cy="19" r="2"/><circle cx="19" cy="19" r="2"/><path d="m7 6 4 4m6-3-4 4m-2 2-4 4m7-4 4 4"/></svg><span class="lp-modality-name">Embeddings</span><span class="plate-arrow" aria-hidden="true">→</span></a>
+          <a href="marketplace.html?modality=realtime"><svg class="lp-modality-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg><span class="lp-modality-name">Realtime</span><span class="plate-arrow" aria-hidden="true">→</span></a>
+          <a href="marketplace.html?modality=decision"><svg class="lp-modality-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v5m0 0-7 5v6m7-11 7 5v6"/><path d="m3 17 2 2 2-2m10 0 2 2 2-2"/><circle cx="12" cy="3" r="1"/></svg><span class="lp-modality-name">Decision</span><span class="plate-arrow" aria-hidden="true">→</span></a>
+        </nav>
     <div class="lp-catalog-head" id="catalog"><h3>Featured text models</h3><a href="marketplace.html">View model library <span class="plate-arrow" aria-hidden="true">→</span></a></div>
     <div class="lp-catalog-grid" data-home-models aria-live="polite">
       <p class="lp-catalog-status">Loading published model rates… <a href="marketplace.html">Open the full catalog</a></p>
@@ -549,7 +535,7 @@ asyncio.run(main())</code></pre></div>
             </div>
           </div>
         </div>
-        <div class="lp-more-bottom"><span>Explore the ecosystem</span><a href="marketplace.html">Model catalog <span class="plate-arrow" aria-hidden="true">→</span></a><a href="decision.html">Decision models <span class="plate-arrow" aria-hidden="true">→</span></a><a href="tools.html">Tool registry <span class="plate-arrow" aria-hidden="true">→</span></a><a href="platform.html">All product details <span class="plate-arrow" aria-hidden="true">→</span></a></div>
+        <div class="lp-more-bottom"><span>Explore the ecosystem</span><a href="marketplace.html">Model catalog <span class="plate-arrow" aria-hidden="true">→</span></a><a href="tools.html">Tool registry <span class="plate-arrow" aria-hidden="true">→</span></a><a href="platform.html">All product details <span class="plate-arrow" aria-hidden="true">→</span></a></div>
       </div>
     </section>
 

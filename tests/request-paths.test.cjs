@@ -31,24 +31,45 @@ test("each request path selects one destination and links to its walkthrough", (
   }
 });
 
-test("product illustrations and console crop ship in the static build", () => {
-  for (const name of ["sparkboxes.webp","ipai-3.webp","shield.webp","buckets.webp","console.webp"]) {
-    assert.ok(html.includes('src="/img/motion/' + name + '"'));
+test("all eight distinct product renders and the console preview ship in the static build", () => {
+  const gallery = html.slice(html.indexOf('class="lp-platform-layers"'), html.indexOf('class="lp-platform-addons"'));
+  const services = ["model-api.webp","ipai-3.webp","sparkboxes.webp","deployments.webp","agents.webp","buckets.webp","shield.webp","lightning.webp"];
+  for (const name of services) {
+    assert.ok(gallery.includes('src="/img/motion/' + name + '"'), name);
     assert.ok(read("img/motion/" + name).length);
   }
+  assert.equal((gallery.match(/class="lp-platform-layer"/g) || []).length, services.length);
+  assert.ok(html.includes('src="/img/motion/console.webp"'));
+  assert.ok(read("img/motion/console.webp").length);
   assert.match(read("build.sh"), /for d in img styles components schemas scripts/);
 });
 
-test("the unified API leads the hero and the explorer is optional", () => {
+test("the complete AI cloud leads the hero, which follows the site theme", () => {
   const hero = html.slice(html.indexOf('class="lp-hero-grid"'), html.indexOf('class="lp-hero-metrics"'));
-  assert.match(hero, /<h1[^>]*>.*models\.<br \/><em>One unified API\.<\/em><\/h1>/);
+  assert.match(hero, /<h1[^>]*>Build, deploy<br \/><em>and run AI\.<\/em><\/h1>/);
   assert.match(hero, /class="lp-hero-product"/);
+  assert.match(hero, /class="lp-hero-services"/);
   assert.match(hero, /src="\/img\/motion\/console\.webp"/);
-  assert.match(hero, /client\.chat\.completions\.create/);
   assert.match(hero, /data-demo-open/);
+  assert.doesNotMatch(hero, /One unified API|client\.chat\.completions\.create/);
+  const css = read("styles/home-showcase.css");
+  assert.match(css, /background:transparent;box-shadow:none;clip-path:none/);
+  assert.match(css, /\[data-theme="dark"\] \.homepage \.lp-hero/);
+  assert.match(css, /background:var\(--bg-alt\);color:var\(--text-body\)/);
+});
+
+test("supporting tools are compact, modalities are equal, and the explorer remains optional", () => {
   const products = html.slice(html.indexOf('id="products"'), html.indexOf('id="quickstart"'));
   assert.match(products, /<details class="route-explorer">[\s\S]*<figure class="route"/);
-  assert.equal(new Set([...products.matchAll(/marketplace.html\?modality=(\w+)/g)].map(m => m[1])).size, 8);
+  assert.match(products, /class="lp-addon-grid"/);
+  assert.match(products, /Council MCP/);
+  assert.match(products, /Organizations/);
+  assert.doesNotMatch(products, /lp-modality-showcase|Decision Models/);
+  const api = html.slice(html.indexOf('id="quickstart"'), html.indexOf('id="catalog"'));
+  const modalities = [...api.matchAll(/marketplace.html\?modality=(\w+)/g)].map(m => m[1]);
+  assert.deepEqual(modalities, ["text","image","video","audio","3d","embedding","realtime","decision"]);
+  assert.doesNotMatch(read("components/ip-navbar.js"), /"Decision Models"/);
+  assert.doesNotMatch(read("components/ip-footer.js"), />Decision Models</);
   for (const [, target] of products.matchAll(/href="#([^"]+)"/g)) {
     assert.ok(html.includes('id="' + target + '"'), target);
   }

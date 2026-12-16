@@ -533,4 +533,4 @@ html, body { overflow-x: clip; }
   --titanium: #898477;
 }
 .ipn .ipn-m .ipn-ic { display:grid; place-items:center; background:var(--ivory); color:var(--carbon); border:none; }
-.ipn-ic img { width:100%; height:100%; }
+.ipn-ic img { width:100%; height:100%; object-fit:cover; border-radius:inherit; }

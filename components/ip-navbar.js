@@ -18,8 +18,10 @@ class IpNavbar extends HTMLElement {
 		console: `<rect x="3" y="3" width="18" height="18"/><path d="M9 3v18M13 9h5M13 14h5"/>`,
 	};
 		const mi = (href, ic, cls, title, desc, ...ids) => {
-      const art = ic === "buckets" ? "buckets" : ["sparkboxes", "ipai-3", "shield"].find(id => ids.includes(id));
-      const preview = art ? `<img src="/img/motion/${art}.webp" alt="" width="38" height="38">` : `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">${IC[ic]}</svg>`;
+      const art = ["sparkboxes", "ipai-3", "shield", "agents", "deployments", "model-api"].find(id => ids.includes(id))
+        || ({buckets:"buckets"}[ic]);
+      const asset = art || (ids.includes("lightning") ? "lightning" : null);
+      const preview = asset ? `<img src="/img/motion/${asset}.webp" alt="" width="38" height="38">` : `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">${IC[ic]}</svg>`;
       return `<a class="ipn-m ${cls}${on(...ids)}" href="${href}"${current(...ids)}><span class="ipn-ic">${preview}</span><div><b>${title}</b><span>${desc}</span></div></a>`;
     };
 		const MARK = `<svg class="ipn-mark" viewBox="170 30 320 565" fill="#FCD704" aria-hidden="true"><path d="M320 45h145L352 233h121L183 580l105-252H183z"/></svg>`;
@@ -42,15 +44,14 @@ class IpNavbar extends HTMLElement {
 					<div class="ipn-menu">
 						<div class="ipn-mega">
 							<div class="ipn-col"><h5>Build</h5>
-								${mi("/index.html#api","api","c-api","Unified API gateway","Route requests across models and providers.")}
-								${mi("/decision.html","api","c-api","Decision Models","Classify and score typed questions with probabilities.", "decision")}
+								${mi("/index.html#api","api","c-api","Model API","Hosted models across eight modalities.", "model-api")}
 								${mi("/ipai-3.html","chat","c-chat","IPAI-3","Adaptive intelligence powered by Helix.", "ipai-3")}
 								${mi("/index.html#agents","agents","c-console","Managed Agents","Host and call your own agents.", "agents")}
 								${mi("/index.html#council","council","c-console","Council MCP","Model answers reviewed by a council.", "council")}
 								${mi("/ipx.html","cli","c-api","ipx CLI","Use the platform from terminal and CI.", "ipx")}
 							</div>
 							<div class="ipn-col"><h5>Deploy &amp; run</h5>
-								${mi("/index.html#deploy","deploy","c-org","Model Deployments","Run open models on demand.")}
+								${mi("/index.html#deploy","deploy","c-org","GPU Deployments","Run open models on demand.", "deployments")}
 								${mi("/sparkboxes.html","deploy","c-org","Sparkboxes","Serverless CPU inference that scales to zero.", "sparkboxes")}
 								${mi("/index.html#buckets","buckets","c-buckets","Buckets (Preview)","Store weights, datasets and artifacts.")}
 								${mi("/install.html","app","c-app","Desktop App","Run local models and tools.", "install")}

@@ -1,87 +1,110 @@
-/* Product showcase: the console and SDK are the focal point of the masthead. */
-:root .homepage .lp > .lp-hero { overflow:hidden; }
+/* The theme-aware AI cloud masthead. */
+.homepage .lp-hero {
+  --hero-accent:#806200;
+  --hero-frame:var(--bg);
+  --hero-outline:#bcb9ae;
+  --hero-orbit:#b4a375;
+  --hero-shadow:0 24px 58px -30px #3e392b65,0 0 0 6px #b6ad911c;
+}
+[data-theme="dark"] .homepage .lp-hero {
+  --hero-accent:var(--gold);
+  --hero-frame:#252521;
+  --hero-outline:#606057;
+  --hero-orbit:#817952;
+  --hero-shadow:0 24px 58px -24px #000a,0 0 0 6px #d8d5b611;
+}
+:root .homepage .lp > .lp-hero { overflow:hidden;background:var(--bg-alt);color:var(--text-body); }
 .homepage .lp-hero .lp-hero-grid {
   grid-template-columns:minmax(0,.78fr) minmax(0,1.22fr);
-  gap:clamp(22px,3.5vw,56px);
-  padding-block:clamp(62px,7vw,112px);
+  gap:clamp(24px,3.5vw,56px);
+  padding-block:clamp(52px,6vw,90px);
   align-items:center;
-  background:radial-gradient(ellipse at 76% 44%,#37372d 0,transparent 52%),var(--carbon);
+  background:transparent;box-shadow:none;clip-path:none;
 }
-.homepage .lp-hero .lp-hero-copy h1 {
-  font-size:clamp(2.75rem,4.45vw,4.6rem);
-  text-wrap:initial;
-}
-.homepage .lp-hero .lp-hero-copy > p {max-width:35ch;margin:24px 0 28px;}
-.homepage .lp-hero .lp-hero-demo-link {flex-basis:auto;margin-top:8px;}
-.homepage .lp-hero-stage {position:relative;isolation:isolate;padding:10px 0 0;min-width:0;}
-.homepage .lp-hero-stage-orbits {position:absolute;z-index:-1;inset:-15% -21% -2% -15%;pointer-events:none;opacity:.52;}
-.homepage .lp-hero-stage-orbits svg {width:100%;height:100%;stroke:#837e59;stroke-width:.65;}
+:root .homepage .lp-hero .lp-hero-copy h1 { font-size:clamp(2.8rem,4.9vw,4.8rem);line-height:1.03;text-wrap:initial;color:var(--ink); }
+:root .homepage .lp-hero .lp-hero-copy h1 em {color:var(--hero-accent);background:none;}
+:root .homepage .lp-hero .lp-hero-copy > p {max-width:39ch;margin:24px 0 28px;color:var(--text-body);}
+:root .homepage .lp-hero .lp-button-outline {color:var(--ink);background:transparent;border-color:var(--hero-outline);}
+:root .homepage .lp-hero .lp-button-outline:hover {border-color:var(--ink);background:var(--bg);}
+.homepage .lp-hero .lp-hero-demo-link {flex-basis:100%;margin-top:6px;color:var(--text-muted);}
+.homepage .lp-hero .lp-hero-demo-link svg {fill:var(--hero-accent);}
+.homepage .lp-hero .lp-hero-demo-link:hover {color:var(--ink);}
+.homepage .lp-hero-stage {position:relative;isolation:isolate;padding:8px 0 0;min-width:0;}
+.homepage .lp-hero-stage-orbits {position:absolute;z-index:-1;inset:-15% -18% -2% -12%;pointer-events:none;opacity:.58;}
+.homepage .lp-hero-stage-orbits svg {width:100%;height:100%;stroke:var(--hero-orbit);stroke-width:.8;}
 .homepage .lp-hero-product {
   width:100%;max-width:none;overflow:hidden;border-radius:9px;
-  border-color:#67675a;background:#30302b;
-  box-shadow:0 30px 64px -24px #000e,0 0 0 6px #d8d5b611;
-  transform:none;
+  border-color:var(--border);background:var(--hero-frame);color:var(--ink);box-shadow:var(--hero-shadow);
 }
-.homepage .lp-hero-product-top {padding:10px 14px;min-height:39px;border-color:#4c4a40;}
+.homepage .lp-hero-product-top {padding:10px 14px;min-height:39px;border-color:var(--border);}
 .homepage .lp-hero-product-top > span {font-family:var(--mono);font-size:.72rem; font-weight:500;}
+.homepage .lp-hero-product-top a {color:var(--ink);}
+.homepage .lp-hero-product-top a:hover {color:var(--hero-accent);}
 .homepage .lp-hero-product-image {overflow:hidden;}
 .homepage .lp-hero-product-image img {width:100%;height:auto;display:block;}
-.homepage .lp-hero-request {
-  position:relative;width:85%;margin:-48px 0 0 auto;right:-12px;overflow:hidden;
-  color:#edece5;background:#171815;border:1px solid #646357;border-radius:8px;
-  box-shadow:0 20px 46px #0008;
+.homepage .lp-hero-services {
+  position:relative;width:92%;margin:-30px auto 0;padding:9px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;
+  border:1px solid var(--border);border-radius:8px;background:var(--hero-frame);box-shadow:var(--hero-shadow);
 }
-.homepage .lp-hero-request-bar {display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 14px;border-bottom:1px solid #3e4038;font:500 .7rem/1.2 var(--mono);color:#d6d3c8;}
-.homepage .lp-hero-request-bar span {display:flex;align-items:center;gap:8px;}
-.homepage .lp-hero-request-bar i {display:block;width:7px;height:7px;border-radius:50%;background:var(--gold);}
-.homepage .lp-hero-request-bar a {color:#f2e8a0;white-space:nowrap;}
-.homepage .lp-hero-request-bar a:hover {text-decoration:underline;}
-.homepage .lp-hero-request pre {margin:0;padding:13px 14px 15px;overflow-x:auto;white-space:pre-wrap;overflow-wrap:anywhere;font:500 clamp(.65rem,.9vw,.77rem)/1.65 var(--mono);}
-.ip-h-code-muted {color:#a8aaa0;}
-.ip-h-code-keyword {color:#e7c58b;}
-.ip-h-code-string {color:#e6e9ae;}
-.homepage .lp-hero-metrics {padding-block:28px;}
-/* A gallery of four original product renders, with consistent editorial captions. */
+.homepage .lp-hero-services a {display:flex;flex-direction:column;align-items:stretch;gap:5px;color:var(--ink);font-size:clamp(.67rem,.85vw,.79rem);font-weight:600;text-align:center;padding:3px 3px 6px;border-radius:5px;transition:background .2s;}
+.homepage .lp-hero-services a:hover {background:var(--bg-alt);}
+.homepage .lp-hero-services img {width:100%;height:auto;display:block;border-radius:4px;aspect-ratio:720/539;object-fit:cover;}
+.homepage .lp-hero-services a:focus-visible,.homepage .lp-hero-product a:focus-visible {outline:2px solid var(--hero-accent);outline-offset:2px;}
+.homepage .lp-hero-metrics {grid-template-columns:repeat(4,minmax(0,1fr));padding-block:25px;border-top:1px solid var(--border);}
+/* A gallery of eight original product renders, with consistent editorial captions. */
 .homepage .lp .lp-platform-layers {gap:16px;background:transparent;border:0;grid-template-columns:repeat(4,minmax(0,1fr));}
-.homepage .lp .lp-platform-layer {padding:0;overflow:hidden;border:1px solid var(--border);border-radius:7px;display:block;background:var(--bg);}
+.homepage .lp .lp-platform-layer {padding:0;overflow:hidden;border:1px solid var(--border);border-radius:7px;display:flex;flex-direction:column;background:var(--bg);}
 .homepage .lp .lp-platform-layer .lp-platform-visual {margin:0;width:100%;height:auto;aspect-ratio:720/539;overflow:hidden;background:#ebe8df;border-bottom:1px solid var(--border);}
 .homepage .lp .lp-platform-layer .lp-platform-visual img {display:block;height:100%;width:100%;object-fit:cover;object-position:center;margin:0;aspect-ratio:auto;}
-.homepage .lp .lp-platform-copy {display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 12px;padding:19px 17px 22px;}
-.homepage .lp .lp-platform-layer h3 {margin:0;font-size:clamp(1.35rem,1.9vw,1.8rem);line-height:1.15;}
+.homepage .lp .lp-platform-copy {display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 12px;padding:19px 17px 22px;flex:1;align-content:start;}
+.homepage .lp .lp-platform-layer h3 {margin:0;font-size:clamp(1.17rem,1.65vw,1.55rem);line-height:1.15;}
 .homepage .lp .lp-platform-copy p {grid-column:1/-1;max-width:initial;font-size:.95rem;}
 .homepage .lp .lp-platform-arrow {font-size:1.4rem;line-height:1.4;color:var(--ink);}
 @media(prefers-reduced-motion:no-preference) {
   .homepage .lp .lp-platform-layer .lp-platform-visual img {transition:transform .5s cubic-bezier(.2,.75,.3,1);}
   .homepage .lp .lp-platform-layer:is(:hover,:focus-visible) .lp-platform-visual img {transform:scale(1.035);}
 }
+
+/* Compact, equal-weight entry points for the supporting tools. */
+.homepage .lp .lp-platform-addons {margin:28px 0;}
+.homepage .lp .lp-platform-addons > h3 {font-size:1.2rem;line-height:1.3;margin:0 0 13px;}
+.homepage .lp .lp-addon-grid {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;}
+.homepage .lp .lp-addon-grid a {display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:54px;padding:12px 14px;border:1px solid var(--border);border-radius:5px;background:var(--bg);color:var(--ink);font-size:.9rem;font-weight:550;line-height:1.35;}
+.homepage .lp .lp-addon-grid a:hover {border-color:#b59a1d;background:var(--bg-alt);}
+.homepage .lp .lp-addon-grid a:focus-visible {outline:2px solid #a17e00;outline-offset:2px;}
+.homepage .lp .lp-addon-grid a span {color:var(--text-muted);flex:none;}
+/* Eight modalities belong to the model API, not the platform portfolio. */
+.homepage .lp-quickstart .lp-modality-showcase {border-radius:6px;overflow:hidden;margin:24px 0 32px;}
+.homepage .lp-quickstart .lp-modality-showcase a {display:grid;grid-template-columns:minmax(0,1fr) auto;gap:11px 6px;align-items:center;min-height:88px;padding:13px 14px;}
+.homepage .lp-quickstart .lp-modality-showcase .lp-modality-icon {width:26px;height:26px;grid-column:1/-1;color:var(--ink);}
+.homepage .lp #quickstart .lp-modality-showcase .lp-modality-name {font-weight:600;color:var(--ink);}
+.homepage .lp-quickstart .lp-modality-showcase a:hover .lp-modality-icon {color:#927000;}
+[data-theme="dark"] .homepage .lp-quickstart .lp-modality-showcase a:hover .lp-modality-icon {color:var(--gold);}
 @media(max-width:950px) {
-  .homepage .lp-hero .lp-hero-grid {grid-template-columns:1fr;gap:30px;padding-block:48px;}
-  .homepage .lp-hero .lp-hero-copy h1 {font-size:clamp(2.8rem,7.8vw,4.6rem);}
+  .homepage .lp-hero .lp-hero-grid {grid-template-columns:1fr;gap:28px;padding-block:46px;}
+  :root .homepage .lp-hero .lp-hero-copy h1 {font-size:clamp(2.8rem,7.8vw,4.6rem);}
   .homepage .lp-hero-stage {width:min(100%,760px);margin:0 auto;}
-  .homepage .lp-hero-request {right:0;width:80%;}
+  .homepage .lp .lp-platform-layers,.homepage .lp .lp-addon-grid {grid-template-columns:repeat(2,minmax(0,1fr));}
+}
+@media(max-width:700px) {
+  .homepage .lp-hero-metrics {grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;}
 }
 @media(max-width:580px) {
-  .homepage .lp-hero .lp-hero-grid {padding-block:34px;gap:24px;}
-  .homepage .lp-hero .lp-hero-copy h1 {font-size:clamp(2.35rem,8.7vw,3.2rem);}
-  .homepage .lp-hero .lp-hero-copy > p {margin:18px 0 22px;}
-  .homepage .lp-hero .lp-hero-demo-link {flex-basis:100%;margin-top:2px;}
-  .homepage .lp-hero-request {width:95%;margin-top:-14px;}
-  .homepage .lp-hero-request pre {font-size:.64rem;padding:11px 12px;}
-  .homepage .lp-hero-request-bar {padding:9px 12px;}
+  .homepage .lp-hero .lp-hero-grid {padding-block:32px;gap:20px;}
+  :root .homepage .lp-hero .lp-hero-copy h1 {font-size:clamp(2.55rem,9vw,3.45rem);}
+  :root .homepage .lp-hero .lp-hero-copy > p {margin:18px 0 22px;}
+  .homepage .lp-hero .lp-hero-demo-link {margin-top:2px;}
+  .homepage .lp-hero-services {width:98%;gap:3px;padding:5px;margin-top:-13px;}
+  .homepage .lp-hero-services a {padding:2px 1px 5px;font-size:.64rem;}
+  .homepage .lp-hero-product-top {font-size:.67rem;padding-inline:8px;}
+  .homepage .lp-hero-product-top > span {font-size:.64rem;}
   .homepage .lp .lp-platform-layers {grid-template-columns:1fr;gap:14px;}
   .homepage .lp .lp-platform-copy {padding:17px 18px 20px;}
-}
-
-@media (min-width:581px) and (max-width:950px) { .homepage .lp .lp-platform-layers {grid-template-columns:repeat(2,minmax(0,1fr));} }
-
-/* The API directory conveys the eight input and output types at a glance. */
-.homepage .lp-products .lp-modality-showcase {border-radius:6px;overflow:hidden;}
-.homepage .lp-products .lp-modality-showcase a {display:grid;grid-template-columns:1fr auto;gap:11px 6px;align-items:center;min-height:94px;padding:13px 14px;}
-.homepage .lp-products .lp-modality-showcase .lp-modality-icon {width:26px;height:26px;grid-column:1/-1;color:var(--ink);}
-.homepage .lp-products .lp-modality-showcase .lp-modality-name {font-weight:600;color:var(--ink);}
-.homepage .lp-products .lp-modality-showcase a:hover .lp-modality-icon {color:#a47d00;}
-[data-theme="dark"] .homepage .lp-products .lp-modality-showcase a:hover .lp-modality-icon {color:var(--gold);}
-@media(max-width:580px) {
-  .homepage .lp-products .lp-modality-showcase a {min-height:74px;grid-template-columns:25px minmax(0,1fr) auto;gap:8px;padding:10px;}
-  .homepage .lp-products .lp-modality-showcase .lp-modality-icon {grid-column:auto;width:22px;height:22px;}
+  .homepage .lp .lp-platform-layer h3 {font-size:1.5rem;}
+  .homepage .lp .lp-addon-grid a {padding:11px;font-size:.84rem;}
+  .homepage .lp-quickstart .lp-modality-showcase {grid-template-columns:repeat(2,minmax(0,1fr));}
+  .homepage .lp-quickstart .lp-modality-showcase a {min-height:67px;grid-template-columns:22px minmax(0,1fr) auto;gap:8px;padding:10px;}
+  .homepage .lp-quickstart .lp-modality-showcase .lp-modality-icon {grid-column:auto;width:22px;height:22px;}
+  .homepage .lp-quickstart .lp-modality-showcase a:nth-child(odd) {border-left:0;}
+  .homepage .lp-quickstart .lp-modality-showcase a:nth-child(n+3) {border-top:1px solid var(--border);}
 }
