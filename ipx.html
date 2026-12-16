@@ -55,8 +55,9 @@
 		<script src="components/ip-navbar.js"></script>
 		<script src="components/ip-footer.js"></script>
 		<script src="scripts/animations.js" defer></script>
-	</head>
-	<body>
+	  <link rel="stylesheet" href="/styles/material.css" />
+</head>
+	<body class="material-site material-cli">
 		<ip-navbar active="ipx"></ip-navbar>
 		<main>
 		<section class="hx">
@@ -69,7 +70,7 @@
 						<div class="cta"><a class="btn-brand" href="#install">Install ipx</a><a class="btn-ghost" href="https://github.com/inferenceport-ai/cli" target="_blank" rel="noopener">View on GitHub</a></div>
 						<div class="proof"><span><b>Windows, macOS, Linux</b></span><span><b>--json</b> on every command</span><span><b>Apache-2.0</b></span></div>
 					</div>
-					<div class="term">
+					<div class="term material-terminal">
 						<div class="term-bar"><i></i><i></i><i></i><span>ipx</span></div>
 <pre><span class="p">$</span> ipx auth login
 <span class="p">$</span> ipx gen image "a lighthouse at dawn" -o lighthouse.jpg

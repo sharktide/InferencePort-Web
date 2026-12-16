@@ -49,8 +49,9 @@
   <script src="scripts/theme.js"></script>
   <script src="components/ip-navbar.js"></script>
   <script src="components/ip-footer.js"></script>
+  <link rel="stylesheet" href="/styles/material.css" />
 </head>
-<body class="homepage">
+<body class="homepage material-site material-home">
   <a class="lp-skip" href="#main-content">Skip to content</a>
   <ip-navbar active="home"></ip-navbar>
   <main class="lp" id="main-content">
@@ -59,7 +60,7 @@
       <div class="lp-wrap">
         <div class="lp-hero-grid">
           <div class="lp-hero-copy">
-            <h1 id="lp-title">Build, deploy<br /><em>and run AI.</em></h1>
+            <h1 id="lp-title">Your AI stack.<br /><em>One cloud.</em></h1>
             <p>Frontier models, managed agents, CPU and GPU compute, storage and security — in one AI cloud.</p>
             <div class="lp-actions">
               <a class="lp-button lp-button-primary" href="/console">Open console <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a>
@@ -317,7 +318,7 @@ asyncio.run(main())</code></pre></div>
         </div>
         <div class="lp-infrastructure-grid">
         <section class="lp-spark-feature" id="lp-topology" aria-labelledby="lp-integration-title">
-          <span class="lp-proof-kicker">Serverless CPU inference</span>
+          <div class="material-detail-heading"><span class="lp-proof-kicker">Serverless CPU inference</span><img src="/img/motion/sparkboxes.webp" width="120" height="90" loading="lazy" decoding="async" alt="" /></div>
           <h3 id="lp-integration-title">Your model. Ready when you need it.</h3>
           <p>Deploy open-weight models on Sparkboxes with dedicated endpoints and automatic hibernation.</p>
           <ol class="lp-spark-lifecycle" aria-label="Sparkbox lifecycle">
@@ -331,7 +332,7 @@ asyncio.run(main())</code></pre></div>
 
         <article class="lp-proof-agent" id="agents" aria-labelledby="lp-agents-title">
           <div class="lp-proof-copy">
-            <span class="lp-proof-kicker">Agent runtime</span>
+            <div class="material-detail-heading"><span class="lp-proof-kicker">Agent runtime</span><img src="/img/motion/agents.webp" width="120" height="90" loading="lazy" decoding="async" alt="" /></div>
             <h3 id="lp-agents-title">Managed agents</h3>
             <p>Configure a model, instructions and MCP tools. Call your agent through the chat completions API.</p>
             <ul class="lp-feature-points lp-feature-points--inverse"><li><strong>Connect tools.</strong> HTTP or SSE MCP servers.</li>
@@ -346,7 +347,7 @@ asyncio.run(main())</code></pre></div>
         
         <article class="lp-proof-shield" id="shield">
           <div>
-            <span class="lp-proof-kicker">AI Shield</span>
+            <div class="material-detail-heading"><span class="lp-proof-kicker">AI Shield</span><img src="/img/motion/shield.webp" width="120" height="90" loading="lazy" decoding="async" alt="" /></div>
             <h3>Detect abuse before it reaches your models</h3>
             <p>One API for account risk, moderation and prompt injection. Get structured decisions your application can act on.</p>
             <ul class="lp-feature-points lp-feature-points-shield"><li><strong>Sign-up and trial abuse.</strong> Bots, disposable identities and referral abuse.</li>
@@ -392,7 +393,7 @@ asyncio.run(main())</code></pre></div>
           <article class="lp-proof-compact lp-proof-compact-deploy" id="deploy">
             <div class="lp-proof-story">
               <div class="lp-pair-intro">
-              <div class="lp-proof-compact-header"><span>Model deployments</span></div>
+              <div class="lp-proof-compact-header material-detail-heading"><span>Model deployments</span><img src="/img/motion/deployments.webp" width="120" height="90" loading="lazy" decoding="async" alt="" /></div>
               <h3>On-demand GPU deployments</h3>
               <p>Deploy an open model without maintaining GPU servers.</p>
               </div>
@@ -408,7 +409,7 @@ asyncio.run(main())</code></pre></div>
           <article class="lp-proof-compact lp-proof-compact-buckets" id="buckets">
             <div class="lp-proof-story">
               <div class="lp-pair-intro">
-              <div class="lp-proof-compact-header"><span>Buckets <small>Preview</small></span></div>
+              <div class="lp-proof-compact-header material-detail-heading"><span>Buckets <small>Preview</small></span><img src="/img/motion/buckets.webp" width="120" height="90" loading="lazy" decoding="async" alt="" /></div>
               <h3>S3-compatible Buckets</h3>
               <p>S3-compatible storage for weights, datasets and generated assets, backed by Azure Blob Storage.</p>
               </div>

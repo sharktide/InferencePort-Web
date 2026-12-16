@@ -467,8 +467,9 @@
 			@media (max-width:480px) { .plan-grid { grid-template-columns:1fr; } .plan-desc,.plan-period { min-height:0; } .plan-card { padding:20px; } }
 		</style>
 	<script data-goatcounter="https://ipai.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+  <link rel="stylesheet" href="/styles/material.css" />
 </head>
-	<body>
+	<body class="material-site material-pricing">
 		<ip-navbar active="pricing" show-solutions></ip-navbar>
 
 		<div class="page-hero">
@@ -488,11 +489,11 @@
 			<div class="container">
 				<div class="pricing-heading"><h2 id="api-wallet-heading">Pay-to-Go API &amp; infrastructure</h2><p>Prepaid wallet credits cover usage-based services separately from monthly chat subscriptions. Review the applicable rates before making requests.</p></div>
 				<div class="service-rates">
-					<div class="service-rate"><div><h3>Unified API gateway</h3><p>Text, images, video, audio, 3D, embeddings, realtime and decision models through the unified API.</p></div><div class="service-rate-value">Model-specific rates<small>Tokens, requests or other model-specific units</small></div><a href="marketplace.html">View per-model pricing &rarr;</a></div>
-					<div class="service-rate"><div><h3>Model deployments</h3><p>On-demand hosted model deployments, with inference billed separately.</p></div><div class="service-rate-value">Deployment fee + usage</div><a href="/console/deploy">View deployments &rarr;</a></div>
-					<div class="service-rate"><div><h3>Sparkboxes</h3><p>Dedicated CPU endpoints. Compute billing stops while a deployment hibernates.</p></div><div class="service-rate-value">Active compute, builds &amp; hosting<small>First 10 per workspace have no monthly hosting fee</small></div><a href="sparkboxes.html#pricing">See Sparkbox rates &rarr;</a></div>
-					<div class="service-rate"><div><h3>Buckets</h3><p>S3-compatible object storage.</p></div><div class="service-rate-value">Storage, requests &amp; transfer</div><a href="https://docs.inferenceport.ai/en/latest/api/buckets.html">Bucket documentation &rarr;</a></div>
-					<div class="service-rate"><div><h3>AI Shield</h3><p>Risk analysis, content moderation and application protection.</p></div><div class="service-rate-value">Service-specific usage</div><a href="shield.html">Explore Shield &rarr;</a></div>
+					<div class="service-rate"><div class="material-rate-service"><img src="/img/motion/model-api.webp" width="96" height="72" alt="" loading="lazy" decoding="async" /><div><h3>Unified API gateway</h3><p>Text, images, video, audio, 3D, embeddings, realtime and decision models through the unified API.</p></div></div><div class="service-rate-value">Model-specific rates<small>Tokens, requests or other model-specific units</small></div><a href="marketplace.html">View per-model pricing &rarr;</a></div>
+					<div class="service-rate"><div class="material-rate-service"><img src="/img/motion/deployments.webp" width="96" height="72" alt="" loading="lazy" decoding="async" /><div><h3>Model deployments</h3><p>On-demand hosted model deployments, with inference billed separately.</p></div></div><div class="service-rate-value">Deployment fee + usage</div><a href="/console/deploy">View deployments &rarr;</a></div>
+					<div class="service-rate"><div class="material-rate-service"><img src="/img/motion/sparkboxes.webp" width="96" height="72" alt="" loading="lazy" decoding="async" /><div><h3>Sparkboxes</h3><p>Dedicated CPU endpoints. Compute billing stops while a deployment hibernates.</p></div></div><div class="service-rate-value">Active compute, builds &amp; hosting<small>First 10 per workspace have no monthly hosting fee</small></div><a href="sparkboxes.html#pricing">See Sparkbox rates &rarr;</a></div>
+					<div class="service-rate"><div class="material-rate-service"><img src="/img/motion/buckets.webp" width="96" height="72" alt="" loading="lazy" decoding="async" /><div><h3>Buckets</h3><p>S3-compatible object storage.</p></div></div><div class="service-rate-value">Storage, requests &amp; transfer</div><a href="https://docs.inferenceport.ai/en/latest/api/buckets.html">Bucket documentation &rarr;</a></div>
+					<div class="service-rate"><div class="material-rate-service"><img src="/img/motion/shield.webp" width="96" height="72" alt="" loading="lazy" decoding="async" /><div><h3>AI Shield</h3><p>Risk analysis, content moderation and application protection.</p></div></div><div class="service-rate-value">Service-specific usage</div><a href="shield.html">Explore Shield &rarr;</a></div>
 				</div>
 				<p style="margin-top: 1rem;">Fractional API charges below 0.0001 credits (1 credit = $1.00, so 0.0001 credits = $0.0001) accumulate per eligible personal wallet. After seven days, a positive remainder is rounded up once to the next 0.0001-credit increment and shown separately from model usage in the console; a zero remainder is never charged. <a href="security.html#billing-rounding">Read the billing terms</a>.</p>
 				<div class="pricing-actions"><a class="btn btn-plan-primary" href="/console/billing">View wallet &amp; credit packs</a><a href="https://docs.inferenceport.ai/en/latest/api/p2g-api.html">API documentation &rarr;</a></div>
