@@ -5,11 +5,13 @@ import styles from "./Panel.module.css";
 import billingStyles from "./BillingPanel.module.css";
 import { useModal } from "../../Modal";
 import TrialCreditNotice from "../TrialCreditNotice";
+import { fractionalCreditsLabel } from "../../../lib/usageAnalytics";
 
 interface BillingPanelProps { config: any; session: any; apiBase: string; }
 
 const STRIPE_BILLING_PORTAL = "https://billing.stripe.com/p/login/5kQdR9aIM3ts4steyabbG00";
 const PRICING_URL = "https://inferenceport.ai/pricing.html";
+const ROUNDING_TERMS_URL = "https://inferenceport.ai/security.html#billing-rounding";
 
 const PLAN_FRIENDLY_NAMES: Record<string, string> = {
   free: "Free",
@@ -74,6 +76,11 @@ export default function BillingPanel({ config, session, apiBase }: BillingPanelP
   const purchaseEntries = ledger.filter((e: any) => e.entry_type === "purchase");
   const lastPurchase = purchaseEntries.length > 0 ? purchaseEntries[0] : null;
   const totalPurchased = Number(wallet?.lifetime_credits_purchased || 0).toFixed(4);
+  const totalUsed = Number(usageSummary?.totalCreditsUsed || 0);
+  const roundingCredits = Number(usageSummary?.rounding?.credits || 0);
+  const roundingAccrued = Number(usageSummary?.roundingAccrued || 0);
+  const roundingAdjustment = Number(usageSummary?.roundingAdjustments || 0);
+  const usageCredits = Math.max(0, totalUsed - roundingCredits);
 
   const getPlanFriendlyName = (planKey: string) => PLAN_FRIENDLY_NAMES[planKey] || planKey || "Free";
 
@@ -127,12 +134,27 @@ export default function BillingPanel({ config, session, apiBase }: BillingPanelP
               </div>
               <div className={billingStyles.statItem}>
                 <span className={billingStyles.statLabel}>Total used</span>
-                <strong className={billingStyles.statValue}>{Number(usageSummary?.totalCreditsUsed || 0).toFixed(4)}</strong>
+                <strong className={billingStyles.statValue}>{totalUsed.toFixed(4)}</strong>
               </div>
               <div className={billingStyles.statItem}>
                 <span className={billingStyles.statLabel}>Last purchase</span>
                 <strong className={billingStyles.statValue}>{lastPurchase ? fmt(lastPurchase.created_at) : "None"}</strong>
               </div>
+            </div>
+            <div style={{ marginTop: "1rem", padding: "0.9rem 1rem", border: "1px solid var(--border)", borderRadius: "10px", background: "var(--surface-2)" }}>
+              <div style={{ display: "flex", flexWrap: "wrap", gap: "1.5rem", marginBottom: "0.45rem" }}>
+                <div>
+                  <div style={{ fontSize: "0.7rem", textTransform: "uppercase", letterSpacing: "0.06em", color: "var(--muted)", marginBottom: "0.2rem" }}>Usage charges (excl. rounding)</div>
+                  <div style={{ fontFamily: "var(--mono)", fontSize: "1.1rem", fontWeight: 600 }}>{usageCredits.toFixed(4)}</div>
+                </div>
+                <div>
+                  <div style={{ fontSize: "0.7rem", textTransform: "uppercase", letterSpacing: "0.06em", color: "var(--muted)", marginBottom: "0.2rem" }}>Rounding adjustments</div>
+                  <div style={{ fontFamily: "var(--mono)", fontSize: "1.1rem", fontWeight: 600 }}>{roundingCredits.toFixed(4)}</div>
+                </div>
+              </div>
+              <p className={`${styles.muted} ${styles.tiny}`} style={{ margin: 0 }}>
+                Seven-day minimum settlement: accrued fractional usage {fractionalCreditsLabel(roundingAccrued)} + rounding adjustment {fractionalCreditsLabel(roundingAdjustment)}. Eligible personal API charges below 0.0001 credits accumulate per wallet; after seven days, a positive remainder is rounded up once to 0.0001 credit (1 credit = $1.00; zero remainders are never charged) and shown separately from model usage. <a href={ROUNDING_TERMS_URL} target="_blank" rel="noopener noreferrer">Billing terms</a>
+              </p>
             </div>
           </div>
         ) : billingLoading ? <p className={styles.muted} role="status">Loading wallet balance…</p>
@@ -372,14 +394,19 @@ export default function BillingPanel({ config, session, apiBase }: BillingPanelP
         <div className={styles.heading}>P2G ledger <span className={`${styles.muted} ${styles.tiny}`} style={{ fontWeight: 500 }}>Recent usage and purchases</span></div>
         <div className={styles.ledger}>
           <div className={styles.ledgerHeader}><span>Type</span><span>Credits</span><span>Units</span><span>Date</span></div>
-          {ledger.length === 0 ? <div className={styles.lockedOverlay} style={{ minHeight: 60 }}>No ledger entries yet.</div> : ledger.slice(0, 30).map((e: any, i: number) => (
-            <div key={i} className={styles.ledgerRow}>
-              <div><strong>{e.entry_type}</strong><div className={`${styles.muted} ${styles.tiny}`}>{e.usage_kind || "None"}</div></div>
-              <div style={{ fontFamily: "var(--mono)", fontSize: "0.8rem" }}>{Number(e.delta_credits || 0).toFixed(4)}</div>
-              <div style={{ fontFamily: "var(--mono)", fontSize: "0.8rem" }}>{e.units != null ? e.units : "None"} {e.unit_label || ""}</div>
-              <div className={`${styles.muted} ${styles.tiny}`}>{e.created_at || ""}</div>
-            </div>
-          ))}
+          {ledger.length === 0 ? <div className={styles.lockedOverlay} style={{ minHeight: 60 }}>No ledger entries yet.</div> : ledger.slice(0, 30).map((e: any, i: number) => {
+            const isRounding = e.usage_kind === "rounding" || e.source === "fractional_rounding";
+            const accrued = Number(e.metadata?.fractional_accrued || 0);
+            const adjustment = Number(e.metadata?.fractional_rounding_adjustment || 0);
+            return (
+              <div key={i} className={styles.ledgerRow}>
+                <div><strong>{isRounding ? "Rounding adjustment" : e.entry_type}</strong><div className={`${styles.muted} ${styles.tiny}`}>{isRounding ? `Accrued ${fractionalCreditsLabel(accrued)} + rounding ${fractionalCreditsLabel(adjustment)}` : (e.usage_kind || "None")}</div></div>
+                <div style={{ fontFamily: "var(--mono)", fontSize: "0.8rem" }}>{Number(e.delta_credits || 0).toFixed(4)}</div>
+                <div style={{ fontFamily: "var(--mono)", fontSize: "0.8rem" }}>{isRounding ? "—" : (e.units != null ? e.units : "None")} {isRounding ? "" : (e.unit_label || "")}</div>
+                <div className={`${styles.muted} ${styles.tiny}`}>{e.created_at || ""}</div>
+              </div>
+            );
+          })}
         </div>
       </section>
     </div>
