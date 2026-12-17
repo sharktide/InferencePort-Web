@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useCallback, useMemo, useRef } from "react";
 import s from "./UsageGraph.module.css";
+import { usageEventCount } from "../../../lib/usageAnalytics";
 
 interface Props { session: any; apiBase: string; }
 
@@ -14,6 +15,8 @@ interface LedgerEntry {
   unit_label?: string;
   model?: string;
   created_at?: string;
+  source?: string | null;
+  metadata?: Record<string, unknown> | null;
 }
 
 interface BarData {
@@ -125,7 +128,7 @@ export default function UsageGraph({ session, apiBase }: Props) {
       if (!map.has(key)) map.set(key, { label: key, time, credits: 0, requests: 0, entries: [] });
       const bar = map.get(key)!;
       bar.credits += Math.abs(e.delta_credits);
-      bar.requests++;
+      bar.requests += usageEventCount(e);
       bar.entries.push(e);
     }
     return Array.from(map.values()).sort((a, b) => a.time - b.time);
@@ -142,12 +145,12 @@ export default function UsageGraph({ session, apiBase }: Props) {
     const modelMap = new Map<string, { credits: number; requests: number }>();
     for (const e of filtered) {
       totalCredits += Math.abs(e.delta_credits);
-      totalRequests++;
+      totalRequests += usageEventCount(e);
       const model = e.model || "unknown";
       if (!modelMap.has(model)) modelMap.set(model, { credits: 0, requests: 0 });
       const m = modelMap.get(model)!;
       m.credits += Math.abs(e.delta_credits);
-      m.requests++;
+      m.requests += usageEventCount(e);
     }
     let topModel = "";
     let topCredits = 0;
@@ -294,12 +297,13 @@ export default function UsageGraph({ session, apiBase }: Props) {
                     {Array.from(new Map(tooltip.bar.entries.map(e => [e.model || "unknown", { credits: 0, requests: 0 }])).entries()).map(([model]) => {
                       const me = tooltip.bar.entries.filter(e => (e.model || "unknown") === model);
                       const mCredits = me.reduce((sum, e) => sum + Math.abs(e.delta_credits), 0);
+                      const mRequests = me.reduce((sum, e) => sum + usageEventCount(e), 0);
                       return (
                         <div key={model} className={s.tooltipModelRow}>
                           <span className={s.tooltipModelDot} />
                           <span>{model}</span>
                           <span>{mCredits.toFixed(4)} cr</span>
-                          <span>{me.length} req{me.length !== 1 ? "s" : ""}</span>
+                          <span>{mRequests} req{mRequests !== 1 ? "s" : ""}</span>
                         </div>
                       );
                     })}

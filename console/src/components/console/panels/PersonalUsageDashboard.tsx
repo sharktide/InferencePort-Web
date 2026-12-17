@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import UsageBreakdownView, { countLabel, creditsLabel } from "./UsageBreakdownView";
 import UsageCharts, { type UsageMetric } from "./UsageCharts";
-import { recentUsage, totals, usageCsv, usageGroups, usageHours, usageService, usageResource, SERVICE_NAMES, type UsageService, type UsageGroupBy, type UsageLedgerRow, type UsagePeriod } from "../../../lib/usageAnalytics";
+import { recentUsage, totals, usageCsv, usageGroups, usageHours, usageService, usageResource, usageEventCount, SERVICE_NAMES, type UsageService, type UsageGroupBy, type UsageLedgerRow, type UsagePeriod } from "../../../lib/usageAnalytics";
 import s from "./PersonalUsageDashboard.module.css";
 import cards from "./orgs/UsageServices.module.css";
 
@@ -99,7 +99,7 @@ export default function PersonalUsageDashboard({ session, apiBase }: Props) {
   ), [selected]);
   const dateLabel = PERIODS.find((p) => p.key === period)?.label || period;
   const dimensionLabel = GROUPS.find((g) => g.key === by)?.label || "Groups";
-  const eventLabel = service === "api" ? "requests" : "charge events";
+  const eventLabel = service === "api" ? "requests" : "usage events";
   const serviceName = service === "all" ? "All services" : SERVICE_NAMES[service];
 
   const exportCsv = () => {
@@ -153,22 +153,22 @@ export default function PersonalUsageDashboard({ session, apiBase }: Props) {
                   aria-pressed={service === option.key} onClick={() => selectService(option.key)}>
                   <span className={cards.cardLabel}>{option.name}</span>
                   <strong className={cards.cardValue}>{creditsLabel(amount.credits)}</strong>
-                  <span className={cards.cardHint}>{countLabel(amount.requests)} charges · {option.hint}</span>
+                  <span className={cards.cardHint}>{countLabel(amount.requests)} {option.key === "api" ? "requests" : "events"} · {option.hint}</span>
                 </button>
               );
             })}
           </div>
           <div className={s.summary}>
             <div><span>{serviceName} · credits</span><strong>{creditsLabel(summary.credits)}</strong></div>
-            <div><span>{service === "api" ? "Billable inference events" : "Charge events"}</span><strong>{countLabel(summary.requests)}</strong></div>
-            <div><span>Credits per charge</span><strong>{creditsLabel(summary.requests ? summary.credits / summary.requests : 0)}</strong></div>
+            <div><span>{service === "api" ? "Billable inference events" : "Usage events"}</span><strong>{countLabel(summary.requests)}</strong></div>
+            <div><span>Credits per event</span><strong>{creditsLabel(summary.requests ? summary.credits / summary.requests : 0)}</strong></div>
             <div><span>Top {service === "api" ? "model" : "source"} by spend</span><strong className={s.modelName}>{topSource?.label || "—"}</strong></div>
           </div>
 
           <div className={s.note}>
             Based on the most recent {countLabel(entries.length)} ledger records returned (maximum {LIMIT}, including non-usage events).
             {entries.length >= LIMIT ? " Older records may be excluded; these are not lifetime totals." : " Use “All loaded” to view all the available records."}
-            {" "}The counts represent charge events; a charge does not always correspond to one request. Times are local; day groupings use UTC.
+            {" "}Fractional billing combines requests into ledger records; counts include all reported requests in a batch. Other charges count as individual events. Times use the settlement date; day groupings use UTC.
           </div>
           <UsageCharts breakdown={grouping} timeline={timeline} range={period} dimensionLabel={dimensionLabel}
             metric={metric} onMetricChange={setMetric} eventLabel={eventLabel} />
@@ -184,12 +184,12 @@ export default function PersonalUsageDashboard({ session, apiBase }: Props) {
             totalRequests={summary.requests} dimensionLabel={dimensionLabel} dateDimension={by === "day"}
             metric={metric} onMetricChange={setMetric} eventLabel={eventLabel} />
 
-          <div className={s.subheading}><h4>Recent {service === "api" ? "inference charges" : "wallet charges"}</h4><span>{dateLabel} · {countLabel(recent.length)} loaded debit records</span></div>
+          <div className={s.subheading}><h4>Recent {service === "api" ? "inference charges" : "wallet charges"}</h4><span>{dateLabel} · {countLabel(recent.length)} loaded usage records</span></div>
           {recent.length === 0 ? <p className={s.empty}>No charges match these filters.</p> : (
             <>
               <div className={s.tableWrap}>
                 <table className={s.table}>
-                  <thead><tr><th scope="col">Model / resource</th><th scope="col">Service</th><th scope="col">Credits</th><th scope="col">Units</th><th scope="col">Date</th></tr></thead>
+                  <thead><tr><th scope="col">Model / resource</th><th scope="col">Service</th><th scope="col">Credits</th><th scope="col">Units</th><th scope="col">Events</th><th scope="col">Date</th></tr></thead>
                   <tbody>
                     {recent.slice(0, showRows).map((entry, index) => (
                       <tr key={(entry.id || "entry") + "-" + index}>
@@ -197,6 +197,7 @@ export default function PersonalUsageDashboard({ session, apiBase }: Props) {
                         <td>{SERVICE_NAMES[usageService(entry)]}</td>
                         <td>{creditsLabel(Math.max(0, -Number(entry.delta_credits || 0)))}</td>
                         <td>{entry.units == null ? "—" : countLabel(entry.units)} {entry.unit_label || ""}</td>
+                        <td>{countLabel(usageEventCount(entry))}</td>
                         <td>{displayDate(entry.created_at)}</td>
                       </tr>
                     ))}

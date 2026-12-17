@@ -11,7 +11,7 @@ const compiled = ts.transpileModule(source, {
 }).outputText;
 const moduleContext = { exports: {} };
 vm.runInNewContext(compiled, { exports: moduleContext.exports, module: moduleContext, Date, Map, Number, String, Array, RegExp });
-const { amountSpent, recentUsage, usageGroups, usageService, usageResource, totals, csvCell, usageCsv } = moduleContext.exports;
+const { amountSpent, recentUsage, usageGroups, usageService, usageResource, totals, csvCell, usageCsv, usageEventCount, usageHours } = moduleContext.exports;
 
 const now = Date.parse("2026-11-13T20:00:00Z");
 const entries = [
@@ -101,4 +101,21 @@ test("Sparkbox usage has its own service, resource and CSV labels", () => {
   assert.equal(usageResource(charge), "Sparkbox box-123");
   assert.equal(usageGroups([charge], "service")[0].credits, 0.2);
   assert.ok(usageCsv([charge]).includes("Sparkboxes"));
+});
+
+test("fractional batches count requests, including zero-credit rows, without changing spend", () => {
+  const a = {entry_type:"usage",source:"fractional_text",usage_kind:"text",model:"m",
+    delta_credits:0,metadata:{request_count:16},created_at:"2026-11-13T18:00:00Z"};
+  const b = {...a,delta_credits:-0.0001,metadata:{request_count:3}};
+  const c = {...a,source:"v1_chat",delta_credits:-0.1,metadata:{request_count:64}};
+  const usage = recentUsage([a,b,c],"24h",now);
+  assert.equal(totals(usage).requests,20);
+  assert.ok(Math.abs(totals(usage).credits - 0.1001) < 1e-12);
+  assert.equal(usageGroups(usage,"model")[0].requests,20);
+  assert.equal(usageHours(usage)[0].requests,20);
+  assert.equal(usageEventCount({...a,metadata:{request_count:0}}),1);
+  assert.equal(usageEventCount({...a,metadata:{request_count:65}}),1);
+  assert.equal(usageEventCount({...a,metadata:{request_count:"16"}}),1);
+  assert.ok(usageCsv([a]).includes('"Usage events"'));
+  assert.ok(usageCsv([a]).includes('"16"'));
 });
