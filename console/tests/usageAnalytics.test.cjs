@@ -119,3 +119,27 @@ test("fractional batches count requests, including zero-credit rows, without cha
   assert.ok(usageCsv([a]).includes('"Usage events"'));
   assert.ok(usageCsv([a]).includes('"16"'));
 });
+
+test("rounding adjustments are separate from model usage and add no inference requests", () => {
+  const rounding = {
+    entry_type: "usage", source: "fractional_rounding", usage_kind: "rounding", model: null,
+    delta_credits: -0.0001, units: 0, unit_label: "rounding_adjustment",
+    metadata: { fractional_accrued: 0.00004, fractional_rounding_adjustment: 0.00006 },
+    created_at: "2026-11-13T18:00:00Z",
+  };
+  const usageRow = { entry_type: "usage", source: "fractional_text", usage_kind: "text", model: "m",
+    delta_credits: -0.0001, units: 10, created_at: "2026-11-13T18:00:00Z" };
+  assert.equal(usageService(rounding), "rounding");
+  assert.equal(usageResource(rounding), "Rounding adjustment");
+  assert.equal(usageEventCount(rounding), 0);
+  const totalsForBoth = totals([usageRow, rounding]);
+  assert.ok(Math.abs(totalsForBoth.credits - 0.0002) < 1e-12);
+  assert.equal(totalsForBoth.requests, 1);
+  const serviceGroups = usageGroups([usageRow, rounding], "service");
+  assert.equal(serviceGroups.find((g) => g.key === "rounding").label, "Rounding adjustments");
+  assert.equal(serviceGroups.find((g) => g.key === "rounding").requests, 0);
+  assert.equal(serviceGroups.find((g) => g.key === "api").requests, 1);
+  const csv = usageCsv([rounding]);
+  assert.ok(csv.includes("Rounding adjustments"));
+  assert.ok(csv.includes("Rounding adjustment"));
+});

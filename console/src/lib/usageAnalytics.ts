@@ -14,15 +14,16 @@ export interface UsageLedgerRow {
 }
 export type UsagePeriod = "24h" | "7d" | "30d" | "90d" | "all";
 export type UsageGroupBy = "model" | "modality" | "day" | "service" | "resource";
-export type UsageService = "all" | "api" | "storage" | "deployment" | "sparkboxes" | "other";
+export type UsageService = "all" | "api" | "rounding" | "storage" | "deployment" | "sparkboxes" | "other";
 export const SERVICE_NAMES: Record<Exclude<UsageService, "all">, string> = {
-  api: "Model API", storage: "Buckets storage", deployment: "Featherless hosting", sparkboxes: "Sparkboxes", other: "Other charges",
+  api: "Model API", rounding: "Rounding adjustments", storage: "Buckets storage", deployment: "Featherless hosting", sparkboxes: "Sparkboxes", other: "Other charges",
 };
 const INFERENCE_KINDS = new Set(["text", "image", "video", "audio", "model3d", "embedding", "realtime", "decision"]);
 
 /** Match the server ledger service attribution; unknown charges do not become model calls. */
 export function usageService(entry: UsageLedgerRow): Exclude<UsageService, "all"> {
   const kind = (entry.usage_kind || "").toLowerCase();
+  if (entry.source === "fractional_rounding" || kind === "rounding") return "rounding";
   if (entry.source === "sparkboxes" || kind === "sparkbox") return "sparkboxes";
   if (kind === "storage" || entry.source === "buckets") return "storage";
   if (kind === "deployment" || entry.source === "v1_deploy_fee") return "deployment";
@@ -31,6 +32,7 @@ export function usageService(entry: UsageLedgerRow): Exclude<UsageService, "all"
 function resourceIdentifier(entry: UsageLedgerRow): string {
   const category = usageService(entry);
   const meta = entry.metadata || {};
+  if (category === "rounding") return "rounding_adjustment";
   if (category === "sparkboxes") return String(meta.box_id || entry.source_ref || entry.model?.replace(/^sparkbox\//, "") || "unknown");
   if (category === "storage") return String(meta.bucket_id || entry.source_ref || "unknown");
   if (category === "deployment") return String(meta.deployment_id || "unknown");
@@ -43,6 +45,7 @@ export function usageResourceKey(entry: UsageLedgerRow): string {
 export function usageResource(entry: UsageLedgerRow, full = false): string {
   const category = usageService(entry);
   if (category === "api") return entry.model?.trim() || "Unspecified model";
+  if (category === "rounding") return "Rounding adjustment";
   if (category === "other") return entry.usage_kind?.trim() || "Other charges";
   const id = resourceIdentifier(entry);
   return (category === "storage" ? "Bucket " : category === "sparkboxes" ? "Sparkbox " : "Deployment ") + (full ? id : id.slice(0, 12));
@@ -61,6 +64,7 @@ export const amountSpent = (entry: UsageLedgerRow): number => {
  * Trust the count only for the server's known fractional sources. */
 export function usageEventCount(entry: UsageLedgerRow): number {
   if (entry.entry_type !== "usage") return 0;
+  if (entry.source === "fractional_rounding" || entry.usage_kind === "rounding") return 0;
   const kind = entry.usage_kind;
   const count = entry.metadata?.request_count;
   if ((kind === "text" || kind === "embedding" || kind === "decision") &&
