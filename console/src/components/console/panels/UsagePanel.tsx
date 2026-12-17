@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import styles from "./Panel.module.css";
 import PersonalUsageDashboard from "./PersonalUsageDashboard";
 import { creditsLabel } from "./UsageBreakdownView";
+import { fractionalCreditsLabel } from "../../../lib/usageAnalytics";
 
 interface Props { session: { access_token?: string } | null; apiBase: string }
 interface Meter { used?: number; limit?: number; remaining?: number }
@@ -126,7 +127,7 @@ export default function UsagePanel({ session, apiBase }: Props) {
               const adjustment = Number(entry.metadata?.fractional_rounding_adjustment || 0);
               return (
                 <div key={entry.id || index} className={styles.ledgerRow}>
-                  <div><strong>{isRounding ? "Rounding adjustment" : (entry.entry_type || "Transaction")}</strong><div className={styles.muted}>{isRounding ? `Accrued ${accrued.toFixed(4)} + rounding ${adjustment.toFixed(4)}` : (entry.usage_kind || "—")}</div></div>
+                  <div><strong>{isRounding ? "Rounding adjustment" : (entry.entry_type || "Transaction")}</strong><div className={styles.muted}>{isRounding ? `Accrued ${fractionalCreditsLabel(accrued)} + rounding ${fractionalCreditsLabel(adjustment)}` : (entry.usage_kind || "—")}</div></div>
                   <div style={{ fontFamily: "var(--mono)", fontSize: "0.8rem" }}>
                     {Number(entry.delta_credits || 0) > 0 ? "+" : Number(entry.delta_credits || 0) < 0 ? "−" : ""}
                     {creditsLabel(Math.abs(Number(entry.delta_credits || 0)))}

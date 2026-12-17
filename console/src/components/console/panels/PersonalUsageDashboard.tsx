@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import UsageBreakdownView, { countLabel, creditsLabel } from "./UsageBreakdownView";
 import UsageCharts, { type UsageMetric } from "./UsageCharts";
-import { recentUsage, totals, usageCsv, usageGroups, usageHours, usageService, usageResource, usageEventCount, SERVICE_NAMES, type UsageService, type UsageGroupBy, type UsageLedgerRow, type UsagePeriod } from "../../../lib/usageAnalytics";
+import { fractionalCreditsLabel, recentUsage, totals, usageCsv, usageGroups, usageHours, usageService, usageResource, usageEventCount, SERVICE_NAMES, type UsageService, type UsageGroupBy, type UsageLedgerRow, type UsagePeriod } from "../../../lib/usageAnalytics";
 import s from "./PersonalUsageDashboard.module.css";
 import cards from "./orgs/UsageServices.module.css";
 
@@ -38,7 +38,7 @@ function roundingDetail(entry: UsageLedgerRow): string {
   const accrued = Number(meta.fractional_accrued);
   const adjustment = Number(meta.fractional_rounding_adjustment);
   return Number.isFinite(accrued) && Number.isFinite(adjustment)
-    ? "Accrued " + creditsLabel(accrued) + " + rounding " + creditsLabel(adjustment) : "";
+    ? "Accrued " + fractionalCreditsLabel(accrued) + " + rounding " + fractionalCreditsLabel(adjustment) : "";
 }
 const LIMIT = 500;
 function displayDate(iso?: string | null) {
@@ -103,7 +103,7 @@ export default function PersonalUsageDashboard({ session, apiBase }: Props) {
   const grouping = useMemo(() => usageGroups(selected, by), [selected, by]);
   const timeline = useMemo(() => period === "24h" ? usageHours(selected) : usageGroups(selected, "day"), [selected, period]);
   const summary = useMemo(() => totals(selected), [selected]);
-  const topSource = useMemo(() => usageGroups(selected, service === "api" ? "model" : service === "all" ? "service" : "resource").sort((a, b) => b.credits - a.credits)[0], [selected, service]);
+  const topSource = useMemo(() => usageGroups(selected, service === "api" ? "model" : service === "all" ? "service" : service === "rounding" ? "day" : "resource").sort((a, b) => b.credits - a.credits)[0], [selected, service]);
   const recent = useMemo(() => [...selected].sort((a, b) =>
     Date.parse(b.created_at || "") - Date.parse(a.created_at || "")
   ), [selected]);
