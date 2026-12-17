@@ -14,6 +14,8 @@ interface LedgerEntry {
   usage_kind?: string;
   units?: number;
   unit_label?: string;
+  source?: string;
+  metadata?: { fractional_accrued?: number; fractional_rounding_adjustment?: number } | null;
   created_at?: string;
 }
 const meterList: { label: string; key: string }[] = [
@@ -112,23 +114,28 @@ export default function UsagePanel({ session, apiBase }: Props) {
 
       <section className={styles.card + " " + styles.wide}>
         <div className={styles.heading}>Wallet ledger <span className={styles.muted} style={{ fontSize: "0.8rem", fontWeight: 400 }}>Credits added, charges, and adjustments</span></div>
-        <p className={styles.muted}>The latest 30 wallet entries, including purchases and credits added. For model-level charges, use the personal usage breakdown above.</p>
+        <p className={styles.muted}>The latest 30 wallet entries, including purchases and credits added. For model-level charges, use the personal usage breakdown above. Eligible personal API charges below 0.0001 credits accumulate per wallet; after seven days, a positive remainder is rounded up once to 0.0001 credit and shown separately as a rounding adjustment (1 credit = $1.00; zero remainders are never charged). <a href="https://inferenceport.ai/security.html#billing-rounding" target="_blank" rel="noopener noreferrer">Billing terms</a></p>
         <div className={styles.ledger}>
           <div className={styles.ledgerHeader}><span>Transaction</span><span>Credit change</span><span>Units</span><span>Date</span></div>
           {walletState?.error && <p role="alert" className={styles.muted}>Unable to load wallet history: {walletState.error}</p>}
           {!walletState ? <p className={styles.muted}>Loading wallet transactions…</p>
             : ledger === null ? <button type="button" className="ghost" onClick={() => setReload((n) => n + 1)}>Retry wallet history</button>
-            : ledger.length === 0 ? <p className={styles.muted}>No recent wallet entries.</p> : ledger.map((entry, index) => (
-            <div key={entry.id || index} className={styles.ledgerRow}>
-              <div><strong>{entry.entry_type || "Transaction"}</strong><div className={styles.muted}>{entry.usage_kind || "—"}</div></div>
-              <div style={{ fontFamily: "var(--mono)", fontSize: "0.8rem" }}>
-                {Number(entry.delta_credits || 0) > 0 ? "+" : Number(entry.delta_credits || 0) < 0 ? "−" : ""}
-                {creditsLabel(Math.abs(Number(entry.delta_credits || 0)))}
-              </div>
-              <div style={{ fontFamily: "var(--mono)", fontSize: "0.8rem" }}>{entry.units == null ? "—" : entry.units} {entry.unit_label || ""}</div>
-              <div className={styles.muted}>{formatDate(entry.created_at)}</div>
-            </div>
-          ))}
+            : ledger.length === 0 ? <p className={styles.muted}>No recent wallet entries.</p> : ledger.map((entry, index) => {
+              const isRounding = entry.source === "fractional_rounding" || entry.usage_kind === "rounding";
+              const accrued = Number(entry.metadata?.fractional_accrued || 0);
+              const adjustment = Number(entry.metadata?.fractional_rounding_adjustment || 0);
+              return (
+                <div key={entry.id || index} className={styles.ledgerRow}>
+                  <div><strong>{isRounding ? "Rounding adjustment" : (entry.entry_type || "Transaction")}</strong><div className={styles.muted}>{isRounding ? `Accrued ${accrued.toFixed(4)} + rounding ${adjustment.toFixed(4)}` : (entry.usage_kind || "—")}</div></div>
+                  <div style={{ fontFamily: "var(--mono)", fontSize: "0.8rem" }}>
+                    {Number(entry.delta_credits || 0) > 0 ? "+" : Number(entry.delta_credits || 0) < 0 ? "−" : ""}
+                    {creditsLabel(Math.abs(Number(entry.delta_credits || 0)))}
+                  </div>
+                  <div style={{ fontFamily: "var(--mono)", fontSize: "0.8rem" }}>{isRounding || entry.units == null ? "—" : entry.units} {isRounding ? "" : (entry.unit_label || "")}</div>
+                  <div className={styles.muted}>{formatDate(entry.created_at)}</div>
+                </div>
+              );
+            })}
         </div>
       </section>
     </div>
