@@ -11,7 +11,7 @@ const compiled = ts.transpileModule(source, {
 }).outputText;
 const moduleContext = { exports: {} };
 vm.runInNewContext(compiled, { exports: moduleContext.exports, module: moduleContext, Date, Map, Number, String, Array, RegExp });
-const { amountSpent, recentUsage, usageGroups, usageService, usageResource, totals, csvCell, usageCsv, usageEventCount, usageHours } = moduleContext.exports;
+const { amountSpent, fractionalCreditsLabel, recentUsage, usageGroups, usageService, usageResource, totals, csvCell, usageCsv, usageEventCount, usageHours } = moduleContext.exports;
 
 const now = Date.parse("2026-11-13T20:00:00Z");
 const entries = [
@@ -142,4 +142,12 @@ test("rounding adjustments are separate from model usage and add no inference re
   const csv = usageCsv([rounding]);
   assert.ok(csv.includes("Rounding adjustments"));
   assert.ok(csv.includes("Rounding adjustment"));
+});
+
+test("fractional labels preserve sub-tick accrued and rounding amounts", () => {
+  assert.equal(fractionalCreditsLabel(0.00004), "0.00004");
+  assert.equal(fractionalCreditsLabel(0.00006), "0.00006");
+  assert.equal(fractionalCreditsLabel(0.000035), "0.000035");
+  assert.equal(fractionalCreditsLabel(0), "0");
+  assert.equal(fractionalCreditsLabel(Number.NaN), "0");
 });

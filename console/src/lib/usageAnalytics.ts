@@ -60,6 +60,11 @@ export const amountSpent = (entry: UsageLedgerRow): number => {
   return Number.isFinite(amount) ? Math.max(0, -amount) : 0;
 };
 
+/** Preserve sub-tick fractional amounts (for example 0.00004) instead of rounding them to zero. */
+export function fractionalCreditsLabel(value: number): string {
+  return Number.isFinite(value) ? value.toLocaleString(undefined, { maximumFractionDigits: 12 }) : "0";
+}
+
 /** Fractional batches book multiple inference requests in one ledger row.
  * Trust the count only for the server's known fractional sources. */
 export function usageEventCount(entry: UsageLedgerRow): number {
