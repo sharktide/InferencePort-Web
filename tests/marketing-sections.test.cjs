@@ -141,7 +141,7 @@ test("removed decorative mockups remain absent while retained flows stay present
  assert.match(home,/class="lp-code lp-quickstart-workbench"/);
  assert.match(home,/class="lp-tools-workspace"/);
  assert.match(home,/class="lp-pricing-rows"/);
- assert.match(home,/prefers-reduced-motion/);
+ assert.match(read("styles/landing.css"),/prefers-reduced-motion/);
 });
 test("site retains responsive CSS, accessible focus styles and public pages",()=>{
  assert.match(css,/@media \(max-width:900px\)/);
