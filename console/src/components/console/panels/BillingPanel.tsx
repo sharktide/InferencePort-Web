@@ -5,6 +5,7 @@ import styles from "./Panel.module.css";
 import billingStyles from "./BillingPanel.module.css";
 import { useModal } from "../../Modal";
 import TrialCreditNotice from "../TrialCreditNotice";
+import { fractionalCreditsLabel } from "../../../lib/usageAnalytics";
 
 interface BillingPanelProps { config: any; session: any; apiBase: string; }
 
@@ -152,7 +153,7 @@ export default function BillingPanel({ config, session, apiBase }: BillingPanelP
                 </div>
               </div>
               <p className={`${styles.muted} ${styles.tiny}`} style={{ margin: 0 }}>
-                Seven-day minimum settlement: accrued fractional usage {roundingAccrued.toFixed(4)} + rounding adjustment {roundingAdjustment.toFixed(4)}. Eligible personal API charges below 0.0001 credits accumulate per wallet; after seven days, a positive remainder is rounded up once to 0.0001 credit (1 credit = $1.00; zero remainders are never charged) and shown separately from model usage. <a href={ROUNDING_TERMS_URL} target="_blank" rel="noopener noreferrer">Billing terms</a>
+                Seven-day minimum settlement: accrued fractional usage {fractionalCreditsLabel(roundingAccrued)} + rounding adjustment {fractionalCreditsLabel(roundingAdjustment)}. Eligible personal API charges below 0.0001 credits accumulate per wallet; after seven days, a positive remainder is rounded up once to 0.0001 credit (1 credit = $1.00; zero remainders are never charged) and shown separately from model usage. <a href={ROUNDING_TERMS_URL} target="_blank" rel="noopener noreferrer">Billing terms</a>
               </p>
             </div>
           </div>
@@ -393,14 +394,19 @@ export default function BillingPanel({ config, session, apiBase }: BillingPanelP
         <div className={styles.heading}>P2G ledger <span className={`${styles.muted} ${styles.tiny}`} style={{ fontWeight: 500 }}>Recent usage and purchases</span></div>
         <div className={styles.ledger}>
           <div className={styles.ledgerHeader}><span>Type</span><span>Credits</span><span>Units</span><span>Date</span></div>
-          {ledger.length === 0 ? <div className={styles.lockedOverlay} style={{ minHeight: 60 }}>No ledger entries yet.</div> : ledger.slice(0, 30).map((e: any, i: number) => (
-            <div key={i} className={styles.ledgerRow}>
-              <div><strong>{e.usage_kind === "rounding" || e.source === "fractional_rounding" ? "Rounding adjustment" : e.entry_type}</strong><div className={`${styles.muted} ${styles.tiny}`}>{e.usage_kind === "rounding" || e.source === "fractional_rounding" ? "Seven-day residual rounding" : (e.usage_kind || "None")}</div></div>
-              <div style={{ fontFamily: "var(--mono)", fontSize: "0.8rem" }}>{Number(e.delta_credits || 0).toFixed(4)}</div>
-              <div style={{ fontFamily: "var(--mono)", fontSize: "0.8rem" }}>{e.usage_kind === "rounding" || e.source === "fractional_rounding" ? "—" : (e.units != null ? e.units : "None")} {e.usage_kind === "rounding" || e.source === "fractional_rounding" ? "" : (e.unit_label || "")}</div>
-              <div className={`${styles.muted} ${styles.tiny}`}>{e.created_at || ""}</div>
-            </div>
-          ))}
+          {ledger.length === 0 ? <div className={styles.lockedOverlay} style={{ minHeight: 60 }}>No ledger entries yet.</div> : ledger.slice(0, 30).map((e: any, i: number) => {
+            const isRounding = e.usage_kind === "rounding" || e.source === "fractional_rounding";
+            const accrued = Number(e.metadata?.fractional_accrued || 0);
+            const adjustment = Number(e.metadata?.fractional_rounding_adjustment || 0);
+            return (
+              <div key={i} className={styles.ledgerRow}>
+                <div><strong>{isRounding ? "Rounding adjustment" : e.entry_type}</strong><div className={`${styles.muted} ${styles.tiny}`}>{isRounding ? `Accrued ${fractionalCreditsLabel(accrued)} + rounding ${fractionalCreditsLabel(adjustment)}` : (e.usage_kind || "None")}</div></div>
+                <div style={{ fontFamily: "var(--mono)", fontSize: "0.8rem" }}>{Number(e.delta_credits || 0).toFixed(4)}</div>
+                <div style={{ fontFamily: "var(--mono)", fontSize: "0.8rem" }}>{isRounding ? "—" : (e.units != null ? e.units : "None")} {isRounding ? "" : (e.unit_label || "")}</div>
+                <div className={`${styles.muted} ${styles.tiny}`}>{e.created_at || ""}</div>
+              </div>
+            );
+          })}
         </div>
       </section>
     </div>
