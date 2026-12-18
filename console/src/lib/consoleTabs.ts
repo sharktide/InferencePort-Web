@@ -30,3 +30,12 @@ export function consoleTabHref(tab: ConsoleTab, hostname: string): string {
   const prefix = hostname === "console.inferenceport.ai" ? "" : "/console";
   return `${prefix}/${tab}/`;
 }
+
+/* Standalone 2026 Year in Review route. It is not a console tab and has no sidebar entry. */
+export const YEAR_IN_REVIEW_SLUG = "2026";
+export function yearInReviewHref(hostname: string, search = ""): string {
+  const prefix = hostname === "console.inferenceport.ai" ? "" : "/console";
+  /* Keep console query flags such as ?staging=true when the banner hands off to the recap. */
+  const query = search ? (search.startsWith("?") ? search : `?${search}`) : "";
+  return `${prefix}/${YEAR_IN_REVIEW_SLUG}/${query}`;
+}
