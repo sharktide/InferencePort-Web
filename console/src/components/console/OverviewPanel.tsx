@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import type { Session, SupabaseClient } from "@supabase/supabase-js";
 import GettingStarted from "./GettingStarted";
 import TrialCreditNotice from "./TrialCreditNotice";
+import YearInReviewBanner from "./YearInReviewBanner";
 import { isOnboardingAccount } from "../../lib/onboarding";
 import Icon from "../Icon";
 import { PERSONAL_ITEMS } from "../../lib/consoleSections";
@@ -60,6 +61,7 @@ export default function OverviewPanel({ session, apiBase, supabase }: Props) {
           <button type="button" onClick={() => navigateConsole("playground")}>Open Playground <span aria-hidden="true">→</span></button>
         </div>
       </header>
+      {session && !ctx?.activeOrg && <YearInReviewBanner />}
       {session && !ctx?.activeOrg && <TrialCreditNotice key={session.user.id} session={session} apiBase={apiBase} compact />}
       <div className={styles.dashboard}>
       {session && supabase && !ctx?.activeOrg && isOnboardingAccount(session.user.created_at) && <GettingStarted key={session.user.id} session={session} supabase={supabase} apiBase={apiBase} inferred={current?.inferred === true} balance={current?.balance} />}

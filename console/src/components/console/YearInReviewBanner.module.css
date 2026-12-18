@@ -1,0 +1,192 @@
+/* Overview promo banner for the 2026 recap. Uses console tokens so it fits light and dark themes. */
+.banner {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: stretch;
+  gap: 1.5rem;
+  padding: 1.35rem 1.5rem;
+  border: 1px solid var(--border);
+  border-radius: var(--r-2);
+  background: var(--surface);
+  color: var(--text);
+  text-decoration: none;
+  box-shadow: var(--shadow);
+  transition: border-color var(--d-fast), box-shadow var(--d-fast);
+}
+
+.banner:hover {
+  text-decoration: none;
+  border-color: var(--border-strong);
+  box-shadow: var(--shadow-lg);
+}
+
+.banner:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.copy {
+  display: grid;
+  gap: 0.4rem;
+  align-content: center;
+  min-width: 0;
+}
+
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-family: var(--mono);
+  font-size: 0.68rem;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.eyebrow::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  flex: none;
+  background: var(--gold);
+  border: 1px solid color-mix(in srgb, var(--text) 50%, transparent);
+}
+
+.title {
+  font-size: clamp(1.2rem, 2.3vw, 1.55rem);
+  font-weight: 600;
+  letter-spacing: -0.035em;
+  line-height: 1.16;
+  color: var(--text);
+  text-wrap: balance;
+}
+
+.mark {
+  display: inline-block;
+  padding: 0 0.26em;
+  background: var(--primary);
+  color: var(--primary-ink);
+  border-radius: 5px;
+  line-height: 1.05;
+}
+
+.text {
+  font-size: 0.875rem;
+  line-height: 1.5;
+  color: var(--text-2);
+  max-width: 60ch;
+}
+
+.cta {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-top: 0.55rem;
+  padding: 0.55rem 0.95rem;
+  border-radius: var(--r-1);
+  background: var(--primary);
+  color: var(--primary-ink);
+  font-size: 0.84rem;
+  font-weight: 600;
+  line-height: 1;
+  transition: background-color var(--d-fast), gap var(--d-fast);
+}
+
+.banner:hover .cta {
+  background: var(--primary-hover);
+  gap: 0.55rem;
+}
+
+/* A small printed report cover. Fixed ink palette so it reads the same in both console themes. */
+.art {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  gap: 0.35rem;
+  width: 148px;
+  min-height: 132px;
+  padding: 0.8rem 0.9rem 0.85rem;
+  border-radius: var(--r-1);
+  background: #111827;
+  color: #ffffff;
+  flex: none;
+}
+
+.artTop {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.artBolt {
+  display: inline-flex;
+  width: 9px;
+  height: 15px;
+  color: var(--gold);
+}
+
+.artBolt svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.artKicker {
+  font-family: var(--mono);
+  font-size: 0.55rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.66);
+  white-space: nowrap;
+}
+
+.artYear {
+  font-size: 2.35rem;
+  font-weight: 600;
+  letter-spacing: -0.055em;
+  line-height: 1;
+  align-self: center;
+}
+
+.artBars {
+  display: flex;
+  align-items: flex-end;
+  gap: 3px;
+  height: 22px;
+}
+
+.artBars i {
+  display: block;
+  width: 100%;
+  max-width: 9px;
+  background: rgba(255, 255, 255, 0.3);
+  border-radius: 1px 1px 0 0;
+}
+
+.artBars i:nth-child(1) { height: 38%; }
+.artBars i:nth-child(2) { height: 55%; }
+.artBars i:nth-child(3) { height: 44%; }
+.artBars i:nth-child(4) { height: 70%; }
+.artBars i:nth-child(5) { height: 60%; }
+.artBars i:nth-child(6) { height: 84%; }
+.artBars i.artBarHot { height: 100%; background: var(--gold); }
+
+@media (max-width: 640px) {
+  .banner { gap: 1rem; padding: 1.1rem 1.15rem; }
+  .art { width: 108px; min-height: 118px; padding: 0.65rem 0.6rem 0.7rem; }
+  .artKicker { font-size: 0.5rem; letter-spacing: 0.03em; }
+  .artYear { font-size: 1.75rem; }
+  .artBars { height: 16px; gap: 2px; }
+  .text { font-size: 0.8125rem; }
+}
+
+@media (max-width: 430px) {
+  .banner { grid-template-columns: minmax(0, 1fr); }
+  .art { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .banner, .cta { transition: none; }
+}
