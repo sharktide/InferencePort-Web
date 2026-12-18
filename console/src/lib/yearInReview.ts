@@ -211,6 +211,13 @@ interface YearRow {
   category: string;
 }
 
+/** Flat Council MCP surcharge rows are fees, not model calls. */
+function isCouncilSurcharge(entry: UsageLedgerRow): boolean {
+  const source = (entry.source || "").trim().toLowerCase();
+  if (source === "council_mcp" || source === "council_mcp_refund") return true;
+  return (entry.model || "").trim().toLowerCase().startsWith("council-");
+}
+
 interface PersonaInput {
   totalCredits: number;
   totalEvents: number;
@@ -339,6 +346,7 @@ export function buildYearInReview(entries: UsageLedgerRow[], year: number = REVI
   }
 
   let credits = 0, apiCredits = 0, requests = 0, apiRequests = 0;
+  let modelCredits = 0, modelRequests = 0;
   const serviceMap = new Map<string, { credits: number; requests: number }>();
   const monthRows: YearMonthStat[] = MONTHS.map((label, index) => ({ month: index + 1, label, credits: 0, requests: 0 }));
   const hourCounts = new Array<number>(24).fill(0);
@@ -373,7 +381,7 @@ export function buildYearInReview(entries: UsageLedgerRow[], year: number = REVI
     dayTotals.set(key, day);
     if (events > 0 || (row.credits > 0 && category !== "rounding")) activeDays.add(key);
 
-    if (row.credits > 0 && (!biggestCharge || row.credits > biggestCharge.credits)) {
+    if (row.credits > 0 && category !== "deployment" && (!biggestCharge || row.credits > biggestCharge.credits)) {
       const model = entry.model?.trim();
       biggestCharge = {
         label: category === "api" ? (model || "Unspecified model") : usageResource(entry),
@@ -386,11 +394,15 @@ export function buildYearInReview(entries: UsageLedgerRow[], year: number = REVI
     apiCredits += row.credits;
     apiRequests += events;
 
-    const modelName = entry.model?.trim() || "Unspecified model";
-    const model = modelMap.get(modelName) || { credits: 0, requests: 0 };
-    model.credits += row.credits;
-    model.requests += events;
-    modelMap.set(modelName, model);
+    if (!isCouncilSurcharge(entry)) {
+      const modelName = entry.model?.trim() || "Unspecified model";
+      const model = modelMap.get(modelName) || { credits: 0, requests: 0 };
+      model.credits += row.credits;
+      model.requests += events;
+      modelMap.set(modelName, model);
+      modelCredits += row.credits;
+      modelRequests += events;
+    }
 
     const kind = (entry.usage_kind || "other").trim().toLowerCase() || "other";
     const modality = modalityMap.get(kind) || { credits: 0, requests: 0, units: 0, unitTotals: new Map<string, number>() };
@@ -406,8 +418,8 @@ export function buildYearInReview(entries: UsageLedgerRow[], year: number = REVI
     modalityMap.set(kind, modality);
   }
 
-  const modelShareBasis: YearInReview["modelShareBasis"] = apiCredits > 0 ? "credits" : "requests";
-  const modelBasisTotal = modelShareBasis === "credits" ? apiCredits : apiRequests;
+  const modelShareBasis: YearInReview["modelShareBasis"] = modelCredits > 0 ? "credits" : "requests";
+  const modelBasisTotal = modelShareBasis === "credits" ? modelCredits : modelRequests;
   const topModels: YearModelStat[] = Array.from(modelMap.entries())
     .map(([name, stat]) => ({
       name, credits: stat.credits, requests: stat.requests,

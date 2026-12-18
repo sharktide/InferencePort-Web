@@ -256,6 +256,40 @@ test("yearInReviewHref respects the console subdomain and keeps the query string
   assert.equal(tabs.yearInReviewHref("inferenceport.ai", ""), "/console/2026/");
 });
 
+test("Featherless deployment fees do not count as the biggest single charge", () => {
+  const fee = {
+    entry_type: "usage", model: "featherless-deployed", usage_kind: "deployment", delta_credits: -25,
+    source: "v1_deploy_fee", units: 1, unit_label: "models", metadata: { deployment_id: "dep-1" },
+    created_at: "2026-03-01T00:00:00Z",
+  };
+  const rows = [
+    { entry_type: "usage", model: "alpha", usage_kind: "text", delta_credits: -2, units: 100, unit_label: "tokens", created_at: "2026-03-02T00:00:00Z" },
+    fee,
+  ];
+  const result = buildYearInReview(rows, 2026);
+  assert.equal(result.biggestCharge.label, "alpha");
+  close(result.biggestCharge.credits, 2);
+  close(result.totals.credits, 27);
+
+  const feeOnly = buildYearInReview([fee], 2026);
+  assert.equal(feeOnly.biggestCharge, null);
+  close(feeOnly.totals.credits, 25);
+});
+
+test("council surcharge rows do not appear as models", () => {
+  const rows = [
+    { entry_type: "usage", model: "alpha", usage_kind: "text", delta_credits: -2, units: 100, unit_label: "tokens", created_at: "2026-04-01T00:00:00Z" },
+    { entry_type: "usage", model: "council-basic", usage_kind: "text", source: "council_mcp", unit_label: "council_surcharge", delta_credits: -1, metadata: { type: "council_surcharge" }, created_at: "2026-04-02T00:00:00Z" },
+    { entry_type: "usage", model: "council-basic", usage_kind: "text", source: "council_mcp_refund", unit_label: "council_surcharge_refund", delta_credits: 1, metadata: { reason: "council_failed" }, created_at: "2026-04-03T00:00:00Z" },
+  ];
+  const result = buildYearInReview(rows, 2026);
+  assert.deepEqual(result.topModels.map((model) => model.name), ["alpha"]);
+  assert.equal(result.totals.modelCount, 1);
+  assert.equal(result.topModels.some((model) => model.name.startsWith("council-")), false);
+  close(result.topModels[0].share, 1);
+  close(result.totals.credits, 3);
+});
+
 test("display formatters stay deterministic and compact", () => {
   assert.equal(compactNumber(12345), "12,345");
   assert.equal(compactNumber(123456), "123K");
