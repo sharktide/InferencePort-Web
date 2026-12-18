@@ -25,7 +25,7 @@ test("homepage preserves unique semantic anchors and navbar destinations",()=>{
 });
 test("hero describes the platform and provides functional next steps",()=>{
  const hero=section('<section class="lp-hero"','id="customers"');
- assert.match(hero,/<h1 id="lp-title">/);
+ assert.match(hero,/<h1 id="lp-title">AI models and<br \/><em>managed infrastructure\.<\/em><\/h1>/);
  assert.match(hero,/href="\/console"/);
  assert.match(hero,/data-demo-open/);
  assert.match(hero,/<dl class="lp-hero-metrics"/);
