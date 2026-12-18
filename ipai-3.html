@@ -23,8 +23,9 @@
   <script src="scripts/marketplace-cards.js" defer></script>
   <script src="scripts/ipai-marketplace.js" defer></script>
   <script src="scripts/ipai-3.js" defer></script>
+  <link rel="stylesheet" href="/styles/material.css" />
 </head>
-<body class="ipai-page">
+<body class="ipai-page material-site material-ipai">
   <ip-navbar active="ipai-3"></ip-navbar>
   <main id="main">
     <section class="ipai-hero" aria-labelledby="ipai-title">
@@ -43,23 +44,7 @@
             
           </div>
         </div>
-        <div class="ipai-system" aria-label="Illustration of adaptive compute: request triage leads to specialist reasoning, verification, multi-model synthesis, and a validated response" role="img">
-          <div class="ipai-system-top"><span>HELIX / ADAPTIVE INFERENCE</span><span class="ipai-live-dot">ARCHITECTURE</span></div>
-          <div class="ipai-system-stack">
-            <div class="ipai-node ipai-node-input"><small>01 / Input</small><strong>Request</strong><span>Messages · context · constraints</span></div>
-            <div class="ipai-spine"></div>
-            <div class="ipai-node ipai-node-core"><small>02 / Policy</small><strong>Adaptive intelligence engine</strong><span>Task-aware computation</span></div>
-            <div class="ipai-branch" aria-hidden="true"><i></i><i></i><i></i></div>
-            <div class="ipai-system-roles">
-              <div><small>Low complexity</small><strong>Specialist</strong><span>Direct inference</span></div>
-              <div class="ipai-role-highlight"><small>Uncertain</small><strong>Cross-check</strong><span>Independent review</span></div>
-              <div><small>Multi-part</small><strong>Orchestrate</strong><span>Collaborative reasoning</span></div>
-            </div>
-            <div class="ipai-spine"></div>
-            <div class="ipai-node ipai-node-output"><small>03 / Output</small><strong>Response</strong><span>Answer · metered usage</span></div>
-          </div>
-          <p class="ipai-system-foot">Illustrative paths. Helix selects a strategy per request; not all stages run every time.</p>
-        </div>
+        <figure class="material-plate"><img src="/img/motion/ipai-3.webp" width="720" height="539" alt="Brushed titanium ribbons and a yellow filament representing the Helix inference architecture" decoding="async" fetchpriority="high" /></figure>
       </div>
     </section>
 
@@ -100,6 +85,24 @@
           <div class="ipai-overline">02 / Helix architecture</div>
           <div><h2 id="ipai-architecture-title">Inside Helix</h2><p>A conventional router chooses a model. Helix chooses how to solve the task.</p></div>
         </div>
+        <div class="material-helix-workbench">
+        <div class="ipai-system" aria-label="Illustration of adaptive compute: request triage leads to specialist reasoning, verification, multi-model synthesis, and a validated response" role="img">
+          <div class="ipai-system-top"><span>HELIX / ADAPTIVE INFERENCE</span><span class="ipai-live-dot">ARCHITECTURE</span></div>
+          <div class="ipai-system-stack">
+            <div class="ipai-node ipai-node-input"><small>01 / Input</small><strong>Request</strong><span>Messages · context · constraints</span></div>
+            <div class="ipai-spine"></div>
+            <div class="ipai-node ipai-node-core"><small>02 / Policy</small><strong>Adaptive intelligence engine</strong><span>Task-aware computation</span></div>
+            <div class="ipai-branch" aria-hidden="true"><i></i><i></i><i></i></div>
+            <div class="ipai-system-roles">
+              <div><small>Low complexity</small><strong>Specialist</strong><span>Direct inference</span></div>
+              <div class="ipai-role-highlight"><small>Uncertain</small><strong>Cross-check</strong><span>Independent review</span></div>
+              <div><small>Multi-part</small><strong>Orchestrate</strong><span>Collaborative reasoning</span></div>
+            </div>
+            <div class="ipai-spine"></div>
+            <div class="ipai-node ipai-node-output"><small>03 / Output</small><strong>Response</strong><span>Answer · metered usage</span></div>
+          </div>
+          <p class="ipai-system-foot">Illustrative paths. Helix selects a strategy per request; not all stages run every time.</p>
+        </div>
         <div class="ipai-demo">
           <div class="ipai-demo-header"><div><span class="ipai-demo-kicker">INTERACTIVE ARCHITECTURE EXPLORER</span><h3>See how strategy changes with complexity.</h3></div><div class="ipai-demo-tag">Simulated examples · no live inference</div></div>
           <div class="ipai-demo-options" role="group" aria-label="Choose example task complexity">
@@ -111,6 +114,7 @@
             <div class="ipai-demo-prompt"><small>EXAMPLE INPUT</small><p id="ipai-scenario-prompt">Summarize a short paragraph in two sentences.</p><div class="ipai-demo-meta"><span id="ipai-scenario-domain">Language / low difficulty</span><span id="ipai-scenario-budget">Minimal compute</span></div></div>
             <div class="ipai-demo-detail"><small>ILLUSTRATIVE EXECUTION PATH</small><ol id="ipai-scenario-path" aria-live="polite"><li>Understand request</li><li>Respond</li></ol><p id="ipai-scenario-explanation">Straightforward tasks receive efficient responses.</p></div>
           </div>
+        </div>
         </div>
         <div class="ipai-editorial">
           <article class="ipai-feature">

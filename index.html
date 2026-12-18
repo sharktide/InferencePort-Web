@@ -45,40 +45,51 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles/shared.css" />
   <link rel="stylesheet" href="styles/landing.css" />
+  <link rel="stylesheet" href="styles/home-showcase.css" />
   <script src="scripts/theme.js"></script>
   <script src="components/ip-navbar.js"></script>
   <script src="components/ip-footer.js"></script>
+  <link rel="stylesheet" href="/styles/material.css" />
 </head>
-<body class="homepage">
+<body class="homepage material-site material-home">
   <a class="lp-skip" href="#main-content">Skip to content</a>
   <ip-navbar active="home"></ip-navbar>
   <main class="lp" id="main-content">
-    <!-- Strong hierarchy, useful sample code and a deliberately compact product story. -->
+    <!-- Lead with the complete AI cloud and customer proof. -->
     <section class="lp-hero" aria-labelledby="lp-title">
+      <canvas class="material-storm" aria-hidden="true"></canvas>
+      <button type="button" class="material-storm-control" aria-label="Pause electrical field animation" hidden><span aria-hidden="true">Ⅱ</span></button>
       <div class="lp-wrap">
         <div class="lp-hero-grid">
           <div class="lp-hero-copy">
-            <h1 id="lp-title">AI models and<br /><em>managed infrastructure.</em></h1>
-            <p>Access hundreds of AI models through a unified, OpenAI-compatible API. Deploy open models, run managed agents, secure applications and store assets with InferencePort.</p>
+            <h1 id="lp-title">Your AI stack.<br /><em>One cloud.</em></h1>
+            <p>Frontier models, managed agents, on-demand model deployments, serverless compute, storage and security.</p>
             <div class="lp-actions">
               <a class="lp-button lp-button-primary" href="/console">Open console <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a>
-              <a class="lp-button lp-button-outline" href="marketplace.html">Browse models <span aria-hidden="true">↗</span></a>
-              <a class="lp-button lp-button-outline lp-demo-trigger" href="/img/demo/home-demo.mp4" data-demo-open aria-haspopup="dialog" aria-controls="demo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4v16l13-8Z"/></svg> Watch demo</a>
+              <a class="lp-button lp-button-outline" href="#products">Explore the platform <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
+              <a class="lp-hero-demo-link" href="/img/demo/home-demo.mp4" data-demo-open aria-haspopup="dialog" aria-controls="demo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg> Watch platform demo</a>
             </div>
           </div>
-          <div class="lp-hero-signature" aria-hidden="true">
-            <svg viewBox="0 0 320 150" focusable="false" class="lp-hero-rings-art">
-              <g class="lp-hero-rings" fill="none" stroke="currentColor" transform="rotate(-12 160 75)">
-                <ellipse cx="160" cy="75" rx="48" ry="18" opacity=".55"/>
-                <ellipse cx="160" cy="75" rx="71" ry="30" opacity=".45"/>
-                <ellipse cx="160" cy="75" rx="94" ry="42" opacity=".35"/>
-                <ellipse cx="160" cy="75" rx="117" ry="54" opacity=".25"/>
-              </g>
-              <svg class="lp-hero-rings-mark" x="130" y="27" width="60" height="96" viewBox="170 30 320 565" fill="#fcd704">
-                <path d="M320 45h145L352 233h121L183 580l105-252H183z"/>
-              </svg>
-            </svg>
+          <div class="lp-hero-stage">
+            <div class="lp-hero-stage-orbits" aria-hidden="true">
+              <svg viewBox="0 0 640 480" fill="none" focusable="false"><ellipse cx="330" cy="240" rx="295" ry="137" transform="rotate(-24 330 240)"/><ellipse cx="330" cy="240" rx="263" ry="121" transform="rotate(-24 330 240)"/><ellipse cx="330" cy="240" rx="228" ry="104" transform="rotate(-24 330 240)"/></svg>
+            </div>
+            <figure class="lp-hero-product" aria-labelledby="lp-hero-product-title">
+              <div class="lp-hero-product-top">
+                <span id="lp-hero-product-title"><svg viewBox="170 30 320 565" aria-hidden="true"><path d="M320 45h145L352 233h121L183 580l105-252H183z"/></svg> console.inferenceport.ai</span>
+                <a href="/console" aria-label="Open the developer console">Open console <span aria-hidden="true">↗</span></a>
+              </div>
+              <a class="lp-hero-product-image" href="/console" aria-label="Open InferencePort developer console"><img src="/img/motion/console.webp" width="1440" height="758" fetchpriority="high" decoding="async" alt="Developer console preview with playground, model catalog, API keys, deployments, agents and usage controls" /></a>
+            </figure>
+            <nav class="lp-hero-services" aria-label="Core platform capabilities">
+              <a href="#api"><img src="/img/motion/model-api.webp" width="720" height="539" alt="" /><span>Models</span></a>
+              <a href="#deploy"><img src="/img/motion/deployments.webp" width="720" height="539" alt="" /><span>Compute</span></a>
+              <a href="#agents"><img src="/img/motion/agents.webp" width="720" height="539" alt="" /><span>Agents</span></a>
+              <a href="#buckets"><img src="/img/motion/buckets.webp" width="720" height="539" alt="" /><span>Storage</span></a>
+              <a href="#shield"><img src="/img/motion/shield.webp" width="720" height="539" alt="" /><span>Security</span></a>
+            </nav>
           </div>
+        </div>
             <dl class="lp-hero-metrics" aria-label="Platform scale">
               <div><dt data-home-model-count>500+</dt><dd>AI models</dd></div>
               <div><dt>8</dt><dd>Model modalities</dd></div>
@@ -86,29 +97,16 @@
               <div><dt>1k+</dt><dd>Teams and enterprises</dd></div>
             </dl>
 
-        </div>
-
-        <section class="lp-trust" id="customers" aria-label="Customers and startup-program memberships">
+        <section class="lp-trust" id="customers" aria-label="Customers">
           <div class="lp-trust-row lp-trust-row--customers">
             <div class="lp-trust-intro">
-              <h2 id="lp-trust-customers-title">Used by 1k+ teams and enterprises building in production.</h2>
-              <a class="lp-trust-case-study" href="/partnerships/pollinations.html">Pollinations collaboration <span aria-hidden="true">&rarr;</span></a>
+              <h2 id="lp-trust-customers-title">Trusted by teams building with AI.</h2>
+              <a class="lp-trust-case-study" href="/partnerships/pollinations.html">Read about our Pollinations partnership <span aria-hidden="true">&rarr;</span></a>
             </div>
             <ul class="lp-trust-list lp-trust-customers" aria-labelledby="lp-trust-customers-title">
               <li><a class="lp-trust-mark lp-trust-mark--pollinations" href="https://pollinations.ai/" target="_blank" rel="noopener noreferrer" aria-label="Pollinations.ai"><img src="/img/brands/pollinations.svg" alt="Pollinations.ai" width="140" height="35" loading="lazy"></a></li>
               <li><a class="lp-trust-mark lp-trust-mark--customer" href="https://ai.tomdacat.com/" target="_blank" rel="noopener noreferrer"><img src="/img/brands/tomdacat.svg" alt="" width="25" height="25" loading="lazy"><span>TomdacatAI</span></a></li>
               <li><a class="lp-trust-mark lp-trust-mark--customer" href="https://reygrid.com/" target="_blank" rel="noopener noreferrer"><img src="/img/brands/reygrid.png" alt="" width="25" height="25" loading="lazy"><span>ReyGrid</span></a></li>
-            </ul>
-          </div>
-          <div class="lp-trust-row lp-trust-row--programs">
-            <div class="lp-trust-intro">
-              <h2 id="lp-trust-programs-title">Startup programs</h2>
-              <p class="lp-trust-description">Recipient of $21,000+ in cloud and AI infrastructure credits and grants from Microsoft for Startups, E2B, and OpenRouter.</p>
-            </div>
-            <ul class="lp-trust-list lp-trust-program-list" aria-labelledby="lp-trust-programs-title">
-              <li><a class="lp-trust-mark lp-trust-mark--e2b" href="https://e2b.dev/startups" target="_blank" rel="noopener noreferrer" aria-label="E2B for Startups"><img src="/img/brands/e2b-for-startups.png" alt="E2B for Startups" width="142" height="30" loading="lazy"></a></li>
-              <li><a class="lp-trust-mark lp-trust-mark--openrouter" href="https://openrouter.ai/startup-program" target="_blank" rel="noopener noreferrer" aria-label="OpenRouter for Startups"><img src="/img/brands/openrouter.svg" alt="" width="25" height="23" loading="lazy"><span><strong>OpenRouter</strong><small>for Startups</small></span></a></li>
-              <li><a class="lp-trust-mark lp-trust-mark--microsoft" href="https://www.microsoft.com/en-us/startups" target="_blank" rel="noopener noreferrer" aria-label="Microsoft for Startups"><img src="/img/brands/Partner-badges_1.png" alt="Microsoft for Startups official program badge" width="121" height="52" loading="lazy"></a></li>
             </ul>
           </div>
         </section>
@@ -120,54 +118,78 @@
     <section class="lp-section lp-products" id="products" aria-labelledby="lp-products-title">
       <div class="lp-wrap">
         <div class="lp-products-intro">
-          <div><h2 id="lp-products-title">Build, deploy and secure AI applications</h2>
-            <p>Access the models, compute and security services your application needs as it grows.</p></div>
-          <div class="lp-section-art" data-brand-scene="orbit" aria-hidden="true"></div>
-
+          <h2 id="lp-products-title">Explore the platform</h2>
         </div>
 
         <div class="lp-platform-layers">
-          <div class="lp-platform-layer">
-            <h3>Inference</h3>
-            <p>500+ models, eight modalities, one API key.</p>
-            <div><a href="#api">API gateway</a><a href="#catalog">Model catalog</a></div>
-          </div>
-          <div class="lp-platform-layer">
-            <h3>Infrastructure</h3>
-            <p>Deploy open models, run agents and store assets.</p>
-            <div><a href="sparkboxes.html">Sparkboxes</a><a href="#agents">Agents</a><a href="#deploy">Deployments</a><a href="#buckets">Buckets</a></div>
-          </div>
-          <div class="lp-platform-layer">
-            <h3>Cybersecurity</h3>
-            <p>Detect abuse, risky accounts and unsafe AI inputs.</p>
-            <div><a href="#shield">AI Shield</a></div>
-          </div>
-          <div class="lp-platform-layer">
-            <h3>Team management</h3>
-            <p>Manage permissions, usage and budgets across your team.</p>
-            <div><a href="#organizations">Organizations</a><a href="#console">Console</a><a href="platform.html">Platform guide ↗</a></div>
-          </div>
+          <a class="lp-platform-layer" href="#api"><div class="lp-platform-visual"><img src="/img/motion/model-api.webp" width="720" height="539" loading="lazy" decoding="async" alt="" /></div><div class="lp-platform-copy"><h3>Model API</h3><span class="lp-platform-arrow" aria-hidden="true">↘</span><p>Access hundreds of hosted models across eight modalities.</p></div></a>
+          <a class="lp-platform-layer" href="ipai-3.html"><div class="lp-platform-visual"><img src="/img/motion/ipai-3.webp" width="720" height="539" loading="lazy" decoding="async" alt="" /></div><div class="lp-platform-copy"><h3>IPAI-3</h3><span class="lp-platform-arrow" aria-hidden="true">↗</span><p>Our adaptive model family, powered by the Helix architecture.</p></div></a>
+          <a class="lp-platform-layer" href="sparkboxes.html"><div class="lp-platform-visual"><img src="/img/motion/sparkboxes.webp" width="720" height="539" loading="lazy" decoding="async" alt="" /></div><div class="lp-platform-copy"><h3>Sparkboxes</h3><span class="lp-platform-arrow" aria-hidden="true">↗</span><p>Serverless CPU inference. Deploy, hibernate and resume on demand.</p></div></a>
+          <a class="lp-platform-layer" href="#deploy"><div class="lp-platform-visual"><img src="/img/motion/deployments.webp" width="720" height="539" loading="lazy" decoding="async" alt="" /></div><div class="lp-platform-copy"><h3>Model deployments</h3><span class="lp-platform-arrow" aria-hidden="true">↘</span><p>Run dedicated open-model deployments on demand.</p></div></a>
+          <a class="lp-platform-layer" href="#agents"><div class="lp-platform-visual"><img src="/img/motion/agents.webp" width="720" height="539" loading="lazy" decoding="async" alt="" /></div><div class="lp-platform-copy"><h3>Managed agents</h3><span class="lp-platform-arrow" aria-hidden="true">↘</span><p>Host agents with tool execution and reusable workflows.</p></div></a>
+          <a class="lp-platform-layer" href="#buckets"><div class="lp-platform-visual"><img src="/img/motion/buckets.webp" width="720" height="539" loading="lazy" decoding="async" alt="" /></div><div class="lp-platform-copy"><h3>Buckets</h3><span class="lp-platform-arrow" aria-hidden="true">↘</span><p>S3-compatible storage for weights, datasets and outputs.</p></div></a>
+          <a class="lp-platform-layer" href="#shield"><div class="lp-platform-visual"><img src="/img/motion/shield.webp" width="720" height="539" loading="lazy" decoding="async" alt="" /></div><div class="lp-platform-copy"><h3>AI Shield</h3><span class="lp-platform-arrow" aria-hidden="true">↘</span><p>Screen requests for abuse before they reach your models.</p></div></a>
+          <a class="lp-platform-layer" href="lightning.html"><div class="lp-platform-visual"><img src="/img/motion/lightning.webp" width="720" height="539" loading="lazy" decoding="async" alt="" /></div><div class="lp-platform-copy"><h3>Lightning Chat</h3><span class="lp-platform-arrow" aria-hidden="true">↗</span><p>Generate text and images in a browser-based AI workspace.</p></div></a>
         </div>
+        <div class="lp-platform-addons">
+          <h3>Developer tools &amp; workspace</h3>
+          <nav class="lp-addon-grid" aria-label="Developer tools and workspace">
+            <a href="#council">Council MCP <span aria-hidden="true">↗</span></a>
+            <a href="#organizations">Organizations <span aria-hidden="true">↗</span></a>
+            <a href="#cli">ipx CLI <span aria-hidden="true">↗</span></a>
+            <a href="tools.html">Tools registry <span aria-hidden="true">↗</span></a>
+            <a href="install.html">Desktop app <span aria-hidden="true">↗</span></a>
+            <a href="#console">Developer console <span aria-hidden="true">↗</span></a>
+            <a href="marketplace.html">Model catalog <span aria-hidden="true">↗</span></a>
+            <a href="platform.html">Platform guide <span aria-hidden="true">↗</span></a>
+          </nav>
+        </div>
+        <details class="route-explorer">
+          <summary>Explore how requests move through InferencePort</summary>
+          <figure class="route" data-path="api">
+            <figcaption>Request paths <span>Select a destination</span></figcaption>
+            <div class="route-map">
+              <svg viewBox="0 0 600 300" preserveAspectRatio="none" fill="none" aria-hidden="true">
+                <path class="feed" d="M75 150H210"/>
+                <path class="api" d="M210 150H316Q332 150 332 134V53.5Q332 37.5 348 37.5H438"/>
+                <path class="spark" d="M210 150H352Q368 150 368 134V128.5Q368 112.5 384 112.5H438"/>
+                <path class="agent" d="M210 150H352Q368 150 368 166V171.5Q368 187.5 384 187.5H438"/>
+                <path class="storage" d="M210 150H316Q332 150 332 166V246.5Q332 262.5 348 262.5H438"/>
+              </svg>
+              <span class="route-source">Your app</span>
+              <svg class="route-hub" viewBox="170 30 320 565" aria-hidden="true">
+                <path d="M320 45h145L352 233h121L183 580l105-252H183z"/>
+              </svg>
+              <div class="route-options" role="group" aria-label="Request destination">
+                <button type="button" data-path="api" aria-pressed="true" data-steps="Choose a model → Send a prompt → Stream tokens" data-target="#api">Model API</button>
+                <button type="button" data-path="spark" aria-pressed="false" data-steps="Resume runtime → Run inference → Hibernate when idle" data-target="#lp-topology">Sparkboxes</button>
+                <button type="button" data-path="agent" aria-pressed="false" data-steps="Call an agent → Run tools → Return an answer" data-target="#agents">Agents</button>
+                <button type="button" data-path="storage" aria-pressed="false" data-steps="Sign an S3 request → Upload a file → Retrieve by key" data-target="#buckets">Buckets</button>
+              </div>
+            </div>
+            <a class="route-steps" href="#api" aria-live="polite">Choose a model → Send a prompt → Stream tokens</a>
+          </figure>
+        </details>
       </div>
     </section>
 
   <section class="lp-closing lp-quickstart" id="quickstart" aria-labelledby="lp-quickstart-title"><div class="lp-wrap" id="api">
     <div class="lp-quickstart-heading">
-      <div><h2 id="lp-quickstart-title">One API, hundreds of AI models</h2><div class="lp-section-art" data-brand-scene="signal" aria-hidden="true"></div></div>
-      <div class="lp-quickstart-summary"><p>One API key for eight modalities. Compare text model list rates in USD per million tokens.</p><div class="lp-actions"><a class="lp-button lp-button-dark" href="/console">Get an API key ↗</a><a class="lp-button lp-button-clear" href="https://docs.inferenceport.ai/en/latest/api/p2g-api.html">Read the API docs ↗</a></div></div>
+      <div><h2 id="lp-quickstart-title">Model API quickstart</h2></div>
+      <div class="lp-quickstart-summary"><p>Compare text model prices in USD per million tokens, then copy an example request.</p><div class="lp-actions"><a class="lp-button lp-button-dark" href="/console">Get an API key <span class="plate-arrow" aria-hidden="true">→</span></a><a class="lp-button lp-button-clear" href="https://docs.inferenceport.ai/en/latest/api/p2g-api.html">Read the API docs <span class="plate-arrow" aria-hidden="true">→</span></a></div></div>
     </div>
     
     <nav class="lp-modality-showcase" aria-label="Explore model modalities">
-      <a href="marketplace.html?modality=text">Text <span aria-hidden="true">↗</span></a>
-      <a href="marketplace.html?modality=image">Image <span aria-hidden="true">↗</span></a>
-      <a href="marketplace.html?modality=video">Video <span aria-hidden="true">↗</span></a>
-      <a href="marketplace.html?modality=audio">Audio <span aria-hidden="true">↗</span></a>
-      <a href="marketplace.html?modality=3d">3D <span aria-hidden="true">↗</span></a>
-      <a href="marketplace.html?modality=embedding">Embeddings <span aria-hidden="true">↗</span></a>
-      <a href="marketplace.html?modality=realtime">Realtime <span aria-hidden="true">↗</span></a>
-      <a href="marketplace.html?modality=decision">Decision <span aria-hidden="true">↗</span></a>
-    </nav>
-    <div class="lp-catalog-head" id="catalog"><h3>Featured text models</h3><a href="marketplace.html">View model library ↗</a></div>
+          <a href="marketplace.html?modality=text"><svg class="lp-modality-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h12M4 18h8"/></svg><span class="lp-modality-name">Text</span><span class="plate-arrow" aria-hidden="true">→</span></a>
+          <a href="marketplace.html?modality=image"><svg class="lp-modality-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8" cy="8" r="1.5"/><path d="m3 17 5-5 4 4 3-3 6 6"/></svg><span class="lp-modality-name">Image</span><span class="plate-arrow" aria-hidden="true">→</span></a>
+          <a href="marketplace.html?modality=video"><svg class="lp-modality-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="m10 8 5 4-5 4z"/></svg><span class="lp-modality-name">Video</span><span class="plate-arrow" aria-hidden="true">→</span></a>
+          <a href="marketplace.html?modality=audio"><svg class="lp-modality-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10v4m4-7v10m5-14v18m5-14v10m4-7v4"/></svg><span class="lp-modality-name">Audio</span><span class="plate-arrow" aria-hidden="true">→</span></a>
+          <a href="marketplace.html?modality=3d"><svg class="lp-modality-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 9 5v8l-9 5-9-5V8zM3 8l9 5 9-5m-9 5v8"/></svg><span class="lp-modality-name">3D</span><span class="plate-arrow" aria-hidden="true">→</span></a>
+          <a href="marketplace.html?modality=embedding"><svg class="lp-modality-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="5" r="2"/><circle cx="19" cy="6" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="6" cy="19" r="2"/><circle cx="19" cy="19" r="2"/><path d="m7 6 4 4m6-3-4 4m-2 2-4 4m7-4 4 4"/></svg><span class="lp-modality-name">Embeddings</span><span class="plate-arrow" aria-hidden="true">→</span></a>
+          <a href="marketplace.html?modality=realtime"><svg class="lp-modality-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg><span class="lp-modality-name">Realtime</span><span class="plate-arrow" aria-hidden="true">→</span></a>
+          <a href="marketplace.html?modality=decision"><svg class="lp-modality-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v5m0 0-7 5v6m7-11 7 5v6"/><path d="m3 17 2 2 2-2m10 0 2 2 2-2"/><circle cx="12" cy="3" r="1"/></svg><span class="lp-modality-name">Decision</span><span class="plate-arrow" aria-hidden="true">→</span></a>
+        </nav>
+    <div class="lp-catalog-head" id="catalog"><h3>Featured text models</h3><a href="marketplace.html">View model library <span class="plate-arrow" aria-hidden="true">→</span></a></div>
     <div class="lp-catalog-grid" data-home-models aria-live="polite">
       <p class="lp-catalog-status">Loading published model rates… <a href="marketplace.html">Open the full catalog</a></p>
     </div>
@@ -285,82 +307,58 @@ asyncio.run(main())</code></pre></div>
       <div class="lp-code-bottom"><span>Use your <code>IP_API_KEY</code> environment variable. Video and 3D create asynchronous jobs.</span><button type="button" class="lp-copy" data-copy-request>Copy example ↗</button></div>
       <div class="lp-copy-status" role="status" aria-live="polite"></div>
     </div>
-    <div class="lp-workbench-notes"><span>Realtime uses a server-side WebSocket connection rather than an HTTP POST.</span><a href="https://docs.inferenceport.ai/en/latest/api/realtime-api.html">Realtime protocol ↗</a></div>
+    <div class="lp-workbench-notes"><span>Realtime uses a server-side WebSocket connection rather than an HTTP POST.</span><a href="https://docs.inferenceport.ai/en/latest/api/realtime-api.html">Realtime protocol <span class="plate-arrow" aria-hidden="true">→</span></a></div>
     </details>
   </div></section>
 
     <section class="lp-section lp-stack" id="platform-details" aria-labelledby="lp-stack-title">
       <div class="lp-wrap">
         <div class="lp-stack-heading">
-          <div><h2 id="lp-stack-title">Run models and agents without managing servers</h2></div>
-          <div class="lp-section-art" data-brand-scene="compute" aria-hidden="true"></div>
+          <div><h2 id="lp-stack-title">Run and protect your applications</h2></div>
+          
           
         </div>
         <div class="lp-infrastructure-grid">
-        <section class="lp-integration-compare lp-compare-editorial" id="lp-topology" aria-labelledby="lp-integration-title">
-          <div class="lp-integration-heading lp-integration-header">
-            <div><h3 id="lp-integration-title">Fewer services to integrate</h3>
-              <p>Spend less time maintaining separate provider integrations.</p>
-            </div>
-            <div class="lp-integration-actions">
-              <a href="platform.html">Platform guide ↗</a>
-              <a class="lp-demo-context" href="/img/demo/home-demo.mp4" data-demo-open aria-haspopup="dialog" aria-controls="demo"><span aria-hidden="true">▶</span> Watch demo</a>
-            </div>
-          </div>
-          <table class="lp-compare-table">
-            <thead><tr><th scope="col">Capability</th><th scope="col">Example multi-provider stack</th><th scope="col">With InferencePort</th></tr></thead>
-            <tbody>
-              <tr><th scope="row">Security</th><td><strong>Amazon Bedrock Guardrails</strong><span>Separate moderation integration</span></td><td><a href="#shield">AI Shield</a><span>Security tools in your workspace</span></td></tr>
-              <tr><th scope="row">Inference</th><td><strong>OpenRouter</strong><span>Separate model API and billing</span></td><td><a href="#api">Unified model API</a><span>Hundreds of models, eight modalities</span></td></tr>
-              <tr><th scope="row">Agents</th><td><strong>Custom agent backend</strong><span>Build and maintain a runtime</span></td><td><a href="#agents">Managed agents</a><span>Configure instructions and MCP tools</span></td></tr>
-              <tr><th scope="row">Storage</th><td><strong>Azure Blob Storage</strong><span>Separate storage account</span></td><td><a href="#buckets">InferencePort Buckets</a><span>S3-compatible storage</span></td></tr>
-              <tr><th scope="row">Hosting</th><td><strong>Self-managed model server</strong><span>Provision and maintain compute</span></td><td><a href="#deploy">Model deployments</a><span>Deploy open models on demand</span></td></tr>
-              <tr><th scope="row">Management</th><td><strong>Custom usage reporting</strong><span>Reconcile spending across services</span></td><td><a href="#organizations">Organizations &amp; usage</a><span>Shared billing and team controls</span></td></tr>
-            </tbody>
-          </table>
+        <section class="lp-spark-feature" id="lp-topology" aria-labelledby="lp-integration-title">
+          <div class="material-detail-heading"><span class="lp-proof-kicker">Serverless CPU inference</span><img src="/img/motion/sparkboxes.webp" width="120" height="90" loading="lazy" decoding="async" alt="" /></div>
+          <h3 id="lp-integration-title">Your model. Ready when you need it.</h3>
+          <p>Deploy open-weight models on Sparkboxes with dedicated endpoints and automatic hibernation.</p>
+          <ol class="lp-spark-lifecycle" aria-label="Sparkbox lifecycle">
+            <li><strong>Deploy</strong><span>Choose a model and runtime.</span></li>
+            <li><strong>Hibernate</strong><span>Save runtime state when idle.</span></li>
+            <li><strong>Resume</strong><span>Restore the runtime for new requests.</span></li>
+          </ol>
+          <p class="lp-spark-note">Compute charges stop once hibernation is confirmed. Applicable hosting fees continue.</p>
+          <div class="lp-spark-links"><a class="lp-button lp-button-primary" href="sparkboxes.html">Explore Sparkboxes <span class="plate-arrow" aria-hidden="true">→</span></a><a href="platform.html">Platform guide <span class="plate-arrow" aria-hidden="true">→</span></a></div>
         </section>
-        
+
         <article class="lp-proof-agent" id="agents" aria-labelledby="lp-agents-title">
           <div class="lp-proof-copy">
-            <span class="lp-proof-kicker">Agent runtime</span>
+            <div class="material-detail-heading"><span class="lp-proof-kicker">Agent runtime</span><img src="/img/motion/agents.webp" width="120" height="90" loading="lazy" decoding="async" alt="" /></div>
             <h3 id="lp-agents-title">Managed agents</h3>
             <p>Configure a model, instructions and MCP tools. Call your agent through the chat completions API.</p>
-            <ul class="lp-feature-points lp-feature-points--inverse"><li><strong>Connect tools.</strong> HTTP or SSE MCP servers.</li>
+            <ul class="lp-feature-points"><li><strong>Connect tools.</strong> HTTP or SSE MCP servers.</li>
                 <li><strong>Choose visibility.</strong> Private, unlisted or published.</li>
                 <li><strong>Owner- or caller-paid.</strong> Billing under your agent or organization wallet.</li></ul>
             <div class="lp-proof-key"><span>CALL AS A MODEL</span><code>agent/&lt;username&gt;/&lt;agent-id&gt;</code></div>
-            <a class="lp-proof-link" href="/console/agents">Configure an agent <span aria-hidden="true">↗</span></a>
-            <div class="lp-section-art" data-brand-scene="agent" aria-hidden="true"></div>
+            <a class="lp-proof-link" href="/console/agents">Configure an agent <span class="plate-arrow" aria-hidden="true">→</span></a>
+            
           </div>
-          <details class="lp-agent-preview-details"><summary>See how to configure an agent</summary>
-          <div class="lp-proof-interface" aria-label="Illustration of the available agent configuration controls">
-            <div class="lp-preview-header"><span>POST /v1/agents</span><span>Illustrative preview</span></div>
-            <div class="lp-preview-body">
-              <div class="lp-preview-row"><span>Backing model</span><strong><code>deepseek-v4.1-flash-1017</code></strong></div>
-              <div class="lp-preview-row lp-preview-row-block"><span>System instructions</span><div class="lp-preview-input">Answer support questions using the supplied documentation. If the answer is missing, say so.</div></div>
-              <div class="lp-preview-row"><span>MCP servers</span><strong>HTTP or SSE tools · mcp_servers</strong></div>
-              <div class="lp-preview-choice"><span>Visibility</span><div><b>Private</b><span>Unlisted</span><span>Published</span></div></div>
-              <div class="lp-preview-choice"><span>Request billing</span><div><b>Caller pays</b><span>Owner pays</span></div></div>
-            </div>
-            <div class="lp-agent-journey" aria-label="Agent setup workflow"><span><b>1</b> Configure</span><span><b>2</b> Connect tools</span><span><b>3</b> Call via API</span></div>
-            <p class="lp-preview-caption">Illustrative control layout</p>
-          </div>
-          </details>
         </article>
         </div>
         
         <article class="lp-proof-shield" id="shield">
           <div>
-            <span class="lp-proof-kicker">AI Shield</span>
-            <h3>Protect your applications from abuse</h3>
+            <div class="material-detail-heading"><span class="lp-proof-kicker">AI Shield</span><img src="/img/motion/shield.webp" width="120" height="90" loading="lazy" decoding="async" alt="" /></div>
+            <h3>Detect abuse before it reaches your models</h3>
             <p>One API for account risk, moderation and prompt injection. Get structured decisions your application can act on.</p>
             <ul class="lp-feature-points lp-feature-points-shield"><li><strong>Sign-up and trial abuse.</strong> Bots, disposable identities and referral abuse.</li>
                 <li><strong>Identity and account risk.</strong> Linked accounts and ban evasion.</li>
                 <li><strong>Content moderation.</strong> Spam, scams and risky content.</li>
                 <li><strong>Prompt and agent protection.</strong> Prompt injection and risky tool interactions.</li>
                 <li><strong>Actionable decisions.</strong> Allow, challenge, review, rate-limit or block.</li></ul>
-            <a class="lp-proof-link" href="shield.html">Explore Shield <span aria-hidden="true">↗</span></a>
-            <div class="lp-section-art" data-brand-scene="field" aria-hidden="true"></div>
+            <a class="lp-proof-link" href="shield.html">Explore Shield <span class="plate-arrow" aria-hidden="true">→</span></a>
+            
           </div>
           <div class="lp-shield-schema lp-shield-demo" aria-label="Illustrative Shield API request and response">
             <div class="lp-shield-schema-head"><code>POST /ai-shield/analyze</code><span class="lp-shield-indicator"><i aria-hidden="true"></i> Example response</span></div>
@@ -390,63 +388,42 @@ asyncio.run(main())</code></pre></div>
     <section class="lp-section lp-compute-storage" id="compute-storage" aria-labelledby="lp-compute-storage-title">
       <div class="lp-wrap">
         <div class="lp-pair-heading">
-          <h2 id="lp-compute-storage-title">Deploy models and store your data</h2>
-          <p>Managed model hosting and S3-compatible object storage for production AI workloads.</p>
+          <h2 id="lp-compute-storage-title">Model hosting and storage</h2>
+          
         </div>
         <div class="lp-proof-pair">
           <article class="lp-proof-compact lp-proof-compact-deploy" id="deploy">
             <div class="lp-proof-story">
               <div class="lp-pair-intro">
-              <div class="lp-proof-compact-header"><span>Model deployments</span></div>
-              <h3>Deploy open models on demand</h3>
-              <p>Choose an open model and deploy it without maintaining GPUs.</p>
+              <div class="lp-proof-compact-header material-detail-heading"><span>Model deployments</span><img src="/img/motion/deployments.webp" width="120" height="90" loading="lazy" decoding="async" alt="" /></div>
+              <h3>On-demand model deployments</h3>
+              <p>Deploy an open model without managing inference infrastructure.</p>
               </div>
               <ul class="lp-feature-points"><li><strong>Check availability.</strong> View model details and model availability.</li>
                 <li><strong>Reuse your API integration.</strong> Call deployments through the unified API.</li>
                 <li><strong>Choose a workspace.</strong> Personal or organization’s workspace.</li></ul>
               <p class="lp-proof-footnote">$0.50 per deployment / month, plus model usage.</p>
-              <div class="lp-proof-links"><a class="lp-proof-link" href="/console/deploy">Browse deployments <span aria-hidden="true">↗</span></a></div>
-              <div class="lp-section-art" data-brand-scene="deployment" aria-hidden="true"></div>
+              <div class="lp-proof-links"><a class="lp-proof-link" href="/console/deploy">Browse deployments <span class="plate-arrow" aria-hidden="true">→</span></a></div>
+              
             </div>
-            <div class="lp-deploy-preview" aria-label="Illustrative deployment setup controls">
-              <div class="lp-preview-heading"><strong>Set up a deployment</strong><span>Illustrative preview</span></div>
-              <div class="lp-deploy-preview-status"><span class="lp-preview-status-dot" aria-hidden="true"></span> Ready to configure <span>Cloud deployment</span></div>
-              <div class="lp-deploy-preview-field"><span>Model catalog</span><strong><code>GET /v1/deploy/models</code></strong></div>
-              <div class="lp-model-catalog" aria-label="Deployment API sequence"><div><strong>Check availability</strong><span><code>GET /v1/deploy/model-status/{model_id}</code></span></div><div><strong>Deploy</strong><span><code>POST /v1/deploy</code> · model_id</span></div><div><strong>Run inference</strong><span><code>POST /v1/chat/completions</code> · display_model_id</span></div></div>
-              <div class="lp-deploy-preview-field"><span>Destination</span><strong>Personal or organization <i aria-hidden="true">⌄</i></strong></div>
-              <div class="lp-deploy-preview-field"><span>Model details</span><strong>Returned display_model_id is the inference model ID</strong></div>
-              <div class="lp-deploy-preview-footer"><span>Deployment fee and inference usage are billed separately.</span><a class="lp-preview-action" href="/console/deploy">Deploy model ↗</a></div>
-            </div>
+            <div class="lp-technical-example"><span>Deployment API</span><code>GET /v1/deploy/models</code><code>POST /v1/deploy</code><p>Use the returned <code>display_model_id</code> in your inference request.</p></div>
           </article>
           <article class="lp-proof-compact lp-proof-compact-buckets" id="buckets">
             <div class="lp-proof-story">
               <div class="lp-pair-intro">
-              <div class="lp-proof-compact-header"><span>Buckets <small>Preview</small></span></div>
-              <h3>Store and manage AI assets</h3>
+              <div class="lp-proof-compact-header material-detail-heading"><span>Buckets <small>Preview</small></span><img src="/img/motion/buckets.webp" width="120" height="90" loading="lazy" decoding="async" alt="" /></div>
+              <h3>S3-compatible Buckets</h3>
               <p>S3-compatible storage for weights, datasets and generated assets, backed by Azure Blob Storage.</p>
               </div>
               <ul class="lp-feature-points"><li><strong>Bring familiar clients.</strong> AWS CLI or compatible SDKs.</li>
                 <li><strong>Scope credentials.</strong> Scoped, revocable SigV4 credentials.</li>
                 <li><strong>Track storage separately.</strong> Separate request, transfer and storage metering.</li></ul>
               <p class="lp-proof-footnote">Usage-based storage, requests and transfer.</p>
-              <div class="lp-proof-links"><a class="lp-proof-link" href="/console/buckets">Open Buckets <span aria-hidden="true">↗</span></a><a href="https://docs.inferenceport.ai/en/latest/api/buckets.html">Connection guide ↗</a></div>
-              <div class="lp-section-art" data-brand-scene="rain" aria-hidden="true"></div>
+              <div class="lp-proof-links"><a class="lp-proof-link" href="/console/buckets">Open Buckets <span class="plate-arrow" aria-hidden="true">→</span></a><a href="https://docs.inferenceport.ai/en/latest/api/buckets.html">Connection guide <span class="plate-arrow" aria-hidden="true">→</span></a></div>
+              
             </div>
-            <div class="lp-bucket-visual">
-              <div class="lp-preview-heading"><strong>Connect your workspace</strong><span>Illustrative preview</span></div>
-              <div class="lp-bucket-preview-symbol" aria-hidden="true"><span class="lp-bucket-preview-mark">▱</span><div><strong>Your object storage</strong><small>S3-compatible access</small></div></div>
-              <div class="lp-bucket-visual-row"><span>Protocol</span><strong>S3-compatible / AWS Signature V4</strong></div>
-              <div class="lp-bucket-visual-row"><span>Access</span><strong>Scoped, revocable credentials</strong></div>
-              <div class="lp-bucket-visual-row"><span>Workspace endpoint</span><strong><code>/{owner_id}/s3</code></strong></div>
-              <div class="lp-bucket-files" aria-label="Example objects in a model-artifacts bucket">
-                <div class="lp-bucket-files-head"><strong>model-artifacts</strong><span>Example contents</span></div>
-                <div><span class="lp-bucket-object-icon" aria-hidden="true">▤</span><strong>weights/</strong><small>Folder</small></div>
-                <div><span class="lp-bucket-object-icon" aria-hidden="true">◇</span><strong>checkpoint.safetensors</strong><small>Model weights</small></div>
-                <div><span class="lp-bucket-object-icon" aria-hidden="true">≡</span><strong>training-data.jsonl</strong><small>Dataset</small></div>
-              </div>
-              <div class="lp-s3-example"><div>Connect with AWS CLI <span>Your workspace endpoint</span></div><pre><code>aws --endpoint-url "$IP_S3_ENDPOINT" \
-  s3 ls "s3://$BUCKET/"</code></pre></div>
-            </div>
+            <div class="lp-technical-example"><span>Connect with the AWS CLI</span><pre><code>aws --endpoint-url "$IP_S3_ENDPOINT" \
+  s3 ls "s3://$BUCKET/"</code></pre><p>Use scoped SigV4 credentials for your workspace.</p></div>
           </article>
         </div>
       </div>
@@ -455,22 +432,17 @@ asyncio.run(main())</code></pre></div>
     <section class="lp-section lp-workflow" aria-labelledby="lp-workflow-title">
       <div class="lp-wrap">
         <div class="lp-workflow-header">
-          <div><h2 id="lp-workflow-title">Give your team control over AI usage</h2><p>Build, monitor and govern AI applications from a shared workspace.</p></div>
-          <div class="lp-section-art" data-brand-scene="workspace" aria-hidden="true"></div>
+          <div><h2 id="lp-workflow-title">One workspace for your team</h2></div>
+          
 
         </div>
         <div class="lp-workspace-layout">
           <article class="lp-workspace-console" id="console">
             <div class="lp-workspace-top"><span>Build and monitor</span></div>
             <h3>Developer console</h3>
-            <p class="lp-workspace-intro">From the first API request to production usage.</p>
-            <div class="lp-workspace-rows">
-              <div><strong>Try before coding</strong><span>Text, images, video, audio, embeddings and realtime playgrounds</span></div>
-              <div><strong>Measure spending</strong><span>Review API, deployment and storage charges alongside Sparkbox compute</span></div>
-              <div><strong>Build and protect</strong><span>API keys, limits, managed agents, Buckets and Shield</span></div>
-              <div><strong>Manage billing</strong><span>Credit packs, receipts, rewards and organization workspaces</span></div>
-            </div>
-            <a class="lp-proof-link" href="/console">Open the console <span aria-hidden="true">↗</span></a>
+            <p class="lp-workspace-intro">Test models, manage API keys and track API, deployment and storage charges.</p>
+            <div class="lp-workspace-rows"><div><strong>Playgrounds</strong><span>Test models before integrating them.</span></div><div><strong>API keys</strong><span>Manage access and spending limits.</span></div><div><strong>Usage</strong><span>Review model, deployment and storage charges.</span></div><div><strong>Resources</strong><span>Manage agents, Sparkboxes and Buckets.</span></div></div>
+            <a class="lp-proof-link" href="/console">Open the console <span class="plate-arrow" aria-hidden="true">→</span></a>
           </article>
           <article class="lp-workspace-org" id="organizations">
             <div class="lp-workspace-top"><span>Team controls</span></div>
@@ -483,7 +455,7 @@ asyncio.run(main())</code></pre></div>
               <div><dt>Enterprise access</dt><dd>SAML SSO and verified domains on eligible plans</dd></div>
               <div><dt>Governance</dt><dd>Audit trails, service-aware usage and desktop policies</dd></div>
             </dl>
-            <a class="lp-proof-link" href="platform.html#organizations">Explore organizations <span aria-hidden="true">↗</span></a>
+            <a class="lp-proof-link" href="platform.html#organizations">Explore organizations <span class="plate-arrow" aria-hidden="true">→</span></a>
           </article>
         </div>
       </div>
@@ -491,24 +463,24 @@ asyncio.run(main())</code></pre></div>
 
     <section class="lp-section lp-more" aria-labelledby="lp-more-title">
       <div class="lp-wrap">
-        <div class="lp-more-head"><h2 id="lp-more-title">AI tools for your development workflow</h2><div class="lp-section-art" data-brand-scene="electric" aria-hidden="true"></div></div>
+        <div class="lp-more-head"><h2 id="lp-more-title">Developer tools</h2></div>
         <div class="lp-tools-workspace" data-tools-workspace>
           <div class="lp-tools-list">
             <article class="lp-tool-entry" id="council">
               <h3>Council MCP</h3><p>Multi-model review from Claude Code, Cursor, VS Code, Claude Desktop and other MCP clients. 1–3 review rounds; OAuth or API key.</p>
-              <div class="lp-tool-actions"><a href="ipx.html">Explore Council ↗</a><button type="button" data-tool-select="council" aria-controls="lp-tool-preview-council" aria-pressed="false" hidden>Preview</button></div>
+              <div class="lp-tool-actions"><a href="ipx.html">Explore Council <span class="plate-arrow" aria-hidden="true">→</span></a><button type="button" data-tool-select="council" aria-controls="lp-tool-preview-council" aria-pressed="false" hidden>Preview</button></div>
             </article>
             <article class="lp-tool-entry" id="cli">
               <h3>ipx CLI</h3><p>Automate with stdin support, JSON output and exit codes. Install with npm, pip or Cargo.</p>
-              <div class="lp-tool-actions"><a href="ipx.html">Explore ipx ↗</a><button type="button" data-tool-select="cli" aria-controls="lp-tool-preview-cli" aria-pressed="false" hidden>Preview</button></div>
+              <div class="lp-tool-actions"><a href="ipx.html">Explore ipx <span class="plate-arrow" aria-hidden="true">→</span></a><button type="button" data-tool-select="cli" aria-controls="lp-tool-preview-cli" aria-pressed="false" hidden>Preview</button></div>
             </article>
             <article class="lp-tool-entry" id="lightning">
               <h3>Lightning chat</h3><p>Chat in your browser with Lightning Text v2 and Lightning Image Turbo. For programmatic requests and usage-based billing, use the <a href="#api">Pay-to-Go model API</a>.</p>
-              <div class="lp-tool-actions"><a href="chat/">Try Lightning chat ↗</a><a href="lightning.html">About Lightning ↗</a><button type="button" data-tool-select="lightning" aria-controls="lp-tool-preview-lightning" aria-pressed="false" hidden>Preview</button></div>
+              <div class="lp-tool-actions"><a href="chat/">Try Lightning chat <span class="plate-arrow" aria-hidden="true">→</span></a><a href="lightning.html">About Lightning <span class="plate-arrow" aria-hidden="true">→</span></a><button type="button" data-tool-select="lightning" aria-controls="lp-tool-preview-lightning" aria-pressed="false" hidden>Preview</button></div>
             </article>
             <article class="lp-tool-entry" id="app">
               <h3>InferencePort Desktop</h3><p>Run Ollama models or import GGUF files. Chat offline and keep conversations on your device.</p>
-              <div class="lp-tool-actions"><a href="install.html#install">Download the desktop app ↗</a><a href="install.html">About the app ↗</a><button type="button" data-tool-select="app" aria-controls="lp-tool-preview-app" aria-pressed="false" hidden>Preview</button></div>
+              <div class="lp-tool-actions"><a href="install.html#install">Download the desktop app <span class="plate-arrow" aria-hidden="true">→</span></a><a href="install.html">About the app <span class="plate-arrow" aria-hidden="true">→</span></a><button type="button" data-tool-select="app" aria-controls="lp-tool-preview-app" aria-pressed="false" hidden>Preview</button></div>
             </article>
           </div>
           <div class="lp-tools-previews" aria-label="Product previews">
@@ -566,13 +538,13 @@ asyncio.run(main())</code></pre></div>
             </div>
           </div>
         </div>
-        <div class="lp-more-bottom"><span>Explore the ecosystem</span><a href="marketplace.html">Model catalog ↗</a><a href="decision.html">Decision models ↗</a><a href="tools.html">Tool registry ↗</a><a href="platform.html">All product details ↗</a></div>
+        <div class="lp-more-bottom"><span>Explore the ecosystem</span><a href="marketplace.html">Model catalog <span class="plate-arrow" aria-hidden="true">→</span></a><a href="tools.html">Tool registry <span class="plate-arrow" aria-hidden="true">→</span></a><a href="platform.html">All product details <span class="plate-arrow" aria-hidden="true">→</span></a></div>
       </div>
     </section>
 
     <section class="lp-section lp-pricing" id="pricing" aria-labelledby="lp-pricing-title">
       <div class="lp-wrap lp-pricing-layout">
-        <div class="lp-pricing-head"><div><h2 id="lp-pricing-title">Pricing for your AI workloads</h2><p>Compare model rates, compute charges, storage and team plans.</p></div><a href="pricing.html" class="lp-standalone-link">View all pricing ↗</a><div class="lp-section-art" data-brand-scene="pricing" aria-hidden="true"></div></div>
+        <div class="lp-pricing-head"><div><h2 id="lp-pricing-title">Usage-based pricing</h2><p>Model rates, compute, storage and team plans.</p></div><a href="pricing.html" class="lp-standalone-link">View all pricing <span class="plate-arrow" aria-hidden="true">→</span></a></div>
         <div class="lp-pricing-rows">
           <a href="marketplace.html"><span>MODEL API</span><div><strong>Model-specific usage</strong><small>Pay-to-Go credit wallet, model rates and per-request metering.</small></div><b aria-hidden="true">&rarr;</b></a>
           <a href="/console/deploy"><span>DEPLOYMENTS</span><div><strong>$0.50 <em>/ deployment / month</em></strong><small>Deployment fee + usage. Inference billed separately.</small></div><b aria-hidden="true">&rarr;</b></a>
@@ -653,7 +625,7 @@ asyncio.run(main())</code></pre></div>
   <script defer src="scripts/home-product-preview.js"></script>
   <script defer src="scripts/home-demo-video.js"></script>
   <script defer src="scripts/home-brand-mark.js"></script>
-  <script defer src="scripts/home-hero-scene.js"></script>
-  <script defer src="scripts/home-section-scenes.js"></script>
+  <script defer src="scripts/request-paths.js"></script>
+  <script defer src="scripts/material-storm.js"></script>
 </body>
 </html>

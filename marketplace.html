@@ -131,20 +131,24 @@
 </style>
 	<link rel="stylesheet" href="styles/marketplace-cards.css">
 	<script data-goatcounter="https://ipai.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+  <link rel="stylesheet" href="/styles/material.css" />
 </head>
 
-<body>
+<body class="material-site material-marketplace">
 	<ip-navbar active="marketplace"></ip-navbar>
 
-	<section class="hero-section text-center">
-		<div class="container">
-			<h1 class="display-4 fw-bold" style="letter-spacing: -1px">
-				InferencePort AI Marketplace
+	<section class="hero-section material-catalog-hero">
+		<div class="container material-hero-grid">
+      <div class="material-hero-copy">
+			<h1 class="display-4 fw-bold">
+				Model catalog
 			</h1>
-			<p class="lead mt-3" style="color: var(--text-muted); max-width: 520px; margin: 12px auto 0;">
+			<p class="lead mt-3">
 				Browse all available AI models across text, image, video, audio, 3D, embeddings, decisions and realtime.
 			</p>
-		</div>
+		  </div>
+      <figure class="material-plate"><img src="/img/motion/model-api.webp" width="720" height="539" alt="Illustration of a model inference chip connected to specialized processing modules" decoding="async" fetchpriority="high" /></figure>
+      </div>
 	</section>
 
 	<section class="py-5">

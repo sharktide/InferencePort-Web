@@ -1,0 +1,322 @@
+/* InferencePort public marketing system — ivory, titanium, carbon and signal yellow.
+   All rules opt in via .material-site. The console, chat app and authentication flows
+   are separate surfaces and do not load this stylesheet. */
+body.material-site {
+  --bg:#fbfaf7;
+  --bg-alt:#f4f2e9;
+  --paper:#f7f5ef;
+  --surface:#fff;
+  --surface-hover:#efede5;
+  --ink:#1c1b18;
+  --text:var(--ink);
+  --text-body:#45433d;
+  --text-muted:#68645a;
+  --muted:var(--text-muted);
+  --border:#d9d5c9;
+  --border-light:#e8e5dc;
+  --rule:var(--border);
+  --brand:#806200;
+  --brand-hover:#624b00;
+  --brand-ink:#765900;
+  --brand-dim:#f6eed1;
+  --brand-border:#c9b66f;
+  --gold-ink:#806200;
+  --night:#181815;
+  --night-2:#24231f;
+  --material-accent:#806200;
+  --material-plate-edge:#b9b4a6;
+  --material-shadow:0 25px 54px -36px #4d473c5e;
+  --material-terminal:#191a17;
+  --material-terminal-bar:#272822;
+  --material-terminal-line:#4a4a42;
+  --material-terminal-ink:#efeee6;
+  --material-terminal-muted:#b9b7ad;
+  --radius:5px;
+  --radius-lg:7px;
+  --radius-xl:9px;
+  --shadow:0 1px 0 #1c1b1808;
+  --shadow-md:var(--material-shadow);
+  --shadow-lg:var(--material-shadow);
+  --bs-body-bg:var(--bg);
+  --bs-body-color:var(--text-body);
+  --bs-border-color:var(--border);
+  --bs-secondary-bg:var(--surface);
+  --bs-tertiary-bg:var(--bg-alt);
+  --bs-secondary-color:var(--text-muted);
+}
+:root[data-theme="dark"] body.material-site {
+  --bg:#151513;
+  --bg-alt:#201f1b;
+  --paper:#1b1a17;
+  --surface:#24231f;
+  --surface-hover:#2c2b25;
+  --ink:#f3f1e8;
+  --text-body:#d7d4c8;
+  --text-muted:#ada99d;
+  --border:#45443d;
+  --border-light:#34332d;
+  --brand:#f3d75c;
+  --brand-hover:#ffe580;
+  --brand-ink:#f3dc83;
+  --brand-dim:#342e17;
+  --brand-border:#75662b;
+  --gold-ink:#f3d75c;
+  --material-accent:#fcd704;
+  --material-plate-edge:#655f52;
+  --material-shadow:0 25px 54px -32px #0009;
+}
+.material-site .ipn {background:var(--bg);}
+/* The footer is a full-bleed surface, not a light panel inside a dark host.
+   Set the foreground and the logo treatments together with that surface. */
+.material-site ip-footer {background:var(--bg-alt);color:var(--text-body);border-top:1px solid var(--border);}
+.material-site .ipf {background:transparent;color:var(--text-body);}
+.material-site .ipf-brand {color:var(--ink);}
+.material-site .ipf-brand em {color:var(--material-accent);}
+.material-site .ipf :is(.ipf-blurb,h4,.ipf-startup-caption,.ipf-bottom,.ipf-openrouter-badge small) {color:var(--text-muted);}
+.material-site .ipf a {color:var(--text-body);}
+.material-site .ipf a:hover {color:var(--ink);text-decoration:underline;text-underline-offset:3px;}
+.material-site .ipf :is(.ipf-bottom,.ipf-startup-programs,.ipf-startup-list > a + a) {border-color:var(--border);}
+.material-site .ipf-startup-list > a:first-child img {filter:none;mix-blend-mode:multiply;}
+.material-site .ipf-openrouter-badge img {filter:brightness(0);}
+:root[data-theme="dark"] .material-site .ipf-startup-list > a:first-child img {filter:invert(1);mix-blend-mode:screen;}
+:root[data-theme="dark"] .material-site .ipf-openrouter-badge img {filter:brightness(0) invert(1);}
+.material-site .ipn-menu {border-color:var(--border);}
+.material-site .ipn .ipn-m .ipn-ic {border-radius:5px;overflow:hidden;}
+.material-site :is(.btn-brand,.ipn-cta,.btn-plan-primary) {border-radius:5px;box-shadow:none;}
+.material-site :is(.btn-ghost,.ipn-ghost) {border-radius:5px;}
+.material-site .ipf-top {border-color:var(--border);}
+.material-site :is(.h-hero,.hx,.material-product-hero,.material-catalog-hero,.page-hero,.legal-hero,.material-marketplace .hero-section,.material-shield .hero-section) {
+  background:var(--bg-alt);
+  border-bottom:1px solid var(--border);
+}
+.material-site .material-hero-grid {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) minmax(0,.95fr);
+  gap:clamp(30px,5vw,76px);
+  align-items:center;
+  text-align:left;
+}
+.material-site .material-hero-copy {min-width:0;}
+.material-site .material-product-hero {padding:clamp(48px,6vw,90px) 0;}
+.material-site .material-plate {
+  margin:0;
+  min-width:0;
+  position:relative;
+  overflow:hidden;
+  border:1px solid var(--material-plate-edge);
+  border-radius:8px;
+  background:#ddd7ce;
+  box-shadow:var(--material-shadow);
+}
+.material-site .material-plate img {
+  display:block;
+  width:100%;
+  height:auto;
+  object-fit:contain;
+}
+.material-site .material-plate::after {
+  content:"";
+  position:absolute;
+  inset:0;
+  border:1px solid #ffffff36;
+  border-radius:inherit;
+  pointer-events:none;
+}
+.material-site :is(.h-title,.hero-title,.page-title,.hx h1,.ipai-intro h1,.spark-copy h1) {
+  color:var(--ink);
+  letter-spacing:-.055em;
+}
+.material-site :is(.h-title em,.hx h1 em,.hero-title .accent,.page-title .accent,.section-title .accent,.ipai-intro h1 span) {
+  color:var(--material-accent);
+  background:none;
+}
+:root[data-theme="dark"] .material-site :is(.h-title em,.hx h1 em,.hero-title .accent,.page-title .accent,.section-title .accent) {
+  color:var(--material-accent);
+  background:none!important;
+}
+.material-site :is(.h-kicker,.hero-eyebrow,.eyebrow) {font-family:var(--mono);color:var(--text-muted);}
+.material-site :is(.map,.spec,.win,.term,.tool-card,.model-card,.plan-card,.ip-card,.compare-box,.ipai-demo,.ipai-system) {
+  border-color:var(--border);
+  border-radius:7px;
+  box-shadow:none;
+}
+.material-site :is(.map,.spec,.win) {overflow:hidden;}
+.material-site :is(.spec-bar,.map-acct) {background:var(--material-terminal);color:var(--material-terminal-ink);border-color:var(--material-terminal-line);}
+.material-site .map-acct span:last-child {color:var(--material-terminal-muted);}
+.material-site .surf::before {background:var(--material-accent);height:3px;}
+.material-site .surf-label {color:var(--text-muted);}
+.material-site .surf-label::before {background:var(--material-accent);}
+.material-site :is(.term,.material-terminal) {
+  color:var(--material-terminal-ink);
+  background:var(--material-terminal);
+  border-color:var(--material-terminal-line);
+  box-shadow:var(--material-shadow);
+  overflow:hidden;
+}
+.material-site .term-bar {background:var(--material-terminal-bar);border-bottom-color:var(--material-terminal-line);}
+.material-site .term-bar i {background:#706e62;}
+.material-site :is(.term .c,.term-bar span) {color:var(--material-terminal-muted);}
+.material-site .closer {background:var(--night);color:#d0cec4;}
+.material-site .closer::after {opacity:.09;}
+.material-site .closer .btn-brand {box-shadow:none;}
+.material-site .closer .btn-ghost:hover {color:#1c1b18;}
+.material-site .closer h2 {color:#f3f1e8;}
+.material-site .closer .btn-ghost {border-color:#777569;}
+.material-site .closer .btn-ghost:hover {background:#f3f1e8;}
+/* HOME: a symmetrical electrical circuit inhabits the unused outer gutter.
+   It stays behind the wrap, outside the copy, and is hidden on smaller screens. */
+.material-home .lp-hero {isolation:isolate;}
+.material-home .lp-hero .material-storm {display:none;}
+.material-home .lp-hero .material-storm-control {display:none;}
+@media(min-width:1440px) {
+  .material-home .lp-hero .material-storm {
+    display:block;position:absolute;inset:0 auto auto 0;width:min(49%,820px);height:100%;
+    pointer-events:none;z-index:0;
+    --storm-field:#a49a7b;
+    --storm-core:#886004;
+    --storm-charge:#d89400;
+    --storm-halo:#e9bb3870;
+  }
+  :root[data-theme="dark"] .material-home .lp-hero .material-storm {
+    --storm-field:#88816a;
+    --storm-core:#e9c464;
+    --storm-charge:#ffe08a;
+    --storm-halo:#eec65064;
+  }
+  .material-home .lp-hero .material-storm-control:not([hidden]) {
+    display:grid;place-items:center;position:absolute;z-index:2;
+    width:28px;height:28px;padding:0;border:1px solid var(--border);border-radius:4px;
+    background:var(--bg-alt);color:var(--text-muted);font:600 13px/1 var(--mono);cursor:pointer;
+  }
+  .material-home .lp-hero .material-storm-control:hover {color:var(--ink);border-color:var(--material-accent);}
+}
+@media(prefers-reduced-motion:reduce) {
+  .material-home .lp-hero .material-storm-control:not([hidden]) {display:none;}
+}
+/* Product details: smaller material plates identify the service without duplicating the
+   large product gallery, while code/response examples remain useful functional visuals. */
+.material-home .lp .material-detail-heading {
+  display:flex;justify-content:space-between;align-items:center;gap:16px;width:100%;min-height:64px;
+  color:var(--text-muted);border-bottom:1px solid var(--border);padding-bottom:12px;margin-bottom:8px;
+}
+.material-home .lp .material-detail-heading img {
+  width:clamp(82px,8vw,120px);height:auto;aspect-ratio:720/539;object-fit:cover;flex:none;
+  border:1px solid var(--border);border-radius:5px;
+}
+/* Match both halves of the legacy forced dark-panel declaration. */
+.material-home .lp #agents > .lp-proof-copy {background:var(--surface)!important;color:var(--text-body)!important;}
+.material-home .lp #agents > .lp-proof-copy h3 {color:var(--ink)!important;}
+.material-home .lp #agents > .lp-proof-copy > p,.material-home .lp #agents .lp-feature-points li {color:var(--text-body)!important;}
+.material-home .lp #agents .lp-feature-points strong {color:var(--ink);}
+.material-home .lp #agents .lp-proof-link {color:#151513;}
+.material-home .lp #agents .lp-proof-kicker,.material-home .lp #agents .lp-proof-key > span {color:var(--text-muted)!important;}
+.material-home .lp #agents .lp-proof-key code {color:var(--material-accent)!important;}
+.material-home .lp #agents .lp-proof-key {border:1px solid var(--border);border-radius:5px;background:var(--bg-alt);padding:13px;}
+.material-home .lp .lp-proof-pair > .lp-proof-compact {border:1px solid var(--border);border-radius:7px;padding:clamp(18px,2.5vw,30px);background:var(--bg);}
+.material-home .lp .lp-infrastructure-grid > :is(.lp-spark-feature,.lp-proof-agent) {border:1px solid var(--border);border-radius:7px;overflow:hidden;}
+.material-home .lp .lp-workspace-layout > :is(#console,#organizations) {border:1px solid var(--border);border-radius:7px;background:var(--bg);}
+.material-home .lp .lp-workspace-rows strong,.material-home .lp .lp-org-roles span {color:var(--ink);}
+.material-home .lp .lp-technical-example {border-radius:5px;background:var(--bg-alt);}
+.material-home .lp .lp-quickstart-workbench.lp-code {background:var(--material-terminal);border-color:var(--material-terminal-line);}
+.material-home .lp .lp-quickstart-workbench .lp-code-heading {background:var(--material-terminal-bar);border-color:var(--material-terminal-line);}
+.material-home .lp .lp-quickstart-workbench :is(.lp-code-tabs,.lp-code-bottom) {border-color:var(--material-terminal-line);}
+.material-home .lp .lp-quickstart-workbench .lp-code-example pre {color:var(--material-terminal-ink);}
+.material-home .lp .lp-quickstart-workbench :is(.lp-code-hint,.lp-code-bottom,.lp-code-filename > span:last-child) {color:var(--material-terminal-muted);}
+.material-home .lp .lp-quickstart-workbench .lp-copy {background:#30312b;border-color:#79776c;color:var(--material-terminal-ink);}
+.material-home .lp .lp-pricing-rows {border:0;gap:10px;}
+.material-home .lp .lp-pricing-rows a:nth-child(n) {border:1px solid var(--border);border-radius:5px;}
+/* Sparkboxes: use a consistent product render in the hero, retain the fully interactive
+   wake-up demonstration alongside the lifecycle, and keep the dark technical chassis. */
+.material-sparkboxes .spark-masthead {background:var(--bg-alt);border-bottom:1px solid var(--border);color:var(--ink);}
+.material-sparkboxes .spark-copy h1,.material-sparkboxes .spark-product-name,.material-sparkboxes .spark-product-name .spark-brand-mark {color:var(--ink);}
+.material-sparkboxes .spark-copy h1 span,.material-sparkboxes .spark-hero-facts strong {color:var(--material-accent);}
+.material-sparkboxes .spark-copy p,.material-sparkboxes .spark-hero-facts span {color:var(--text-body);}
+.material-sparkboxes .spark-product-name span,.material-sparkboxes .spark-copy .spark-hero-note {color:var(--text-muted);}
+.material-sparkboxes .spark-masthead .spark-text-link {color:var(--ink);text-decoration-color:var(--border);}
+.material-sparkboxes .spark-hero-facts,.material-sparkboxes .spark-hero-facts > div + div,.material-sparkboxes .spark-product-name span {border-color:var(--border);}
+.material-sparkboxes .material-spark-demo {max-width:700px;margin:30px auto;}
+.material-sparkboxes .spark-machine {background:var(--material-terminal);border:1px solid var(--material-terminal-line);border-radius:8px;overflow:hidden;box-shadow:var(--material-shadow);}
+.material-sparkboxes .spark-switch,.material-sparkboxes .spark-snapshot-label {background:var(--material-terminal-bar);}
+.material-sparkboxes .spark-machine figcaption,.material-sparkboxes .spark-machine-spec,.material-sparkboxes .spark-machine-foot {border-color:var(--material-terminal-line);}
+.material-sparkboxes .spark-terminal {background:var(--material-terminal);color:var(--material-terminal-ink);}
+.material-sparkboxes :is(.spark-sdk,.spark-calculator) {border-radius:7px;overflow:hidden;}
+/* IPAI-3: render the Helix concept and keep the underlying architecture explorable. */
+.material-ipai .ipai-hero {background:var(--bg-alt);padding:clamp(48px,6vw,90px) 0;}
+.material-ipai .ipai-intro h1 {max-width:14ch;font-size:clamp(2.7rem,4.7vw,4.85rem);}
+.material-ipai .material-helix-workbench {display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:16px;align-items:stretch;margin-bottom:40px;}
+.material-ipai .material-helix-workbench .ipai-system {max-width:none;}
+.material-ipai .material-helix-workbench .ipai-demo-content {grid-template-columns:1fr;}
+.material-ipai .material-helix-workbench .ipai-demo-prompt {border-right:0;border-bottom:1px solid var(--border);}
+.material-ipai .material-helix-workbench .ipai-demo-prompt p {margin:14px 0 20px;}
+.material-ipai .material-helix-workbench .ipai-demo-header {flex-wrap:wrap;}
+.material-ipai .ipai-system-top {background:var(--material-terminal);color:var(--material-terminal-ink);}
+.material-ipai .ipai-variant-grid article {background:var(--surface);border-radius:7px;}
+/* Public service pages: introduce art only where it clarifies the product. */
+.material-shield .hero-section {padding:clamp(48px,6vw,90px) 0;text-align:left;}
+.material-shield .hero-title {font-size:clamp(2.55rem,4.5vw,4.45rem);}
+.material-shield .hero-subtitle {margin:18px 0 0;color:var(--text-body);max-width:54ch;}
+.material-shield .hero-eyebrow {border-color:var(--border);border-radius:4px;background:var(--surface);color:var(--text-muted);}
+.material-shield .ip-card {background:var(--surface);border:1px solid var(--border);box-shadow:none;}
+.material-shield .ip-card:hover {transform:none;border-color:var(--brand-border);}
+.material-shield .ip-card.featured {border-top:2px solid var(--gold);}
+.material-shield .ip-card.red-featured {border-top-color:var(--danger);}
+.material-shield .ip-card.green-featured {border-top-color:var(--success);}
+.material-shield .ip-card.purple-featured {border-top-color:var(--titanium);}
+.material-shield .ip-card.amber-featured {border-top-color:var(--material-accent);}
+.material-shield .api-pre {background:var(--material-terminal);color:var(--material-terminal-ink);border-color:var(--material-terminal-line);}
+.material-lightning .material-product-hero .h-title {font-size:clamp(2.65rem,4.65vw,4.6rem);max-width:13ch;}
+.material-lightning .lightning-hero-copy {max-width:none;}
+.material-lightning .material-product-hero .h-lede {color:var(--text-body);}
+.material-platform .material-product-hero .h-title {font-size:clamp(2.65rem,4.7vw,4.65rem);}
+.material-platform .subnav a {--c:var(--material-accent)!important;}
+.material-platform .chapter .surf-label {color:var(--text-muted);}
+.material-marketplace .material-catalog-hero {padding:clamp(26px,4vw,46px) 0;}
+.material-marketplace .material-catalog-hero .material-hero-grid {grid-template-columns:minmax(0,1.4fr) minmax(0,.6fr);}
+.material-marketplace .material-catalog-hero .material-plate {max-width:320px;justify-self:end;}
+.material-marketplace .material-catalog-hero h1 {color:var(--ink);font-size:clamp(2.5rem,4.5vw,4.25rem);letter-spacing:-.055em;}
+.material-marketplace .material-catalog-hero .lead {color:var(--text-body);font-size:1rem;max-width:55ch;line-height:1.6;}
+.material-marketplace .filter-tab,.material-marketplace :is(#search-models,.price-controls select) {border-radius:5px;}
+/* Every modality has the same selected state, including decisions. */
+:root .material-marketplace .filter-tab.active,
+:root .material-marketplace .filter-tab[data-filter="decision"].active {
+  background:var(--gold-dim);border-color:var(--brand-border);color:var(--ink);
+}
+.material-marketplace #search-models:focus {box-shadow:0 0 0 3px var(--brand-dim);}
+.material-pricing .page-hero {background:var(--bg-alt);}
+.material-pricing .material-rate-service {display:flex;align-items:center;gap:14px;min-width:0;}
+.material-pricing .material-rate-service > div {min-width:0;}
+.material-pricing .material-rate-service img {width:clamp(68px,7vw,96px);height:auto;aspect-ratio:720/539;object-fit:cover;border:1px solid var(--border);border-radius:5px;flex:none;}
+.material-pricing .plan-card {background:var(--surface);}
+.material-pricing .plan-card.popular {border:1px solid var(--brand-border);border-top:3px solid var(--gold);background:var(--surface);}
+.material-desktop .material-app-plate {margin:0;overflow:hidden;border:1px solid var(--material-plate-edge);border-radius:8px;box-shadow:var(--material-shadow);}
+.material-desktop .material-app-plate .shot {display:block;width:100%;height:auto;aspect-ratio:auto;object-fit:contain;border:0;}
+.material-cli .hx .eyebrow {border-radius:4px;background:var(--surface);border-color:var(--border);font-size:.76rem;}
+.material-tools .hero {background:var(--bg-alt);border-bottom:1px solid var(--border);margin-inline:-16px;padding-inline:16px;}
+.material-tools .hero h1 {font-size:clamp(2.25rem,4.5vw,3.75rem);letter-spacing:-.055em;}
+.material-tools :is(.input,.tool-btn,.clear-search,.btn-open,.copy-id) {border-radius:5px;}
+.material-tools :is(.tool-btn,.btn-open,.clear-search):hover {background:var(--brand-dim);color:var(--brand-hover);}
+.material-legal .legal-page .legal-hero {background:var(--bg-alt);border-bottom-color:var(--border);}
+.material-decision .h-hero {padding-bottom:clamp(34px,5vw,60px);}
+.material-partnership .hero-section {background:var(--bg-alt);border-bottom:1px solid var(--border);}
+.material-partnership .hero-banner {border-bottom:1px solid var(--border);}
+@media(max-width:900px) {
+  .material-site .material-hero-grid,.material-ipai .material-helix-workbench,
+  .material-marketplace .material-catalog-hero .material-hero-grid {grid-template-columns:minmax(0,1fr);gap:24px;}
+  .material-site .material-plate {width:min(100%,650px);justify-self:center;}
+  .material-marketplace .material-catalog-hero .material-plate {max-width:280px;justify-self:start;}
+  .material-marketplace .material-catalog-hero .material-hero-grid {grid-template-columns:minmax(0,1fr) minmax(150px,.55fr);}
+  .material-ipai .ipai-hero {padding-block:52px;}
+}
+@media(max-width:575px) {
+  .material-marketplace .material-catalog-hero .material-hero-grid {grid-template-columns:minmax(0,1fr);}
+  .material-marketplace .material-catalog-hero .material-plate {max-width:190px;justify-self:start;}
+  .material-home .lp .material-detail-heading img {width:82px;}
+  .material-home .lp .material-detail-heading {min-height:0;}
+  .material-site .material-product-hero {padding:38px 0;}
+  .material-ipai .ipai-intro h1 {font-size:clamp(2.4rem,10vw,3.5rem);}
+  .material-shield .hero-section {padding:38px 0;}
+}
+@media print {
+  .material-site {background:white;color:black;}
+  .material-legal .legal-page .legal-hero {background:white;}
+}

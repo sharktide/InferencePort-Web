@@ -43,8 +43,9 @@
   <script src="scripts/theme.js"></script>
   <script src="components/ip-navbar.js"></script>
   <script src="components/ip-footer.js"></script>
+  <link rel="stylesheet" href="/styles/material.css" />
 </head>
-<body class="spark-page">
+<body class="spark-page material-site material-sparkboxes">
   <ip-navbar active="sparkboxes"></ip-navbar>
   <main>
     <section class="spark-masthead">
@@ -56,6 +57,7 @@
             <p>Serverless CPU inference for open-weight AI models. Sparkboxes resume from a saved runtime state for fast cold starts, with dedicated endpoints and automatic hibernation when idle.</p>
             <div class="h-cta">
               <a class="btn-brand" href="https://console.inferenceport.ai/sparkboxes/">Deploy a Sparkbox &rarr;</a>
+              <a class="spark-text-link" href="#lifecycle">See the lifecycle</a>
               <a class="spark-text-link" href="#pricing">View pricing</a>
             </div>
             <div class="spark-hero-facts">
@@ -63,6 +65,24 @@
               <div><strong>$0</strong><span>Compute charges while hibernated</span></div>
             </div><p class="spark-hero-note">Resume latency varies by deployment. Hosting and build charges are separate.</p>
           </div>
+          <figure class="material-plate"><img src="/img/motion/sparkboxes.webp" width="720" height="539" alt="Industrial illustration of modular compute cartridges in an exploded stack" decoding="async" fetchpriority="high" /></figure>
+        </div>
+      </div>
+    </section>
+
+    <section class="spark-section spark-life-section" id="lifecycle" aria-labelledby="spark-life-title">
+      <div class="wrap">
+        <div class="spark-section-copy spark-life-heading">
+          <h2 id="spark-life-title">One deployment. Ready whenever you are.</h2>
+          <p>Build once, keep your dedicated endpoint, and let Sparkboxes manage the runtime between requests.</p>
+        </div>
+        <ol class="spark-life-flow">
+          <li><span class="spark-life-number">01 / BUILD</span><h3>Deploy your model</h3><p>Choose a compatible model and CPU resources. Sparkboxes builds the environment, loads the model and provisions its endpoint.</p><span class="spark-life-tag">Initial setup</span></li>
+          <li><span class="spark-life-number">02 / ACTIVE</span><h3>Serve requests</h3><p>Call your endpoint from your application. The runtime stays warm during the configured keep-alive window.</p><span class="spark-life-tag">Active compute</span></li>
+          <li><span class="spark-life-number">03 / HIBERNATED</span><h3>Scale to zero</h3><p>When the idle window expires, the runtime hibernates with its state saved. Compute charges stop once hibernation is confirmed.</p><span class="spark-life-tag">$0 hibernated compute</span></li>
+          <li><span class="spark-life-number">04 / RESUME</span><h3>Wake on request</h3><p>The next request restores the saved runtime instead of building it again. The same endpoint serves your application.</p><span class="spark-life-tag">Active compute resumes</span></li>
+        </ol>
+        <div class="material-spark-demo">
           <figure class="spark-machine">
             <figcaption><span>See a Sparkbox wake up</span><span>Interactive illustration</span></figcaption>
             <fieldset class="spark-state">
@@ -104,23 +124,7 @@
               </div>
             </fieldset>
             <div class="spark-machine-foot">Illustrative wake-up sequence, not a latency benchmark or live telemetry. Example compute rates.</div>
-          </figure>
-        </div>
-      </div>
-    </section>
-
-    <section class="spark-section spark-life-section" id="lifecycle" aria-labelledby="spark-life-title">
-      <div class="wrap">
-        <div class="spark-section-copy spark-life-heading">
-          <h2 id="spark-life-title">One deployment. Ready whenever you are.</h2>
-          <p>Build once, keep your dedicated endpoint, and let Sparkboxes manage the runtime between requests.</p>
-        </div>
-        <ol class="spark-life-flow">
-          <li><span class="spark-life-number">01 / BUILD</span><h3>Deploy your model</h3><p>Choose a compatible model and CPU resources. Sparkboxes builds the environment, loads the model and provisions its endpoint.</p><span class="spark-life-tag">Initial setup</span></li>
-          <li><span class="spark-life-number">02 / ACTIVE</span><h3>Serve requests</h3><p>Call your endpoint from your application. The runtime stays warm during the configured keep-alive window.</p><span class="spark-life-tag">Active compute</span></li>
-          <li><span class="spark-life-number">03 / HIBERNATED</span><h3>Scale to zero</h3><p>When the idle window expires, the runtime hibernates with its state saved. Compute charges stop once hibernation is confirmed.</p><span class="spark-life-tag">$0 hibernated compute</span></li>
-          <li><span class="spark-life-number">04 / RESUME</span><h3>Wake on request</h3><p>The next request restores the saved runtime instead of building it again. The same endpoint serves your application.</p><span class="spark-life-tag">Active compute resumes</span></li>
-        </ol>
+          </figure></div>
         <div class="spark-life-loop"><span aria-hidden="true">↳</span><p>Serve, hibernate, resume — repeat as traffic changes.</p><a class="spark-text-link" href="#integration">Explore the API &rarr;</a></div>
       </div>
     </section>

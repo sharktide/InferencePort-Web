@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-150 -120 300 240">
+<defs>
+  <linearGradient id="steel" x2=".9" y2=".45">
+    <stop stop-color="#898477"/><stop offset=".25" stop-color="#f4f2e9"/><stop offset=".52" stop-color="#bcb9ae"/><stop offset=".81" stop-color="#fff"/><stop offset="1" stop-color="#a4a093"/>
+  </linearGradient>
+  <linearGradient id="gold" x2=".8" y2=".6">
+    <stop stop-color="#775007"/><stop offset=".26" stop-color="#fcd704"/><stop offset=".45" stop-color="#fff6ae"/><stop offset=".65" stop-color="#fcd704"/><stop offset=".95" stop-color="#956307"/>
+  </linearGradient>
+  <linearGradient id="carbon" x2=".95" y2=".3">
+    <stop stop-color="#151515"/><stop offset=".51" stop-color="#67655e"/><stop offset=".52" stop-color="#151515"/><stop offset="1" stop-color="#45433e"/>
+  </linearGradient>
+  <pattern id="ribs" width="4" height="4" patternUnits="userSpaceOnUse"><path stroke="#151515" d="M0 0v4"/></pattern>
+  <radialGradient id="base"><stop stop-opacity=".22"/><stop offset="1" stop-opacity="0"/></radialGradient>
+  <g id="block" stroke="#898477" stroke-width=".65">
+    <path fill="url(#steel)" d="M0-23 46 0 0 23-46 0Z"/>
+    <path fill="currentColor" d="M-46 0v43L0 66V23Z"/>
+    <path fill="url(#carbon)" d="M46 0v43L0 66V23Z"/>
+    <path fill="url(#gold)" d="M4 24v37l5-2V22Z"/>
+    <path fill="url(#ribs)" d="M-40 22v16l26 13V35Z"/>
+  </g>
+</defs>
+<ellipse cy="96" rx="112" ry="21" fill="url(#base)"/>
+<use href="#block" x="0" y="0" color="#55534e"/>
+<use href="#block" x="-52" y="26" color="#55534e"/>
+<use href="#block" x="52" y="26" color="#55534e"/>
+<use href="#block" x="0" y="52" color="#55534e"/>
+<use href="#block" x="0" y="-60" color="#e0dccc"/>
+<use href="#block" x="-52" y="-34" color="#e0dccc"/>
+<use href="#block" x="52" y="-34" color="#e0dccc"/>
+<use href="#block" x="0" y="-8" color="#e0dccc"/>
+</svg>

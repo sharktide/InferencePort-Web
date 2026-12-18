@@ -10,8 +10,8 @@ class IpFooter extends HTMLElement {
 		<div>
 			<h4>Build</h4>
 			<ul>
-				<li><a href="/index.html#api">Unified API gateway</a></li>
-				<li><a href="/decision.html">Decision Models</a></li>
+				<li><a href="/index.html#api">Model API</a></li>
+				<li><a href="/ipai-3.html">IPAI-3</a></li>
 				<li><a href="/index.html#agents">Managed Agents</a></li>
 				<li><a href="/index.html#council">Council MCP</a></li>
 				<li><a href="/ipx.html">ipx CLI</a></li>
@@ -35,7 +35,7 @@ class IpFooter extends HTMLElement {
 		<div>
 			<h4>Company</h4>
 			<ul>
-				<li><a href="/index.html#customers">Customers &amp; programs</a></li>
+				<li><a href="/index.html#customers">Customers</a></li>
 				<li><a href="/pricing.html">Pricing</a></li>
 				<li><a href="/platform.html">Platform guide</a></li>
 				<li><a href="/security.html#security">Security</a></li>

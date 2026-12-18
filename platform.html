@@ -47,17 +47,21 @@
 		<script src="components/ip-navbar.js"></script>
 		<script src="components/ip-footer.js"></script>
 		<script src="scripts/animations.js" defer></script>
-	</head>
-	<body>
+	  <link rel="stylesheet" href="/styles/material.css" />
+</head>
+	<body class="material-site material-platform">
 		<ip-navbar active="platform"></ip-navbar>
 
 		<main class="platform-page">
-		<section class="h-hero" style="padding-bottom:72px">
-			<div class="wrap">
+		<section class="h-hero material-product-hero">
+			<div class="wrap material-hero-grid">
+          <div class="material-hero-copy">
 				<div class="h-kicker">Platform guide</div>
 				<h1 class="h-title" style="max-width:18ch;text-wrap:balance">How the cloud platform works</h1>
 				<p class="h-lede">Your application chooses when to check a request, run a model or store an output. The workspace connects those services through shared billing, access controls and usage reports.</p>
-			</div>
+			  </div>
+          <figure class="material-plate"><img src="/img/motion/platform.webp" width="900" height="675" alt="Modular compute, inference, storage and protective filter components on an integrated industrial base" decoding="async" fetchpriority="high" /></figure>
+        </div>
 		</section>
 
 		<nav class="subnav" aria-label="On this page">

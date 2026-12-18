@@ -383,7 +383,18 @@ html, body { overflow-x: clip; }
 /* ═════════ Mega menu ═════════ */
 .ipn-item { position: static !important; }
 .ipn-menu { left: 0 !important; right: 0; width: auto !important; border: 0 !important; border-bottom: 1px solid var(--ink) !important; box-shadow: 0 30px 40px -28px rgba(11,15,26,.35) !important; padding: 0 !important; }
-.ipn-mega { max-width: 1240px; margin: 0 auto; padding: 28px 24px 30px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px 32px; }
+.ipn-mega { max-width: 1392px; margin: 0 auto; padding: 28px 24px 30px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px 22px; align-items: start; }
+.ipn-col { min-width: 0; }
+@media (min-width: 992px) {
+  .ipn-menu { max-height: calc(100dvh - 72px); overflow-y: auto; overscroll-behavior: contain; }
+  .ipn-mega .ipn-m { min-height: 74px; align-items: center; }
+}
+@media (min-width: 1160px) {
+  .ipn-mega .ipn-col + .ipn-col { border-left: 1px solid var(--border-light); padding-left: 14px; }
+}
+@media (min-width: 992px) and (max-width: 1159px) {
+  .ipn-mega { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 30px; }
+}
 .ipn-col h5 { font-family: var(--mono); font-size: .68rem; letter-spacing: .12em; text-transform: uppercase; color: var(--text-muted); margin: 0 0 10px 12px; font-weight: 500; }
 .ipn-m { grid-template-columns: 40px minmax(0, 1fr) !important; gap: 0 14px !important; align-items: start; padding: 10px 12px !important; }
 .ipn-ic { width: 38px; height: 38px; display: grid; place-items: center; border: 1px solid var(--c-line, var(--border)); background: var(--c-dim, var(--bg-alt)); color: var(--c-ink, var(--ink)); }
@@ -525,3 +536,12 @@ html, body { overflow-x: clip; }
   .ipf-startup-list > a:nth-child(3) {border-left:0;padding-left:0;}
 }
 @media (prefers-reduced-motion:reduce) {.ipf-startup-list > a {transition:none;}}
+
+/* Marketing palette and product previews */
+:root {
+  --carbon: #151515;
+  --ivory: #f4f2e9;
+  --titanium: #898477;
+}
+.ipn .ipn-m .ipn-ic { display:grid; place-items:center; background:var(--ivory); color:var(--carbon); border:none; }
+.ipn-ic img { width:100%; height:100%; object-fit:cover; border-radius:inherit; }
