@@ -5,6 +5,7 @@ import { createClient } from "@supabase/supabase-js";
 import Icon from "../Icon";
 import {
   REVIEW_YEAR,
+  buildModelNameMap,
   buildYearInReview,
   compactNumber,
   formatCreditTotal,
@@ -217,12 +218,31 @@ export default function YearInReviewExperience() {
         let storage: Storage | null = null;
         try { storage = window.localStorage; } catch { storage = null; }
         const savedRows = readSavedLedger(storage, userKey);
-        const { rows: apiRows, coverage } = await fetchLedgerHistory(apiBase, session.access_token, controller.signal);
+        const catalogHeaders = { Authorization: "Bearer " + session.access_token };
+        const fetchCatalog = async (path: string): Promise<unknown[]> => {
+          try {
+            const response = await fetch(apiBase + path, {
+              headers: catalogHeaders,
+              signal: AbortSignal.any([controller.signal, AbortSignal.timeout(20_000)]),
+            });
+            if (!response.ok) return [];
+            const body = await response.json().catch(() => ({}));
+            return Array.isArray(body) ? body : body && Array.isArray(body.data) ? body.data : [];
+          } catch (err) {
+            if (controller.signal.aborted) throw err;
+            return [];
+          }
+        };
+        const [{ rows: apiRows, coverage }, catalogs] = await Promise.all([
+          fetchLedgerHistory(apiBase, session.access_token, controller.signal),
+          Promise.all([fetchCatalog("/v1/models"), fetchCatalog("/gen/models")]),
+        ]);
         if (cancelled) return;
+        const modelNames = buildModelNameMap(catalogs.flat());
         const merged = mergeLedgerEntries(apiRows, savedRows);
         const savedExtra = extraLedgerRows(merged, apiRows);
         writeSavedLedger(storage, userKey, merged);
-        const built = buildYearInReview(merged, REVIEW_YEAR);
+        const built = buildYearInReview(merged, REVIEW_YEAR, modelNames);
         const email = String(session.user?.email || "");
         const username = (email.split("@")[0] || "").replace(/[._-]+/g, " ").trim();
         const name = username ? username.replace(/\b\w/g, (letter) => letter.toUpperCase()) : "";

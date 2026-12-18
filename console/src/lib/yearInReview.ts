@@ -58,6 +58,8 @@ export type PersonaId =
   | "night-owl" | "early-bird" | "shape-shifter" | "pathfinder" | "marathoner"
   | "loyalist" | "weekend-warrior" | "momentum" | "all-rounder";
 
+export type ModelNameMap = Readonly<Record<string, string>>;
+
 export interface YearModelStat { name: string; credits: number; requests: number; share: number }
 export interface YearModalityStat { key: string; label: string; credits: number; requests: number; units: number; unitLabel: string | null; share: number }
 export interface YearMonthStat { month: number; label: string; credits: number; requests: number }
@@ -218,6 +220,39 @@ function isCouncilSurcharge(entry: UsageLedgerRow): boolean {
   return (entry.model || "").trim().toLowerCase().startsWith("council-");
 }
 
+/** Map model slugs from a /v1/models or /gen/models response to their friendly names. */
+export function buildModelNameMap(models: unknown): Record<string, string> {
+  const names: Record<string, string> = {};
+  const list = Array.isArray(models)
+    ? models
+    : models && typeof models === "object" && Array.isArray((models as { data?: unknown }).data)
+      ? (models as { data: unknown[] }).data
+      : [];
+  for (const item of list) {
+    if (!item || typeof item !== "object") continue;
+    const model = item as Record<string, any>;
+    const slugs = [model.id, model.upstream_id, model.openrouter?.slug]
+      .filter((value): value is string => typeof value === "string" && value.trim().length > 0)
+      .map((value) => value.trim());
+    if (!slugs.length) continue;
+    const rawName = typeof model.name === "string" ? model.name.trim() : "";
+    let friendly = rawName || slugs[0];
+    if ((model.type === "agent" || model.managed_by === "inferenceport-agents") && typeof model.owned_by === "string" && model.owned_by.trim()) {
+      friendly = "@" + model.owned_by.trim() + "/" + friendly;
+    }
+    for (const slug of slugs) {
+      if (!names[slug]) names[slug] = friendly;
+    }
+  }
+  return names;
+}
+
+function modelDisplayName(raw: string | null | undefined, modelNames?: ModelNameMap): string {
+  const slug = raw?.trim() || "";
+  if (!slug) return "Unspecified model";
+  return modelNames?.[slug] || slug;
+}
+
 interface PersonaInput {
   totalCredits: number;
   totalEvents: number;
@@ -332,7 +367,7 @@ function buildPersona(input: PersonaInput): YearPersona | null {
   };
 }
 
-export function buildYearInReview(entries: UsageLedgerRow[], year: number = REVIEW_YEAR): YearInReview {
+export function buildYearInReview(entries: UsageLedgerRow[], year: number = REVIEW_YEAR, modelNames?: ModelNameMap): YearInReview {
   const startMs = Date.UTC(year, 0, 1);
   const endMs = Date.UTC(year + 1, 0, 1);
   const rows: YearRow[] = [];
@@ -382,9 +417,8 @@ export function buildYearInReview(entries: UsageLedgerRow[], year: number = REVI
     if (events > 0 || (row.credits > 0 && category !== "rounding")) activeDays.add(key);
 
     if (row.credits > 0 && category !== "deployment" && (!biggestCharge || row.credits > biggestCharge.credits)) {
-      const model = entry.model?.trim();
       biggestCharge = {
-        label: category === "api" ? (model || "Unspecified model") : usageResource(entry),
+        label: category === "api" ? modelDisplayName(entry.model, modelNames) : usageResource(entry),
         credits: row.credits,
         at: entry.created_at || null,
       };
@@ -395,11 +429,11 @@ export function buildYearInReview(entries: UsageLedgerRow[], year: number = REVI
     apiRequests += events;
 
     if (!isCouncilSurcharge(entry)) {
-      const modelName = entry.model?.trim() || "Unspecified model";
-      const model = modelMap.get(modelName) || { credits: 0, requests: 0 };
+      const modelSlug = entry.model?.trim() || "Unspecified model";
+      const model = modelMap.get(modelSlug) || { credits: 0, requests: 0 };
       model.credits += row.credits;
       model.requests += events;
-      modelMap.set(modelName, model);
+      modelMap.set(modelSlug, model);
       modelCredits += row.credits;
       modelRequests += events;
     }
@@ -421,8 +455,8 @@ export function buildYearInReview(entries: UsageLedgerRow[], year: number = REVI
   const modelShareBasis: YearInReview["modelShareBasis"] = modelCredits > 0 ? "credits" : "requests";
   const modelBasisTotal = modelShareBasis === "credits" ? modelCredits : modelRequests;
   const topModels: YearModelStat[] = Array.from(modelMap.entries())
-    .map(([name, stat]) => ({
-      name, credits: stat.credits, requests: stat.requests,
+    .map(([slug, stat]) => ({
+      name: modelDisplayName(slug, modelNames), credits: stat.credits, requests: stat.requests,
       share: modelBasisTotal > 0 ? (modelShareBasis === "credits" ? stat.credits : stat.requests) / modelBasisTotal : 0,
     }))
     .sort((a, b) => b.credits - a.credits || b.requests - a.requests || a.name.localeCompare(b.name))

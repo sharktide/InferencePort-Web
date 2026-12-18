@@ -290,6 +290,28 @@ test("council surcharge rows do not appear as models", () => {
   close(result.totals.credits, 3);
 });
 
+test("model stats and biggest charge use friendly catalog names", () => {
+  const names = yearLib.buildModelNameMap({
+    data: [
+      { id: "openai/gpt-4o-mini", name: "GPT-4o mini", type: "text" },
+      { upstream_id: "anthropic/claude-x", name: "Claude X", type: "text" },
+      { id: "agent/support", name: "Support", type: "agent", owned_by: "acme" },
+    ],
+  });
+  assert.equal(names["openai/gpt-4o-mini"], "GPT-4o mini");
+  assert.equal(names["anthropic/claude-x"], "Claude X");
+  assert.equal(names["agent/support"], "@acme/Support");
+
+  const rows = [
+    { entry_type: "usage", model: "openai/gpt-4o-mini", usage_kind: "text", delta_credits: -3, units: 100, unit_label: "tokens", created_at: "2026-05-01T00:00:00Z" },
+    { entry_type: "usage", model: "anthropic/claude-x", usage_kind: "text", delta_credits: -1, units: 100, unit_label: "tokens", created_at: "2026-05-02T00:00:00Z" },
+    { entry_type: "usage", model: "retired/slug", usage_kind: "text", delta_credits: -0.5, units: 100, unit_label: "tokens", created_at: "2026-05-03T00:00:00Z" },
+  ];
+  const result = buildYearInReview(rows, 2026, names);
+  assert.deepEqual(result.topModels.map((model) => model.name), ["GPT-4o mini", "Claude X", "retired/slug"]);
+  assert.equal(result.biggestCharge.label, "GPT-4o mini");
+});
+
 test("display formatters stay deterministic and compact", () => {
   assert.equal(compactNumber(12345), "12,345");
   assert.equal(compactNumber(123456), "123K");
