@@ -46,7 +46,7 @@ test("all eight distinct product renders and the console preview ship in the sta
 
 test("the complete AI cloud leads the hero, which follows the site theme", () => {
   const hero = html.slice(html.indexOf('class="lp-hero-grid"'), html.indexOf('class="lp-hero-metrics"'));
-  assert.match(hero, /<h1[^>]*>Your AI stack\.<br \/><em>One cloud\.<\/em><\/h1>/);
+  assert.match(hero, /<h1[^>]*>AI models and<br \/><em>managed infrastructure\.<\/em><\/h1>/);
   assert.match(hero, /class="lp-hero-product"/);
   assert.match(hero, /class="lp-hero-services"/);
   assert.match(hero, /src="\/img\/motion\/console\.webp"/);
