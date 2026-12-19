@@ -31,7 +31,7 @@ interface NavGroup {
 
 const PERSONAL_GROUPS: { title: string; ids: string[] }[] = [
   { title: "", ids: ["overview"] },
-  { title: "Build", ids: ["models", "playground", "api-key", "agents", "mcp"] },
+  { title: "Build", ids: ["models", "playground", "batches", "api-key", "agents", "mcp"] },
   { title: "Infrastructure", ids: ["deploy", "sparkboxes", "buckets", "shield"] },
   { title: "Manage", ids: ["usage", "billing", "organizations"] },
   { title: "Account", ids: ["account", "settings", "authorized-apps", "rewards"] },
@@ -39,7 +39,7 @@ const PERSONAL_GROUPS: { title: string; ids: string[] }[] = [
 ];
 
 /* Work tabs run billed to whichever context is active (the org header is set globally). */
-const WORK_IDS = ["models", "playground", "agents", "mcp"];
+const WORK_IDS = ["models", "playground", "batches", "agents", "mcp"];
 const ORG_INFRA_IDS = ["deploy", "sparkboxes", "buckets", "shield"];
 const ORG_GUIDE_IDS = ["gen-api", "payg-api"];
 const ORG_ACCOUNT_IDS = ["account", "organizations"];

@@ -1,0 +1,462 @@
+"use client";
+
+import { useCallback, useEffect, useRef, useState } from "react";
+import styles from "./BatchesPanel.module.css";
+
+type Job = {
+  id: string;
+  model: string;
+  endpoint: string;
+  status: string;
+  created_at: number;
+  expires_at: number;
+  input_file_id: string;
+  output_file_id: string | null;
+  error_file_id: string | null;
+  request_counts: { total: number; completed: number; failed: number };
+  errors?: { data: { message: string }[] } | null;
+};
+type Page = { data: Job[]; last_id: string | null; has_more: boolean };
+const active = new Set([
+  "validating",
+  "in_progress",
+  "finalizing",
+  "cancelling",
+]);
+const chat = "/v1/chat/completions";
+const embed = "/v1/embeddings";
+
+function message(error: unknown) {
+  return error instanceof Error ? error.message : "Request failed";
+}
+
+export default function BatchesPanel({ apiBase }: { apiBase: string }) {
+  const [secret, setSecret] = useState("");
+  return (
+    <section className={styles.root}>
+      <header className={styles.row}>
+        <div>
+          <h1>Batches</h1>
+          <p>Run chat or embedding requests from a JSONL file.</p>
+        </div>
+        {secret && (
+          <button onClick={() => setSecret("")}>Disconnect key</button>
+        )}
+      </header>
+      {!secret ? (
+        <form
+          method="post"
+          className={styles.box}
+          onSubmit={(e) => {
+            e.preventDefault();
+            const key = String(
+              new FormData(e.currentTarget).get("token") || "",
+            ).trim();
+            if (key) setSecret(key);
+          }}
+        >
+          <h2>Connect a Lightning API key</h2>
+          <p>
+            Each key has its own jobs and files. Use the same key to retrieve
+            results. The key determines which account or organization pays.
+          </p>
+          <div className={styles.row}>
+            <input
+              type="password"
+              autoComplete="off"
+              name="token"
+              aria-label="Lightning API key"
+              placeholder="Lightning API key"
+              required
+            />
+            <button className={styles.primary}>Connect</button>
+          </div>
+          <small>
+            The console keeps this key in memory until you disconnect or leave
+            the page. Lightning encrypts it while jobs are active.
+          </small>
+        </form>
+      ) : (
+        <Workspace apiBase={apiBase} secret={secret} />
+      )}
+    </section>
+  );
+}
+
+function Workspace({ apiBase, secret }: { apiBase: string; secret: string }) {
+  const [page, setPage] = useState<Page | null>(null);
+  const [history, setHistory] = useState<string[]>([]);
+  const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
+  const [busy, setBusy] = useState("");
+  const [endpoint, setEndpoint] = useState(chat);
+  const [file, setFile] = useState<File | null>(null);
+  const [uploaded, setUploaded] = useState("");
+  const [uncertain, setUncertain] = useState(false);
+  const [version, setVersion] = useState(0);
+  const picker = useRef<HTMLInputElement>(null);
+  const action = useRef<AbortController | null>(null);
+  useEffect(() => () => action.current?.abort(), []);
+  const request = useCallback(
+    async (path: string, signal: AbortSignal, init: RequestInit = {}) => {
+      const base = new URL(apiBase);
+      if (
+        base.protocol !== "https:" ||
+        !(
+          base.hostname === "api.inferenceport.ai" ||
+          base.hostname === "staging-api.inferenceport.ai" ||
+          base.hostname.endsWith(".api.inferenceport.ai")
+        )
+      ) {
+        throw new Error(
+          "Connect to a trusted Lightning API endpoint to use batches.",
+        );
+      }
+      const response = await fetch(apiBase + "/v1/" + path, {
+        ...init,
+        signal,
+        cache: "no-store",
+        redirect: "error",
+        headers: { ...init.headers, Authorization: "Bearer " + secret },
+      });
+      if (!response.ok) {
+        const payload = await response.json().catch(() => null);
+        throw new Error(
+          payload?.error?.message ||
+            (response.status === 503
+              ? "Batch processing is unavailable."
+              : "Request failed (" + response.status + ")"),
+        );
+      }
+      return response;
+    },
+    [apiBase, secret],
+  );
+  const cursor = history.at(-1);
+  const [loadError, setLoadError] = useState("");
+  useEffect(() => {
+    const controller = new AbortController();
+    let timer: ReturnType<typeof setTimeout>;
+    async function refresh() {
+      try {
+        const result: Page = await (
+          await request(
+            "batches?limit=10" +
+              (cursor ? "&after=" + encodeURIComponent(cursor) : ""),
+            controller.signal,
+          )
+        ).json();
+        if (controller.signal.aborted) return;
+        setPage(result);
+        setLoadError("");
+        if (result.data.some((j) => active.has(j.status)))
+          timer = setTimeout(refresh, 10000);
+      } catch (e) {
+        if (!controller.signal.aborted) setLoadError(message(e));
+      }
+    }
+    void refresh();
+    return () => {
+      controller.abort();
+      clearTimeout(timer);
+    };
+  }, [request, cursor, version]);
+  function reload() {
+    setVersion((v) => v + 1);
+  }
+  function move(cursors: string[]) {
+    setHistory(cursors);
+    setPage(null);
+    reload();
+  }
+  async function run(
+    label: string,
+    fn: (signal: AbortSignal) => Promise<void>,
+  ) {
+    if (action.current) return;
+    action.current = new AbortController();
+    setBusy(label);
+    setError("");
+    setNotice("");
+    try {
+      await fn(action.current.signal);
+    } catch (e) {
+      setError(message(e));
+    } finally {
+      action.current = null;
+      setBusy("");
+    }
+  }
+  function reset() {
+    setFile(null);
+    setUploaded("");
+    setUncertain(false);
+    if (picker.current) picker.current.value = "";
+  }
+  function submit() {
+    if (!file || uncertain) return;
+    void run("Submitting", async (signal) => {
+      let id = uploaded;
+      if (!id) {
+        const form = new FormData();
+        form.append("purpose", "batch");
+        form.append("file", file);
+        id = (
+          await (
+            await request("files", signal, { method: "POST", body: form })
+          ).json()
+        ).id;
+        setUploaded(id);
+      }
+      try {
+        const job: Job = await (
+          await request("batches", signal, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              input_file_id: id,
+              endpoint,
+              completion_window: "24h",
+            }),
+          })
+        ).json();
+        reset();
+        setNotice("Queued " + job.id);
+        move([]);
+      } catch (e) {
+        setUncertain(true);
+        move([]);
+        throw e;
+      }
+    });
+  }
+  function remove(id: string) {
+    if (
+      !window.confirm(
+        "Delete this file permanently? Other jobs using it may lose access.",
+      )
+    )
+      return;
+    void run("Deleting", async (signal) => {
+      await request("files/" + encodeURIComponent(id), signal, {
+        method: "DELETE",
+      });
+      if (uploaded === id) reset();
+      setNotice("Deleted " + id);
+    });
+  }
+  function download(id: string) {
+    void run("Downloading", async (signal) => {
+      const blob = await (
+        await request("files/" + encodeURIComponent(id) + "/content", signal)
+      ).blob();
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(blob);
+      link.download = id + ".jsonl";
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(link.href), 30000);
+    });
+  }
+  function cancel(id: string) {
+    if (
+      !window.confirm(
+        "Stop pending requests? In-flight requests may finish and incur charges.",
+      )
+    )
+      return;
+    void run("Cancelling", async (signal) => {
+      await request("batches/" + encodeURIComponent(id) + "/cancel", signal, {
+        method: "POST",
+      });
+      setNotice("Cancellation requested");
+      reload();
+    });
+  }
+  const example = {
+    custom_id: "row-1",
+    method: "POST",
+    url: endpoint,
+    body: {
+      model: "YOUR_MODEL_ID",
+      ...(endpoint === chat
+        ? { messages: [{ role: "user", content: "Name a planet." }] }
+        : { input: "A short paragraph." }),
+    },
+  };
+  return (
+    <>
+      <section className={styles.box}>
+        <h2>New batch</h2>
+        <div className={styles.fields}>
+          <label>
+            Endpoint
+            <select
+              disabled={!!busy}
+              value={endpoint}
+              onChange={(e) => setEndpoint(e.target.value)}
+            >
+              <option value={chat}>Chat completions</option>
+              <option value={embed}>Embeddings</option>
+            </select>
+          </label>
+          <label>
+            Input file
+            <input
+              ref={picker}
+              disabled={!!busy || !!uploaded}
+              type="file"
+              accept=".jsonl"
+              onChange={(e) => {
+                setFile(e.target.files?.[0] || null);
+                setError("");
+              }}
+            />
+          </label>
+          <button
+            className={styles.primary}
+            disabled={
+              !!busy ||
+              !page ||
+              !!loadError ||
+              !file ||
+              uncertain ||
+              !file.size ||
+              file.size > 200000000
+            }
+            onClick={submit}
+          >
+            Queue batch
+          </button>
+        </div>
+        <small>
+          24-hour window · 200 MB maximum · 50,000 requests or embedding inputs
+        </small>
+        {file && (!file.size || file.size > 200000000) && (
+          <p role="alert">Choose a nonempty file up to 200 MB.</p>
+        )}
+        <details>
+          <summary>JSONL format</summary>
+          <p>
+            Use one model and endpoint per file, a unique custom_id per line and
+            no streaming. Replace YOUR_MODEL_ID with a Lightning model ID.
+          </p>
+          <pre>{JSON.stringify(example)}</pre>
+        </details>
+        <p>
+          Each request uses the model’s current price. Batch files are stored
+          for 30 days by default. Zero data retention does not apply.
+        </p>
+        {uploaded && uncertain && (
+          <div className={styles.box}>
+            <p>
+              Check recent jobs for input {uploaded} before retrying. A second
+              submission can incur additional charges.
+            </p>
+            <div className={styles.row}>
+              <button onClick={() => setUncertain(false)}>Allow retry</button>
+              <button onClick={reset}>Clear selection</button>
+              <button disabled={!!busy} onClick={() => remove(uploaded)}>
+                Delete upload
+              </button>
+            </div>
+          </div>
+        )}
+      </section>
+      <div role="status">{busy ? busy + "…" : notice}</div>
+      {error && <p role="alert">{error}</p>}
+      <div className={styles.row}>
+        <h2>Batch history</h2>
+        <button onClick={reload}>Refresh</button>
+      </div>
+      {loadError && <p role="alert">{loadError}</p>}
+      {!page && !loadError && <p>Loading batches…</p>}
+      {page && !page.data.length && (
+        <p className={styles.box}>No batches for this key yet.</p>
+      )}
+      {page?.data.map((job) => {
+        const { total, completed, failed } = job.request_counts;
+        return (
+          <article className={styles.box} key={job.id}>
+            <div className={styles.row}>
+              <div>
+                <h3>{job.model}</h3>
+                <small>
+                  {job.endpoint} ·{" "}
+                  {new Date(job.created_at * 1000).toLocaleString()}
+                </small>
+              </div>
+              <span className={styles.state}>
+                {job.status.replaceAll("_", " ")}
+              </span>
+            </div>
+            <progress
+              max={total || 1}
+              value={completed + failed}
+              aria-label="Processed requests"
+            />
+            <div className={styles.row}>
+              <span>
+                {completed} completed · {failed} failed · {total} total
+              </span>
+              {active.has(job.status) && (
+                <button
+                  disabled={!!busy || job.status === "cancelling"}
+                  onClick={() => cancel(job.id)}
+                >
+                  Cancel batch
+                </button>
+              )}
+            </div>
+            {job.errors?.data.map((e) => (
+              <p key={e.message} role="alert">
+                {e.message}
+              </p>
+            ))}
+            <details open={!!job.output_file_id || !!job.error_file_id}>
+              <summary>Files and identifiers</summary>
+              <code>{job.id}</code>
+              {(
+                [
+                  ["Input", job.input_file_id],
+                  ["Results", job.output_file_id],
+                  ["Errors", job.error_file_id],
+                ] as const
+              ).map(
+                ([label, id]) =>
+                  id && (
+                    <div className={styles.row} key={id}>
+                      <code>{id}</code>
+                      <div className={styles.row}>
+                        <button disabled={!!busy} onClick={() => download(id)}>
+                          Download {label.toLowerCase()}
+                        </button>
+                        {!active.has(job.status) && (
+                          <button
+                            aria-label={"Delete " + label}
+                            disabled={!!busy}
+                            onClick={() => remove(id)}
+                          >
+                            Delete
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                  ),
+              )}
+            </details>
+          </article>
+        );
+      })}
+      <div className={styles.row}>
+        {history.length > 0 && (
+          <button onClick={() => move(history.slice(0, -1))}>Newer</button>
+        )}
+        {page?.has_more && page.last_id && (
+          <button onClick={() => move([...history, page.last_id!])}>
+            Older
+          </button>
+        )}
+      </div>
+    </>
+  );
+}
