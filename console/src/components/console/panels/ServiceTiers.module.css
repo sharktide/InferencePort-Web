@@ -1,11 +1,29 @@
-.tierPill { color: #6d28d9; background: rgba(139,92,246,0.10); border-color: rgba(139,92,246,0.22); }
-[data-theme="dark"] .tierPill { color: #c4b5fd; }
+.tierRow { display: flex; flex-wrap: wrap; gap: 0.35rem; margin-top: 0.1rem; }
+.tierBadge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.24rem 0.5rem;
+  border-radius: 6px;
+  border: 1px solid rgba(16, 185, 129, 0.28);
+  background: rgba(16, 185, 129, 0.12);
+  color: #047857;
+  font-size: 0.68rem;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+[data-theme="dark"] .tierBadge {
+  color: #34d399;
+  background: rgba(16, 185, 129, 0.14);
+  border-color: rgba(52, 211, 153, 0.30);
+}
 .tierOptions { display: flex; flex-wrap: wrap; gap: 0.4rem; }
 .tierBtn, .tierActive {
   width: auto;
   min-height: 0;
   padding: 0.3rem 0.65rem;
-  border-radius: 999px;
+  border-radius: 6px;
   border: 1px solid var(--border);
   background: var(--surface-2);
   color: var(--text-2);

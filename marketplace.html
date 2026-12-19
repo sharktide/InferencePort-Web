@@ -349,7 +349,7 @@
 			if (showCloud) {
 				const filteredCloud = cloudModels.filter((m) => {
 					const query = filter.toLowerCase();
-					const matchesSearch = !query || [m.name, m.id, m.upstream_id, m.openrouter?.slug].some((v) => String(v || "").toLowerCase().includes(query));
+					const matchesSearch = !query || [m.name, m.id, m.upstream_id, m.openrouter?.slug, Array.isArray(m.service_tiers) ? m.service_tiers.join(" ") : ""].some((v) => String(v || "").toLowerCase().includes(query));
 					const type = modelType(m);
 					const matchesType = activeFilter === "all" || type === activeFilter || (activeFilter === "3d" && type === "3D");
 					return matchesSearch && matchesType;

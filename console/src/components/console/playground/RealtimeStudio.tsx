@@ -471,7 +471,9 @@ export default function RealtimeStudio({ session, apiBase, apiPrefix, models, ac
 
   const perSecond = num(selected?.input_price_per_second);
   const estimate = perSecond > 0 ? sentSeconds.current * perSecond : spent;
-  const hasPublishedPrice = !selected?.service_tier || perSecond > 0 || !!selected.realtime_pricing_per_million_tokens;
+  const hasPublishedPrice = !selected?.service_tier
+    || selected?.input_price_per_second != null
+    || !!selected?.realtime_pricing_per_million_tokens;
   const live = phase === "live";
   const mm = String(Math.floor(seconds / 60)).padStart(2, "0");
   const ss = String(seconds % 60).padStart(2, "0");

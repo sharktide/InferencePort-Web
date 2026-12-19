@@ -9,6 +9,7 @@ import { Advanced, Button, Dropzone, EmptyStage, ErrorNote, Field, IconButton, M
 import { apiJson, b64ToBlobUrl, bearer, downloadHref, errorMessage, fileToDataUrl, jsonHeaders, uid } from "./api";
 import { displayName, slug, threeDModels } from "./models";
 import { baseModelId } from "../../../lib/serviceTiers";
+import { formatModelPrice } from "../../../lib/modelPricing";
 import type { StudioProps } from "./types";
 
 type Resolution = "low" | "medium" | "high";
@@ -251,7 +252,17 @@ export default function ThreeDStudio(props: StudioProps) {
   const modelObj = catalog.find((m) => slug(m) === activeModel);
   const modelLabel = modelObj ? displayName(modelObj) : activeModel;
   const activeBaseModel = baseModelId(modelObj);
-  const resolutionPrice = modelObj?.service_tier ? "Tier pricing not published" : RESOLUTION_PRICE[resolution];
+  const tierRateRaw = modelObj?.service_tier ? modelObj?.price_tiers?.[resolution] : undefined;
+  const tierRate = typeof tierRateRaw === "number"
+    ? tierRateRaw
+    : typeof tierRateRaw === "string" && tierRateRaw.trim() !== ""
+      ? Number(tierRateRaw)
+      : NaN;
+  const resolutionPrice = modelObj?.service_tier
+    ? Number.isFinite(tierRate) && tierRate >= 0
+      ? `$${tierRate.toFixed(2)}`
+      : formatModelPrice(modelObj) || "Tier pricing not published"
+    : RESOLUTION_PRICE[resolution];
   const isSam = /^(meta\/)?sam-3d-objects$/i.test(activeBaseModel);
   const sourceKey = sourceMode === "upload" ? (file ? filePreview : "") : url.trim();
   const [samInput, setSamInput] = useState<{ source: string; image: string; mask: string; thumb: string } | null>(null);

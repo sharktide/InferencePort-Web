@@ -1,9 +1,11 @@
 // Service tiers for catalog models (see Lightning src/models/README.md).
 //
-// The public catalog lists non-standard tier names on each base model entry as
-// `service_tiers` (for example ["standard", "flex"]). Clients select a tier by
-// appending `:<tier>` to the model id, so `model:tier` can be sent anywhere a
-// model is accepted. `standard`, `auto` and `default` select the base model.
+// The public catalog lists tiers on each base model entry as `service_tiers`
+// (for example ["standard", "flex"]) and publishes each tier's pricing fields
+// in `service_tier_pricing`. Clients select a tier by appending `:<tier>` to
+// the model id, so `model:tier` can be sent anywhere a model is accepted.
+// `standard`, `auto` and `default` select the base model. Every catalog model
+// has the implicit `standard` tier.
 
 export const STANDARD_TIER = "standard";
 const RESERVED_TIERS = new Set([STANDARD_TIER, "auto", "default"]);
@@ -26,10 +28,15 @@ export function modelServiceTiers(model: any): string[] {
   return tiers;
 }
 
-/** Tiers a user can pick for a model: standard only when other tiers exist. */
+/** Tiers for a model: every catalog model has the implicit standard tier. */
 export function serviceTierOptions(model: any): string[] {
-  const tiers = modelServiceTiers(model);
-  return tiers.length ? [STANDARD_TIER, ...tiers] : [];
+  return [STANDARD_TIER, ...modelServiceTiers(model)];
+}
+
+export function tierLabel(tier: string): string {
+  const normalized = String(tier || "").trim().toLowerCase();
+  if (!normalized) return "";
+  return normalized.charAt(0).toUpperCase() + normalized.slice(1);
 }
 
 /** Catalog model identity for behavior shared between tiers and workspace aliases. */
@@ -43,9 +50,6 @@ export function modelSelector(modelId: string, tier: string): string {
   return isServiceTierName(normalized) ? `${modelId}:${normalized}` : modelId;
 }
 
-// The catalog only advertises tier names, not tier prices. Omit base pricing
-// from tier variants so cards and model pickers do not show the base rate for
-// a tier that the server bills separately.
 const TIER_PRICING_FIELDS = [
   "pricing",
   "pricing_per_million_tokens",
@@ -65,13 +69,49 @@ const TIER_PRICING_FIELDS = [
   "price_per_model",
   "price_tiers",
   "realtime_pricing_per_million_tokens",
+  "billing_unit",
   "is_free",
 ];
+
+function tierPricingSnapshot(model: any, tier: string): Record<string, any> | null {
+  const published = model?.service_tier_pricing;
+  if (!published || typeof published !== "object" || Array.isArray(published)) return null;
+  const snapshot = published[tier];
+  if (!snapshot || typeof snapshot !== "object" || Array.isArray(snapshot)) return null;
+  return snapshot;
+}
+
+/** True when the catalog published pricing fields for a non-standard tier. */
+export function hasPublishedTierPricing(model: any, tier: string): boolean {
+  if (!isServiceTierName(tier)) return true;
+  const snapshot = tierPricingSnapshot(model, tier);
+  if (!snapshot) return false;
+  return TIER_PRICING_FIELDS.some(
+    (field) => field !== "is_free" && field !== "billing_unit" && Object.prototype.hasOwnProperty.call(snapshot, field),
+  );
+}
+
+/**
+ * Model view priced for an exact tier. Returns the base model when the tier
+ * is standard or has no published pricing (callers check
+ * `hasPublishedTierPricing` before showing a rate).
+ */
+export function modelForServiceTier(model: any, tier: string): any {
+  if (!model || typeof model !== "object") return model;
+  const normalized = String(tier || "").trim().toLowerCase();
+  if (!isServiceTierName(normalized) || !hasPublishedTierPricing(model, normalized)) return model;
+  const variant: any = { ...model, service_tier: normalized };
+  for (const field of TIER_PRICING_FIELDS) delete variant[field];
+  Object.assign(variant, tierPricingSnapshot(model, normalized));
+  return variant;
+}
 
 /**
  * Expand catalog entries into selectable base and tier variants. Each tier
  * variant keeps the base capabilities and gets its canonical `base:tier` id,
- * so studios can send it directly as `model`.
+ * so studios can send it directly as `model`. Tier pricing replaces base
+ * pricing when the catalog publishes it; otherwise base prices are omitted so
+ * cards and pickers never show the wrong rate.
  */
 export function expandServiceTiers(models: any[]): any[] {
   if (!Array.isArray(models)) return [];
@@ -95,6 +135,10 @@ export function expandServiceTiers(models: any[]): any[] {
         service_tiers: [],
       };
       for (const field of TIER_PRICING_FIELDS) delete variant[field];
+      delete variant.service_tier_pricing;
+      if (hasPublishedTierPricing(model, tier)) {
+        Object.assign(variant, tierPricingSnapshot(model, tier));
+      }
       expanded.push(variant);
     }
   }
