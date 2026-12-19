@@ -32,6 +32,14 @@ function fullDateLabel(date: string): string {
 
 /* ---------- Model orbit ---------- */
 
+const PLANET_LOOKS = [
+  { tone: s.planetOcean, variant: s.vSwirl, ring: false, moon: true },
+  { tone: s.planetGold, variant: s.vBands, ring: true, moon: false },
+  { tone: s.planetGreen, variant: s.vTerra, ring: false, moon: true },
+  { tone: s.planetRose, variant: s.vCraters, ring: false, moon: false },
+  { tone: s.planetIce, variant: s.vIce, ring: true, moon: true },
+];
+
 export function ModelOrbit({
   models,
   basis,
@@ -45,55 +53,87 @@ export function ModelOrbit({
 }) {
   const [selected, setSelected] = useState(0);
   const topShare = Math.max(0.0001, ...models.map((model) => model.share));
-  const current = models[Math.min(selected, models.length - 1)];
+  const currentIndex = Math.min(selected, models.length - 1);
+  const current = models[currentIndex];
   if (!current) return null;
   const basisLabel = basis === "credits" ? "spend" : "requests";
-  const tones = [s.planetBlue, s.planetGold, s.planetGreen, s.planetRose, s.planetInk];
+  const currentLook = PLANET_LOOKS[currentIndex % PLANET_LOOKS.length];
+  const positions = models.map((_, index) => {
+    const angle = (-90 + (360 / models.length) * index) * (Math.PI / 180);
+    return { left: 50 + Math.cos(angle) * 38, top: 50 + Math.sin(angle) * 26 };
+  });
+  const currentPosition = positions[currentIndex] || { left: 50, top: 50 };
+  const meta = models.length < totalModelCount
+    ? "Top " + models.length + " of " + totalModelCount + " models"
+    : totalModelCount + " " + plural(totalModelCount, "model");
   return (
     <div className={s.orbitCard}>
       <div className={s.cardHead}>
         <strong className={s.cardTitle}>Model system</strong>
-        <span className={s.cardMeta}>{totalModelCount} {plural(totalModelCount, "model")} · {year}</span>
+        <span className={s.cardMeta}>{meta} · {year}</span>
       </div>
       <div className={s.orbitWrap}>
-        <div
-          className={s.orbitStage}
-          role="group"
-          aria-label={"Your top models as planets, sized by share of model " + basisLabel}
-        >
-          <span className={s.orbitRingOuter} aria-hidden="true" />
-          <span className={s.orbitRingInner} aria-hidden="true" />
-          <div className={s.sun} aria-hidden="true">
-            <span className={s.sunYou}>YOU</span>
-            <span className={s.sunYear}>{year}</span>
+        <div className={s.orbitViewport}>
+          <span className={s.shootingStar + " " + s.shootingStarA} aria-hidden="true" />
+          <span className={s.shootingStar + " " + s.shootingStarB} aria-hidden="true" />
+          <div
+            className={s.orbitStage}
+            role="group"
+            aria-label={"Your top models as planets, sized by share of model " + basisLabel}
+          >
+            <svg className={s.orbitSvg} viewBox="0 0 100 100" aria-hidden="true">
+              <ellipse cx="50" cy="50" rx="44" ry="30" className={s.orbitPathSoft} />
+              <ellipse cx="50" cy="50" rx="38" ry="26" className={s.orbitPathMain} />
+              <ellipse cx="50" cy="50" rx="34" ry="20" className={s.orbitPathTilt} transform="rotate(58 50 50)" />
+              <ellipse cx="50" cy="50" rx="34" ry="20" className={s.orbitPathTiltAlt} transform="rotate(-58 50 50)" />
+              <line x1="50" y1="50" x2={currentPosition.left} y2={currentPosition.top} className={s.orbitBeam} />
+            </svg>
+            <div className={s.sun} aria-hidden="true">
+              <span className={s.sunCorona} />
+              <span className={s.sunCore}>
+                <span className={s.sunYou}>YOU</span>
+                <span className={s.sunYear}>{year}</span>
+              </span>
+            </div>
+            {models.map((model, index) => {
+              const position = positions[index];
+              const size = 34 + Math.round(Math.max(0, Math.min(1, model.share / topShare)) * 20);
+              const active = index === currentIndex;
+              const look = PLANET_LOOKS[index % PLANET_LOOKS.length];
+              return (
+                <button
+                  key={model.name}
+                  type="button"
+                  className={s.planet + " " + look.tone + " " + look.variant + (active ? " " + s.planetActive : "")}
+                  style={{ left: position.left + "%", top: position.top + "%", width: size + "px", height: size + "px" }}
+                  aria-label={"Planet " + (index + 1) + ": " + model.name + ", " + percentLabel(model.share) + "% of model " + basisLabel}
+                  aria-pressed={active}
+                  onMouseEnter={() => setSelected(index)}
+                  onFocus={() => setSelected(index)}
+                  onClick={() => setSelected(index)}
+                >
+                  <span className={s.planetFloat} style={{ animationDelay: (index * -1.15) + "s" }}>
+                    <span className={s.planetHalo} aria-hidden="true" />
+                    {look.ring && <span className={s.planetRingBack} aria-hidden="true" />}
+                    <span className={s.planetBody} aria-hidden="true">
+                      <span className={s.planetTexture} />
+                    </span>
+                    {look.ring && <span className={s.planetRingFront} aria-hidden="true" />}
+                    {look.moon && <span className={s.planetMoon} aria-hidden="true" />}
+                    <span className={s.planetBadge} aria-hidden="true">{index + 1}</span>
+                  </span>
+                </button>
+              );
+            })}
           </div>
-          {models.map((model, index) => {
-            const angle = (-90 + (360 / models.length) * index) * (Math.PI / 180);
-            const left = 50 + Math.cos(angle) * 37;
-            const top = 50 + Math.sin(angle) * 37;
-            const size = 34 + Math.round(Math.max(0, Math.min(1, model.share / topShare)) * 20);
-            const active = index === selected;
-            return (
-              <button
-                key={model.name}
-                type="button"
-                className={s.planet + " " + (tones[index % tones.length] || "") + (active ? " " + s.planetActive : "")}
-                style={{ left: left + "%", top: top + "%", width: size + "px", height: size + "px" }}
-                aria-label={"Planet " + (index + 1) + ": " + model.name + ", " + percentLabel(model.share) + "% of model " + basisLabel}
-                aria-pressed={active}
-                onMouseEnter={() => setSelected(index)}
-                onFocus={() => setSelected(index)}
-                onClick={() => setSelected(index)}
-              >
-                <span aria-hidden="true">{index + 1}</span>
-              </button>
-            );
-          })}
         </div>
       </div>
       <div className={s.orbitReadout} aria-live="polite">
         <div className={s.orbitReadoutTop}>
-          <span className={s.orbitRank}>#{selected + 1}</span>
+          <span className={s.orbitRank}>
+            <span className={s.orbitRankDot + " " + currentLook.tone} aria-hidden="true" />
+            #{currentIndex + 1}
+          </span>
           <strong className={s.orbitName}>{current.name}</strong>
           <span className={s.orbitShare}>{percentLabel(current.share)}%</span>
         </div>
