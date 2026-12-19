@@ -39,6 +39,38 @@ export function tierLabel(tier: string): string {
   return normalized.charAt(0).toUpperCase() + normalized.slice(1);
 }
 
+export type TierTone = "standard" | "spot" | "flex" | "fast" | "ultrafast" | "priority" | "prime" | "other";
+
+const TIER_INFO: Record<string, { tone: TierTone; description: string }> = {
+  standard: { tone: "standard", description: "Standard priority speeds and prices." },
+  spot: { tone: "spot", description: "Discount variant for excess capacity. Can be removed at any time." },
+  flex: { tone: "flex", description: "Reduced speeds at reduced costs." },
+  fast: { tone: "fast", description: "Faster responses than standard, at a higher price." },
+  ultrafast: { tone: "ultrafast", description: "Fastest responses with top priority. Highest cost." },
+  priority: { tone: "priority", description: "Higher routing priority for faster responses. Costs more than standard." },
+  prime: { tone: "prime", description: "Premium tier with priority access to capacity. Costs more than standard." },
+};
+
+const OTHER_TIER_DESCRIPTION = "Model-specific service tier with its own speeds and prices.";
+
+function tierInfo(tier: string): { tone: TierTone; description: string } | null {
+  const normalized = String(tier || "").trim().toLowerCase();
+  if (!normalized) return null;
+  // Prefixed variants such as `flex-2` or `priority_1` share the base tier's tone and description.
+  const base = normalized.split(/[-_]/)[0];
+  return TIER_INFO[normalized] ?? TIER_INFO[base] ?? null;
+}
+
+/** Color tone key for a service tier. */
+export function tierTone(tier: string): TierTone {
+  return tierInfo(tier)?.tone ?? "other";
+}
+
+/** Short explanation shown when a user hovers over a service tier. */
+export function tierDescription(tier: string): string {
+  return tierInfo(tier)?.description ?? OTHER_TIER_DESCRIPTION;
+}
+
 /** Catalog model identity for behavior shared between tiers and workspace aliases. */
 export function baseModelId(model: { id?: string; base_model?: string; resolved_model?: string } | undefined): string {
   return model?.resolved_model || model?.base_model || model?.id || "";
