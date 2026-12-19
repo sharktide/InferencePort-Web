@@ -134,10 +134,10 @@ export function drawReviewCard(canvas: HTMLCanvasElement, data: YearInReview, op
   ctx.textAlign = "left";
   hairline(ctx, 138, L, R);
 
-  /* 2026 type */
+  /* 2026 archetype */
   ctx.fillStyle = MUTED;
   ctx.font = "500 20px " + MONO;
-  ctx.fillText("YOUR " + data.year + " TYPE", L, 208);
+  ctx.fillText("YOUR " + data.year + " ARCHETYPE", L, 208);
   const titleSize = fitText(ctx, persona.title, 600, 140, 68, SANS, maxWidth - 28);
   ctx.font = "600 " + titleSize + "px " + SANS;
   const title = ellipsizeText(ctx, persona.title, maxWidth - 28);
@@ -244,12 +244,12 @@ export function drawReviewCard(canvas: HTMLCanvasElement, data: YearInReview, op
   if (options.truncated) {
     ctx.fillStyle = WARN;
     const saved = options.savedRows && options.savedRows > 0 ? ", including " + options.savedRows + " saved in this browser" : "";
-    const caveat = "Based on your " + (options.records ?? 0) + " most recent wallet records" + saved + " · Older " + data.year + " activity may be missing";
+    const caveat = "Loaded " + (options.records ?? 0) + " wallet records" + saved + " · Earliest " + data.year + " activity may be missing";
     ctx.fillText(ellipsizeText(ctx, caveat, maxWidth), L, 1314);
     ctx.fillStyle = MUTED;
     ctx.fillText("Personal wallet usage · Dates and hours in UTC", L, 1342);
   } else {
     ctx.fillStyle = MUTED;
-    ctx.fillText("Based on personal wallet usage in " + data.year + " · Dates and hours in UTC", L, 1322);
+    ctx.fillText("Built from your full " + data.year + " wallet ledger · Dates and hours in UTC", L, 1322);
   }
 }

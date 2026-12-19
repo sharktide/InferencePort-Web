@@ -1,10 +1,70 @@
 /* 2026 Year in Review — built on the console tokens: warm paper, hairlines, blue charts, yellow accents. */
 
 .experience {
+  position: relative;
+  isolation: isolate;
   min-height: 100vh;
   display: flex;
   flex-direction: column;
   color: var(--text);
+}
+
+/* Faint dot grid backdrop that fades out down the page, drifts against the scroll, and floats against the cursor. */
+.experience::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image: radial-gradient(color-mix(in srgb, var(--text) 8%, transparent) 1px, transparent 1.2px);
+  background-size: 26px 26px;
+  background-position-x: calc(var(--px, 0) * 14px);
+  background-position-y: calc(var(--sy, 0px) * -0.18 + var(--py, 0) * 10px);
+  -webkit-mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.55), transparent 58%);
+  mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.55), transparent 58%);
+}
+
+/* The grid wake: a denser weave that exists only around the gaze and warps with its motion. */
+.experience::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image: radial-gradient(color-mix(in srgb, var(--text) 15%, transparent) 1.4px, transparent 1.6px);
+  background-size: 26px 26px;
+  background-position-x: calc(var(--wx, 0) * -7px);
+  background-position-y: calc(var(--wy, 0) * -7px);
+  -webkit-mask-image: radial-gradient(250px circle at var(--gx, 50vw) var(--gy, 40vh), #000, transparent 72%);
+  mask-image: radial-gradient(250px circle at var(--gx, 50vw) var(--gy, 40vh), #000, transparent 72%);
+  opacity: var(--mxo, 0);
+  transition: opacity 700ms ease-out;
+}
+
+/* A soft lantern of light that chases the cursor with a spring. */
+.spotlight {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(
+    480px circle at var(--gx, 50vw) var(--gy, 40vh),
+    color-mix(in srgb, var(--brand) 8%, transparent),
+    transparent 68%
+  );
+  opacity: var(--mxo, 0);
+  transition: opacity 700ms ease-out;
+}
+
+/* A hotter core that brightens with pointer velocity. */
+.spotlightHot {
+  background: radial-gradient(
+    260px circle at var(--gx, 50vw) var(--gy, 40vh),
+    color-mix(in srgb, var(--brand) 14%, transparent),
+    transparent 70%
+  );
+  opacity: var(--mxv, 0);
+  transition: opacity 380ms ease-out;
 }
 
 .srOnly {
@@ -24,6 +84,11 @@
 .topbar {
   width: 100%;
   border-bottom: 1px solid var(--border);
+  transition: box-shadow 260ms ease-out;
+}
+
+.experience[data-scrolled="1"] .topbar {
+  box-shadow: 0 12px 32px -20px rgba(17, 24, 39, 0.35);
 }
 
 .topbarInner {
@@ -55,6 +120,9 @@
   height: 24px;
   flex: none;
   color: var(--gold);
+  transform: rotate(calc(var(--px, 0) * 13deg));
+  transform-origin: 50% 55%;
+  transition: transform 600ms var(--ease-out);
 }
 
 .brandTag {
@@ -89,6 +157,16 @@
   text-decoration: none;
 }
 
+.clock {
+  font-family: var(--mono);
+  font-size: 0.68rem;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
 /* ---------- Stage & scene ---------- */
 
 .stage {
@@ -105,8 +183,21 @@
 .scene {
   width: 100%;
   min-width: 0;
-  animation: sceneIn 260ms var(--ease-out) both;
+  animation: sceneFlipNext 560ms var(--ease-out) backwards;
 }
+
+/* Scenes slide with the direction of travel: forward from the right, back from the left. */
+.scene[data-dir="-1"] {
+  animation-name: sceneFlipPrev;
+}
+
+/* Each block of a scene sweeps up in sequence after the scene lands. */
+.scene > * { animation: riseIn 640ms var(--ease-spring) backwards; }
+.scene > *:nth-child(2) { animation-delay: 70ms; }
+.scene > *:nth-child(3) { animation-delay: 140ms; }
+.scene > *:nth-child(4) { animation-delay: 210ms; }
+.scene > *:nth-child(5) { animation-delay: 280ms; }
+.scene > *:nth-child(6) { animation-delay: 350ms; }
 
 .stateScene {
   max-width: 620px;
@@ -121,6 +212,24 @@
   letter-spacing: 0.11em;
   text-transform: uppercase;
   color: var(--muted);
+}
+
+/* The section kicker types itself in: letter-spacing contracts as it lands. */
+.scene .kicker {
+  animation: kickerIn 640ms var(--ease-out) backwards;
+}
+
+/* A block caret blinks after the kicker for a moment, then retires. */
+.scene .kicker::after {
+  content: "";
+  display: inline-block;
+  width: 0.55ch;
+  height: 1em;
+  margin-left: 2px;
+  vertical-align: -0.12em;
+  background: var(--muted);
+  opacity: 0;
+  animation: kickerCaret 1.9s steps(1) 700ms backwards;
 }
 
 .heading {
@@ -174,13 +283,34 @@
 .heading:focus,
 .personaHeading:focus { outline: none; }
 
+/* Depth: the big headings float a few pixels against the cursor. */
+.displayHeading,
+.heading,
+.personaHeading {
+  transform: translate3d(calc(var(--px, 0) * -7px), calc(var(--py, 0) * -5px), 0);
+  transition: transform 550ms var(--ease-out);
+}
+
 .highlight {
+  position: relative;
   display: inline-block;
-  padding: 0 0.16em 0.05em;
-  border-radius: 0.08em;
-  background: var(--primary);
-  color: var(--primary-ink);
+  padding: 0 0.02em;
+  color: var(--text);
   line-height: 1.02;
+}
+
+/* The gold underline sweeps in once the digits have landed. */
+.highlight::after {
+  content: "";
+  position: absolute;
+  left: -0.04em;
+  right: -0.04em;
+  bottom: 0.02em;
+  height: 0.14em;
+  border-radius: 1px;
+  background: color-mix(in srgb, var(--primary) 80%, transparent);
+  transform-origin: left;
+  animation: drawIn 560ms var(--ease-out) 900ms backwards;
 }
 
 /* ---------- Buttons ---------- */
@@ -201,8 +331,12 @@
   text-decoration: none;
   white-space: nowrap;
   cursor: pointer;
-  transition: background-color var(--d-fast), border-color var(--d-fast), color var(--d-fast);
+  transition: background-color var(--d-fast), border-color var(--d-fast), color var(--d-fast), transform var(--d-fast) var(--ease-out), box-shadow var(--d-fast);
 }
+
+.primaryBtn:hover { transform: translateY(-1px); box-shadow: var(--shadow); }
+.primaryBtn:active,
+.ghostBtn:active { transform: translateY(0); }
 
 .primaryBtn {
   background: var(--primary);
@@ -233,6 +367,18 @@
 .primaryBtn svg,
 .ghostBtn svg { flex: none; }
 
+/* Pointer-reactive surfaces: tilt for cards, magnet for buttons. */
+.tilt {
+  will-change: transform;
+  transform-style: preserve-3d;
+  transition: transform 300ms var(--ease-out);
+}
+
+.magnet {
+  will-change: transform;
+  transition: transform 220ms var(--ease-out);
+}
+
 /* ---------- Cover ---------- */
 
 .cover {
@@ -246,12 +392,27 @@
 
 .displayHeading {
   margin: 0 0 1.25rem;
-  font-size: clamp(2.9rem, 7.4vw, 5.6rem);
+  font-size: clamp(3.1rem, 7.8vw, 5.9rem);
   font-weight: 600;
   letter-spacing: -0.06em;
   line-height: 0.98;
   color: var(--text);
+  font-variant-numeric: tabular-nums;
 }
+
+/* The year assembles digit by digit, each one settling out of a blur — and each one
+   bulges toward the cursor as it passes. */
+.scene .yearDigit {
+  display: inline-block;
+  animation: digitIn 700ms var(--ease-spring) backwards;
+  transform: scale(calc(1 + var(--ps, 0) * 0.16));
+  transition: transform 180ms ease-out;
+}
+
+.yearDigit:nth-of-type(1) { animation-delay: 80ms; }
+.yearDigit:nth-of-type(2) { animation-delay: 180ms; }
+.yearDigit:nth-of-type(3) { animation-delay: 280ms; }
+.yearDigit:nth-of-type(4) { animation-delay: 380ms; }
 
 .coverLead {
   margin: 0 0 1.75rem;
@@ -284,6 +445,10 @@
   box-shadow: var(--shadow);
 }
 
+.scene .coverCard {
+  animation: slideInRight 520ms var(--ease-out) 140ms backwards;
+}
+
 .coverCardTop {
   display: flex;
   justify-content: space-between;
@@ -314,6 +479,17 @@
   font-weight: 500;
   color: var(--text);
 }
+
+.scene .coverList li {
+  animation: riseIn 420ms var(--ease-out) backwards;
+}
+
+.scene .coverList li:nth-child(1) { animation-delay: 300ms; }
+.scene .coverList li:nth-child(2) { animation-delay: 360ms; }
+.scene .coverList li:nth-child(3) { animation-delay: 420ms; }
+.scene .coverList li:nth-child(4) { animation-delay: 480ms; }
+.scene .coverList li:nth-child(5) { animation-delay: 540ms; }
+.scene .coverList li:nth-child(6) { animation-delay: 600ms; }
 
 .coverList li:last-child { border-bottom: 0; }
 
@@ -355,6 +531,15 @@
 
 .metric + .metric { border-left: 1px solid var(--border); }
 
+.scene .metrics .metric {
+  animation: riseIn 520ms var(--ease-spring) backwards;
+  animation-delay: 140ms;
+}
+
+.scene .metrics .metric:nth-child(2) { animation-delay: 200ms; }
+.scene .metrics .metric:nth-child(3) { animation-delay: 260ms; }
+.scene .metrics .metric:nth-child(4) { animation-delay: 320ms; }
+
 .metricLabel {
   font-family: var(--mono);
   font-size: 0.64rem;
@@ -382,6 +567,15 @@
   overflow-wrap: anywhere;
 }
 
+/* The hint fades in once the value has finished counting. */
+.scene .metrics .metric .metricHint {
+  animation: hintIn 420ms var(--ease-out) 640ms backwards;
+}
+
+.scene .metrics .metric:nth-child(2) .metricHint { animation-delay: 700ms; }
+.scene .metrics .metric:nth-child(3) .metricHint { animation-delay: 760ms; }
+.scene .metrics .metric:nth-child(4) .metricHint { animation-delay: 820ms; }
+
 /* ---------- Detail list ---------- */
 
 .detailList {
@@ -398,6 +592,13 @@
   padding: 0.8rem 0;
   border-bottom: 1px solid var(--border);
 }
+
+.scene .detailRow {
+  animation: riseIn 560ms var(--ease-spring) backwards;
+}
+
+.scene .detailRow:nth-of-type(1) { animation-delay: 400ms; }
+.scene .detailRow:nth-of-type(2) { animation-delay: 480ms; }
 
 .detailRow dt {
   font-family: var(--mono);
@@ -444,17 +645,9 @@
   border-radius: inherit;
   background: var(--brand);
   transform-origin: left;
-  animation: growX 420ms var(--ease-out) both;
+  animation: growX 420ms var(--ease-out) backwards;
 }
 
-.modelLayout {
-  display: grid;
-  grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
-  gap: 1rem;
-  align-items: stretch;
-}
-
-.modelPanel,
 .serviceList {
   min-width: 0;
   padding: 0 1.35rem;
@@ -462,73 +655,6 @@
   border-radius: var(--r-2);
   background: var(--surface);
   box-shadow: var(--shadow);
-}
-
-.modelHead {
-  display: flex;
-  justify-content: space-between;
-  gap: 1rem;
-  padding: 0.9rem 0 0.7rem;
-  border-bottom: 1px solid var(--border);
-  font-family: var(--mono);
-  font-size: 0.62rem;
-  font-weight: 500;
-  letter-spacing: 0.09em;
-  text-transform: uppercase;
-  color: var(--muted);
-}
-
-.modelList {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-
-.modelRow {
-  display: grid;
-  grid-template-columns: 1.9rem minmax(0, 1fr);
-  gap: 0.65rem;
-  padding: 0.95rem 0;
-}
-
-.modelRow + .modelRow { border-top: 1px solid var(--border); }
-
-.modelRank {
-  padding-top: 0.16rem;
-  font-family: var(--mono);
-  font-size: 0.72rem;
-  color: var(--muted);
-  font-variant-numeric: tabular-nums;
-}
-
-.modelMain { min-width: 0; }
-
-.modelTop {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 1rem;
-}
-
-.modelItemName {
-  font-size: 0.92rem;
-  font-weight: 500;
-  color: var(--text);
-  overflow-wrap: anywhere;
-}
-
-.modelShare {
-  flex: none;
-  font-family: var(--mono);
-  font-size: 0.78rem;
-  color: var(--text);
-  font-variant-numeric: tabular-nums;
-}
-
-.modelMeta {
-  font-size: 0.78rem;
-  color: var(--muted);
-  font-variant-numeric: tabular-nums;
 }
 
 .serviceRow { padding: 0.95rem 0; }
@@ -662,11 +788,17 @@
   background: var(--brand);
   opacity: 0.8;
   transform-origin: bottom;
-  animation: growY 420ms var(--ease-out) both;
-  transition: height var(--d-move) var(--ease-out), opacity var(--d-fast), background-color var(--d-fast);
+  transform: scaleY(calc(1 + var(--ps, 0) * 0.18));
+  transition: height var(--d-move) var(--ease-out), opacity var(--d-fast), background-color var(--d-fast), transform 160ms ease-out;
+}
+
+.scene .monthBar {
+  animation: barUp 620ms var(--ease-spring) backwards;
 }
 
 .monthCol:hover .monthBar { opacity: 1; }
+
+.monthFuture { opacity: 0.28; }
 
 .monthSelected .monthBar {
   background: var(--text);
@@ -709,6 +841,18 @@
   color: var(--border-strong);
 }
 
+/* The selected-month readout re-enters when the month changes. */
+.monthDetailInner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 0.4rem;
+}
+
+.scene .monthDetailInner {
+  animation: popIn 320ms var(--ease-out) backwards;
+}
+
 /* ---------- Persona & hour chart ---------- */
 
 .personaIntro {
@@ -724,6 +868,10 @@
   letter-spacing: -0.055em;
   line-height: 1.02;
   color: var(--text);
+}
+
+.scene .personaHeading {
+  animation: personaTitleIn 760ms var(--ease-spring) backwards;
 }
 
 .personaKicker {
@@ -794,7 +942,16 @@
   background: var(--brand);
   opacity: 0.72;
   transform-origin: bottom;
-  animation: growY 420ms var(--ease-out) both;
+  transform: scaleY(calc(1 + var(--ps, 0) * 0.3));
+  transition: transform 150ms ease-out;
+}
+
+.scene .hourBar {
+  animation: hourUp 560ms var(--ease-spring) backwards;
+}
+
+.scene .hourBarPeak {
+  animation: peakPulse 2.6s ease-in-out infinite;
 }
 
 .hourBarPeak {
@@ -834,6 +991,8 @@
 
 /* Printed-paper card, fixed palette so it matches the downloaded PNG in both themes. */
 .shareCard {
+  position: relative;
+  overflow: hidden;
   width: 100%;
   max-width: 520px;
   min-width: 0;
@@ -843,6 +1002,23 @@
   background: #f8f6f0;
   color: #111827;
   box-shadow: 0 14px 34px -22px rgba(17, 24, 39, 0.35);
+}
+
+.scene .shareCard {
+  animation: cardIn 560ms var(--ease-out) backwards;
+}
+
+/* A foil sweep crosses the card once as it enters. */
+.scene .shareCard::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(115deg, transparent 32%, rgba(255, 255, 255, 0.6) 47%, transparent 62%);
+  background-size: 260% 100%;
+  background-position: 135% 0;
+  animation: foilSweep 1100ms var(--ease-out) 280ms backwards;
 }
 
 .shareHead {
@@ -1026,6 +1202,56 @@
   margin: 0;
   font-size: 0.84rem;
   color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.loadingMeter {
+  display: block;
+  width: min(280px, 70vw);
+  height: 3px;
+  margin-top: 0.9rem;
+  border-radius: 2px;
+  background: var(--surface-2);
+  overflow: hidden;
+}
+
+.loadingMeterFill {
+  display: block;
+  width: 38%;
+  height: 100%;
+  border-radius: 2px;
+  background: var(--brand);
+  animation: meterSlide 1.4s var(--ease-out) infinite;
+}
+
+/* Loading receipt tape: the real ledger rows stream in as they are read. */
+.tape {
+  display: grid;
+  gap: 0.3rem;
+  width: min(460px, 86vw);
+  max-height: 9.6em;
+  margin-top: 1.4rem;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 42%);
+  mask-image: linear-gradient(to bottom, transparent, #000 42%);
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  line-height: 1.5;
+  color: var(--muted);
+  text-align: left;
+  white-space: nowrap;
+}
+
+.tapeLine {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-variant-numeric: tabular-nums;
+}
+
+.tapeLine:last-child {
+  color: var(--text);
+  animation: tapeLineIn 340ms var(--ease-out) backwards;
 }
 
 .stateCard {
@@ -1038,6 +1264,10 @@
   border-radius: var(--r-2);
   background: var(--surface);
   box-shadow: var(--shadow);
+}
+
+.scene .stateCard {
+  animation: riseIn 460ms var(--ease-out) backwards;
 }
 
 .stateIcon {
@@ -1087,6 +1317,7 @@
   background: color-mix(in srgb, var(--bg) 90%, transparent);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
+  animation: riseIn 500ms var(--ease-out) backwards;
 }
 
 .controlsInner {
@@ -1190,7 +1421,23 @@
 .segBtn:hover .seg { background: var(--border-strong); }
 
 .segActive,
-.segBtn:hover .segActive { background: var(--text); }
+.segBtn:hover .segActive { background: var(--border); }
+
+/* The active segment fills left to right, story-style. */
+.segActive {
+  position: relative;
+  overflow: hidden;
+}
+
+.segActive::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--text);
+  transform-origin: left;
+  animation: segFill 500ms var(--ease-out) backwards;
+}
 
 .counter {
   font-family: var(--mono);
@@ -1202,11 +1449,200 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* ---------- Odometer digits ---------- */
+
+.odo { display: inline-block; }
+
+.odoStrip { display: inline-flex; }
+
+.odoCol {
+  display: inline-block;
+  height: 1em;
+  overflow: hidden;
+}
+
+.odoDigits {
+  display: flex;
+  flex-direction: column;
+  transition-property: transform;
+  transition-timing-function: var(--ease-out);
+}
+
+.odoDigit {
+  display: block;
+  height: 1em;
+  line-height: 1em;
+  text-align: center;
+}
+
+.odoStatic { display: inline-block; }
+
+/* ---------- Cursor trail & ripples ---------- */
+
+.trailGlyph {
+  position: fixed;
+  z-index: 7;
+  pointer-events: none;
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 600;
+  color: color-mix(in srgb, var(--brand) 72%, var(--text));
+  opacity: 0;
+  transform: translate(-50%, -50%);
+  animation: trailUp 950ms var(--ease-out) backwards;
+}
+
+.primaryBtn,
+.ghostBtn,
+.controlBtn,
+.controlNext {
+  position: relative;
+  overflow: hidden;
+}
+
+.rippleInk {
+  position: absolute;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0.22;
+  transform: scale(0);
+  pointer-events: none;
+  animation: rippleInk 620ms var(--ease-out) backwards;
+}
+
+/* ---------- Glyph rain ---------- */
+
+.glyphRain {
+  position: fixed;
+  inset: 0;
+  z-index: 6;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.glyphRain span {
+  position: absolute;
+  top: -8vh;
+  font-family: var(--mono);
+  font-weight: 600;
+  color: color-mix(in srgb, var(--brand) 58%, var(--text));
+  opacity: 0;
+  animation: glyphFall linear backwards;
+}
+
+.glyphRain span:nth-child(3n) {
+  color: color-mix(in srgb, var(--gold) 62%, var(--text));
+}
+
 /* ---------- Motion ---------- */
 
-@keyframes sceneIn {
-  from { opacity: 0; transform: translateY(8px); }
+@keyframes sceneFlipNext {
+  from { opacity: 0; transform: translateX(46px) scale(0.99); filter: blur(5px); }
+  to { opacity: 1; transform: none; filter: blur(0); }
+}
+
+@keyframes sceneFlipPrev {
+  from { opacity: 0; transform: translateX(-46px) scale(0.99); filter: blur(5px); }
+  to { opacity: 1; transform: none; filter: blur(0); }
+}
+
+@keyframes kickerIn {
+  from { opacity: 0; transform: translateY(10px); letter-spacing: 0.3em; }
   to { opacity: 1; transform: none; }
+}
+
+@keyframes foilSweep {
+  from { background-position: 135% 0; }
+  to { background-position: -135% 0; }
+}
+
+@keyframes tapeLineIn {
+  from { opacity: 0; transform: translateY(70%); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes riseIn {
+  from { opacity: 0; transform: translateY(20px); filter: blur(3px); }
+  to { opacity: 1; transform: none; filter: blur(0); }
+}
+
+@keyframes digitIn {
+  from { opacity: 0; transform: translateY(0.55em) scale(1.35); filter: blur(10px); }
+  to { opacity: 1; transform: none; filter: blur(0); }
+}
+
+@keyframes personaTitleIn {
+  from { opacity: 0; transform: translateY(0.45em) scale(1.22); filter: blur(8px); }
+  to { opacity: 1; transform: none; filter: blur(0); }
+}
+
+@keyframes hintIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes drawIn {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+@keyframes slideInRight {
+  from { opacity: 0; transform: translateX(18px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes cardIn {
+  from { opacity: 0; transform: translateY(16px) rotate(0.6deg); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes popIn {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes segFill {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+@keyframes peakPulse {
+  0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--text) 30%, transparent); }
+  50% { box-shadow: 0 0 0 3px color-mix(in srgb, var(--text) 30%, transparent); }
+}
+
+@keyframes meterSlide {
+  from { transform: translateX(-110%); }
+  to { transform: translateX(370%); }
+}
+
+@keyframes trailUp {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(0.6) rotate(var(--rot)); }
+  16% { opacity: 0.9; }
+  100% { opacity: 0; transform: translate(-50%, -190%) scale(1.05) rotate(var(--rot)); }
+}
+
+@keyframes rippleInk {
+  to { transform: scale(3.4); opacity: 0; }
+}
+
+@keyframes glyphFall {
+  0% { opacity: 0; transform: translate3d(0, -10vh, 0) rotate(0deg); }
+  8% { opacity: 0.85; }
+  80% { opacity: 0.8; }
+  100% { opacity: 0; transform: translate3d(var(--drift), 114vh, 0) rotate(var(--rot)); }
+}
+
+@keyframes kickerCaret {
+  0%, 8% { opacity: 0; }
+  16%, 46% { opacity: 1; }
+  54%, 62% { opacity: 0; }
+  70%, 92% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
 }
 
 @keyframes growX {
@@ -1214,13 +1650,19 @@
   to { transform: scaleX(1); }
 }
 
+@keyframes barUp {
+  from { transform: scaleY(0.12); opacity: 0; }
+  to { transform: scaleY(1); opacity: 0.8; }
+}
+
+@keyframes hourUp {
+  from { transform: scaleY(0.12); opacity: 0; }
+  to { transform: scaleY(1); opacity: 0.72; }
+}
+
 @keyframes growY {
   from { transform: scaleY(0); }
   to { transform: scaleY(1); }
-}
-
-@keyframes spin {
-  to { transform: rotate(360deg); }
 }
 
 /* ---------- Responsive ---------- */
@@ -1231,7 +1673,6 @@
 }
 
 @media (max-width: 820px) {
-  .modelLayout { grid-template-columns: minmax(0, 1fr); }
   .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .metric:nth-child(3) { border-left: 0; }
   .metric:nth-child(n + 3) { border-top: 1px solid var(--border); }
@@ -1250,7 +1691,6 @@
   .lead { margin-bottom: 1.2rem; font-size: 0.95rem; }
   .metric { padding: 1rem 1.05rem; }
   .metricValue { font-size: clamp(1.5rem, 6.5vw, 1.85rem); }
-  .modelPanel,
   .serviceList { padding: 0 1.05rem; }
   .chartCard,
   .hourCard { padding: 1rem 1.05rem 0.9rem; }
@@ -1276,10 +1716,38 @@
 
 @media (prefers-reduced-motion: reduce) {
   .scene,
-  .monthBar,
-  .hourBar,
-  .barFill,
-  .spinner { animation: none; }
+  .scene > *,
+  .scene .metrics .metric,
+  .scene .metrics .metric .metricHint,
+  .scene .coverCard,
+  .scene .coverList li,
+  .scene .monthBar,
+  .scene .hourBar,
+  .scene .hourBarPeak,
+  .scene .barFill,
+  .spinner,
+  .scene .stateCard,
+  .controls,
+  .scene .shareCard,
+  .scene .shareCard::after,
+  .scene .kicker,
+  .scene .monthDetailInner,
+  .scene .detailRow,
+  .scene .personaHeading,
+  .scene .yearDigit,
+  .loadingMeterFill,
+  .tapeLine:last-child { animation: none; }
+  .segActive::after { animation: none; }
+  .highlight::after { animation: none; }
+  .spotlight { display: none; }
+  .experience::after { display: none; }
+  .trailGlyph,
+  .glyphRain,
+  .rippleInk { display: none; }
+  .scene .kicker::after { content: none; }
+  .experience::before { background-position-x: 0; background-position-y: 0; }
+  .tilt,
+  .magnet { transition: none; }
   .monthBar,
   .seg,
   .metricToggle button { transition: none; }
