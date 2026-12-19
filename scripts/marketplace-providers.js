@@ -116,3 +116,81 @@
 
   window.InferencePortMarketplaceProviders = { normalizeProviders, createProviderDisclosure };
 })();
+
+/* Service tier pills use one color per tier and explain the tier on hover. */
+(function () {
+  "use strict";
+
+  const DESCRIPTION_FALLBACK = "Model-specific service tier with its own speeds and prices.";
+  const DESCRIPTIONS = {
+    standard: "Standard priority speeds and prices.",
+    spot: "Discount variant for excess capacity. Can be removed at any time.",
+    flex: "Reduced speeds at reduced costs.",
+    fast: "Faster responses than standard, at a higher price.",
+    ultrafast: "Fastest responses with top priority. Highest cost.",
+    priority: "Higher routing priority for faster responses. Costs more than standard.",
+    prime: "Premium tier with priority access to capacity. Costs more than standard.",
+  };
+  // Keep in sync with console/src/components/console/ServiceTierStyling.tsx.
+  const TONES = {
+    standard: { light: ["#047857", "rgba(16, 185, 129, 0.12)", "rgba(16, 185, 129, 0.28)"], dark: ["#34d399", "rgba(16, 185, 129, 0.14)", "rgba(52, 211, 153, 0.30)"] },
+    spot: { light: ["#b45309", "rgba(245, 158, 11, 0.14)", "rgba(217, 119, 6, 0.30)"], dark: ["#fbbf24", "rgba(245, 158, 11, 0.16)", "rgba(251, 191, 36, 0.34)"] },
+    flex: { light: ["#1d4ed8", "rgba(59, 130, 246, 0.12)", "rgba(59, 130, 246, 0.30)"], dark: ["#60a5fa", "rgba(59, 130, 246, 0.16)", "rgba(96, 165, 250, 0.34)"] },
+    fast: { light: ["#0e7490", "rgba(6, 182, 212, 0.12)", "rgba(8, 145, 178, 0.30)"], dark: ["#22d3ee", "rgba(6, 182, 212, 0.16)", "rgba(34, 211, 238, 0.34)"] },
+    ultrafast: { light: ["#a21caf", "rgba(217, 70, 239, 0.12)", "rgba(192, 38, 211, 0.30)"], dark: ["#e879f9", "rgba(217, 70, 239, 0.16)", "rgba(232, 121, 249, 0.34)"] },
+    priority: { light: ["#6d28d9", "rgba(139, 92, 246, 0.12)", "rgba(124, 58, 237, 0.30)"], dark: ["#a78bfa", "rgba(139, 92, 246, 0.16)", "rgba(167, 139, 250, 0.34)"] },
+    prime: { light: ["#be123c", "rgba(244, 63, 94, 0.12)", "rgba(225, 29, 72, 0.30)"], dark: ["#fb7185", "rgba(244, 63, 94, 0.16)", "rgba(251, 113, 133, 0.34)"] },
+    other: { light: ["#475569", "rgba(100, 116, 139, 0.12)", "rgba(100, 116, 139, 0.28)"], dark: ["#94a3b8", "rgba(100, 116, 139, 0.18)", "rgba(148, 163, 184, 0.32)"] },
+  };
+
+  function baseTier(name) {
+    return String(name || "").trim().toLowerCase().split(/[-_]/)[0];
+  }
+
+  function toneFor(name) {
+    const normalized = String(name || "").trim().toLowerCase();
+    return TONES[normalized] ? normalized : TONES[baseTier(name)] ? baseTier(name) : "other";
+  }
+
+  function descriptionFor(name) {
+    const normalized = String(name || "").trim().toLowerCase();
+    return DESCRIPTIONS[normalized] || DESCRIPTIONS[baseTier(name)] || DESCRIPTION_FALLBACK;
+  }
+
+  function decorateTierPills() {
+    const dark = document.documentElement.getAttribute("data-theme") === "dark";
+    document.querySelectorAll(".tier-pill").forEach((pill) => {
+      const name = pill.textContent || "";
+      const [color, background, border] = TONES[toneFor(name)][dark ? "dark" : "light"];
+      pill.style.color = color;
+      pill.style.backgroundColor = background;
+      pill.style.borderColor = border;
+      pill.style.cursor = "help";
+      pill.title = descriptionFor(name);
+    });
+  }
+
+  function startTierStyles() {
+    if (typeof document.querySelectorAll !== "function" || typeof MutationObserver !== "function") return;
+    decorateTierPills();
+    let scheduled = false;
+    const nextFrame = typeof requestAnimationFrame === "function" ? requestAnimationFrame : (fn) => setTimeout(fn, 0);
+    const schedule = () => {
+      if (scheduled) return;
+      scheduled = true;
+      nextFrame(() => {
+        scheduled = false;
+        decorateTierPills();
+      });
+    };
+    new MutationObserver(schedule).observe(document.documentElement, {
+      childList: true,
+      subtree: true,
+      attributes: true,
+      attributeFilter: ["data-theme"],
+    });
+  }
+
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", startTierStyles);
+  else startTierStyles();
+})();

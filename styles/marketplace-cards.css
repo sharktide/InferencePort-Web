@@ -357,3 +357,32 @@
 		}
 	
 .model-card-description { font-size: .84rem; line-height: 1.6; color: var(--text-body); margin: 0; overflow-wrap: anywhere; white-space: pre-line; }
+
+		.model-card-tiers {
+			display: flex;
+			flex-wrap: wrap;
+			gap: 6px;
+			padding: 0.65rem 1.25rem 0.9rem;
+			border-top: 1px solid var(--border);
+		}
+
+		.tier-pill {
+			display: inline-flex;
+			align-items: center;
+			padding: 0.24rem 0.5rem;
+			border-radius: 6px;
+			border: 1px solid rgba(16, 185, 129, 0.28);
+			background: rgba(16, 185, 129, 0.12);
+			color: #047857;
+			font-size: 0.68rem;
+			font-weight: 700;
+			line-height: 1.2;
+			letter-spacing: 0.02em;
+			white-space: nowrap;
+		}
+
+		[data-theme="dark"] .tier-pill {
+			color: #34d399;
+			background: rgba(16, 185, 129, 0.14);
+			border-color: rgba(52, 211, 153, 0.30);
+		}

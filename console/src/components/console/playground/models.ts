@@ -30,6 +30,7 @@ export const threeDModels = (models: any[]) => dedupe(models.filter((m) => outpu
 
 export function displayName(m: any): string {
   const name = m?.name || m?.id || "Unnamed model";
-  if ((m?.type === "agent" || m?.managed_by === "inferenceport-agents") && m?.owned_by) return `@${m.owned_by}/${name}`;
-  return name;
+  const tier = typeof m?.service_tier === "string" && m.service_tier ? ` · ${m.service_tier}` : "";
+  if ((m?.type === "agent" || m?.managed_by === "inferenceport-agents") && m?.owned_by) return `@${m.owned_by}/${name}${tier}`;
+  return `${name}${tier}`;
 }

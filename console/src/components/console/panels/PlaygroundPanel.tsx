@@ -10,6 +10,7 @@ import { Segmented, cx } from "../playground/ui";
 import type { ApiPrefix, StudioProps } from "../playground/types";
 import ContextChip from "../ContextChip";
 import { slug } from "../playground/models";
+import { expandServiceTiers } from "../../../lib/serviceTiers";
 import { useOptionalOrgContext } from "../OrgContext";
 
 interface Props { config: any; session: any; apiBase: string; theme?: "light" | "dark"; }
@@ -165,7 +166,7 @@ export default function PlaygroundPanel({ session, apiBase, theme = "light" }: P
       if (controller.signal.aborted) return;
       const discoverAliases = source !== "gen" && !!session?.access_token;
       setAliasesPending(discoverAliases);
-      setLoadedModels(publicModels);
+      setLoadedModels(expandServiceTiers(publicModels));
       setModelsOwner(modelOwner);
       setModelsState("ready");
       const aliases: any[] = [];
@@ -193,7 +194,7 @@ export default function PlaygroundPanel({ session, apiBase, theme = "light" }: P
         }
       }
       if (controller.signal.aborted) return;
-      setLoadedModels([...publicModels, ...aliases]);
+      setLoadedModels(expandServiceTiers([...publicModels, ...aliases]));
       setModelsOwner(modelOwner);
       setAliasesPending(false);
       setModelsState("ready");

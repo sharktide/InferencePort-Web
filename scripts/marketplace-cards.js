@@ -235,6 +235,21 @@
 			return `https://cdn.brandfetch.io/${encodeURIComponent(publisherUrl)}?c=1idhv9JFxNDhJr50XTx${theme}`;
 		}
 
+		function serviceTierNames(m) {
+			const seen = new Set();
+			const names = ["standard"];
+			for (const value of Array.isArray(m?.service_tiers) ? m.service_tiers : []) {
+				if (typeof value !== "string" || !/^[a-z0-9][a-z0-9_-]*$/.test(value) || value === "standard" || value === "auto" || value === "default" || seen.has(value)) continue;
+				seen.add(value);
+				names.push(value);
+			}
+			return names;
+		}
+
+		function tierLabel(tier) {
+			return tier === "standard" ? "Standard" : tier.charAt(0).toUpperCase() + tier.slice(1);
+		}
+
 		function renderCloudCard(m) {
 			const type = modelType(m);
 			const displayName = m.name || m.id || "Unnamed model";
@@ -269,6 +284,9 @@
 						</div>
 						<a href="https://console.inferenceport.ai" target="_blank" rel="noopener" class="btn-card-action btn-console">Open console</a>
 					</div>
+				<div class="model-card-tiers" aria-label="Service tiers">
+					${serviceTierNames(m).map((tier) => `<span class="tier-pill">${escapeHtml(tierLabel(tier))}</span>`).join("")}
+				</div>
 				`;
 
 			if (typeof m.description === "string" && m.description.trim()) {

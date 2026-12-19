@@ -2,11 +2,13 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import styles from "./Panel.module.css";
+import tierStyles from "./ServiceTiers.module.css";
 import Icon from "../../Icon";
 import ModelProviders from "./ModelProviders";
 import { navigateConsole } from "../ContextSwitcher";
 import { useOptionalOrgContext } from "../OrgContext";
 import { formatModelPrice, formatPricing, modelType, modelStartingPrice, matchesModelPriceRange, compareModelPrice, formatDiscountedPrice } from "../../../lib/modelPricing";
+import { STANDARD_TIER, hasPublishedTierPricing, modelForServiceTier, modelSelector, serviceTierOptions, tierLabel } from "../../../lib/serviceTiers";
 
 interface Props { config: any; session: any; apiBase: string; theme?: "light" | "dark"; }
 type Source = "p2g" | "gen";
@@ -87,6 +89,7 @@ export default function ModelsPanel({ session, apiBase, theme = "light" }: Props
   const [query, setQuery] = useState("");
   const [modality, setModality] = useState<"featured" | "all" | Mode>("all");
   const [selected, setSelected] = useState<any | null>(null);
+  const [tier, setTier] = useState(STANDARD_TIER);
   const [priceRange, setPriceRange] = useState("all");
   const [priceSort, setPriceSort] = useState<"default" | "asc" | "desc">("default");
   const [rewards, setRewards] = useState<{ owner: string; discounts: Record<string, number> }>({ owner: "", discounts: {} });
@@ -135,6 +138,7 @@ export default function ModelsPanel({ session, apiBase, theme = "light" }: Props
     return () => controller.abort();
   }, [apiBase, session?.access_token, owner]);
   useEffect(() => {
+    setTier(STANDARD_TIER);
     if (!selected) return;
     const previous = document.activeElement as HTMLElement | null;
     const previousOverflow = document.body.style.overflow;
@@ -155,7 +159,7 @@ export default function ModelsPanel({ session, apiBase, theme = "light" }: Props
   const visibleModels = useMemo(() => {
     const needle = query.trim().toLowerCase();
     if (catalogOwner !== owner) return [];
-    const filtered = models.filter((model) => (modality === "featured" ? model?.featured === true : modality === "all" || getMode(model, source) === modality) && (!needle || [model?.name, model?.id, model?.upstream_id, model?.description, model?.publisher_url, modelType(model), model?.owned_by]
+    const filtered = models.filter((model) => (modality === "featured" ? model?.featured === true : modality === "all" || getMode(model, source) === modality) && (!needle || [model?.name, model?.id, model?.upstream_id, model?.description, model?.publisher_url, modelType(model), model?.owned_by, Array.isArray(model?.service_tiers) ? model.service_tiers.join(" ") : ""]
         .filter(Boolean).join(" ").toLowerCase().includes(needle)) &&
       (source !== "p2g" || matchesModelPriceRange(modelStartingPrice(model), priceRange)));
     if (modality === "featured" && priceSort === "default") {
@@ -178,6 +182,10 @@ export default function ModelsPanel({ session, apiBase, theme = "light" }: Props
     return percent > 0 && discounted ? <><span className={styles.modelPriceOriginal}>{listPrice}</span><span className={styles.modelPriceDiscount}>{discounted}</span></> : listPrice;
   };
   const detailMode = selected ? getMode(selected, source) : "text";
+  const detailTierOptions = selected ? serviceTierOptions(selected) : [];
+  const detailSelector = selected ? modelSelector(modelId(selected), tier) : "";
+  const detailTierModel = selected ? modelForServiceTier(selected, tier) : null;
+  const tierPricingUnavailable = source === "p2g" && tier !== STANDARD_TIER && !!selected && !hasPublishedTierPricing(selected, tier);
 
   return (
     <div className={`${styles.panel} ${styles.active}`}>
@@ -215,6 +223,7 @@ export default function ModelsPanel({ session, apiBase, theme = "light" }: Props
           {group.models.map((model, index) => {
             const id = modelId(model);
             const mode = getMode(model, source);
+            const tiers = serviceTierOptions(model);
             return <article className={styles.modelCard} key={(id || "model") + "-" + index} role="button" tabIndex={0} aria-label={`Open ${displayName(model)} details`} aria-haspopup="dialog" onClick={() => setSelected(model)} onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); setSelected(model); } }}>
               <PublisherLogo model={model} theme={theme} />
               <div className={styles.modelCardTop}>
@@ -226,7 +235,9 @@ export default function ModelsPanel({ session, apiBase, theme = "light" }: Props
               </div>
               <div className={styles.modelMeta}><span className={styles.modelKey}>Slug</span><span className={styles.modelValue}>{id || "Not listed"}</span></div>
               <div className={styles.modelMeta}><span className={styles.modelKey}>Pricing</span><span className={styles.modelValue}>{price(model)}</span></div>
-
+              <div className={tierStyles.tierRow} aria-label="Service tiers">
+                {tiers.map((option) => <span key={option} className={tierStyles.tierBadge}>{tierLabel(option)}</span>)}
+              </div>
             </article>;
           })}
             </div>
@@ -242,12 +253,13 @@ export default function ModelsPanel({ session, apiBase, theme = "light" }: Props
             <PublisherLogo model={selected} theme={theme} />
             <div className={styles.modelDetailHeader}><h2 className={styles.modelDetailName} id="model-detail-title">{displayName(selected)}</h2><span className={`${styles.modelPill} ${pillClass(selected)}`}>{String(modelType(selected) || selected?.type || detailMode).toUpperCase()}</span></div>
             {typeof selected.description === "string" && selected.description.trim() && <p className={styles.modelDetailDescription}>{selected.description.trim()}</p>}
-            <div className={styles.modelMeta}><span className={styles.modelKey}>Slug</span><span className={styles.modelValue}>{modelId(selected) || "Not listed"}</span></div>
-            <div className={styles.modelMeta}><span className={styles.modelKey}>Pricing</span><span className={styles.modelValue}>{price(selected)}</span></div>
+            <div className={styles.modelMeta}><span className={styles.modelKey}>Slug</span><span className={styles.modelValue}>{detailSelector || "Not listed"}</span></div>
+            <div className={styles.modelMeta}><span className={styles.modelKey}>Pricing</span><span className={styles.modelValue}>{tierPricingUnavailable ? "Tier pricing not published" : price(detailTierModel)}</span></div>
+            {detailTierOptions.length > 0 && <div className={styles.modelMeta}><span className={styles.modelKey}>Service tier</span><div className={tierStyles.tierOptions} role="group" aria-label="Service tier">{detailTierOptions.map((option) => <button key={option} type="button" title={option === STANDARD_TIER ? "Use the model's default tier" : "Use this tier's routing and pricing"} aria-pressed={tier === option} className={tier === option ? tierStyles.tierActive : tierStyles.tierBtn} onClick={() => setTier(option)}>{tierLabel(option)}</button>)}</div></div>}
             <div className={styles.modelMeta}><span className={styles.modelKey}>Modalities</span><span className={styles.modelValue}>{Array.isArray(selected.input_modalities) && selected.input_modalities.length ? selected.input_modalities.map((v: string) => v.toUpperCase()).join(" / ") : "Configured model"}</span></div>
             <div className={styles.modelMeta}><span className={styles.modelKey}>Output</span><span className={styles.modelValue}>{Array.isArray(selected.output_modalities) && selected.output_modalities.length ? selected.output_modalities.map((v: string) => v.toUpperCase()).join(" / ") : "Not specified"}</span></div>
-            <ModelProviders providers={selected.providers} theme={theme} />
-            <div className={styles.row}><button type="button" onClick={() => launchPlayground(source, detailMode, modelId(selected))} disabled={!session || !modelId(selected)}>Try in Playground</button></div>
+            {tier === STANDARD_TIER && <ModelProviders providers={selected.providers} theme={theme} />}
+            <div className={styles.row}><button type="button" onClick={() => launchPlayground(source, detailMode, detailSelector)} disabled={!session || !detailSelector}>Try in Playground</button></div>
           </div>
         </section>
       </div>}

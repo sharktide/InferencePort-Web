@@ -8,6 +8,8 @@ import styles from "./ThreeDStudio.module.css";
 import { Advanced, Button, Dropzone, EmptyStage, ErrorNote, Field, IconButton, ModelSelect, Range, Segmented, cx } from "./ui";
 import { apiJson, b64ToBlobUrl, bearer, downloadHref, errorMessage, fileToDataUrl, jsonHeaders, uid } from "./api";
 import { displayName, slug, threeDModels } from "./models";
+import { baseModelId } from "../../../lib/serviceTiers";
+import { formatModelPrice } from "../../../lib/modelPricing";
 import type { StudioProps } from "./types";
 
 type Resolution = "low" | "medium" | "high";
@@ -60,14 +62,14 @@ const MODEL_HINTS: Record<string, string> = {
   "asset-harvester": "Asset Harvester produces GLB + PLY + orbit video.",
   tripoSR: "TripoSR produces a GLB model from a single image.",
   sf3d: "SF3D produces a GLB model from a single image.",
-  trellis2: "Trellis 2 produces a GLB model. Higher resolution keeps more detail and costs more.",
+  trellis2: "Trellis 2 produces a GLB model. Higher resolution keeps more detail.",
 };
 
 const RESOLUTION_PRICE: Record<Resolution, string> = { low: "$0.24", medium: "$0.29", high: "$0.35" };
-const RESOLUTION_OPTIONS: { value: Resolution; label: string; title: string }[] = [
-  { value: "low", label: "Low", title: "Low: $0.24 per job" },
-  { value: "medium", label: "Medium", title: "Medium: $0.29 per job" },
-  { value: "high", label: "High", title: "High: $0.35 per job" },
+const RESOLUTION_OPTIONS: { value: Resolution; label: string }[] = [
+  { value: "low", label: "Low" },
+  { value: "medium", label: "Medium" },
+  { value: "high", label: "High" },
 ];
 
 const ENV_OPTIONS: { value: EnvPreset; label: string; title: string }[] = [
@@ -249,7 +251,19 @@ export default function ThreeDStudio(props: StudioProps) {
   const activeModel = catalog.some((m) => slug(m) === model) ? model : catalog[0] ? slug(catalog[0]) : "";
   const modelObj = catalog.find((m) => slug(m) === activeModel);
   const modelLabel = modelObj ? displayName(modelObj) : activeModel;
-  const isSam = /^(meta\/)?sam-3d-objects$/i.test(activeModel);
+  const activeBaseModel = baseModelId(modelObj);
+  const tierRateRaw = modelObj?.service_tier ? modelObj?.price_tiers?.[resolution] : undefined;
+  const tierRate = typeof tierRateRaw === "number"
+    ? tierRateRaw
+    : typeof tierRateRaw === "string" && tierRateRaw.trim() !== ""
+      ? Number(tierRateRaw)
+      : NaN;
+  const resolutionPrice = modelObj?.service_tier
+    ? Number.isFinite(tierRate) && tierRate >= 0
+      ? `$${tierRate.toFixed(2)}`
+      : formatModelPrice(modelObj) || "Tier pricing not published"
+    : RESOLUTION_PRICE[resolution];
+  const isSam = /^(meta\/)?sam-3d-objects$/i.test(activeBaseModel);
   const sourceKey = sourceMode === "upload" ? (file ? filePreview : "") : url.trim();
   const [samInput, setSamInput] = useState<{ source: string; image: string; mask: string; thumb: string } | null>(null);
   const samReady = !!samInput && samInput.source === sourceKey && !!samInput.mask && (sourceMode !== "upload" || !!file);
@@ -383,7 +397,7 @@ export default function ThreeDStudio(props: StudioProps) {
     const id = uid();
     const ctrl = new AbortController();
     pollers.current.set(id, { ctrl, failures: 0 });
-    const isTrellis = activeModel === "trellis2";
+    const isTrellis = activeBaseModel === "trellis2";
     const body: Record<string, unknown> = { model: activeModel, image_urls: [dataUrl] };
     if (isSam && samReady && samInput) {
       body.mask_url = samInput.mask;
@@ -535,13 +549,13 @@ export default function ThreeDStudio(props: StudioProps) {
               </>
             )}
 
-            {activeModel === "trellis2" && (
-              <Field label="Resolution" right={<span className={shared.readout}>{RESOLUTION_PRICE[resolution]}</span>}>
+            {activeBaseModel === "trellis2" && (
+              <Field label="Resolution" right={<span className={shared.readout}>{resolutionPrice}</span>}>
                 <Segmented<Resolution> value={resolution} onChange={setResolution} options={RESOLUTION_OPTIONS} />
               </Field>
             )}
 
-            {MODEL_HINTS[activeModel] && <p className={styles.note}>{MODEL_HINTS[activeModel]}</p>}
+            {MODEL_HINTS[activeBaseModel] && <p className={styles.note}>{MODEL_HINTS[activeBaseModel]}</p>}
           </div>
         </Advanced>
 
