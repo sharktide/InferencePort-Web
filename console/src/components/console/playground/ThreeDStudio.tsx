@@ -8,6 +8,7 @@ import styles from "./ThreeDStudio.module.css";
 import { Advanced, Button, Dropzone, EmptyStage, ErrorNote, Field, IconButton, ModelSelect, Range, Segmented, cx } from "./ui";
 import { apiJson, b64ToBlobUrl, bearer, downloadHref, errorMessage, fileToDataUrl, jsonHeaders, uid } from "./api";
 import { displayName, slug, threeDModels } from "./models";
+import { baseModelId } from "../../../lib/serviceTiers";
 import type { StudioProps } from "./types";
 
 type Resolution = "low" | "medium" | "high";
@@ -249,7 +250,8 @@ export default function ThreeDStudio(props: StudioProps) {
   const activeModel = catalog.some((m) => slug(m) === model) ? model : catalog[0] ? slug(catalog[0]) : "";
   const modelObj = catalog.find((m) => slug(m) === activeModel);
   const modelLabel = modelObj ? displayName(modelObj) : activeModel;
-  const isSam = /^(meta\/)?sam-3d-objects$/i.test(activeModel);
+  const activeBaseModel = baseModelId(activeModel);
+  const isSam = /^(meta\/)?sam-3d-objects$/i.test(activeBaseModel);
   const sourceKey = sourceMode === "upload" ? (file ? filePreview : "") : url.trim();
   const [samInput, setSamInput] = useState<{ source: string; image: string; mask: string; thumb: string } | null>(null);
   const samReady = !!samInput && samInput.source === sourceKey && !!samInput.mask && (sourceMode !== "upload" || !!file);
@@ -383,7 +385,7 @@ export default function ThreeDStudio(props: StudioProps) {
     const id = uid();
     const ctrl = new AbortController();
     pollers.current.set(id, { ctrl, failures: 0 });
-    const isTrellis = activeModel === "trellis2";
+    const isTrellis = activeBaseModel === "trellis2";
     const body: Record<string, unknown> = { model: activeModel, image_urls: [dataUrl] };
     if (isSam && samReady && samInput) {
       body.mask_url = samInput.mask;
@@ -535,13 +537,13 @@ export default function ThreeDStudio(props: StudioProps) {
               </>
             )}
 
-            {activeModel === "trellis2" && (
+            {activeBaseModel === "trellis2" && (
               <Field label="Resolution" right={<span className={shared.readout}>{RESOLUTION_PRICE[resolution]}</span>}>
                 <Segmented<Resolution> value={resolution} onChange={setResolution} options={RESOLUTION_OPTIONS} />
               </Field>
             )}
 
-            {MODEL_HINTS[activeModel] && <p className={styles.note}>{MODEL_HINTS[activeModel]}</p>}
+            {MODEL_HINTS[activeBaseModel] && <p className={styles.note}>{MODEL_HINTS[activeBaseModel]}</p>}
           </div>
         </Advanced>
 
