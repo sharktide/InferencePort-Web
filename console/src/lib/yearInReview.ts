@@ -35,7 +35,7 @@ export function usageEventNoun(totals: { requests: number; apiRequests: number }
 /** Coverage caveat for a ledger that hit the per-request API limit. */
 export function ledgerCoverageNote(year: number, records: number, savedRows = 0): string {
   const saved = savedRows > 0 ? ", including " + savedRows + " saved in this browser" : "";
-  return "Based on your " + records + " most recent wallet records" + saved + ". The ledger API returns at most the newest 500 records per view, so older " + year + " activity may be missing.";
+  return "Based on your " + records + " most recent wallet records" + saved + ". This ledger endpoint returns only the newest 500 records per view, so earlier " + year + " activity may be missing.";
 }
 
 const MODALITY_LABELS: Record<string, string> = {
@@ -55,17 +55,8 @@ export function formatMonthLong(month: number): string {
 }
 
 export type PersonaId =
-  | "archivist" | "shipwright" | "sparkbox-tinkerer"
-  | "volume-veteran" | "token-titan" | "platform-nomad"
-  | "day-one" | "quick-dip"
-  | "midnight-oil" | "night-owl" | "dawn-patrol" | "early-bird" | "midday-machine" | "afternoon-architect" | "evening-alchemist"
-  | "shape-shifter" | "visual-storyteller" | "sound-and-vision" | "prompt-painter" | "pathfinder"
-  | "weekend-warrior" | "saturday-tinkerer" | "sunday-dreamer" | "monday-starter" | "friday-shipper" | "midweek-grinder"
-  | "marathoner" | "daily-dabbler" | "one-month-wonder" | "season-specialist" | "burst-mode" | "comeback-kid"
-  | "year-end-closer" | "momentum" | "autumn-surge" | "summer-surge" | "spring-bloom" | "new-year-sprint" | "late-bloomer" | "steady-hand"
-  | "multimedia-maker" | "model-polyglot" | "dynamic-duo" | "soloist" | "loyalist" | "taster" | "multi-craft"
-  | "wordsmith" | "frame-maker" | "motion-director" | "sound-sculptor" | "dimension-smith" | "vector-voyager" | "decision-architect" | "live-wire"
-  | "warm-up" | "first-pick" | "all-rounder";
+  | "night-owl" | "early-bird" | "shape-shifter" | "pathfinder" | "marathoner"
+  | "loyalist" | "weekend-warrior" | "momentum" | "all-rounder";
 
 export type ModelNameMap = Readonly<Record<string, string>>;
 
@@ -262,7 +253,7 @@ function modelDisplayName(raw: string | null | undefined, modelNames?: ModelName
   return modelNames?.[slug] || slug;
 }
 
-interface PersonaFacts {
+interface PersonaInput {
   totalCredits: number;
   totalEvents: number;
   apiCredits: number;
@@ -273,672 +264,107 @@ interface PersonaFacts {
   modelShareBasis: "credits" | "requests";
   modalities: YearModalityStat[];
   months: YearMonthStat[];
-  services: YearServiceStat[];
-  units: YearUnitStat[];
   peakMonth: YearMonthStat | null;
-  busiestDay: YearInReview["busiestDay"];
-  busiestHour: YearInReview["busiestHour"];
-  busiestWeekday: YearInReview["busiestWeekday"];
+  busiestHour: { hour: number; requests: number; share: number } | null;
+  busiestWeekday: { day: number; label: string; requests: number; share: number } | null;
   weekendShare: number;
-  longestStreak: YearInReview["longestStreak"];
-  firstActivity: string | null;
-  dayActivity: YearDayStat[];
+  longestStreak: { days: number; start: string; end: string } | null;
 }
 
-interface PersonaRule {
-  id: PersonaId;
-  title: string;
-  when: (f: PersonaFacts) => boolean;
-  make: (f: PersonaFacts) => { kicker: string; blurb: string; proof: string };
-}
+function buildPersona(input: PersonaInput): YearPersona | null {
+  const {
+    totalCredits, totalEvents, apiCredits, apiRequests, activeDays, modelCount, topModels,
+    modelShareBasis, modalities, months, peakMonth, busiestHour, busiestWeekday, weekendShare, longestStreak,
+  } = input;
+  if (totalCredits <= 0 && totalEvents <= 0) return null;
+  const eventNounPlural = plural(2, totalEvents !== apiRequests ? "usage event" : "request");
 
-function personaEventNoun(f: PersonaFacts): string {
-  return f.totalEvents !== f.apiRequests ? "usage event" : "request";
-}
-
-function personaBasisNoun(f: PersonaFacts): string {
-  return f.modelShareBasis === "credits" ? "spend" : "requests";
-}
-
-function joinNames(labels: string[]): string {
-  if (labels.length === 0) return "";
-  if (labels.length === 1) return labels[0];
-  if (labels.length === 2) return labels[0] + " and " + labels[1];
-  return labels.slice(0, -1).join(", ") + " and " + labels[labels.length - 1];
-}
-
-function monthWeight(f: PersonaFacts, month: YearMonthStat): number {
-  return f.totalCredits > 0 ? month.credits : month.requests;
-}
-
-function totalMonthWeight(f: PersonaFacts): number {
-  return f.months.reduce((sum, month) => sum + monthWeight(f, month), 0);
-}
-
-function monthShare(f: PersonaFacts, monthNumber: number): number {
-  const total = totalMonthWeight(f);
-  const month = f.months.find((item) => item.month === monthNumber);
-  return total > 0 && month ? monthWeight(f, month) / total : 0;
-}
-
-function seasonShare(f: PersonaFacts, fromMonth: number, toMonth: number): number {
-  const total = totalMonthWeight(f);
-  if (total <= 0) return 0;
-  const sum = f.months
-    .filter((month) => month.month >= fromMonth && month.month <= toMonth)
-    .reduce((acc, month) => acc + monthWeight(f, month), 0);
-  return sum / total;
-}
-
-function firstHalfWeight(f: PersonaFacts): number {
-  return f.months.slice(0, 6).reduce((sum, month) => sum + monthWeight(f, month), 0);
-}
-
-function secondHalfWeight(f: PersonaFacts): number {
-  return f.months.slice(6, 12).reduce((sum, month) => sum + monthWeight(f, month), 0);
-}
-
-function activeMonthsOf(f: PersonaFacts): YearMonthStat[] {
-  return f.months.filter((month) => month.credits > 0 || month.requests > 0);
-}
-
-function maxMonthShareOf(f: PersonaFacts): number {
-  return f.peakMonth ? monthShare(f, f.peakMonth.month) : 0;
-}
-
-function shareNounOf(f: PersonaFacts): string {
-  return f.totalCredits > 0 ? "credits" : plural(2, personaEventNoun(f));
-}
-
-function modalityShareOf(f: PersonaFacts, key: string): number {
-  return f.modalities.find((modality) => modality.key === key)?.share || 0;
-}
-
-function serviceCountOf(f: PersonaFacts): number {
-  return f.services.filter((service) => service.key !== "rounding" && (service.credits > 0 || service.requests > 0)).length;
-}
-
-function nonApiShareOf(f: PersonaFacts): number {
-  const nonApiCredits = Math.max(0, f.totalCredits - f.apiCredits);
-  if (f.totalCredits > 0) return nonApiCredits / f.totalCredits;
-  if (f.totalEvents > 0) return Math.max(0, f.totalEvents - f.apiRequests) / f.totalEvents;
-  return 0;
-}
-
-function tokensOf(f: PersonaFacts): number {
-  return f.units.filter((unit) => /token/i.test(unit.label)).reduce((sum, unit) => sum + unit.total, 0);
-}
-
-function busiestDayShareOf(f: PersonaFacts): number {
-  if (!f.busiestDay) return 0;
-  if (f.totalEvents > 0 && f.busiestDay.requests > 0) return f.busiestDay.requests / f.totalEvents;
-  return f.totalCredits > 0 ? f.busiestDay.credits / f.totalCredits : 0;
-}
-
-function longestQuietGap(f: PersonaFacts): { days: number; after: string } {
-  let best = { days: 0, after: "" };
-  for (let index = 1; index < f.dayActivity.length; index++) {
-    const previous = Date.parse(f.dayActivity[index - 1].date + "T00:00:00Z");
-    const current = Date.parse(f.dayActivity[index].date + "T00:00:00Z");
-    if (!Number.isFinite(previous) || !Number.isFinite(current)) continue;
-    const days = Math.round((current - previous) / DAY_MS) - 1;
-    if (days > best.days) best = { days, after: f.dayActivity[index].date };
+  const hour = busiestHour;
+  if (hour && totalEvents >= 8 && (hour.hour >= 22 || hour.hour <= 4) && hour.share >= 0.2) {
+    return {
+      id: "night-owl",
+      title: "Night Build",
+      kicker: "22:00–05:00 UTC",
+      blurb: "Most of your usage landed late at night.",
+      proof: "Your busiest hour was " + formatHour(hour.hour) + " UTC, with " + percentLabel(hour.share) + "% of your " + eventNounPlural + ".",
+    };
   }
-  return best;
-}
-
-function timeProof(f: PersonaFacts, hour: PersonaFacts["busiestHour"]): string {
-  if (!hour) return "";
-  return "Your busiest hour was " + formatHour(hour.hour) + " UTC, with " + percentLabel(hour.share) + "% of your " + plural(2, personaEventNoun(f)) + ".";
-}
-
-const MODALITY_SPECIALISTS: { key: string; id: PersonaId; title: string; kicker: string; blurb: string }[] = [
-  { key: "text", id: "wordsmith", title: "Wordsmith", kicker: "Text-first builder", blurb: "You think in language. Prompts, drafts and long conversations are your home turf." },
-  { key: "image", id: "frame-maker", title: "Frame Maker", kicker: "Still-image builder", blurb: "You think in frames. Images are the main output of your year." },
-  { key: "video", id: "motion-director", title: "Motion Director", kicker: "Moving-image maker", blurb: "You direct motion. Video is your main output." },
-  { key: "audio", id: "sound-sculptor", title: "Sound Sculptor", kicker: "Audio maker", blurb: "You shape sound. Audio is your main output." },
-  { key: "model3d", id: "dimension-smith", title: "Dimension Smith", kicker: "3D maker", blurb: "You build in three dimensions. 3D models are your main craft." },
-  { key: "embedding", id: "vector-voyager", title: "Vector Voyager", kicker: "Embedding explorer", blurb: "You map meaning in vector space. Embeddings are your main tool." },
-  { key: "decision", id: "decision-architect", title: "Decision Architect", kicker: "Decision maker", blurb: "You turn questions into structured choices. Decisions are your main output." },
-  { key: "realtime", id: "live-wire", title: "Live Wire", kicker: "Realtime builder", blurb: "You build for the moment. Realtime sessions are your main output." },
-];
-
-/** Ordered persona catalog. The first matching rule wins, so specific signals sit above broad ones. */
-export const PERSONA_RULES: PersonaRule[] = [
-  /* Non-model service specialists */
-  {
-    id: "archivist", title: "Archivist",
-    when: (f) => f.apiRequests === 0 && f.services[0]?.key === "storage" && f.services[0].credits > 0,
-    make: (f) => {
-      const service = f.services[0];
-      const events = service ? service.requests : 0;
-      return {
-        kicker: "Bucket keeper",
-        blurb: "You built a place to keep your work. Storage was the center of your year, not model calls.",
-        proof: formatCreditTotal(service ? service.credits : 0) + " credits went to Buckets storage across " + compactNumber(events) + " " + plural(events, personaEventNoun(f)) + ".",
-      };
-    },
-  },
-  {
-    id: "shipwright", title: "Shipwright",
-    when: (f) => f.apiRequests === 0 && f.services[0]?.key === "deployment" && f.services[0].credits > 0,
-    make: (f) => {
-      const service = f.services[0];
-      const events = service ? service.requests : 0;
-      return {
-        kicker: "Model launcher",
-        blurb: "You spent the year shipping models to the world. Hosting was your main move.",
-        proof: formatCreditTotal(service ? service.credits : 0) + " credits went to Featherless hosting across " + compactNumber(events) + " " + plural(events, personaEventNoun(f)) + ".",
-      };
-    },
-  },
-  {
-    id: "sparkbox-tinkerer", title: "Sparkbox Tinkerer",
-    when: (f) => f.apiRequests === 0 && f.services[0]?.key === "sparkboxes" && f.services[0].credits > 0,
-    make: (f) => {
-      const service = f.services[0];
-      const events = service ? service.requests : 0;
-      return {
-        kicker: "Box builder",
-        blurb: "You turned Sparkboxes into your workshop. Small custom tools did the heavy lifting.",
-        proof: formatCreditTotal(service ? service.credits : 0) + " credits went to Sparkboxes across " + compactNumber(events) + " " + plural(events, personaEventNoun(f)) + ".",
-      };
-    },
-  },
-
-  /* Rare badges */
-  {
-    id: "volume-veteran", title: "Volume Veteran",
-    when: (f) => f.totalEvents >= 1000,
-    make: (f) => ({
-      kicker: "High-volume builder",
-      blurb: "You put in serious volume this year. Repetition turned into real craft.",
-      proof: compactNumber(f.totalEvents) + " " + plural(2, personaEventNoun(f)) + " across " + f.activeDays + " active " + plural(f.activeDays, "day") + (f.modelCount > 0 ? " and " + f.modelCount + " " + plural(f.modelCount, "model") : "") + ".",
-    }),
-  },
-  {
-    id: "token-titan", title: "Token Titan",
-    when: (f) => tokensOf(f) >= 1_000_000,
-    make: (f) => ({
-      kicker: "Long-context builder",
-      blurb: "You think in long contexts. Millions of tokens passed through your prompts and pipelines.",
-      proof: compactNumber(tokensOf(f)) + " tokens processed across " + compactNumber(f.totalEvents) + " " + plural(f.totalEvents, personaEventNoun(f)) + ".",
-    }),
-  },
-  {
-    id: "platform-nomad", title: "Platform Nomad",
-    when: (f) => f.apiRequests > 0 && serviceCountOf(f) >= 3 && nonApiShareOf(f) >= 0.1,
-    make: (f) => ({
-      kicker: "Full-platform builder",
-      blurb: "You do not stay in one corner of the platform. Models, storage and tools all show up in your year.",
-      proof: percentLabel(nonApiShareOf(f)) + "% of your " + (f.totalCredits > 0 ? "spend" : plural(2, personaEventNoun(f))) + " landed outside the model API, across " + serviceCountOf(f) + " services.",
-    }),
-  },
-
-  /* Very small ledgers */
-  {
-    id: "day-one", title: "Day One",
-    when: (f) => f.totalEvents === 1,
-    make: (f) => ({
-      kicker: "First step",
-      blurb: "Every big year starts somewhere. Yours started with a single call.",
-      proof: f.topModels[0] ? "You made your first call with " + f.topModels[0].name + "." : "You logged your first usage event on InferencePort.",
-    }),
-  },
-  {
-    id: "quick-dip", title: "Quick Dip",
-    when: (f) => f.totalEvents > 1 && f.totalEvents <= 4 && f.activeDays <= 2,
-    make: (f) => ({
-      kicker: "Short and sweet",
-      blurb: "A quick visit, not a long stay. You dropped in, tried a few things and left your mark.",
-      proof: "You logged " + compactNumber(f.totalEvents) + " " + plural(2, personaEventNoun(f)) + " across " + f.activeDays + " active " + plural(f.activeDays, "day") + ".",
-    }),
-  },
-
-  /* Time of day */
-  {
-    id: "midnight-oil", title: "Midnight Oil",
-    when: (f) => Boolean(f.busiestHour) && f.totalEvents >= 8 && f.busiestHour!.share >= 0.2 && f.busiestHour!.hour <= 1,
-    make: (f) => ({
-      kicker: "After-hours operator",
-      blurb: "You do your sharpest work when the day is done. Your peak hour sits just after midnight.",
-      proof: timeProof(f, f.busiestHour),
-    }),
-  },
-  {
-    id: "night-owl", title: "Night Owl",
-    when: (f) => Boolean(f.busiestHour) && f.totalEvents >= 8 && f.busiestHour!.share >= 0.2 && ((f.busiestHour!.hour >= 22 && f.busiestHour!.hour <= 23) || (f.busiestHour!.hour >= 2 && f.busiestHour!.hour <= 4)),
-    make: (f) => ({
-      kicker: "Late-night builder",
-      blurb: "You do your best work after dark. Most of your usage lands late in the day.",
-      proof: timeProof(f, f.busiestHour),
-    }),
-  },
-  {
-    id: "dawn-patrol", title: "Dawn Patrol",
-    when: (f) => Boolean(f.busiestHour) && f.totalEvents >= 8 && f.busiestHour!.share >= 0.2 && f.busiestHour!.hour >= 5 && f.busiestHour!.hour <= 6,
-    make: (f) => ({
-      kicker: "First-light builder",
-      blurb: "You are already building while the rest of the world sleeps in.",
-      proof: timeProof(f, f.busiestHour),
-    }),
-  },
-  {
-    id: "early-bird", title: "Early Bird",
-    when: (f) => Boolean(f.busiestHour) && f.totalEvents >= 8 && f.busiestHour!.share >= 0.2 && f.busiestHour!.hour >= 7 && f.busiestHour!.hour <= 8,
-    make: (f) => ({
-      kicker: "Morning builder",
-      blurb: "You get started before the day fills up. Most of your usage lands early.",
-      proof: timeProof(f, f.busiestHour),
-    }),
-  },
-  {
-    id: "midday-machine", title: "Midday Machine",
-    when: (f) => Boolean(f.busiestHour) && f.totalEvents >= 8 && f.busiestHour!.share >= 0.22 && f.busiestHour!.hour >= 11 && f.busiestHour!.hour <= 13,
-    make: (f) => ({
-      kicker: "Noon powerhouse",
-      blurb: "You hit your stride in the middle of the day. Your busiest hour lands around noon.",
-      proof: timeProof(f, f.busiestHour),
-    }),
-  },
-  {
-    id: "afternoon-architect", title: "Afternoon Architect",
-    when: (f) => Boolean(f.busiestHour) && f.totalEvents >= 8 && f.busiestHour!.share >= 0.22 && f.busiestHour!.hour >= 14 && f.busiestHour!.hour <= 17,
-    make: (f) => ({
-      kicker: "Afternoon builder",
-      blurb: "Your best ideas take shape after lunch. Your busiest hour lands in the afternoon.",
-      proof: timeProof(f, f.busiestHour),
-    }),
-  },
-  {
-    id: "evening-alchemist", title: "Evening Alchemist",
-    when: (f) => Boolean(f.busiestHour) && f.totalEvents >= 8 && f.busiestHour!.share >= 0.22 && f.busiestHour!.hour >= 18 && f.busiestHour!.hour <= 21,
-    make: (f) => ({
-      kicker: "After-hours creator",
-      blurb: "You turn evening hours into output. Your busiest hour lands after the workday.",
-      proof: timeProof(f, f.busiestHour),
-    }),
-  },
-
-  /* Signature breadth and format mixes */
-  {
-    id: "shape-shifter", title: "Shape Shifter",
-    when: (f) => f.modalities.length >= 5,
-    make: (f) => ({
-      kicker: "Multi-modal",
-      blurb: "You move between text, image, audio and more. One output format is not enough.",
-      proof: "You worked across " + f.modalities.length + " modalities, including " + f.modalities.slice(0, 3).map((item) => item.label).join(", ") + ".",
-    }),
-  },
-  {
-    id: "visual-storyteller", title: "Visual Storyteller",
-    when: (f) => f.apiRequests >= 8 && modalityShareOf(f, "image") >= 0.15 && modalityShareOf(f, "video") >= 0.15,
-    make: (f) => ({
-      kicker: "Image and motion",
-      blurb: "You build with both still frames and moving pictures. Image and video share the work.",
-      proof: "Images took " + percentLabel(modalityShareOf(f, "image")) + "% of your model requests, and video took " + percentLabel(modalityShareOf(f, "video")) + "%.",
-    }),
-  },
-  {
-    id: "sound-and-vision", title: "Sound & Vision",
-    when: (f) => f.apiRequests >= 8 && modalityShareOf(f, "audio") >= 0.15 && modalityShareOf(f, "image") + modalityShareOf(f, "video") >= 0.15,
-    make: (f) => ({
-      kicker: "Audio and picture",
-      blurb: "You pair sound with pictures. Audio and visuals both show up in your work.",
-      proof: "Audio took " + percentLabel(modalityShareOf(f, "audio")) + "% of your model requests, while image and video together took " + percentLabel(modalityShareOf(f, "image") + modalityShareOf(f, "video")) + "%.",
-    }),
-  },
-  {
-    id: "prompt-painter", title: "Prompt Painter",
-    when: (f) => f.apiRequests >= 8 && modalityShareOf(f, "text") >= 0.15 && modalityShareOf(f, "image") >= 0.25,
-    make: (f) => ({
-      kicker: "Text to image",
-      blurb: "You write the prompt, then shape the picture. Text and image feed each other.",
-      proof: "Images took " + percentLabel(modalityShareOf(f, "image")) + "% of your model requests, with text at " + percentLabel(modalityShareOf(f, "text")) + "%.",
-    }),
-  },
-  {
-    id: "pathfinder", title: "Pathfinder",
-    when: (f) => f.modelCount >= 8,
-    make: (f) => ({
-      kicker: "Model explorer",
-      blurb: "You would rather try a new model than stay with the same one. Every model is worth a test.",
-      proof: "You worked with " + f.modelCount + " different models this year.",
-    }),
-  },
-
-  /* Weekday rhythm */
-  {
-    id: "weekend-warrior", title: "Weekend Warrior",
-    when: (f) => f.totalEvents >= 10 && f.weekendShare >= 0.45 && Boolean(f.busiestWeekday),
-    make: (f) => ({
-      kicker: "Weekend builder",
-      blurb: "Your best ideas do not wait for Monday. Most of your usage lands on the weekend.",
-      proof: percentLabel(f.weekendShare) + "% of your " + plural(2, personaEventNoun(f)) + " landed on Saturday or Sunday.",
-    }),
-  },
-  {
-    id: "saturday-tinkerer", title: "Saturday Tinkerer",
-    when: (f) => f.totalEvents >= 10 && Boolean(f.busiestWeekday) && f.busiestWeekday!.day === 6 && f.busiestWeekday!.share >= 0.24,
-    make: (f) => ({
-      kicker: "Weekend builder",
-      blurb: "Saturday is your workshop day. It is your busiest day of the week.",
-      proof: percentLabel(f.busiestWeekday ? f.busiestWeekday.share : 0) + "% of your " + plural(2, personaEventNoun(f)) + " landed on Saturdays.",
-    }),
-  },
-  {
-    id: "sunday-dreamer", title: "Sunday Dreamer",
-    when: (f) => f.totalEvents >= 10 && Boolean(f.busiestWeekday) && f.busiestWeekday!.day === 0 && f.busiestWeekday!.share >= 0.24,
-    make: (f) => ({
-      kicker: "Sunday sketcher",
-      blurb: "Sunday is when your ideas get room to breathe. It is your busiest day of the week.",
-      proof: percentLabel(f.busiestWeekday ? f.busiestWeekday.share : 0) + "% of your " + plural(2, personaEventNoun(f)) + " landed on Sundays.",
-    }),
-  },
-  {
-    id: "monday-starter", title: "Monday Starter",
-    when: (f) => f.totalEvents >= 10 && Boolean(f.busiestWeekday) && f.busiestWeekday!.day === 1 && f.busiestWeekday!.share >= 0.24,
-    make: (f) => ({
-      kicker: "Fresh-week builder",
-      blurb: "You start the week with momentum. Monday is your busiest day.",
-      proof: percentLabel(f.busiestWeekday ? f.busiestWeekday.share : 0) + "% of your " + plural(2, personaEventNoun(f)) + " landed on Mondays.",
-    }),
-  },
-  {
-    id: "friday-shipper", title: "Friday Shipper",
-    when: (f) => f.totalEvents >= 10 && Boolean(f.busiestWeekday) && f.busiestWeekday!.day === 5 && f.busiestWeekday!.share >= 0.24,
-    make: (f) => ({
-      kicker: "End-of-week finisher",
-      blurb: "You finish the week strong. Friday is your busiest day.",
-      proof: percentLabel(f.busiestWeekday ? f.busiestWeekday.share : 0) + "% of your " + plural(2, personaEventNoun(f)) + " landed on Fridays.",
-    }),
-  },
-  {
-    id: "midweek-grinder", title: "Midweek Grinder",
-    when: (f) => f.totalEvents >= 12 && Boolean(f.busiestWeekday) && [2, 3, 4].includes(f.busiestWeekday!.day) && f.busiestWeekday!.share >= 0.26 && f.weekendShare <= 0.2,
-    make: (f) => ({
-      kicker: "Weekday workhorse",
-      blurb: "You do steady work between Monday and Friday. Weekdays carry almost all of your usage.",
-      proof: percentLabel(f.busiestWeekday ? f.busiestWeekday.share : 0) + "% of your " + plural(2, personaEventNoun(f)) + " landed on " + (f.busiestWeekday ? f.busiestWeekday.label : "a weekday") + "s.",
-    }),
-  },
-
-  /* Streaks, pace and season */
-  {
-    id: "marathoner", title: "Marathoner",
-    when: (f) => Boolean(f.longestStreak) && f.longestStreak!.days >= 14,
-    make: (f) => ({
-      kicker: "Every-day builder",
-      blurb: "You show up day after day. Your longest streak proves it.",
-      proof: f.longestStreak ? "Your longest streak ran " + f.longestStreak.days + " days, from " + formatDayShort(f.longestStreak.start) + " to " + formatDayShort(f.longestStreak.end) + "." : "",
-    }),
-  },
-  {
-    id: "daily-dabbler", title: "Daily Dabbler",
-    when: (f) => f.activeDays >= 21 && f.totalEvents / f.activeDays <= 2.5 && activeMonthsOf(f).length >= 3,
-    make: (f) => {
-      const average = f.totalEvents / f.activeDays;
-      const rounded = Math.round(average * 10) / 10;
-      return {
-        kicker: "Small habits, big year",
-        blurb: "You show up often in small doses. Tiny sessions add up across the year.",
-        proof: "You were active on " + f.activeDays + " days, averaging about " + trimDecimal(average) + " " + (rounded === 1 ? personaEventNoun(f) : plural(2, personaEventNoun(f))) + " a day.",
-      };
-    },
-  },
-  {
-    id: "one-month-wonder", title: "One-Month Wonder",
-    when: (f) => activeMonthsOf(f).length === 1 && f.totalEvents >= 6,
-    make: (f) => {
-      const month = activeMonthsOf(f)[0];
-      return {
-        kicker: "Single-month sprint",
-        blurb: "You picked one month and made it count. Almost all of your activity lives there.",
-        proof: "All " + compactNumber(f.totalEvents) + " " + plural(2, personaEventNoun(f)) + " landed in " + formatMonthLong(month ? month.month : 1) + ".",
-      };
-    },
-  },
-  {
-    id: "burst-mode", title: "Burst Mode",
-    when: (f) => Boolean(f.busiestDay) && f.activeDays >= 3 && f.totalEvents >= 10 && busiestDayShareOf(f) >= 0.25,
-    make: (f) => {
-      const usesEvents = f.totalEvents > 0 && Boolean(f.busiestDay && f.busiestDay.requests > 0);
-      return {
-        kicker: "Big-day builder",
-        blurb: "Your work arrives in bursts. One big day carried a large share of the year.",
-        proof: "You put " + percentLabel(busiestDayShareOf(f)) + "% of your " + (usesEvents ? plural(2, personaEventNoun(f)) : "credits") + " into one day: " + (f.busiestDay ? f.busiestDay.label : "your peak day") + ".",
-      };
-    },
-  },
-  {
-    id: "comeback-kid", title: "Comeback Kid",
-    when: (f) => f.activeDays >= 4 && f.totalEvents >= 6 && longestQuietGap(f).days >= 30,
-    make: (f) => {
-      const gap = longestQuietGap(f);
-      return {
-        kicker: "Back for more",
-        blurb: "A long break did not slow you down. You returned and kept building.",
-        proof: "You came back on " + formatDayShort(gap.after) + " after " + gap.days + " quiet days.",
-      };
-    },
-  },
-  {
-    id: "year-end-closer", title: "Year-End Closer",
-    when: (f) => Boolean(f.peakMonth) && f.peakMonth!.month === 12 && activeMonthsOf(f).length >= 2 && f.totalEvents >= 8,
-    make: (f) => {
-      const peak = f.peakMonth;
-      return {
-        kicker: "December finisher",
-        blurb: "You saved your biggest push for the final month. December was your peak.",
-        proof: "December led with " + (peak && peak.credits > 0 ? formatCreditTotal(peak.credits) + " credits and " : "") + compactNumber(peak ? peak.requests : 0) + " " + plural(peak ? peak.requests : 0, personaEventNoun(f)) + ".",
-      };
-    },
-  },
-  {
-    id: "momentum", title: "Momentum",
-    when: (f) => Boolean(f.peakMonth) && f.peakMonth!.month >= 10 && secondHalfWeight(f) > firstHalfWeight(f) * 1.5 && secondHalfWeight(f) > 0 && f.totalEvents >= 8,
-    make: (f) => ({
-      kicker: "Picking up speed",
-      blurb: "Your usage climbed through the year. The second half was much busier than the first.",
-      proof: (f.peakMonth ? formatMonthLong(f.peakMonth.month) : "Your final months") + " was your peak month, and the last six months beat the first six.",
-    }),
-  },
-  {
-    id: "autumn-surge", title: "Autumn Surge",
-    when: (f) => Boolean(f.peakMonth) && f.peakMonth!.month >= 9 && f.peakMonth!.month <= 11 && secondHalfWeight(f) > firstHalfWeight(f) * 1.25 && secondHalfWeight(f) > 0 && f.totalEvents >= 8,
-    make: (f) => ({
-      kicker: "Fall momentum",
-      blurb: "Your year found another gear in the fall. The second half ran hotter than the first.",
-      proof: (f.peakMonth ? formatMonthLong(f.peakMonth.month) : "The fall") + " led the way, and the last six months beat the first six.",
-    }),
-  },
-  {
-    id: "summer-surge", title: "Summer Surge",
-    when: (f) => f.totalEvents >= 10 && activeMonthsOf(f).length >= 3 && seasonShare(f, 6, 8) >= 0.55,
-    make: (f) => ({
-      kicker: "Long-day builder",
-      blurb: "Your busiest stretch came with long days and warm nights. Summer carried your year.",
-      proof: "June to August carried " + percentLabel(seasonShare(f, 6, 8)) + "% of your " + shareNounOf(f) + ".",
-    }),
-  },
-  {
-    id: "spring-bloom", title: "Spring Bloom",
-    when: (f) => f.totalEvents >= 10 && activeMonthsOf(f).length >= 3 && seasonShare(f, 3, 5) >= 0.55,
-    make: (f) => ({
-      kicker: "Fresh-start builder",
-      blurb: "Your year came alive in spring. Most of your activity landed between March and May.",
-      proof: "March to May carried " + percentLabel(seasonShare(f, 3, 5)) + "% of your " + shareNounOf(f) + ".",
-    }),
-  },
-  {
-    id: "new-year-sprint", title: "New Year Sprint",
-    when: (f) => Boolean(f.peakMonth) && f.peakMonth!.month === 1 && monthShare(f, 1) >= 0.35 && activeMonthsOf(f).length >= 2 && f.totalEvents >= 8,
-    make: (f) => {
-      const peak = f.peakMonth;
-      return {
-        kicker: "Fast starter",
-        blurb: "You came out of the gate fast. January set the pace for the year.",
-        proof: "January carried " + percentLabel(monthShare(f, 1)) + "% of your " + shareNounOf(f) + " with " + compactNumber(peak ? peak.requests : 0) + " " + plural(peak ? peak.requests : 0, personaEventNoun(f)) + ".",
-      };
-    },
-  },
-  {
-    id: "late-bloomer", title: "Late Bloomer",
-    when: (f) => Boolean(f.firstActivity) && Number((f.firstActivity || "").slice(5, 7)) >= 9 && activeMonthsOf(f).length >= 2 && f.activeDays >= 4 && f.totalEvents >= 6,
-    make: (f) => ({
-      kicker: "Second-half starter",
-      blurb: "Your year started late and finished strong. The best part came after summer.",
-      proof: "Your first call came on " + formatDayShort(f.firstActivity) + ", and you logged " + compactNumber(f.totalEvents) + " " + plural(2, personaEventNoun(f)) + " from there.",
-    }),
-  },
-  {
-    id: "season-specialist", title: "Season Specialist",
-    when: (f) => activeMonthsOf(f).length >= 2 && activeMonthsOf(f).length <= 3 && f.totalEvents >= 6,
-    make: (f) => ({
-      kicker: "Focused window",
-      blurb: "You go deep in a short season, then step back. Your activity clusters in a few months.",
-      proof: "Your activity stayed inside " + joinNames(activeMonthsOf(f).map((month) => formatMonthLong(month.month))) + ".",
-    }),
-  },
-  {
-    id: "steady-hand", title: "Steady Hand",
-    when: (f) => activeMonthsOf(f).length >= 8 && f.activeDays >= 10 && f.totalEvents >= 12 && maxMonthShareOf(f) <= 1.8 / activeMonthsOf(f).length,
-    make: (f) => ({
-      kicker: "Even keel",
-      blurb: "You kept a steady pace all year. No single month ran away with your usage.",
-      proof: "You were active in " + activeMonthsOf(f).length + " months, and no month took more than " + percentLabel(maxMonthShareOf(f)) + "% of your " + shareNounOf(f) + ".",
-    }),
-  },
-
-  /* Model and format patterns */
-  {
-    id: "multimedia-maker", title: "Multimedia Maker",
-    when: (f) => f.modalities.length >= 4 && f.apiRequests >= 8,
-    make: (f) => ({
-      kicker: "Cross-format builder",
-      blurb: "You mix several formats in one year. No single output type holds all of your ideas.",
-      proof: "You worked across " + f.modalities.length + " modalities, including " + f.modalities.slice(0, 3).map((item) => item.label).join(", ") + ".",
-    }),
-  },
-  {
-    id: "model-polyglot", title: "Model Polyglot",
-    when: (f) => Boolean(f.topModels[0]) && f.modelCount >= 5 && f.topModels[0].share < 0.5 && f.apiRequests >= 8,
-    make: (f) => {
-      const top = f.topModels[0];
-      return {
-        kicker: "Many-model fluent",
-        blurb: "You speak several model dialects. You like to match each job to a different model.",
-        proof: "You used " + f.modelCount + " models in " + compactNumber(f.apiRequests) + " requests; " + (top ? top.name : "Your top model") + " led with " + percentLabel(top ? top.share : 0) + "%.",
-      };
-    },
-  },
-  {
-    id: "dynamic-duo", title: "Dynamic Duo",
-    when: (f) => f.modelCount === 2 && Boolean(f.topModels[0]) && f.topModels[0].share <= 0.75 && f.apiRequests >= 6,
-    make: (f) => {
-      const top = f.topModels[0];
-      const second = f.topModels[1];
-      return {
-        kicker: "Two-model team",
-        blurb: "You run a two-model team. Each one has a clear role in your work.",
-        proof: (top ? top.name : "Your top model") + " (" + percentLabel(top ? top.share : 0) + "%) and " + (second ? second.name + " (" + percentLabel(second.share) + "%)" : "your second model") + " split your model " + personaBasisNoun(f) + ".",
-      };
-    },
-  },
-  {
-    id: "soloist", title: "Soloist",
-    when: (f) => f.modelCount === 1 && Boolean(f.topModels[0]) && f.apiRequests >= 6,
-    make: (f) => {
-      const top = f.topModels[0];
-      return {
-        kicker: "One model, one focus",
-        blurb: "You found your instrument and played it all year. One model did the whole job.",
-        proof: (top ? top.name : "Your model") + " carried all " + compactNumber(f.apiRequests) + " model " + plural(f.apiRequests, "request") + " this year.",
-      };
-    },
-  },
-  {
-    id: "loyalist", title: "Loyalist",
-    when: (f) => Boolean(f.topModels[0]) && f.topModels[0].share >= 0.8 && f.apiRequests >= 10 && f.modelCount >= 2,
-    make: (f) => {
-      const top = f.topModels[0];
-      return {
-        kicker: "One model, all in",
-        blurb: "Once you find a model you trust, you keep coming back to it.",
-        proof: (top ? top.name : "Your top model") + " carried " + percentLabel(top ? top.share : 0) + "% of your model " + personaBasisNoun(f) + ".",
-      };
-    },
-  },
-  {
-    id: "taster", title: "Taster",
-    when: (f) => f.modelCount >= 3 && f.apiRequests >= 3 && f.apiRequests <= 6,
-    make: (f) => ({
-      kicker: "Quick sampler",
-      blurb: "You tried a handful of models to see what each one can do. A small tour of the model menu.",
-      proof: "You tried " + f.modelCount + " models across " + compactNumber(f.apiRequests) + " requests.",
-    }),
-  },
-  {
-    id: "multi-craft", title: "Multi-Craft",
-    when: (f) => f.modalities.length >= 3 && f.apiRequests >= 8 && (f.modalities[2]?.share || 0) >= 0.15,
-    make: (f) => ({
-      kicker: "Three-format builder",
-      blurb: "You balance three formats without spreading too thin. Each one gets a real share of your work.",
-      proof: "You split " + compactNumber(f.apiRequests) + " requests across " + joinNames(f.modalities.slice(0, 3).map((item) => item.label)) + ".",
-    }),
-  },
-  ...MODALITY_SPECIALISTS.map((spec): PersonaRule => ({
-    id: spec.id,
-    title: spec.title,
-    when: (f) => f.apiRequests >= 5 && f.modalities[0]?.key === spec.key && f.modalities[0].share >= 0.6,
-    make: (f) => ({
-      kicker: spec.kicker,
-      blurb: spec.blurb,
-      proof: (f.modalities[0]?.label || modalityLabel(spec.key)) + " made up " + percentLabel(f.modalities[0]?.share || 0) + "% of your model requests.",
-    }),
-  })),
-
-  /* Fallbacks */
-  {
-    id: "warm-up", title: "Warm-Up",
-    when: (f) => f.totalEvents <= 5,
-    make: (f) => ({
-      kicker: "Just getting started",
-      blurb: "A handful of calls, a clear direction. Your year was a warm-up for bigger things.",
-      proof: "You logged " + compactNumber(f.totalEvents) + " " + plural(2, personaEventNoun(f)) + " across " + f.activeDays + " active " + plural(f.activeDays, "day") + (f.topModels[0] ? ", mostly with " + f.topModels[0].name : "") + ".",
-    }),
-  },
-  {
-    id: "first-pick", title: "First Pick",
-    when: (f) => Boolean(f.topModels[0]) && f.topModels[0].share >= 0.55 && f.apiRequests >= 4,
-    make: (f) => {
-      const top = f.topModels[0];
-      return {
-        kicker: "Decisive builder",
-        blurb: "You know what you like. One model keeps earning your call.",
-        proof: (top ? top.name : "Your top model") + " carried " + percentLabel(top ? top.share : 0) + "% of your model " + personaBasisNoun(f) + ".",
-      };
-    },
-  },
-  {
-    id: "all-rounder", title: "All-Rounder",
-    when: () => true,
-    make: (f) => ({
-      kicker: "Steady all year",
-      blurb: "A bit of everything, spread across the year. A solid, well-rounded year on InferencePort.",
-      proof: f.totalEvents > 0
-        ? "You logged " + compactNumber(f.totalEvents) + " " + plural(f.totalEvents, personaEventNoun(f)) + (f.modelCount > 0 ? " across " + f.modelCount + " " + plural(f.modelCount, "model") + " and " : " on ") + f.activeDays + " active " + plural(f.activeDays, "day") + "."
-        : "You spent " + formatCreditTotal(f.totalCredits) + " credits on InferencePort this year.",
-    }),
-  },
-];
-
-function buildPersona(facts: PersonaFacts): YearPersona | null {
-  if (facts.totalCredits <= 0 && facts.totalEvents <= 0) return null;
-  const rule = PERSONA_RULES.find((candidate) => candidate.when(facts));
-  if (!rule) return null;
-  const copy = rule.make(facts);
-  return { id: rule.id, title: rule.title, kicker: copy.kicker, blurb: copy.blurb, proof: copy.proof };
+  if (hour && totalEvents >= 8 && hour.hour >= 5 && hour.hour <= 8 && hour.share >= 0.2) {
+    return {
+      id: "early-bird",
+      title: "Early Access",
+      kicker: "05:00–09:00 UTC",
+      blurb: "Most of your usage landed in the early morning.",
+      proof: "Your busiest hour was " + formatHour(hour.hour) + " UTC, with " + percentLabel(hour.share) + "% of your " + eventNounPlural + ".",
+    };
+  }
+  if (modalities.length >= 4) {
+    const names = modalities.slice(0, 3).map((item) => item.label);
+    return {
+      id: "shape-shifter",
+      title: "Full Stack",
+      kicker: names.join(" · "),
+      blurb: "Your model calls split across " + modalities.length + " output types.",
+      proof: "You worked across " + modalities.length + " modalities, including " + names.join(", ") + ".",
+    };
+  }
+  if (modelCount >= 8) {
+    return {
+      id: "pathfinder",
+      title: "Early Adopter",
+      kicker: modelCount + " models tried",
+      blurb: "You tried " + modelCount + " different models this year.",
+      proof: "You worked with " + modelCount + " different models this year.",
+    };
+  }
+  if (longestStreak && longestStreak.days >= 14) {
+    return {
+      id: "marathoner",
+      title: "Always On",
+      kicker: longestStreak.days + "-day streak",
+      blurb: "Your longest run of active days was " + longestStreak.days + ".",
+      proof: "Your longest streak ran " + longestStreak.days + " days, from " + formatDayShort(longestStreak.start) + " to " + formatDayShort(longestStreak.end) + ".",
+    };
+  }
+  const top = topModels[0];
+  if (top && top.share >= 0.6 && apiRequests >= 5) {
+    return {
+      id: "loyalist",
+      title: "Monolith",
+      kicker: top.name,
+      blurb: "Most of your model " + (modelShareBasis === "credits" ? "spend" : "requests") + " went to a single model.",
+      proof: top.name + " carried " + percentLabel(top.share) + "% of your model " + (modelShareBasis === "credits" ? "spend" : "requests") + ".",
+    };
+  }
+  if (busiestWeekday && totalEvents >= 10 && weekendShare >= 0.45) {
+    return {
+      id: "weekend-warrior",
+      title: "Side Project",
+      kicker: "Saturday + Sunday",
+      blurb: Math.round(weekendShare * 100) + "% of your usage landed on a Saturday or Sunday.",
+      proof: percentLabel(weekendShare) + "% of your " + eventNounPlural + " landed on Saturday or Sunday.",
+    };
+  }
+  const firstHalf = months.slice(0, 6).reduce((sum, month) => sum + month.credits, 0);
+  const secondHalf = months.slice(6, 12).reduce((sum, month) => sum + month.credits, 0);
+  if (peakMonth && peakMonth.month >= 10 && secondHalf > firstHalf * 1.5 && secondHalf > 0) {
+    return {
+      id: "momentum",
+      title: "Scaling Up",
+      kicker: formatMonthLong(peakMonth.month) + " peak",
+      blurb: "Your last six months cost more than your first six.",
+      proof: formatMonthLong(peakMonth.month) + " was your peak month, and the last six months beat the first six.",
+    };
+  }
+  return {
+    id: "all-rounder",
+    title: "Load Balanced",
+    kicker: "Spread across the year",
+    blurb: "Your usage had no single dominant pattern.",
+    proof: totalEvents > 0
+      ? "You logged " + compactNumber(totalEvents) + " " + plural(totalEvents, totalEvents !== apiRequests ? "usage event" : "request") + (modelCount > 0 ? " across " + modelCount + " " + plural(modelCount, "model") + " and " : " on ") + activeDays + " active " + plural(activeDays, "day") + "."
+      : "You spent " + formatCreditTotal(totalCredits) + " credits on InferencePort this year.",
+  };
 }
 
 export function buildYearInReview(entries: UsageLedgerRow[], year: number = REVIEW_YEAR, modelNames?: ModelNameMap): YearInReview {
@@ -1121,9 +547,8 @@ export function buildYearInReview(entries: UsageLedgerRow[], year: number = REVI
 
   const persona = buildPersona({
     totalCredits: credits, totalEvents: requests, apiCredits, apiRequests, activeDays: activeDays.size,
-    modelCount: modelMap.size, topModels, modelShareBasis, modalities, months: monthRows,
-    services, units, peakMonth, busiestDay, busiestHour, busiestWeekday, weekendShare, longestStreak,
-    firstActivity, dayActivity,
+    modelCount: modelMap.size, topModels, modelShareBasis, modalities, months: monthRows, peakMonth,
+    busiestHour, busiestWeekday, weekendShare, longestStreak,
   });
 
   return {

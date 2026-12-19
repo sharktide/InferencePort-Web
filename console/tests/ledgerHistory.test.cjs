@@ -169,3 +169,91 @@ test("saved ledger helpers round-trip per user and tolerate unavailable storage"
   writeSavedLedger(broken, "u1", Array.from(readSavedLedger(storage, "u1")));
   writeSavedLedger(storage, "", Array.from(readSavedLedger(storage, "u1")));
 });
+
+test("fetchLedgerHistory stops at the year cutoff and reports progress", async () => {
+  const page1 = [{ id: "a", entry_type: "usage", created_at: "2026-06-01T00:00:00Z" }];
+  const page2 = [
+    { id: "b", entry_type: "usage", created_at: "2026-02-01T00:00:00Z" },
+    { id: "c", entry_type: "usage", created_at: "2025-12-31T00:00:00Z" },
+  ];
+  const calls = [];
+  const fakeFetch = async (url) => {
+    calls.push(String(url));
+    if (!String(url).includes("cursor=")) {
+      return { ok: true, status: 200, json: async () => ({ entries: page1, next_cursor: "p2" }) };
+    }
+    return { ok: true, status: 200, json: async () => ({ entries: page2, next_cursor: "p3" }) };
+  };
+  const progress = [];
+  const result = await fetchLedgerHistory("https://api.test", "tok", new AbortController().signal, fakeFetch, 50, {
+    sinceMs: Date.UTC(2026, 0, 1),
+    onProgress: (rows) => progress.push(rows),
+  });
+  assert.equal(calls.length, 2);
+  assert.deepEqual(progress, [1, 3]);
+  assert.equal(result.coverage, "complete");
+  assert.deepEqual(Array.from(result.rows).map((entry) => entry.id), ["a", "b", "c"]);
+});
+
+test("fetchLedgerHistory keeps paging past an unordered page before the cutoff", async () => {
+  const page1 = [{ id: "a", entry_type: "usage", created_at: "2026-06-01T00:00:00Z" }];
+  const page2 = [
+    { id: "b", entry_type: "usage", created_at: "2025-12-31T00:00:00Z" },
+    { id: "c", entry_type: "usage", created_at: "2026-01-05T00:00:00Z" },
+  ];
+  const calls = [];
+  const fakeFetch = async (url) => {
+    calls.push(String(url));
+    if (!String(url).includes("cursor=")) {
+      return { ok: true, status: 200, json: async () => ({ entries: page1, next_cursor: "p2" }) };
+    }
+    if (calls.length === 2) {
+      return { ok: true, status: 200, json: async () => ({ entries: page2, next_cursor: "p3" }) };
+    }
+    return { ok: true, status: 200, json: async () => ({ entries: [], next_cursor: null }) };
+  };
+  const result = await fetchLedgerHistory("https://api.test", "tok", new AbortController().signal, fakeFetch, 50, {
+    sinceMs: Date.UTC(2026, 0, 1),
+  });
+  assert.equal(calls.length, 3);
+  assert.equal(result.coverage, "complete");
+  assert.equal(result.rows.length, 3);
+});
+
+test("fetchLedgerHistory waits and retries when the ledger rate-limits", async () => {
+  let calls = 0;
+  const sleeps = [];
+  const fakeFetch = async () => {
+    calls++;
+    if (calls === 1) {
+      return { ok: false, status: 429, headers: { get: (name) => (name.toLowerCase() === "retry-after" ? "2" : null) }, json: async () => ({}) };
+    }
+    return { ok: true, status: 200, json: async () => ({ entries: [{ id: "a", entry_type: "usage" }], next_cursor: null }) };
+  };
+  const result = await fetchLedgerHistory("https://api.test", "tok", new AbortController().signal, fakeFetch, 50, {
+    now: () => 1_000,
+    sleep: async (ms) => { sleeps.push(ms); },
+  });
+  assert.equal(calls, 2);
+  assert.deepEqual(sleeps, [2000]);
+  assert.equal(result.coverage, "complete");
+  assert.equal(result.rows.length, 1);
+});
+
+test("fetchLedgerHistory paces deep history under the ledger read limit", async () => {
+  let page = 0;
+  const fakeFetch = async () => {
+    const current = page++;
+    return { ok: true, status: 200, json: async () => ({ entries: [{ id: "row-" + current, entry_type: "usage" }], next_cursor: "c" + (current + 1) }) };
+  };
+  let clock = 0;
+  const sleeps = [];
+  const result = await fetchLedgerHistory("https://api.test", "tok", new AbortController().signal, fakeFetch, 50, {
+    now: () => clock,
+    sleep: async (ms) => { clock += ms; sleeps.push(ms); },
+  });
+  assert.equal(result.rows.length, 50);
+  assert.equal(result.coverage, "capped");
+  assert.equal(sleeps.length, 1);
+  assert.equal(sleeps[0], 60_250);
+});

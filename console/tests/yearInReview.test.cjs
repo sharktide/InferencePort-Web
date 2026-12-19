@@ -24,7 +24,7 @@ function loadTs(file, requireMap = {}) {
 
 const analytics = loadTs(path.join(__dirname, "../src/lib/usageAnalytics.ts"));
 const yearLib = loadTs(path.join(__dirname, "../src/lib/yearInReview.ts"), { "./usageAnalytics": analytics });
-const { buildYearInReview, compactNumber, formatCreditTotal, percentLabel, formatHour, formatDayShort, modalityLabel, formatMonthLong, hasMixedUsageEvents, usageEventNoun, ledgerCoverageNote, modalityHeadline, headlineUnitDetail, plural, PERSONA_RULES } = yearLib;
+const { buildYearInReview, compactNumber, formatCreditTotal, percentLabel, formatHour, formatDayShort, modalityLabel, formatMonthLong, hasMixedUsageEvents, usageEventNoun, ledgerCoverageNote, modalityHeadline, headlineUnitDetail, plural } = yearLib;
 
 const entries = [
   { id: "a", entry_type: "usage", model: "alpha", usage_kind: "text", delta_credits: -3, units: 1000, unit_label: "tokens", source: "v1_chat", created_at: "2026-01-02T03:10:00Z" },
@@ -96,12 +96,12 @@ test("month bins, rhythm, streak and persona are derived from UTC activity", () 
   assert.equal(result.longestStreak.end, "2026-01-03");
   assert.equal(result.firstActivity, "2026-01-02");
   assert.equal(result.lastActivity, "2026-02-11");
-  assert.equal(result.persona.id, "comeback-kid");
-  assert.equal(result.persona.title, "Comeback Kid");
+  assert.equal(result.persona.id, "loyalist");
+  assert.equal(result.persona.title, "Monolith");
   assert.equal(result.hours.length, 24);
   assert.equal(result.hours[3], 5);
   assert.equal(result.hours.reduce((sum, count) => sum + count, 0), result.totals.requests);
-  assert.match(result.persona.proof, /Feb 10/);
+  assert.match(result.persona.proof, /alpha/);
 });
 
 test("night owl persona uses the busiest UTC hour and streaks cross month boundaries", () => {
@@ -124,29 +124,17 @@ test("night owl persona uses the busiest UTC hour and streaks cross month bounda
   assert.equal(result.persona.proof, "Your busiest hour was 23:00 UTC, with 89% of your requests.");
 });
 
-test("persona range: four modalities are a Taster or Multimedia Maker, eight models are a Pathfinder", () => {
-  const spacedTimes = [
-    "2026-01-25T03:00:00Z", "2026-02-15T07:00:00Z", "2026-03-08T11:00:00Z", "2026-03-29T15:00:00Z",
-    "2026-04-19T19:00:00Z", "2026-05-10T23:00:00Z", "2026-05-31T01:00:00Z", "2026-06-21T05:00:00Z",
-  ];
+test("persona priority: modality range beats model count, model range beats the fallback", () => {
   const kinds = ["text", "image", "video", "audio"];
-  const tasterRows = kinds.map((kind, index) => ({
-    entry_type: "usage", model: "model-" + kind, usage_kind: kind, delta_credits: -1, created_at: spacedTimes[index],
+  const mixed = kinds.map((kind, index) => ({
+    entry_type: "usage", model: "model-" + index, usage_kind: kind, delta_credits: -1, created_at: "2026-05-0" + (index + 1) + "T12:00:00Z",
   }));
-  const taster = buildYearInReview(tasterRows, 2026);
-  assert.equal(taster.totals.modalityCount, 4);
-  assert.equal(taster.persona.id, "taster");
-
-  const wideKinds = ["video", "video", "video", "video", "video", "text", "image", "audio"];
-  const wideRows = wideKinds.map((kind, index) => ({
-    entry_type: "usage", model: "model-" + kind, usage_kind: kind, delta_credits: -1, created_at: spacedTimes[index],
-  }));
-  const wide = buildYearInReview(wideRows, 2026);
-  assert.equal(wide.totals.modalityCount, 4);
-  assert.equal(wide.persona.id, "multimedia-maker");
+  const shifter = buildYearInReview(mixed, 2026);
+  assert.equal(shifter.totals.modalityCount, 4);
+  assert.equal(shifter.persona.id, "shape-shifter");
 
   const manyModels = Array.from({ length: 8 }, (_, index) => ({
-    entry_type: "usage", model: "model-" + index, usage_kind: "text", delta_credits: -1, created_at: spacedTimes[index],
+    entry_type: "usage", model: "model-" + index, usage_kind: "text", delta_credits: -1, created_at: "2026-06-0" + (index + 1) + "T12:00:00Z",
   }));
   const pathfinder = buildYearInReview(manyModels, 2026);
   assert.equal(pathfinder.totals.modelCount, 8);
@@ -168,16 +156,16 @@ test("empty or out-of-year ledgers produce a quiet, safe recap", () => {
   assert.equal(result.totals.requests, 0);
 });
 
-test("storage-only ledgers get Archivist copy and mixed-event detection", () => {
+test("storage-only ledgers get grammatical All-Rounder copy and mixed-event detection", () => {
   const storageRow = (id, createdAt) => ({ id, entry_type: "usage", model: "storage", usage_kind: "storage", delta_credits: -0.25, source: "buckets", metadata: { bucket_id: "b1" }, created_at: createdAt });
   const single = buildYearInReview([storageRow("s1", "2026-02-11T15:00:00Z")], 2026);
   assert.equal(single.totals.requests, 1);
   assert.equal(single.totals.apiRequests, 0);
   assert.equal(single.totals.modelCount, 0);
   assert.equal(single.totals.modalityCount, 0);
-  assert.equal(single.persona.id, "archivist");
-  assert.equal(single.persona.title, "Archivist");
-  assert.equal(single.persona.proof, "0.25 credits went to Buckets storage across 1 usage event.");
+  assert.equal(single.persona.id, "all-rounder");
+  assert.equal(single.persona.title, "Load Balanced");
+  assert.equal(single.persona.proof, "You logged 1 usage event on 1 active day.");
   assert.equal(hasMixedUsageEvents(single.totals), true);
   assert.equal(hasMixedUsageEvents({ requests: 3, apiRequests: 3 }), false);
 
@@ -189,8 +177,8 @@ test("storage-only ledgers get Archivist copy and mixed-event detection", () => 
   ], 2026);
   assert.equal(multi.totals.requests, 4);
   assert.equal(multi.totals.activeDays, 2);
-  assert.equal(multi.persona.id, "archivist");
-  assert.equal(multi.persona.proof, "1.00 credits went to Buckets storage across 4 usage events.");
+  assert.equal(multi.persona.id, "all-rounder");
+  assert.equal(multi.persona.proof, "You logged 4 usage events on 2 active days.");
 });
 
 test("text-only, image-only and truncated copy use accurate labels", () => {
@@ -216,8 +204,8 @@ test("text-only, image-only and truncated copy use accurate labels", () => {
   assert.equal(imageUnit.value, 3);
   assert.equal(imageUnit.unit, "images");
 
-  assert.equal(ledgerCoverageNote(2026, 500), "Based on your 500 most recent wallet records. The ledger API returns at most the newest 500 records per view, so older 2026 activity may be missing.");
-  assert.equal(ledgerCoverageNote(2026, 720, 220), "Based on your 720 most recent wallet records, including 220 saved in this browser. The ledger API returns at most the newest 500 records per view, so older 2026 activity may be missing.");
+  assert.equal(ledgerCoverageNote(2026, 500), "Based on your 500 most recent wallet records. This ledger endpoint returns only the newest 500 records per view, so earlier 2026 activity may be missing.");
+  assert.equal(ledgerCoverageNote(2026, 720, 220), "Based on your 720 most recent wallet records, including 220 saved in this browser. This ledger endpoint returns only the newest 500 records per view, so earlier 2026 activity may be missing.");
   assert.equal(plural(1, "request"), "request");
   assert.equal(plural(2, "usage event"), "usage events");
 });
@@ -322,129 +310,6 @@ test("model stats and biggest charge use friendly catalog names", () => {
   const result = buildYearInReview(rows, 2026, names);
   assert.deepEqual(result.topModels.map((model) => model.name), ["GPT-4o mini", "Claude X", "retired/slug"]);
   assert.equal(result.biggestCharge.label, "GPT-4o mini");
-});
-
-test("persona catalog has dozens of unique ids and titles", () => {
-  assert.ok(PERSONA_RULES.length >= 50, "expected at least 50 persona rules, got " + PERSONA_RULES.length);
-  assert.equal(new Set(PERSONA_RULES.map((rule) => rule.id)).size, PERSONA_RULES.length);
-  assert.equal(new Set(PERSONA_RULES.map((rule) => rule.title)).size, PERSONA_RULES.length);
-});
-
-test("expanded personas are reachable from real ledgers across dozens of profiles", () => {
-  const row = (at, opts = {}) => ({
-    entry_type: "usage",
-    model: opts.model || "m",
-    usage_kind: opts.kind || "text",
-    delta_credits: -(opts.credits ?? 1),
-    source: opts.source,
-    units: opts.units ?? null,
-    unit_label: opts.unit_label ?? null,
-    metadata: opts.metadata ?? null,
-    created_at: at.includes("T") ? new Date(at).toISOString() : at + "T00:00:00Z",
-  });
-  const iso = (s) => new Date(s.includes("T") ? s : s + "T00:00:00Z").toISOString();
-  const hours = [3, 5, 7, 9, 11, 13, 15, 17, 19, 21, 23, 1, 4, 8, 10];
-  const months = [
-    "2026-01-25", "2026-02-15", "2026-03-08", "2026-03-29", "2026-04-19",
-    "2026-05-10", "2026-05-31", "2026-06-21", "2026-07-12",
-  ];
-  const hrs = [3, 7, 11, 15, 19, 23, 1, 5, 10, 14];
-  const dateByWeekday = (target, count) => {
-    const out = [];
-    for (let day = 0; day < 366 && out.length < count; day++) {
-      const date = new Date(Date.UTC(2026, 0, 1 + day));
-      if (date.getUTCDay() === target) out.push(date.toISOString().slice(0, 10));
-    }
-    return out;
-  };
-  const weekdayRows = (counts) => {
-    const rows = [];
-    let index = 0;
-    for (const [weekday, count] of Object.entries(counts)) {
-      for (const date of dateByWeekday(Number(weekday), count)) {
-        rows.push(row(iso(`${date}T${String(hours[index % hours.length]).padStart(2, "0")}:00:00Z`)));
-        index++;
-      }
-    }
-    return rows;
-  };
-  const atHours = (dates, kinds) => dates.map((date, index) => row(iso(`${date}T${String(hrs[index % hrs.length]).padStart(2, "0")}:00:00Z`), {
-    model: "m-" + (index % 3), credits: 1, kind: kinds ? kinds[index] : "text",
-  }));
-  const sameHour = (hour) => Array.from({ length: 8 }, (_, index) => row(iso(`2026-01-${String(index + 1).padStart(2, "0")}T${String(hour).padStart(2, "0")}:00:00Z`)));
-  const consecutive = (start, count, length) => Array.from({ length: count }, (_, index) => new Date(Date.UTC(2026, 0, start + index)).toISOString().slice(0, 10));
-  const burstRows = [];
-  for (const [date, count] of [["2026-01-28", 3], ["2026-02-05", 2], ["2026-02-13", 2], ["2026-02-23", 2], ["2026-03-03", 1], ["2026-03-12", 1], ["2026-04-07", 1]]) {
-    for (let index = 0; index < count; index++) {
-      burstRows.push(row(iso(`${date}T${String(hours[burstRows.length]).padStart(2, "0")}:00:00Z`)));
-    }
-  }
-  const scenarios = [
-    ["midnight-oil", sameHour(0)],
-    ["night-owl", sameHour(23)],
-    ["dawn-patrol", sameHour(5)],
-    ["early-bird", sameHour(7)],
-    ["midday-machine", sameHour(12)],
-    ["afternoon-architect", sameHour(15)],
-    ["evening-alchemist", sameHour(19)],
-    ["weekend-warrior", weekdayRows({ 6: 6, 0: 6 })],
-    ["saturday-tinkerer", weekdayRows({ 6: 5, 1: 2, 2: 2, 3: 1, 4: 1, 5: 1 })],
-    ["sunday-dreamer", weekdayRows({ 0: 5, 1: 2, 2: 2, 3: 1, 4: 1, 5: 1 })],
-    ["monday-starter", weekdayRows({ 1: 5, 2: 2, 3: 2, 4: 1, 5: 1, 6: 1 })],
-    ["friday-shipper", weekdayRows({ 5: 5, 1: 2, 2: 2, 3: 1, 4: 1, 6: 1 })],
-    ["midweek-grinder", weekdayRows({ 3: 5, 1: 2, 2: 2, 4: 2, 5: 2, 6: 1, 0: 1 })],
-    ["archivist", [row(iso("2026-02-11T15:00:00Z"), { model: "storage", kind: "storage", source: "buckets", credits: 0.25 })]],
-    ["shipwright", [row(iso("2026-02-11T15:00:00Z"), { model: "featherless-deployed", kind: "deployment", source: "v1_deploy_fee", credits: 25, units: 1, unit_label: "models" })]],
-    ["sparkbox-tinkerer", [row(iso("2026-02-11T15:00:00Z"), { model: "sparkbox/x", kind: "sparkbox", source: "sparkboxes", credits: 2 })]],
-    ["volume-veteran", Array.from({ length: 16 }, () => row(iso("2026-02-11T15:00:00Z"), { model: "m", kind: "text", source: "fractional_text", credits: 1, metadata: { request_count: 64 } }))],
-    ["token-titan", [row(iso("2026-02-11T15:00:00Z"), { model: "m", kind: "text", credits: 50, units: 2000000, unit_label: "tokens" })]],
-    ["platform-nomad", [
-      row(iso("2026-02-11T15:00:00Z"), { model: "m", kind: "text", credits: 5 }),
-      row(iso("2026-02-11T15:00:00Z"), { model: "storage", kind: "storage", source: "buckets", credits: 2 }),
-      row(iso("2026-02-11T15:00:00Z"), { model: "sparkbox/x", kind: "sparkbox", source: "sparkboxes", credits: 2 }),
-    ]],
-    ["day-one", [row(iso("2026-02-11T15:00:00Z"))]],
-    ["quick-dip", [row(iso("2026-02-11T15:00:00Z")), row(iso("2026-02-12T15:00:00Z"))]],
-    ["shape-shifter", ["text", "image", "video", "audio", "model3d"].map((kind, index) => row(iso(`2026-07-0${index + 1}T${String(hrs[index]).padStart(2, "0")}:00:00Z`), { model: "m-" + index, kind }))],
-    ["visual-storyteller", months.slice(0, 8).map((date, index) => row(iso(`${date}T${String(hrs[index]).padStart(2, "0")}:00:00Z`), { model: "m", kind: index < 5 ? "image" : "video" }))],
-    ["sound-and-vision", ["audio", "audio", "audio", "audio", "audio", "image", "image", "video"].map((kind, index) => row(iso(`${months[index]}T${String(hrs[index]).padStart(2, "0")}:00:00Z`), { model: "m", kind }))],
-    ["prompt-painter", ["text", "text", "text", "text", "text", "image", "image", "image"].map((kind, index) => row(iso(`${months[index]}T${String(hrs[index]).padStart(2, "0")}:00:00Z`), { model: "m", kind }))],
-    ["marathoner", consecutive(1, 14).map((date, index) => row(iso(`${date}T${String(hrs[index % 8]).padStart(2, "0")}:00:00Z`)))],
-    ["daily-dabbler", Array.from({ length: 25 }, (_, index) => {
-      const date = new Date(Date.UTC(2026, 0, 5 + index * 3)).toISOString().slice(0, 10);
-      return row(iso(`${date}T${String(hours[index % hours.length]).padStart(2, "0")}:00:00Z`), { model: "m-" + (index % 3), credits: 1 });
-    })],
-    ["one-month-wonder", [3, 7, 11, 15, 19, 23].map((hour, index) => row(iso(`2026-07-0${index + 1}T${String(hour).padStart(2, "0")}:00:00Z`)))],
-    ["season-specialist", ["2026-01-05T03:00:00Z", "2026-01-20T07:00:00Z", "2026-02-10T11:00:00Z", "2026-02-24T15:00:00Z", "2026-03-10T19:00:00Z", "2026-03-24T23:00:00Z"].map((at) => row(iso(at)))],
-    ["summer-surge", ["2026-05-20", "2026-06-01", "2026-06-12", "2026-06-23", "2026-07-04", "2026-07-15", "2026-07-26", "2026-08-06", "2026-08-17", "2026-08-28", "2026-09-10"].map((date, index) => row(iso(`${date}T${String(hours[index]).padStart(2, "0")}:00:00Z`)))],
-    ["spring-bloom", ["2026-02-15", "2026-02-26", "2026-03-09", "2026-03-20", "2026-03-31", "2026-04-11", "2026-04-22", "2026-05-03", "2026-05-14", "2026-05-25", "2026-06-05"].map((date, index) => row(iso(`${date}T${String(hours[index]).padStart(2, "0")}:00:00Z`)))],
-    ["new-year-sprint", ["2026-01-01", "2026-01-02", "2026-01-05", "2026-01-06", "2026-01-07", "2026-01-08", "2026-01-09", "2026-02-07", "2026-02-21", "2026-03-15", "2026-03-29", "2026-04-20"].map((date, index) => row(iso(`${date}T${String(hours[index]).padStart(2, "0")}:00:00Z`)))],
-    ["late-bloomer", ["2026-09-10", "2026-09-20", "2026-10-05", "2026-10-20", "2026-11-05", "2026-11-20"].map((date, index) => row(iso(`${date}T${String(hrs[index]).padStart(2, "0")}:00:00Z`)))],
-    ["burst-mode", burstRows],
-    ["year-end-closer", ["2026-11-10", "2026-11-13", "2026-11-16", "2026-11-19", "2026-12-01", "2026-12-04", "2026-12-07", "2026-12-10", "2026-12-13", "2026-12-16"].map((date, index) => row(iso(`${date}T${String(hours[index]).padStart(2, "0")}:00:00Z`)))],
-    ["momentum", ["2026-05-10", "2026-05-30", "2026-06-19", "2026-07-09", "2026-07-29", "2026-08-18", "2026-09-07", "2026-10-01", "2026-10-11", "2026-10-21", "2026-11-06"].map((date, index) => row(iso(`${date}T${String(hours[index]).padStart(2, "0")}:00:00Z`)))],
-    ["autumn-surge", ["2026-05-02", "2026-05-14", "2026-06-02", "2026-06-16", "2026-07-08", "2026-08-06", "2026-09-05", "2026-09-16", "2026-09-25", "2026-10-09", "2026-10-18"].map((date, index) => row(iso(`${date}T${String(hours[index]).padStart(2, "0")}:00:00Z`)))],
-    ["steady-hand", ["2026-01-05", "2026-02-04", "2026-03-06", "2026-04-05", "2026-05-05", "2026-06-04", "2026-07-04", "2026-08-03", "2026-09-02", "2026-10-02", "2026-11-01", "2026-12-01"].map((date, index) => row(iso(`${date}T${String(hours[index]).padStart(2, "0")}:00:00Z`), { model: "m-" + (index % 3), credits: 1 }))],
-    ["model-polyglot", months.slice(0, 8).map((date, index) => row(iso(`${date}T${String(hrs[index]).padStart(2, "0")}:00:00Z`), { model: "m-" + [0, 1, 2, 0, 3, 4, 1, 2][index], credits: 1 }))],
-    ["dynamic-duo", months.slice(0, 6).map((date, index) => row(iso(`${date}T${String(hrs[index]).padStart(2, "0")}:00:00Z`), { model: index % 2 ? "b" : "a", credits: 1 }))],
-    ["soloist", months.slice(0, 7).map((date, index) => row(iso(`${date}T${String(hrs[index]).padStart(2, "0")}:00:00Z`), { model: "solo", credits: 1 }))],
-    ["loyalist", ["2026-01-05", "2026-01-14", "2026-01-25", "2026-02-04", "2026-02-16", "2026-02-25", "2026-03-08", "2026-03-18", "2026-03-30", "2026-04-08"].map((date, index) => row(iso(`${date}T${String([3, 5, 7, 9, 11, 13, 15, 17, 19, 21][index]).padStart(2, "0")}:00:00Z`), { model: index === 9 ? "b" : "a", credits: 1 }))],
-    ["multi-craft", atHours(["2026-01-25", "2026-02-10", "2026-02-24", "2026-03-06", "2026-03-20", "2026-04-02", "2026-04-15", "2026-05-02", "2026-06-01", "2026-06-15"], ["text", "text", "text", "embedding", "embedding", "embedding", "decision", "decision", "decision", "decision"])],
-    ...[["text", "wordsmith"], ["image", "frame-maker"], ["video", "motion-director"], ["audio", "sound-sculptor"], ["model3d", "dimension-smith"], ["embedding", "vector-voyager"], ["decision", "decision-architect"], ["realtime", "live-wire"]].map(([kind, id]) => [id, months.slice(0, 5).map((date, index) => row(iso(`${date}T${String(hrs[index]).padStart(2, "0")}:00:00Z`), { model: "m", kind }))]),
-    ["warm-up", months.slice(0, 4).map((date, index) => row(iso(`${date}T${String(hrs[index]).padStart(2, "0")}:00:00Z`), { model: "m-" + (index % 2), kind: index < 2 ? "text" : "image" }))],
-    ["first-pick", months.slice(0, 6).map((date, index) => row(iso(`${date}T${String(hrs[index]).padStart(2, "0")}:00:00Z`), { model: index === 5 ? "b" : "a", kind: index % 2 ? "image" : "text", credits: 1 }))],
-    ["all-rounder", months.slice(0, 7).map((date, index) => row(iso(`${date}T${String(hrs[index]).padStart(2, "0")}:00:00Z`), { model: "m-" + (index % 3), kind: index < 4 ? "text" : "image", credits: 1 }))],
-  ];
-  const seen = new Map();
-  for (const [expected, rows] of scenarios) {
-    const result = buildYearInReview(rows, 2026);
-    assert.equal(result.persona.id, expected, "expected " + expected + ", got " + result.persona.id + " (" + result.persona.proof + ")");
-    seen.set(result.persona.id, result.persona);
-  }
-  assert.ok(seen.size >= 50, "expected at least 50 reachable personas, got " + seen.size);
-  assert.equal(seen.get("archivist").proof, "0.25 credits went to Buckets storage across 1 usage event.");
-  assert.equal(seen.get("token-titan").proof, "2M tokens processed across 1 request.");
-  assert.equal(seen.get("loyalist").proof, "a carried 90% of your model spend.");
 });
 
 test("display formatters stay deterministic and compact", () => {

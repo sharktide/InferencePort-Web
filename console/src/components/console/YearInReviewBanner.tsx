@@ -12,7 +12,7 @@ export default function YearInReviewBanner() {
       <span className={styles.copy}>
         <span className={styles.eyebrow}>InferencePort · Year in review</span>
         <span className={styles.title}>Your <span className={styles.mark}>2026</span> year in review is ready.</span>
-        <span className={styles.text}>See your top model, busiest month, longest streak, and the type you earned this year.</span>
+        <span className={styles.text}>Top model, busiest month, longest streak — your year in numbers, read from your full wallet ledger.</span>
         <span className={styles.cta}>Open your 2026 recap <span aria-hidden="true">→</span></span>
       </span>
       <span className={styles.art} aria-hidden="true">

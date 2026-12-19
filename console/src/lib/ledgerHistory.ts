@@ -3,12 +3,14 @@ import type { UsageLedgerRow } from "./usageAnalytics";
 
 /** The credits ledger API accepts 1 to 500 rows per page; newer backends add a next_cursor field. */
 export const LEDGER_PAGE_LIMIT = 500;
-/** Stay under the backend's 60-reads-per-minute ledger limit during a single recap load. */
-export const MAX_LEDGER_PAGES = 50;
+/** The backend allows 60 ledger reads per minute; keep a safety margin under it. */
+export const LEDGER_READS_PER_MINUTE = 45;
+/** Page budget for one recap load: enough for a full year on any account, pacing to the read limit. */
+export const MAX_LEDGER_PAGES = 240;
 /** Hard ceiling for one recap load across all pages. */
 export const MAX_LEDGER_HISTORY_ROWS = LEDGER_PAGE_LIMIT * MAX_LEDGER_PAGES;
-/** Keep up to four API pages of history in this browser. */
-export const MAX_SAVED_ROWS = 4000;
+/** Keep a full year of history in this browser when it fits the size budget. */
+export const MAX_SAVED_ROWS = 25_000;
 /** Stay well below the 5 MB localStorage limit so the rest of the console keeps working. */
 export const MAX_SAVED_CHARS = 1_800_000;
 export const SAVED_LEDGER_PREFIX = "inferenceport.yearInReview.ledger.v1:";
@@ -133,8 +135,45 @@ export function extraLedgerRows(merged: UsageLedgerRow[], fresh: UsageLedgerRow[
   return Math.max(0, merged.length - fresh.length);
 }
 
+export interface LedgerFetchOptions {
+  /** Stop once a page's oldest row predates this time; the ledger is read newest-first. */
+  sinceMs?: number;
+  /** Called after every page with the number of rows loaded so far and the page's entries. */
+  onProgress?: (rows: number, latest: UsageLedgerRow[]) => void;
+  /** Injectable clock and sleep for tests. */
+  now?: () => number;
+  sleep?: (ms: number) => Promise<void>;
+}
+
+const defaultSleep = (ms: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms));
+
+function retryAfterMs(response: unknown): number {
+  const headers = (response as { headers?: { get?: (name: string) => string | null } } | null)?.headers;
+  try {
+    const raw = headers?.get?.("retry-after");
+    const seconds = raw == null ? NaN : Number(raw);
+    if (Number.isFinite(seconds) && seconds >= 0) return Math.min(60_000, seconds * 1000);
+  } catch {
+    /* headers unavailable on this response */
+  }
+  return 60_000;
+}
+
+/** True when a page proves the ledger has moved before sinceMs: rows must arrive newest-first. */
+function pagePassedCutoff(entries: UsageLedgerRow[], sinceMs: number): boolean {
+  let oldest = Number.POSITIVE_INFINITY;
+  for (const entry of entries) {
+    const ms = Date.parse(entry.created_at || "");
+    if (!Number.isFinite(ms)) return false;
+    if (ms > oldest) return false;
+    oldest = ms;
+  }
+  return Number.isFinite(oldest) && oldest < sinceMs;
+}
+
 /**
- * Read the full personal ledger. Newer backends return next_cursor and are paged until exhausted;
+ * Read the full personal ledger. Newer backends return next_cursor and are paged until the whole
+ * year is loaded (or the read budget is spent, pacing under the backend's reads-per-minute limit);
  * older backends cap each view at 500 rows, so we also pull the model-only view to recover model calls.
  */
 export async function fetchLedgerHistory(
@@ -143,9 +182,14 @@ export async function fetchLedgerHistory(
   signal: AbortSignal,
   fetchImpl: typeof fetch = fetch,
   maxPages: number = MAX_LEDGER_PAGES,
+  options: LedgerFetchOptions = {},
 ): Promise<{ rows: UsageLedgerRow[]; coverage: LedgerCoverage }> {
+  const { sinceMs, onProgress } = options;
+  const now = options.now || (() => Date.now());
+  const sleep = options.sleep || defaultSleep;
   const rows: UsageLedgerRow[] = [];
   const seenCursors = new Set<string>();
+  const readTimes: number[] = [];
   let cursor: string | null = null;
   let pages = 0;
   let paginated = false;
@@ -153,12 +197,35 @@ export async function fetchLedgerHistory(
   let capped = false;
   const pageLimit = Math.max(1, maxPages);
   const requestSignal = () => AbortSignal.any([signal, AbortSignal.timeout(20_000)]);
+
+  /* Sliding-window limiter: never more than LEDGER_READS_PER_MINUTE ledger reads per minute. */
+  const waitTurn = async (): Promise<void> => {
+    for (;;) {
+      const minute = now();
+      while (readTimes.length > 0 && minute - readTimes[0] >= 60_000) readTimes.shift();
+      if (readTimes.length < LEDGER_READS_PER_MINUTE) return;
+      await sleep(60_000 - (now() - readTimes[0]) + 250);
+    }
+  };
+
+  const request = async (url: string): Promise<Response> => {
+    let attempt = 0;
+    for (;;) {
+      await waitTurn();
+      readTimes.push(now());
+      const response = await fetchImpl(url, {
+        headers: { Authorization: "Bearer " + token },
+        signal: requestSignal(),
+      });
+      if (response.status !== 429 || attempt >= 2) return response;
+      attempt++;
+      await sleep(retryAfterMs(response));
+    }
+  };
+
   while (pages < pageLimit) {
     const url = apiBase + "/v1/credits/ledger?limit=" + LEDGER_PAGE_LIMIT + (cursor ? "&cursor=" + encodeURIComponent(cursor) : "");
-    const response = await fetchImpl(url, {
-      headers: { Authorization: "Bearer " + token },
-      signal: requestSignal(),
-    });
+    const response = await request(url);
     const payload = await response.json().catch(() => ({})) as LedgerPayload;
     if (!response.ok) {
       throw new Error(typeof payload.detail === "string" ? payload.detail : "Unable to load your usage (HTTP " + response.status + ").");
@@ -166,8 +233,10 @@ export async function fetchLedgerHistory(
     if (!Array.isArray(payload.entries)) throw new Error("The usage response was not in the expected format.");
     rows.push(...payload.entries);
     pages++;
+    onProgress?.(rows.length, payload.entries);
     const hasCursorField = Object.prototype.hasOwnProperty.call(payload, "next_cursor");
     if (pages === 1) paginated = hasCursorField;
+    if (paginated && sinceMs !== undefined && pagePassedCutoff(payload.entries, sinceMs)) break;
     if (!hasCursorField) {
       legacyCapped = payload.entries.length >= LEDGER_PAGE_LIMIT;
       break;
