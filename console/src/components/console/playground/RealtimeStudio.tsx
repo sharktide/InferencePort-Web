@@ -471,6 +471,7 @@ export default function RealtimeStudio({ session, apiBase, apiPrefix, models, ac
 
   const perSecond = num(selected?.input_price_per_second);
   const estimate = perSecond > 0 ? sentSeconds.current * perSecond : spent;
+  const hasPublishedPrice = !selected?.service_tier || perSecond > 0 || !!selected.realtime_pricing_per_million_tokens;
   const live = phase === "live";
   const mm = String(Math.floor(seconds / 60)).padStart(2, "0");
   const ss = String(seconds % 60).padStart(2, "0");
@@ -538,7 +539,8 @@ export default function RealtimeStudio({ session, apiBase, apiPrefix, models, ac
           </StatusLine>
           <span className={styles.spacer} />
           {(live || seconds > 0) && <span className={styles.meta} title="Session time">{mm}:{ss}</span>}
-          {(live || estimate > 0) && <span className={styles.meta} title="Estimated from usage reported during this session; exact charges are in Activity">≈ ${estimate.toFixed(4)}</span>}
+          {!hasPublishedPrice && (live || seconds > 0) && <span className={styles.meta}>Tier pricing not published</span>}
+          {hasPublishedPrice && (live || estimate > 0) && <span className={styles.meta} title="Estimated from usage reported during this session; exact charges are in Activity">≈ ${estimate.toFixed(4)}</span>}
           {live && !talks && selected?.manual_commit && <Button variant="ghost" onClick={commit}>Commit audio</Button>}
         </div>
 

@@ -16,7 +16,6 @@ const {
   isServiceTierName,
   modelServiceTiers,
   serviceTierOptions,
-  splitServiceTier,
   baseModelId,
   modelSelector,
   expandServiceTiers,
@@ -51,29 +50,23 @@ test("standard is offered only when a model publishes other tiers", () => {
   assert.equal(STANDARD_TIER, "standard");
 });
 
-test("splits model tier selectors and resolves base ids", () => {
-  assert.deepEqual({ ...splitServiceTier("claude-fable-5:flex") }, { base: "claude-fable-5", tier: "flex" });
-  assert.deepEqual({ ...splitServiceTier("acme/claude-fable-5:Priority") }, { base: "acme/claude-fable-5", tier: "priority" });
-  assert.deepEqual({ ...splitServiceTier("claude-fable-5:standard") }, { base: "claude-fable-5", tier: "standard" });
-  assert.deepEqual({ ...splitServiceTier("claude-fable-5") }, { base: "claude-fable-5", tier: null });
-  assert.deepEqual({ ...splitServiceTier("claude-fable-5:$$") }, { base: "claude-fable-5:$$", tier: null });
-  assert.deepEqual({ ...splitServiceTier(":flex") }, { base: ":flex", tier: null });
-  assert.deepEqual({ ...splitServiceTier(null) }, { base: "", tier: null });
-
-  assert.equal(baseModelId("sam-3d-objects:priority"), "sam-3d-objects");
-  assert.equal(baseModelId("trellis2") , "trellis2");
+test("uses catalog identity for variants and workspace aliases", () => {
+  assert.equal(baseModelId({ id: "sam-3d-objects:priority", base_model: "sam-3d-objects" }), "sam-3d-objects");
+  assert.equal(baseModelId({ id: "workspace-alias:priority", base_model: "workspace-alias", resolved_model: "trellis2" }), "trellis2");
+  assert.equal(baseModelId({ id: "author/model:free" }), "author/model:free");
   assert.equal(baseModelId(undefined), "");
 });
 
-test("builds model selectors without double suffixes", () => {
+test("builds selectors from exact catalog IDs", () => {
   assert.equal(modelSelector("trellis2", "flex"), "trellis2:flex");
   assert.equal(modelSelector("trellis2", "Priority"), "trellis2:priority");
   assert.equal(modelSelector("trellis2", "standard"), "trellis2");
   assert.equal(modelSelector("trellis2", "auto"), "trellis2");
   assert.equal(modelSelector("trellis2", "default"), "trellis2");
   assert.equal(modelSelector("trellis2", ""), "trellis2");
-  assert.equal(modelSelector("trellis2:flex", "flex"), "trellis2:flex");
-  assert.equal(modelSelector("trellis2:flex", "priority"), "trellis2:priority");
+  assert.equal(modelSelector("acme/model:free", "standard"), "acme/model:free");
+  assert.equal(modelSelector("acme/model:free", "priority"), "acme/model:free:priority");
+  assert.equal(modelSelector("my-model", "invalid!"), "my-model");
   assert.equal(modelSelector("my-alias", "flex"), "my-alias:flex");
 });
 
@@ -85,6 +78,8 @@ test("expands catalog models into base and tier variants", () => {
     output_modalities: ["3d"],
     service_tiers: ["standard", "flex", "priority"],
     pricing: { request: "0.29" },
+    billing_unit: "model",
+    is_free: false,
     price_per_model: 0.29,
     price_tiers: { low: 0.24, medium: 0.29, high: 0.35 },
     input_pricing_per_million_tokens: 0.1,
@@ -99,6 +94,8 @@ test("expands catalog models into base and tier variants", () => {
   assert.equal(flex.service_tier, "flex");
   assert.equal(flex.base_model, "trellis2");
   assert.equal(flex.name, "Microsoft Trellis 2");
+  assert.equal(flex.billing_unit, "model");
+  assert.equal(Object.hasOwn(flex, "is_free"), false);
   assert.deepEqual([...flex.output_modalities], ["3d"]);
   assert.deepEqual([...flex.api_url], ["https://example.test/3d"]);
   assert.deepEqual([...flex.service_tiers], []);
@@ -112,4 +109,13 @@ test("expands catalog models into base and tier variants", () => {
   // Variants are not expanded again.
   assert.deepEqual([...modelServiceTiers(flex)], []);
   assert.deepEqual([...expandServiceTiers(null)], []);
+});
+
+
+test("keeps exact catalog IDs ahead of generated selectors", () => {
+  const base = { id: "model", service_tiers: ["flex", "priority"] };
+  const existing = { id: "model:flex", name: "Exact model" };
+  const results = expandServiceTiers([base, existing]);
+  assert.deepEqual([...results.map((model) => model.id)], ["model", "model:priority", "model:flex"]);
+  assert.equal(results[2], existing);
 });

@@ -8,7 +8,6 @@
 export const STANDARD_TIER = "standard";
 const RESERVED_TIERS = new Set([STANDARD_TIER, "auto", "default"]);
 const TIER_NAME = /^[a-z0-9][a-z0-9_-]*$/;
-const TIER_SELECTOR = /^[A-Za-z0-9][A-Za-z0-9_-]*$/;
 
 export function isServiceTierName(value: unknown): value is string {
   return typeof value === "string" && TIER_NAME.test(value) && !RESERVED_TIERS.has(value);
@@ -33,28 +32,15 @@ export function serviceTierOptions(model: any): string[] {
   return tiers.length ? [STANDARD_TIER, ...tiers] : [];
 }
 
-/** Split `model:tier` into the base model id and normalized tier selector. */
-export function splitServiceTier(value: unknown): { base: string; tier: string | null } {
-  if (typeof value !== "string") return { base: "", tier: null };
-  const at = value.lastIndexOf(":");
-  if (at <= 0) return { base: value, tier: null };
-  const suffix = value.slice(at + 1);
-  if (!TIER_SELECTOR.test(suffix)) return { base: value, tier: null };
-  return { base: value.slice(0, at), tier: suffix.toLowerCase() };
+/** Catalog model identity for behavior shared between tiers and workspace aliases. */
+export function baseModelId(model: { id?: string; base_model?: string; resolved_model?: string } | undefined): string {
+  return model?.resolved_model || model?.base_model || model?.id || "";
 }
 
-/** Base model id without a trailing `:<tier>` selector. */
-export function baseModelId(value: unknown): string {
-  return splitServiceTier(value).base;
-}
-
-/** Request model selector for a base model id and a service tier. */
+/** Request selector for an exact catalog model ID. */
 export function modelSelector(modelId: string, tier: string): string {
-  const { base } = splitServiceTier(modelId);
-  const id = base || modelId;
-  const normalized = typeof tier === "string" ? tier.trim().toLowerCase() : "";
-  if (!normalized || RESERVED_TIERS.has(normalized)) return id;
-  return `${id}:${normalized}`;
+  const normalized = tier.trim().toLowerCase();
+  return isServiceTierName(normalized) ? `${modelId}:${normalized}` : modelId;
 }
 
 // The catalog only advertises tier names, not tier prices. Omit base pricing
@@ -79,7 +65,7 @@ const TIER_PRICING_FIELDS = [
   "price_per_model",
   "price_tiers",
   "realtime_pricing_per_million_tokens",
-  "billing_unit",
+  "is_free",
 ];
 
 /**
@@ -90,6 +76,7 @@ const TIER_PRICING_FIELDS = [
 export function expandServiceTiers(models: any[]): any[] {
   if (!Array.isArray(models)) return [];
   const expanded: any[] = [];
+  const usedIds = new Set(models.map((model) => model?.id));
   for (const model of models) {
     if (!model || typeof model !== "object") continue;
     expanded.push(model);
@@ -97,9 +84,12 @@ export function expandServiceTiers(models: any[]): any[] {
     const tiers = modelServiceTiers(model);
     if (!base || !tiers.length) continue;
     for (const tier of tiers) {
+      const id = modelSelector(base, tier);
+      if (usedIds.has(id)) continue;
+      usedIds.add(id);
       const variant: any = {
         ...model,
-        id: `${base}:${tier}`,
+        id,
         base_model: base,
         service_tier: tier,
         service_tiers: [],
