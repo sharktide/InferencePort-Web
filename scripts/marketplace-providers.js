@@ -171,12 +171,14 @@
   }
 
   function startTierStyles() {
+    if (typeof document.querySelectorAll !== "function" || typeof MutationObserver !== "function") return;
     decorateTierPills();
     let scheduled = false;
+    const nextFrame = typeof requestAnimationFrame === "function" ? requestAnimationFrame : (fn) => setTimeout(fn, 0);
     const schedule = () => {
       if (scheduled) return;
       scheduled = true;
-      requestAnimationFrame(() => {
+      nextFrame(() => {
         scheduled = false;
         decorateTierPills();
       });
