@@ -59,6 +59,8 @@ export default function BatchesPanel({ apiBase }: { apiBase: string }) {
           <p>
             Each key has its own jobs and files. Use the same key to retrieve
             results. The key determines which account or organization pays.
+            Supported models use the provider’s native batch API and bill at
+            that model’s batch price.
           </p>
           <div className={styles.row}>
             <input
@@ -260,7 +262,7 @@ function Workspace({ apiBase, secret }: { apiBase: string; secret: string }) {
   function cancel(id: string) {
     if (
       !window.confirm(
-        "Stop pending requests? In-flight requests may finish and incur charges.",
+        "Cancel this batch? Requests already processed by the provider may still incur charges.",
       )
     )
       return;
@@ -339,18 +341,27 @@ function Workspace({ apiBase, secret }: { apiBase: string; secret: string }) {
           <p>
             Use one model and endpoint per file, a unique custom_id per line and
             no streaming. Replace YOUR_MODEL_ID with a Lightning model ID.
+            Provider-native batch routing is used when the model supports it;
+            some providers support chat completions only.
           </p>
           <pre>{JSON.stringify(example)}</pre>
         </details>
         <p>
-          Each request uses the model’s current price. Batch files are stored
-          for 30 days by default. Zero data retention does not apply.
+          Models with provider-native batch routing submit one job upstream and
+          are billed at the model’s batch price. Models without batch routing
+          are rejected unless the server enables the separate synchronous
+          replay feature, which bills current per-request prices.
+        </p>
+        <p>
+          Batch files are stored for 30 days by default. Zero data retention
+          does not apply.
         </p>
         {uploaded && uncertain && (
           <div className={styles.box}>
             <p>
-              Check recent jobs for input {uploaded} before retrying. A second
-              submission can incur additional charges.
+              Lightning does not resubmit automatically. Check recent jobs for
+              input {uploaded} before retrying: a second submission can create
+              another provider batch and incur additional charges.
             </p>
             <div className={styles.row}>
               <button onClick={() => setUncertain(false)}>Allow retry</button>
