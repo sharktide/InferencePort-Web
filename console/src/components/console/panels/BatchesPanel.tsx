@@ -16,6 +16,21 @@ type Job = {
   request_counts: { total: number; completed: number; failed: number };
   errors?: { data: { message: string }[] } | null;
 };
+type Delivery = {
+  id: string;
+  status: string;
+  can_redeliver: boolean;
+  attempt_history_truncated: boolean;
+  attempt_history: Array<{
+    id: number;
+    attempt: number;
+    redelivery_count: number;
+    attempted_at: string;
+    status: string;
+    status_code: number | null;
+    error: string | null;
+  }>;
+};
 type Page = { data: Job[]; last_id: string | null; has_more: boolean };
 const active = new Set([
   "validating",
@@ -91,6 +106,10 @@ function Workspace({ apiBase, secret }: { apiBase: string; secret: string }) {
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [busy, setBusy] = useState("");
+  const hookUrl = useRef<HTMLInputElement>(null);
+  const hookSecret = useRef<HTMLInputElement>(null);
+  const [events, setEvents] = useState<Record<string, Delivery | null>>({});
+  const [deleted, setDeleted] = useState<string[]>([]);
   const [endpoint, setEndpoint] = useState(chat);
   const [file, setFile] = useState<File | null>(null);
   const [uploaded, setUploaded] = useState("");
@@ -190,6 +209,8 @@ function Workspace({ apiBase, secret }: { apiBase: string; secret: string }) {
     }
   }
   function reset() {
+    if (hookUrl.current) hookUrl.current.value = "";
+    if (hookSecret.current) hookSecret.current.value = "";
     setFile(null);
     setUploaded("");
     setUncertain(false);
@@ -198,6 +219,23 @@ function Workspace({ apiBase, secret }: { apiBase: string; secret: string }) {
   function submit() {
     if (!file || uncertain) return;
     void run("Submitting", async (signal) => {
+      const url = hookUrl.current?.value.trim() || "";
+      const signingKey = hookSecret.current?.value || "";
+      if (url || signingKey) {
+        if (
+          !url.startsWith("https://") ||
+          !hookUrl.current?.checkValidity() ||
+          signingKey.length < 16 ||
+          signingKey.length > 256
+        )
+          throw new Error(
+            "Enter an HTTPS webhook URL and a 16–256 character signing secret, or clear both fields.",
+          );
+        if (signingKey === secret)
+          throw new Error(
+            "Use a dedicated signing secret distinct from your API key.",
+          );
+      }
       let id = uploaded;
       if (!id) {
         const form = new FormData();
@@ -219,6 +257,7 @@ function Workspace({ apiBase, secret }: { apiBase: string; secret: string }) {
               input_file_id: id,
               endpoint,
               completion_window: "24h",
+              ...(url ? { webhook: { url, secret: signingKey } } : {}),
             }),
           })
         ).json();
@@ -244,6 +283,7 @@ function Workspace({ apiBase, secret }: { apiBase: string; secret: string }) {
         method: "DELETE",
       });
       if (uploaded === id) reset();
+      setDeleted((ids) => [...ids, id]);
       setNotice("Deleted " + id);
     });
   }
@@ -274,6 +314,32 @@ function Workspace({ apiBase, secret }: { apiBase: string; secret: string }) {
       reload();
     });
   }
+  function deliveries(jobId: string, eventId?: string) {
+    if (
+      eventId &&
+      !window.confirm(
+        "Start another delivery cycle for this event? Your receiver may have already processed it.",
+      )
+    )
+      return;
+    void run(
+      eventId ? "Requeuing webhook" : "Checking delivery",
+      async (signal) => {
+        const path =
+          "batches/" + encodeURIComponent(jobId) + "/webhook/deliveries";
+        const event: Delivery | null = eventId
+          ? await (
+              await request(
+                path + "/" + encodeURIComponent(eventId) + "/redeliver",
+                signal,
+                { method: "POST" },
+              )
+            ).json()
+          : ((await (await request(path, signal)).json()).data[0] ?? null);
+        setEvents((previous) => ({ ...previous, [jobId]: event }));
+      },
+    );
+  }
   const example = {
     custom_id: "row-1",
     method: "POST",
@@ -299,6 +365,7 @@ function Workspace({ apiBase, secret }: { apiBase: string; secret: string }) {
             >
               <option value={chat}>Chat completions</option>
               <option value={embed}>Embeddings</option>
+              <option value="/v1/responses">Responses</option>
             </select>
           </label>
           <label>
@@ -330,8 +397,35 @@ function Workspace({ apiBase, secret }: { apiBase: string; secret: string }) {
             Queue batch
           </button>
         </div>
+        <details>
+          <summary>Completion webhook (optional)</summary>
+          <p>
+            Receive a signed event when the batch finishes. Save a separate
+            signing secret on your receiver before queuing.
+          </p>
+          <label>
+            HTTPS URL
+            <input
+              autoComplete="off"
+              ref={hookUrl}
+              type="url"
+              placeholder="https://example.com/events"
+              disabled={!!busy}
+            />
+          </label>
+          <label>
+            Signing secret
+            <input
+              autoComplete="new-password"
+              ref={hookSecret}
+              type="password"
+              placeholder="16–256 characters"
+              disabled={!!busy}
+            />
+          </label>
+        </details>
         <small>
-          24-hour window · 200 MB maximum · 50,000 requests or embedding inputs
+          24-hour target · 200 MB maximum · 50,000 requests or embedding inputs
         </small>
         {file && (!file.size || file.size > 200000000) && (
           <p role="alert">Choose a nonempty file up to 200 MB.</p>
@@ -349,8 +443,8 @@ function Workspace({ apiBase, secret }: { apiBase: string; secret: string }) {
         <p>
           Models with provider-native batch routing submit one job upstream and
           are billed at the model’s batch price. Models without batch routing
-          are rejected unless the server enables the separate synchronous
-          replay feature, which bills current per-request prices.
+          are rejected unless the server enables the separate synchronous replay
+          feature, which bills current per-request prices.
         </p>
         <p>
           Batch files are stored for 30 days by default. Zero data retention
@@ -386,6 +480,7 @@ function Workspace({ apiBase, secret }: { apiBase: string; secret: string }) {
       )}
       {page?.data.map((job) => {
         const { total, completed, failed } = job.request_counts;
+        const delivery = events[job.id];
         return (
           <article className={styles.box} key={job.id}>
             <div className={styles.row}>
@@ -394,6 +489,10 @@ function Workspace({ apiBase, secret }: { apiBase: string; secret: string }) {
                 <small>
                   {job.endpoint} ·{" "}
                   {new Date(job.created_at * 1000).toLocaleString()}
+                  {active.has(job.status) && job.expires_at
+                    ? " · Expires " +
+                      new Date(job.expires_at * 1000).toLocaleString()
+                    : ""}
                 </small>
               </div>
               <span className={styles.state}>
@@ -434,7 +533,8 @@ function Workspace({ apiBase, secret }: { apiBase: string; secret: string }) {
                 ] as const
               ).map(
                 ([label, id]) =>
-                  id && (
+                  id &&
+                  !deleted.includes(id) && (
                     <div className={styles.row} key={id}>
                       <code>{id}</code>
                       <div className={styles.row}>
@@ -455,6 +555,50 @@ function Workspace({ apiBase, secret }: { apiBase: string; secret: string }) {
                   ),
               )}
             </details>
+            {!active.has(job.status) && (
+              <details>
+                <summary>Webhook delivery</summary>
+                <div className={styles.row}>
+                  <button disabled={!!busy} onClick={() => deliveries(job.id)}>
+                    Check delivery
+                  </button>
+                  {delivery?.can_redeliver && (
+                    <button
+                      disabled={!!busy}
+                      onClick={() => deliveries(job.id, delivery.id)}
+                    >
+                      Redeliver
+                    </button>
+                  )}
+                </div>
+                {delivery === null && <p>No webhook event for this batch.</p>}
+                {delivery && (
+                  <>
+                    <p>
+                      {delivery.status} · {delivery.id}
+                    </p>
+                    {delivery.attempt_history_truncated && (
+                      <small>
+                        Showing the latest {delivery.attempt_history.length}{" "}
+                        attempts
+                      </small>
+                    )}
+                    {delivery.attempt_history.map((a) => (
+                      <p key={a.id}>
+                        {new Date(a.attempted_at).toLocaleString()} · Cycle{" "}
+                        {a.redelivery_count + 1}, attempt {a.attempt} ·{" "}
+                        {a.status}
+                        {a.status_code
+                          ? " · HTTP " + a.status_code
+                          : a.error
+                            ? " · " + a.error
+                            : ""}
+                      </p>
+                    ))}
+                  </>
+                )}
+              </details>
+            )}
           </article>
         );
       })}
