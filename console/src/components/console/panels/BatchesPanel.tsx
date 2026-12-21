@@ -74,8 +74,8 @@ export default function BatchesPanel({ apiBase }: { apiBase: string }) {
           <p>
             Each key has its own jobs and files. Use the same key to retrieve
             results. The key determines which account or organization pays.
-            Supported models use the provider’s native batch API and bill at
-            that model’s batch price.
+            Native batches reserve credits before submission. Your batch rate or
+            contract applies to successful requests.
           </p>
           <div className={styles.row}>
             <input
@@ -441,10 +441,16 @@ function Workspace({ apiBase, secret }: { apiBase: string; secret: string }) {
           <pre>{JSON.stringify(example)}</pre>
         </details>
         <p>
-          Models with provider-native batch routing submit one job upstream and
-          are billed at the model’s batch price. Models without batch routing
-          are rejected unless the server enables the separate synchronous replay
-          feature, which bills current per-request prices.
+          Lightning reserves credits for estimated input and output before
+          sending a native batch. Actual usage can exceed the estimate. The
+          minimum positive charge is 0.0001 credits per batch. If a charge
+          fails, the error file lists that request as billing_failed.
+        </p>
+        <p>
+          Unused credits are released when the batch ends. If the provider may
+          have accepted a submission but did not confirm it, the hold remains
+          until reconciliation. Synchronous replay, when enabled, uses standard
+          per-request prices.
         </p>
         <p>
           Batch files are stored for 30 days by default. Zero data retention
