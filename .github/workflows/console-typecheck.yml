@@ -33,3 +33,5 @@ jobs:
 
       - run: node --test tests/modelProviders.test.cjs
       - run: node --test tests/serviceTiers.test.cjs
+      - run: node --test tests/batchWorkspace.test.cjs
+      - run: npm run build

@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import styles from "./BatchesPanel.module.css";
+import { batchRequestInit, batchWorkspaceKey, canSpendBatchCredits } from "../../../lib/batchWorkspace";
 
 type Job = {
   id: string;
@@ -52,7 +53,7 @@ type BatchProps = {
 };
 
 export default function BatchesPanel({ apiBase, session, organization }: BatchProps) {
-  const canSpend = !organization || ["owner", "admin", "member"].includes(organization.role);
+  const canSpend = canSpendBatchCredits(organization?.role);
   return (
     <section className={styles.root}>
       <header className={styles.row}>
@@ -63,7 +64,7 @@ export default function BatchesPanel({ apiBase, session, organization }: BatchPr
       </header>
       {session && (
         <Workspace
-          key={JSON.stringify([apiBase, session.user.id, organization?.id])}
+          key={batchWorkspaceKey(apiBase, session.user.id, organization?.id)}
           apiBase={apiBase}
           token={session.access_token}
           orgSlug={organization?.slug}
@@ -99,29 +100,8 @@ function Workspace({ apiBase, token, orgSlug, canSpend }: {
   useEffect(() => () => action.current?.abort(), []);
   const request = useCallback(
     async (path: string, signal: AbortSignal, init: RequestInit = {}) => {
-      const base = new URL(apiBase);
-      if (
-        base.protocol !== "https:" ||
-        !(
-          base.hostname === "api.inferenceport.ai" ||
-          base.hostname === "staging-api.inferenceport.ai" ||
-          base.hostname.endsWith(".api.inferenceport.ai")
-        )
-      ) {
-        throw new Error(
-          "Connect to a trusted Lightning API endpoint to use batches.",
-        );
-      }
-      const headers = new Headers(init.headers);
-      headers.set("Authorization", "Bearer " + token);
-      if (orgSlug) headers.set("X-InferencePort-Org", orgSlug);
-      const response = await fetch(apiBase.replace(/\/$/, "") + "/v1/" + path, {
-        ...init,
-        signal,
-        cache: "no-store",
-        redirect: "error",
-        headers,
-      });
+      const response = await fetch(apiBase.replace(/\/$/, "") + "/v1/" + path,
+        batchRequestInit(apiBase, token, orgSlug, init, signal));
       if (!response.ok) {
         const payload = await response.json().catch(() => null);
         throw new Error(
