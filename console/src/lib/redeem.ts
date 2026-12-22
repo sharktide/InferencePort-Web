@@ -1,60 +1,27 @@
 /*
- * Redeem-code decoding and display helpers.
+ * Redeem-code decoding and backend key lookup.
  *
- * A redeem code is Base58 text in the URL. It decodes to either:
- *   1. A raw InferencePort API key ("ipa_live_…"), or
- *   2. A UTF-8 JSON object: {"key":"ipa_live_…","name":"…","budget":2500,"expires":"2027-01-01T00:00:00Z"}
- *
- * For raw-key codes, name/budget/expiry can ride along as query parameters
- * (name, budget, expires). This module never calls the network.
+ * A redeem code is Base58 text in the URL. It decodes to a raw
+ * InferencePort API key ("ipa_live_…"). The key is then checked against
+ * GET /v1/me; the backend validates it and returns its real metadata.
  */
 
 export const BASE58_ALPHABET = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz";
 export const MAX_REDEEM_CODE_LENGTH = 2048;
 export const REDEEM_QUERY_KEYS = ["key", "code", "c", "k", "redeem"] as const;
+export const DEFAULT_API_BASE = "https://api.inferenceport.ai";
+export const KEY_INFO_PATH = "/v1/me";
 
 const RAW_KEY_RE = /^ipa_(?:live|test)_[A-Za-z0-9_-]{8,256}$/;
 const MAX_NAME_LENGTH = 80;
 const MAX_BUDGET = 1e15;
 const DAY_MS = 86_400_000;
 
-const KEY_FIELDS = ["key", "apiKey", "api_key", "rawKey", "raw_key", "token", "secret", "value"];
-const NAME_FIELDS = ["name", "label", "title", "keyName", "key_name"];
-const BUDGET_FIELDS = [
-  "budget",
-  "monthly_credit_limit",
-  "monthlyCreditLimit",
-  "limit",
-  "credit_limit",
-  "creditLimit",
-  "monthly_limit",
-  "monthlyLimit",
-  "credits",
-  "cap",
-];
-const EXPIRY_FIELDS = ["expiresAt", "expires_at", "expires", "expiry", "expiration", "exp", "valid_until"];
-
-const NAME_PARAM_KEYS = ["name", "label", "title", "keyName", "key_name"];
-const BUDGET_PARAM_KEYS = [
-  "budget",
-  "limit",
-  "credits",
-  "cap",
-  "credit_limit",
-  "creditLimit",
-  "monthly_credit_limit",
-  "monthlyCreditLimit",
-  "monthly_limit",
-  "monthlyLimit",
-];
-const EXPIRY_PARAM_KEYS = ["expires", "expiry", "expiresAt", "expires_at", "expiration", "exp", "valid_until"];
-
 export type RedeemErrorCode =
   | "missing"
   | "too-long"
   | "invalid-characters"
   | "invalid-text"
-  | "invalid-payload"
   | "invalid-key";
 
 export class RedeemError extends Error {
@@ -68,22 +35,37 @@ export class RedeemError extends Error {
   }
 }
 
+export type KeyCheckErrorCode =
+  | "invalid"
+  | "budget"
+  | "forbidden"
+  | "rate-limit"
+  | "server"
+  | "network"
+  | "aborted";
+
+export class KeyCheckError extends Error {
+  code: KeyCheckErrorCode;
+  status: number | null;
+
+  constructor(code: KeyCheckErrorCode, message: string, status: number | null = null) {
+    super(message);
+    this.name = "KeyCheckError";
+    this.code = code;
+    this.status = status;
+    Object.setPrototypeOf(this, KeyCheckError.prototype);
+  }
+}
+
 export interface ParamSource {
   get(name: string): string | null;
 }
 
-export interface RedeemCode {
+export interface DecodedKey {
   /** Original Base58 text, trimmed. */
   code: string;
   /** Decoded InferencePort API key. */
   apiKey: string;
-  name: string | null;
-  /** Monthly key budget in credits, or null when the code sets no limit. */
-  budget: number | null;
-  /** ISO timestamp, or null when the code sets no expiry. */
-  expiresAt: string | null;
-  expiryDateOnly: boolean;
-  format: "raw-key" | "json";
   encodedLength: number;
   decodedBytes: number;
 }
@@ -103,6 +85,29 @@ export type ExpiryState = "none" | "active" | "soon" | "expired";
 export interface ExpiryStatus {
   state: ExpiryState;
   remainingMs: number | null;
+}
+
+export interface KeyBudget {
+  amount: number | null;
+  label: "Monthly limit" | "Available balance" | "Budget";
+  unit: string;
+}
+
+export interface KeyInfo {
+  name: string | null;
+  email: string | null;
+  keyPrefix: string | null;
+  budget: KeyBudget;
+  monthlyLimit: number | null;
+  balance: number | null;
+  expiresAt: string | null;
+  expiryDateOnly: boolean;
+}
+
+export interface FetchKeyInfoOptions {
+  signal?: AbortSignal;
+  apiBase?: string;
+  fetchImpl?: typeof fetch;
 }
 
 export type CodeDensity = "xl" | "compact" | "dense";
@@ -167,33 +172,34 @@ export function decodeBase58Text(value: string): { text: string; bytes: Uint8Arr
   try {
     text = new TextDecoder("utf-8", { fatal: true }).decode(bytes);
   } catch {
-    throw new RedeemError("invalid-text", "This code decoded to bytes that are not valid UTF-8 text.");
+    throw new RedeemError("invalid-text", "This code decoded to bytes that are not valid text.");
   }
   return { text: text.replace(/^\uFEFF/, "").trim(), bytes };
 }
 
+/** Decodes a Base58 redeem code into a raw InferencePort API key. */
+export function decodeRedeemCode(code: string): DecodedKey {
+  const trimmed = code.trim();
+  const { text, bytes } = decodeBase58Text(trimmed);
+  if (!text) {
+    throw new RedeemError("invalid-text", "This redeem code is empty.");
+  }
+  if (!RAW_KEY_RE.test(text)) {
+    throw new RedeemError(
+      "invalid-key",
+      "This code does not contain an InferencePort API key. Expected a key that starts with ipa_live_.",
+    );
+  }
+  return {
+    code: trimmed,
+    apiKey: text,
+    encodedLength: trimmed.length,
+    decodedBytes: bytes.length,
+  };
+}
+
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
-}
-
-function firstValue(source: Record<string, unknown>, keys: readonly string[]): unknown {
-  for (const key of keys) {
-    if (!Object.prototype.hasOwnProperty.call(source, key)) continue;
-    const value = source[key];
-    if (value === null || value === undefined) continue;
-    if (typeof value === "string" && !value.trim()) continue;
-    return value;
-  }
-  return undefined;
-}
-
-function readParam(params: ParamSource | null | undefined, keys: readonly string[]): string | null {
-  if (!params) return null;
-  for (const key of keys) {
-    const value = params.get(key);
-    if (value !== null && value.trim() !== "") return value;
-  }
-  return null;
 }
 
 export function normalizeName(value: unknown): string | null {
@@ -203,26 +209,15 @@ export function normalizeName(value: unknown): string | null {
   return Array.from(clean).slice(0, MAX_NAME_LENGTH).join("");
 }
 
-/** Parses a credit amount such as 2500, "2,500", "$2,500" or "1.5m". */
-export function parseBudget(value: unknown): number | null {
-  if (typeof value === "number") {
-    return Number.isFinite(value) && value >= 0 && value <= MAX_BUDGET ? value : null;
-  }
-  if (typeof value !== "string") return null;
+function finiteAmount(value: unknown): number | null {
+  const amount = typeof value === "number" ? value : typeof value === "string" && value.trim() ? Number(value) : NaN;
+  return Number.isFinite(amount) && amount >= 0 && amount <= MAX_BUDGET ? amount : null;
+}
 
-  let text = value.trim().toLowerCase().replace(/[,_\s]/g, "");
-  if (!text) return null;
-  text = text.replace(/^\$/, "").replace(/(credits?|usd)$/, "");
-  let multiplier = 1;
-  const suffix = /([kmb])$/.exec(text);
-  if (suffix) {
-    multiplier = suffix[1] === "k" ? 1e3 : suffix[1] === "m" ? 1e6 : 1e9;
-    text = text.slice(0, -1);
-  }
-  if (!/^(?:\d+\.?\d*|\.\d+)$/.test(text)) return null;
-  const amount = Number(text) * multiplier;
-  if (!Number.isFinite(amount) || amount < 0 || amount > MAX_BUDGET) return null;
-  return Number(amount.toPrecision(12));
+function textValue(value: unknown): string | null {
+  if (typeof value !== "string") return null;
+  const clean = value.trim();
+  return clean || null;
 }
 
 /** Parses ISO dates, date-only strings and epoch timestamps (seconds or milliseconds). */
@@ -260,70 +255,102 @@ export function parseExpiry(value: unknown): ParsedExpiry | null {
   return { iso: new Date(parsed).toISOString(), dateOnly: false };
 }
 
-/**
- * Decodes a redeem code into the API key and its display metadata.
- * Query parameters override matching metadata embedded in a JSON payload.
- */
-export function decodeRedeemCode(code: string, params?: ParamSource | null): RedeemCode {
-  const trimmed = code.trim();
-  const { text, bytes } = decodeBase58Text(trimmed);
-  if (!text) {
-    throw new RedeemError("invalid-payload", "This redeem code is empty.");
+/** Turns a GET /v1/me response into the fields the redeem page shows. */
+export function parseKeyInfo(payload: unknown): KeyInfo {
+  if (!isRecord(payload)) {
+    throw new KeyCheckError("server", "The server returned an unexpected response.");
+  }
+  const identity = isRecord(payload.identity) ? payload.identity : null;
+  const wallet = isRecord(payload.wallet) ? payload.wallet : null;
+  const key = isRecord(payload.key) ? payload.key : null;
+  if (!identity && !wallet && !key) {
+    throw new KeyCheckError("server", "The server returned an unexpected response.");
   }
 
-  let format: RedeemCode["format"] = "raw-key";
-  let candidate = text;
-  let name: string | null = null;
-  let budget: number | null = null;
-  let expiry: ParsedExpiry | null = null;
+  const monthlyLimit = finiteAmount(key?.monthlyCreditLimit ?? key?.monthly_credit_limit);
+  const walletLimit = finiteAmount(wallet?.monthly_spend_limit ?? wallet?.monthlySpendLimit);
+  const balance = finiteAmount(wallet?.balance_credits ?? wallet?.balanceCredits);
+  const expiry = parseExpiry(key?.expiresAt ?? key?.expires_at);
 
-  if (text.startsWith("{")) {
-    format = "json";
-    let payload: unknown;
-    try {
-      payload = JSON.parse(text);
-    } catch {
-      throw new RedeemError("invalid-payload", "This redeem code's contents are not valid JSON.");
-    }
-    if (!isRecord(payload)) {
-      throw new RedeemError("invalid-payload", "This redeem code's payload must be a JSON object.");
-    }
-    const keyValue = firstValue(payload, KEY_FIELDS);
-    if (typeof keyValue !== "string") {
-      throw new RedeemError("invalid-payload", "This redeem code's payload does not contain an API key.");
-    }
-    candidate = keyValue.trim();
-    name = normalizeName(firstValue(payload, NAME_FIELDS));
-    budget = parseBudget(firstValue(payload, BUDGET_FIELDS));
-    expiry = parseExpiry(firstValue(payload, EXPIRY_FIELDS));
+  let budget: KeyBudget;
+  if (monthlyLimit !== null) {
+    budget = { amount: monthlyLimit, label: "Monthly limit", unit: "credits / month" };
+  } else if (walletLimit !== null) {
+    budget = { amount: walletLimit, label: "Monthly limit", unit: "credits / month" };
+  } else if (balance !== null) {
+    budget = { amount: balance, label: "Available balance", unit: "credits" };
+  } else {
+    budget = { amount: null, label: "Budget", unit: "No limit set" };
   }
-
-  const apiKey = candidate.trim();
-  if (!RAW_KEY_RE.test(apiKey)) {
-    throw new RedeemError(
-      "invalid-key",
-      "This code decoded, but it does not contain an InferencePort API key. Expected a key that starts with ipa_live_.",
-    );
-  }
-
-  const queryName = normalizeName(readParam(params, NAME_PARAM_KEYS));
-  const queryBudget = parseBudget(readParam(params, BUDGET_PARAM_KEYS));
-  const queryExpiry = parseExpiry(readParam(params, EXPIRY_PARAM_KEYS));
-  if (queryName !== null) name = queryName;
-  if (queryBudget !== null) budget = queryBudget;
-  if (queryExpiry !== null) expiry = queryExpiry;
 
   return {
-    code: trimmed,
-    apiKey,
-    name,
+    name: normalizeName(key?.name),
+    email: textValue(identity?.email),
+    keyPrefix: textValue(key?.keyPrefix ?? key?.key_prefix),
     budget,
+    monthlyLimit,
+    balance,
     expiresAt: expiry?.iso ?? null,
     expiryDateOnly: expiry?.dateOnly ?? false,
-    format,
-    encodedLength: trimmed.length,
-    decodedBytes: bytes.length,
   };
+}
+
+function safeDetail(data: unknown): string | null {
+  if (!isRecord(data)) return null;
+  const detail = typeof data.detail === "string" ? data.detail : typeof data.error === "string" ? data.error : null;
+  if (!detail) return null;
+  const clean = detail.replace(/\s+/g, " ").trim();
+  return clean && clean.length <= 180 ? clean : null;
+}
+
+function errorName(error: unknown): string | null {
+  return isRecord(error) && typeof error.name === "string" ? error.name : null;
+}
+
+/** Checks a raw API key with GET /v1/me and loads its metadata from the backend. */
+export async function fetchKeyInfo(apiKey: string, options: FetchKeyInfoOptions = {}): Promise<KeyInfo> {
+  const apiBase = (options.apiBase ?? DEFAULT_API_BASE).replace(/\/+$/, "");
+  const fetcher = options.fetchImpl ?? fetch;
+  let response: Response;
+  try {
+    response = await fetcher(`${apiBase}${KEY_INFO_PATH}`, {
+      method: "GET",
+      headers: { Authorization: `Bearer ${apiKey}`, Accept: "application/json" },
+      cache: "no-store",
+      signal: options.signal,
+    });
+  } catch (error) {
+    if (errorName(error) === "AbortError") {
+      throw new KeyCheckError("aborted", "The check was cancelled.");
+    }
+    throw new KeyCheckError("network", "Could not reach InferencePort. Check your connection and try again.");
+  }
+
+  let data: unknown = null;
+  try {
+    data = await response.json();
+  } catch {
+    data = null;
+  }
+
+  if (!response.ok) {
+    const detail = safeDetail(data);
+    if (response.status === 401) {
+      throw new KeyCheckError("invalid", "This key is invalid, revoked, or expired.", 401);
+    }
+    if (response.status === 402) {
+      throw new KeyCheckError("budget", detail || "This key has reached its monthly budget.", 402);
+    }
+    if (response.status === 403) {
+      throw new KeyCheckError("forbidden", detail || "This key cannot be used.", 403);
+    }
+    if (response.status === 429) {
+      throw new KeyCheckError("rate-limit", "Too many checks. Try again in a minute.", 429);
+    }
+    throw new KeyCheckError("server", detail || "The server could not verify this key. Try again.", response.status);
+  }
+
+  return parseKeyInfo(data);
 }
 
 /** Splits a Base58 code into readable, non-wrapping chunks for the ticket. */
@@ -340,17 +367,6 @@ export function codeDensity(length: number): { density: CodeDensity; chunkSize: 
   if (length <= 72) return { density: "xl", chunkSize: 4 };
   if (length <= 140) return { density: "compact", chunkSize: 5 };
   return { density: "dense", chunkSize: 8 };
-}
-
-/** Stable 8-character fingerprint for the ticket serial. Not a security checksum. */
-export function codeFingerprint(code: string): string {
-  let hash = 0x811c9dc5;
-  for (let i = 0; i < code.length; i += 1) {
-    hash ^= code.charCodeAt(i);
-    hash = Math.imul(hash, 0x01000193);
-  }
-  const hex = (hash >>> 0).toString(16).toUpperCase().padStart(8, "0");
-  return `${hex.slice(0, 4)}-${hex.slice(4)}`;
 }
 
 export function formatBudget(value: number): string {

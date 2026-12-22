@@ -14,40 +14,58 @@ import {
 } from "react";
 import Icon from "../Icon";
 import {
-  BASE58_ALPHABET,
+  DEFAULT_API_BASE,
+  KeyCheckError,
   RedeemError,
   codeDensity,
   consolePath,
   decodeRedeemCode,
   expiryStatus,
   extractRedeemCode,
+  fetchKeyInfo,
   formatBudget,
   formatCodeChunks,
-  formatCountdown,
   formatExpiryDate,
   redeemHref,
   validateRedeemCode,
-  type RedeemCode,
+  type DecodedKey,
+  type KeyBudget,
+  type KeyCheckErrorCode,
+  type KeyInfo,
 } from "../../lib/redeem";
 import { createConfetti, createFanfare, type ConfettiApi, type FanfareApi } from "./redeemEffects";
 import s from "./RedeemExperience.module.css";
 
-type Phase = "boot" | "ready" | "redeeming" | "redeemed" | "missing" | "invalid";
+type Phase = "boot" | "ready" | "checking" | "redeemed" | "rejected" | "missing" | "invalid";
 type Theme = "light" | "dark";
-type CopyKind = "key" | "curl";
 
-const CURL_SNIPPET = 'curl https://api.inferenceport.ai/v1/me \\\n  -H "Authorization: Bearer $IP_API_KEY"';
+interface RedeemResult {
+  apiKey: string;
+  info: KeyInfo;
+}
 
-const CODE_FACTS: Array<{ icon: "key" | "coins" | "clock-countdown"; label: string; copy: string }> = [
-  { icon: "key", label: "Key name", copy: "The label given to the API key." },
-  { icon: "coins", label: "Monthly budget", copy: "The credit limit for each UTC month." },
-  { icon: "clock-countdown", label: "Expiry", copy: "The date and time the key stops working." },
-];
-
+const API_BASE = process.env.NEXT_PUBLIC_INFERENCEPORT_API_BASE || DEFAULT_API_BASE;
 const DOCS_HREF = "https://docs.inferenceport.ai/";
 
 function cssVars(vars: Record<string, string | number>): CSSProperties {
   return vars as CSSProperties;
+}
+
+function checkErrorTitle(code: KeyCheckErrorCode): string {
+  switch (code) {
+    case "invalid":
+      return "Key not valid.";
+    case "budget":
+      return "Budget reached.";
+    case "forbidden":
+      return "Key blocked.";
+    case "rate-limit":
+      return "Too many checks.";
+    case "network":
+      return "Could not connect.";
+    default:
+      return "Could not check key.";
+  }
 }
 
 function BoltMark({ className }: { className?: string }) {
@@ -114,7 +132,6 @@ function Topbar({
             <span className={s.brandName}>InferencePort AI</span>
             <span className={s.brandSub}>Developer Console</span>
           </a>
-          <span className={s.brandTag}>Redeem</span>
         </div>
         <div className={s.topActions}>
           <nav className={s.topLinks} aria-label="Console links">
@@ -146,64 +163,22 @@ function Topbar({
   );
 }
 
-function Footer({ host }: { host: string }) {
-  return (
-    <footer className={s.footer}>
-      <div className={s.footerInner}>
-        <span className={s.footerBrand}>
-          <BoltMark className={s.footerBolt} /> InferencePort AI
-        </span>
-        <p className={s.footerNote}>Decoded in your browser. No backend request is made.</p>
-        <nav className={s.footerLinks} aria-label="Footer">
-          <a href={consolePath(host)}>Console</a>
-          <a href={DOCS_HREF} target="_blank" rel="noreferrer">API docs</a>
-          <a href="https://inferenceport.ai/security.html" target="_blank" rel="noreferrer">Security</a>
-        </nav>
-      </div>
-    </footer>
-  );
-}
-
 function BootScreen() {
   return (
-    <main className={s.boot} role="status" aria-live="polite">
+    <main className={s.center} role="status" aria-live="polite">
       <span className={s.bootRing} aria-hidden="true">
         <BoltMark className={s.bootBolt} />
       </span>
-      <p className={s.bootText}>Loading redeem code…</p>
+      <span className={s.srOnly}>Loading redeem code</span>
     </main>
   );
 }
 
-function CodeFacts({ stacked = false }: { stacked?: boolean }) {
-  return (
-    <section className={`${s.facts} ${stacked ? s.factsStack : ""}`} aria-label="What the code contains">
-      {CODE_FACTS.map((item) => (
-        <div key={item.label} className={s.fact}>
-          <span className={s.factIcon} aria-hidden="true"><Icon name={item.icon} size={19} /></span>
-          <div>
-            <h2 className={s.factTitle}>{item.label}</h2>
-            <p className={s.factCopy}>{item.copy}</p>
-          </div>
-        </div>
-      ))}
-    </section>
-  );
-}
-
 /* ------------------------------------------------------------------ */
-/* Ready: the redeem code                                              */
+/* Ready: the redeem code ticket                                       */
 /* ------------------------------------------------------------------ */
 
-function ReadyScreen({
-  code,
-  host,
-  onRedeem,
-}: {
-  code: string;
-  host: string;
-  onRedeem: () => void;
-}) {
+function ReadyScreen({ code, onRedeem }: { code: string; onRedeem: () => void }) {
   const { density, chunks } = useMemo(() => {
     const info = codeDensity(code.length);
     return { density: info.density, chunks: formatCodeChunks(code, info.chunkSize) };
@@ -211,69 +186,72 @@ function ReadyScreen({
 
   return (
     <main className={s.main}>
-      <section className={s.intro} aria-labelledby="redeem-title">
-        <h1 className={s.heroTitle} id="redeem-title">Redeem your API key.</h1>
-        <p className={s.heroLead}>
-          This link holds an API key, its monthly budget, its expiry and its name. Redeem the code to decode and show
-          them. Everything runs in your browser.
-        </p>
-      </section>
+      <section className={s.ready} aria-labelledby="redeem-title">
+        <h1 className={s.heroTitle} id="redeem-title">
+          Redeem your <span className={s.heroHighlight}>API key.</span>
+        </h1>
 
-      <section className={s.codeCard} aria-labelledby="code-label">
-        <header className={s.codeHead}>
-          <h2 className={s.codeLabel} id="code-label">Redeem code</h2>
-          <span className={s.codeMeta}>Base58 · {code.length} characters</span>
-        </header>
-        <div className={s.codeBody}>
-          <div
-            className={s.code}
-            data-density={density}
-            role="img"
-            aria-label={`Redeem code, ${code.length} Base58 characters`}
-          >
-            <span className={s.srOnly}>{code}</span>
-            {chunks.map((chunk, index) => (
-              <span
-                key={`${chunk}-${index}`}
-                aria-hidden="true"
-                className={s.codeChunk}
-                style={cssVars({ "--i": index })}
-              >
-                {chunk}
-              </span>
-            ))}
+        <div className={s.ticket}>
+          <header className={s.ticketHead}>
+            <span className={s.ticketBrand}>
+              <BoltMark className={s.ticketBolt} /> InferencePort AI
+            </span>
+            <span className={s.ticketLabel}>Redeem code</span>
+          </header>
+
+          <div className={s.codeBody}>
+            <div
+              className={s.code}
+              data-density={density}
+              role="img"
+              aria-label={`Redeem code, ${code.length} characters`}
+            >
+              <span className={s.srOnly}>{code}</span>
+              {chunks.map((chunk, index) => (
+                <span
+                  key={`${chunk}-${index}`}
+                  aria-hidden="true"
+                  className={s.codeChunk}
+                  style={cssVars({ "--i": index })}
+                >
+                  {chunk}
+                </span>
+              ))}
+            </div>
           </div>
+
+          <div className={s.ticketCut} aria-hidden="true">
+            <span className={s.notchLeft} />
+            <span className={s.perf} />
+            <span className={s.notchRight} />
+          </div>
+
+          <footer className={s.ticketFoot}>
+            <button type="button" className={`${s.primaryBtn} ${s.redeemBtn}`} onClick={onRedeem}>
+              <Icon name="gift" size={18} />
+              Redeem key
+              <span className={s.btnArrow} aria-hidden="true">→</span>
+            </button>
+          </footer>
         </div>
-        <footer className={s.codeFoot}>
-          <p className={s.codeNote}>
-            <Icon name="lock-simple" size={14} /> Decoded in your browser. Nothing is sent to a server.
-          </p>
-          <button type="button" className={s.primaryBtn} onClick={onRedeem}>
-            <Icon name="gift" size={18} />
-            Redeem key
-            <span className={s.btnArrow} aria-hidden="true">→</span>
-          </button>
-        </footer>
       </section>
-
-      <CodeFacts />
-
-      <Footer host={host} />
     </main>
   );
 }
 
 /* ------------------------------------------------------------------ */
-/* Missing / invalid code                                              */
+/* Missing / invalid code entry                                        */
 /* ------------------------------------------------------------------ */
 
-function CodeEntry({
-  initialCode,
+function EntryScreen({
+  invalid,
   message,
+  initialCode,
   onSubmitCode,
 }: {
-  initialCode: string;
+  invalid: boolean;
   message: string;
+  initialCode: string;
   onSubmitCode: (code: string) => void;
 }) {
   const [value, setValue] = useState(initialCode);
@@ -293,159 +271,69 @@ function CodeEntry({
   };
 
   return (
-    <form className={s.entryForm} onSubmit={submit} noValidate>
-      <label className={s.entryLabel} htmlFor="redeem-code-input">Redeem code</label>
-      <div className={s.entryRow}>
-        <input
-          id="redeem-code-input"
-          className={s.entryInput}
-          value={value}
-          onChange={(event) => {
-            setValue(event.target.value);
-            if (localError) setLocalError("");
-          }}
-          placeholder="Paste your Base58 code"
-          autoComplete="off"
-          autoCapitalize="none"
-          autoCorrect="off"
-          spellCheck={false}
-          aria-invalid={shownError ? true : undefined}
-          aria-describedby={shownError ? "redeem-code-error" : undefined}
-        />
-        <button type="submit" className={s.entryBtn}>
-          Open code <span aria-hidden="true">→</span>
-        </button>
-      </div>
-      {shownError && (
-        <p className={s.formError} id="redeem-code-error" role="alert">
-          {shownError}
-        </p>
-      )}
-    </form>
-  );
-}
-
-function EntryScreen({
-  invalid,
-  message,
-  initialCode,
-  host,
-  onSubmitCode,
-}: {
-  invalid: boolean;
-  message: string;
-  initialCode: string;
-  host: string;
-  onSubmitCode: (code: string) => void;
-}) {
-  return (
     <main className={s.main}>
       <section className={s.entry} aria-labelledby="entry-title">
         <h1 className={s.heroTitle} id="entry-title">
-          {invalid ? "That code could not be read." : "Enter a redeem code."}
+          {invalid ? "That code didn’t work." : "Enter a redeem code."}
         </h1>
-        <p className={s.heroLead}>
-          {invalid
-            ? "Check that you copied the whole link or code, then try again. You can also paste the Base58 code below."
-            : "Open the full redeem link you were given, or paste the Base58 code below."}
-        </p>
-        <CodeEntry initialCode={initialCode} message={message} onSubmitCode={onSubmitCode} />
-        <CodeFacts stacked />
+        <form className={s.entryForm} onSubmit={submit} noValidate>
+          <label className={s.srOnly} htmlFor="redeem-code-input">Redeem code</label>
+          <div className={s.entryRow}>
+            <input
+              id="redeem-code-input"
+              className={s.entryInput}
+              value={value}
+              onChange={(event) => {
+                setValue(event.target.value);
+                if (localError) setLocalError("");
+              }}
+              placeholder="Paste your redeem code"
+              autoComplete="off"
+              autoCapitalize="none"
+              autoCorrect="off"
+              spellCheck={false}
+              aria-invalid={shownError ? true : undefined}
+              aria-describedby={shownError ? "redeem-code-error" : undefined}
+            />
+            <button type="submit" className={s.primaryBtn}>
+              Redeem <span className={s.btnArrow} aria-hidden="true">→</span>
+            </button>
+          </div>
+          {shownError && (
+            <p className={s.formError} id="redeem-code-error" role="alert">
+              {shownError}
+            </p>
+          )}
+        </form>
       </section>
-
-      <Footer host={host} />
     </main>
   );
 }
 
 /* ------------------------------------------------------------------ */
-/* Redeeming: decode progress                                          */
+/* Checking overlay                                                    */
 /* ------------------------------------------------------------------ */
 
-function DecodeOverlay({
-  result,
-  durationMs,
-  onDone,
-}: {
-  result: RedeemCode;
-  durationMs: number;
-  onDone: () => void;
-}) {
-  const panelRef = useRef<HTMLDivElement>(null);
-  const scrambleRef = useRef<HTMLPreElement>(null);
-  const percentRef = useRef<HTMLSpanElement>(null);
-  const barRef = useRef<HTMLSpanElement>(null);
-  const statusRef = useRef<HTMLParagraphElement>(null);
+function CheckingOverlay({ code }: { code: string }) {
+  const cardRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    let frameId = 0;
-    let startedAt: number | null = null;
-    let lastPercent = -1;
-    let lastStatus = "";
-    const raw = result.apiKey;
-    const total = Math.max(1, durationMs);
+    cardRef.current?.focus({ preventScroll: true });
+  }, []);
 
-    panelRef.current?.focus({ preventScroll: true });
-
-    const frame = (now: number) => {
-      if (startedAt === null) startedAt = now;
-      const progress = Math.min(1, (now - startedAt) / total);
-      const percent = Math.round(progress * 100);
-      if (percent !== lastPercent) {
-        lastPercent = percent;
-        if (percentRef.current) percentRef.current.textContent = String(percent).padStart(3, "0") + "%";
-      }
-      if (barRef.current) barRef.current.style.transform = `scaleX(${progress.toFixed(4)})`;
-
-      const status = progress < 0.3
-        ? "Reading the code"
-        : progress < 0.72
-          ? `Decoding ${result.decodedBytes} bytes`
-          : "Reading key details";
-      if (status !== lastStatus) {
-        lastStatus = status;
-        if (statusRef.current) statusRef.current.textContent = status;
-      }
-
-      if (scrambleRef.current) {
-        if (progress >= 0.97) {
-          scrambleRef.current.textContent = raw;
-        } else {
-          const revealRatio = Math.max(0, Math.min(1, (progress - 0.12) / 0.76));
-          const revealCount = Math.floor(raw.length * revealRatio);
-          let scrambled = raw.slice(0, revealCount);
-          for (let i = revealCount; i < raw.length; i += 1) {
-            scrambled += BASE58_ALPHABET[Math.floor(Math.random() * BASE58_ALPHABET.length)];
-          }
-          scrambleRef.current.textContent = scrambled;
-        }
-      }
-
-      if (progress < 1) frameId = window.requestAnimationFrame(frame);
-      else onDone();
-    };
-
-    frameId = window.requestAnimationFrame(frame);
-    return () => window.cancelAnimationFrame(frameId);
-  }, [durationMs, onDone, result]);
+  const preview = code.length > 24 ? `${code.slice(0, 24)}…` : code;
 
   return (
-    <div className={s.overlay} role="dialog" aria-modal="true" aria-labelledby="decode-title">
-      <div className={s.overlayCard} ref={panelRef} tabIndex={-1}>
-        <div className={s.overlayHead}>
-          <span className={s.spinner} aria-hidden="true">
-            <BoltMark className={s.spinnerBolt} />
-          </span>
-          <div className={s.overlayCopy}>
-            <p className={s.overlayTitle} id="decode-title">Decoding your key</p>
-            <p className={s.overlayStatus} ref={statusRef} role="status" aria-live="polite">Reading the code</p>
-          </div>
-          <span className={s.overlayPercent} ref={percentRef} aria-hidden="true">000%</span>
+    <div className={s.overlay} role="dialog" aria-modal="true" aria-labelledby="checking-title">
+      <div className={s.overlayCard} ref={cardRef} tabIndex={-1}>
+        <span className={s.spinner} aria-hidden="true">
+          <BoltMark className={s.spinnerBolt} />
+        </span>
+        <p className={s.overlayTitle} id="checking-title">Checking your key</p>
+        <div className={s.scanTrack} aria-hidden="true">
+          <span className={s.scanBar} />
         </div>
-        <div className={s.progressTrack} aria-hidden="true">
-          <span ref={barRef} className={s.progressBar} />
-        </div>
-        <pre ref={scrambleRef} className={s.scramble} aria-hidden="true">{result.code}</pre>
+        <p className={s.overlayCode} aria-hidden="true">{preview}</p>
       </div>
     </div>
   );
@@ -455,69 +343,63 @@ function DecodeOverlay({
 /* Redeemed                                                            */
 /* ------------------------------------------------------------------ */
 
-function BudgetCard({ budget, trigger }: { budget: number | null; trigger: number }) {
-  const [shown, setShown] = useState<number | null>(budget === null ? null : 0);
+function BudgetCard({ budget, trigger }: { budget: KeyBudget; trigger: number }) {
+  const amount = budget.amount;
+  const [shown, setShown] = useState<number | null>(amount === null ? null : 0);
 
   useEffect(() => {
-    if (budget === null) {
+    if (amount === null) {
       setShown(null);
       return;
     }
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const reduced = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
     if (reduced || trigger <= 0) {
-      setShown(budget);
+      setShown(amount);
       return;
     }
     let frameId = 0;
-    const duration = 1500;
+    const duration = 1400;
     const startedAt = performance.now();
     setShown(0);
     const tick = (now: number) => {
       const progress = Math.min(1, (now - startedAt) / duration);
       const eased = 1 - Math.pow(1 - progress, 4);
-      setShown(budget * eased);
+      setShown(amount * eased);
       if (progress < 1) frameId = window.requestAnimationFrame(tick);
-      else setShown(budget);
+      else setShown(amount);
     };
     frameId = window.requestAnimationFrame(tick);
     return () => window.cancelAnimationFrame(frameId);
-  }, [budget, trigger]);
+  }, [amount, trigger]);
 
-  const finalText = budget === null ? "∞" : formatBudget(budget);
-  const value = budget === null || shown === null
+  const finalText = amount === null ? "∞" : formatBudget(amount);
+  const value = amount === null || shown === null
     ? null
-    : Number.isInteger(budget)
+    : Number.isInteger(amount)
       ? Math.round(shown)
       : shown;
   const text = value === null ? "∞" : formatBudget(value);
-  const note = budget === null
-    ? "No monthly budget was set in this redeem code."
-    : budget === 0
-      ? "This key starts with a zero-credit monthly budget."
-      : "Resets at the start of each UTC month.";
+  const size = finalText.length <= 5 ? "short" : finalText.length <= 8 ? "medium" : "long";
 
   return (
     <section className={s.budgetCard} aria-labelledby="budget-label">
+      <BoltMark className={s.budgetBolt} />
       <div className={s.budgetHead}>
-        <h2 className={s.budgetLabel} id="budget-label">Monthly budget</h2>
-        <span className={s.budgetMeta}>{budget === null ? "Not set in this code" : "From the redeem code"}</span>
+        <h2 className={s.budgetLabel} id="budget-label">{budget.label}</h2>
+        <span className={s.budgetUnit}>{budget.unit}</span>
       </div>
       <div className={s.budgetValueWrap} key={trigger}>
         <span
           className={s.budgetNumber}
-          style={cssVars({ "--budget-chars": Math.max(1, finalText.length) })}
+          data-size={size}
           aria-hidden="true"
         >
           {text}
         </span>
-        <span className={s.budgetUnit} aria-hidden="true">
-          {budget === null ? "no limit" : "credits / month"}
-        </span>
         <span className={s.srOnly}>
-          {budget === null ? "No monthly budget limit was set in this code." : `${finalText} credits per month.`}
+          {amount === null ? "No budget limit." : `${finalText} ${budget.unit}.`}
         </span>
       </div>
-      <p className={s.budgetNote}>{note}</p>
     </section>
   );
 }
@@ -526,27 +408,22 @@ function RedeemedScreen({
   result,
   host,
   trigger,
-  now,
   headingRef,
   copied,
   copyError,
   onCopyKey,
-  onCopyCurl,
-  onReplay,
 }: {
-  result: RedeemCode;
+  result: RedeemResult;
   host: string;
   trigger: number;
-  now: number;
   headingRef: RefObject<HTMLHeadingElement>;
-  copied: CopyKind | null;
+  copied: boolean;
   copyError: string;
   onCopyKey: (event: ReactMouseEvent<HTMLButtonElement>) => void;
-  onCopyCurl: () => void;
-  onReplay: () => void;
 }) {
-  const expiry = expiryStatus(result.expiresAt, now);
-  const dateText = result.expiresAt ? formatExpiryDate(result.expiresAt, result.expiryDateOnly) : "Never";
+  const { apiKey, info } = result;
+  const expiry = expiryStatus(info.expiresAt, Date.now());
+  const dateText = info.expiresAt ? formatExpiryDate(info.expiresAt, info.expiryDateOnly) : "Never";
   const statusLabel = expiry.state === "none"
     ? "No expiry"
     : expiry.state === "active"
@@ -554,121 +431,113 @@ function RedeemedScreen({
       : expiry.state === "soon"
         ? "Expires soon"
         : "Expired";
-  const statusClass = expiry.state === "active"
-    ? s.statusActive
+  const pillClass = expiry.state === "active"
+    ? s.pillActive
     : expiry.state === "soon"
-      ? s.statusSoon
+      ? s.pillSoon
       : expiry.state === "expired"
-        ? s.statusExpired
-        : s.statusNone;
+        ? s.pillExpired
+        : s.pillNone;
 
-  let expiryNote: string;
-  if (!result.expiresAt || expiry.remainingMs === null) {
-    expiryNote = "No expiry was set in this redeem code.";
-  } else if (expiry.state === "expired") {
-    const elapsed = Math.abs(expiry.remainingMs);
-    expiryNote = elapsed < 1000
-      ? "Expired just now (UTC)."
-      : `Expired ${formatCountdown(elapsed)} ago (UTC).`;
-  } else {
-    expiryNote = `Expires in ${formatCountdown(expiry.remainingMs)} (UTC).`;
-  }
-
-  const name = result.name;
   const apiKeysHref = consolePath(host, "api-key/");
   const redeemBase = redeemHref(host);
 
   return (
     <main className={s.main}>
-      <section className={s.reveal} aria-labelledby="reveal-title">
-        <p className={s.successLine}>
-          <Icon name="check-circle" size={18} /> Key redeemed
-        </p>
-        <h1 ref={headingRef} tabIndex={-1} className={s.revealName} id="reveal-title">
-          {name ?? "Your new API key"}
-        </h1>
-        <p className={s.revealLead}>
-          Everything from the redeem code is decoded. Copy the key and check the budget and expiry below.
-        </p>
-      </section>
-
-      <BudgetCard budget={result.budget} trigger={trigger} />
-
-      <section className={s.details} aria-label="Key details">
-        <article className={s.detailCard}>
-          <div className={s.detailHead}>
-            <span className={s.detailLabel}>Key name</span>
-          </div>
-          <p className={s.detailValue}>{name ?? "Untitled key"}</p>
-          <p className={s.detailNote}>
-            {name ? "From the redeem code." : "No name was set in this redeem code."}
-          </p>
-        </article>
-        <article className={s.detailCard}>
-          <div className={s.detailHead}>
-            <span className={s.detailLabel}>Expiry</span>
-            <span className={`${s.status} ${statusClass}`}>
-              <span className={s.statusDot} aria-hidden="true" />
-              {statusLabel}
-            </span>
-          </div>
-          <p className={s.detailValue}>{dateText}</p>
-          <p className={s.detailNote}>{expiryNote}</p>
-        </article>
-      </section>
-
-      <section className={s.keyPanel} aria-labelledby="key-title">
-        <div className={s.keyHead}>
-          <div>
-            <h2 className={s.keyTitle} id="key-title">API key</h2>
-            <p className={s.keyMeta}>
-              Base58 decoded · {result.encodedLength} chars → {result.decodedBytes} bytes
-            </p>
-          </div>
-          <span className={s.secretNote}>
-            <Icon name="lock-simple" size={13} /> Keep it secret
+      <section className={s.result} aria-labelledby="reveal-title">
+        <div className={s.resultHead}>
+          <span className={s.verified}>
+            <Icon name="check-circle" size={15} /> Key verified
           </span>
+          <h1 ref={headingRef} tabIndex={-1} className={s.revealName} id="reveal-title">
+            {info.name ?? "Your API key"}
+          </h1>
         </div>
 
-        <div className={s.secretRow}>
-          <pre className={s.secret} aria-label="Decoded API key"><code>{result.apiKey}</code></pre>
-          <button
-            type="button"
-            className={`${s.copyBtn} ${copied === "key" ? s.copyBtnDone : ""}`}
-            onClick={onCopyKey}
-          >
-            <Icon name={copied === "key" ? "check" : "copy"} size={17} />
-            {copied === "key" ? "Copied" : "Copy key"}
-          </button>
-        </div>
-        {copyError && <p className={s.copyError} role="alert">{copyError}</p>}
+        <BudgetCard budget={info.budget} trigger={trigger} />
 
-        <div className={s.quick}>
-          <div className={s.quickHead}>
-            <span className={s.quickLabel}>Test with curl</span>
-            <button type="button" className={s.textBtn} onClick={onCopyCurl}>
-              {copied === "curl" ? "Copied" : "Copy"}
+        <dl className={s.meta}>
+          <div className={s.metaItem}>
+            <dt className={s.metaLabel}>Expires</dt>
+            <dd className={s.metaValue}>
+              <span>{dateText}</span>
+              <span className={`${s.pill} ${pillClass}`}>{statusLabel}</span>
+            </dd>
+          </div>
+          {info.email && (
+            <div className={s.metaItem}>
+              <dt className={s.metaLabel}>Account</dt>
+              <dd className={`${s.metaValue} ${s.metaEmail}`}>{info.email}</dd>
+            </div>
+          )}
+        </dl>
+
+        <section className={s.keyPanel} aria-labelledby="key-title">
+          <h2 className={s.keyTitle} id="key-title">API key</h2>
+          <div className={s.secretRow}>
+            <pre className={s.secret} aria-label="API key"><code>{apiKey}</code></pre>
+            <button
+              type="button"
+              className={`${s.copyBtn} ${copied ? s.copyBtnDone : ""}`}
+              onClick={onCopyKey}
+            >
+              <Icon name={copied ? "check" : "copy"} size={16} />
+              {copied ? "Copied" : "Copy"}
             </button>
           </div>
-          <pre className={s.curl}><code>{CURL_SNIPPET}</code></pre>
-          <p className={s.quickNote}>
-            Replace <code>$IP_API_KEY</code> with the key above, then run the command in your terminal.
-          </p>
+          {copyError && <p className={s.copyError} role="alert">{copyError}</p>}
+        </section>
+
+        <div className={s.actions}>
+          <a className={s.primaryBtn} href={apiKeysHref}>
+            Open console <span className={s.btnArrow} aria-hidden="true">→</span>
+          </a>
+          <a className={s.ghostBtn} href={redeemBase}>Redeem another</a>
         </div>
       </section>
+    </main>
+  );
+}
 
-      <div className={s.actions}>
-        <a className={s.primaryBtn} href={apiKeysHref}>
-          Open API keys <span className={s.btnArrow} aria-hidden="true">→</span>
-        </a>
-        <a className={s.ghostBtn} href={DOCS_HREF} target="_blank" rel="noreferrer">API docs</a>
-        <button type="button" className={s.ghostBtn} onClick={onReplay}>
-          <Icon name="arrow-clockwise" size={15} /> Replay celebration
-        </button>
-        <a className={s.ghostBtn} href={redeemBase}>Redeem another code</a>
-      </div>
+/* ------------------------------------------------------------------ */
+/* Rejected by backend                                                 */
+/* ------------------------------------------------------------------ */
 
-      <Footer host={host} />
+function RejectedScreen({
+  error,
+  host,
+  onRetry,
+}: {
+  error: KeyCheckError;
+  host: string;
+  onRetry: () => void;
+}) {
+  const canRetry = error.code === "network" || error.code === "server" || error.code === "rate-limit";
+  const redeemBase = redeemHref(host);
+
+  return (
+    <main className={s.main}>
+      <section className={s.rejected} aria-labelledby="reject-title">
+        <span className={s.rejectIcon} aria-hidden="true">
+          <Icon name="x-circle" size={28} />
+        </span>
+        <h1 className={s.rejectTitle} id="reject-title">{checkErrorTitle(error.code)}</h1>
+        <p className={s.rejectCopy}>{error.message}</p>
+        <div className={s.actions}>
+          {canRetry ? (
+            <>
+              <button type="button" className={s.primaryBtn} onClick={onRetry}>
+                <Icon name="arrow-clockwise" size={16} /> Try again
+              </button>
+              <a className={s.ghostBtn} href={redeemBase}>Redeem another</a>
+            </>
+          ) : (
+            <a className={s.primaryBtn} href={redeemBase}>
+              Redeem another <span className={s.btnArrow} aria-hidden="true">→</span>
+            </a>
+          )}
+        </div>
+      </section>
     </main>
   );
 }
@@ -681,16 +550,15 @@ export default function RedeemExperience() {
   const [phase, setPhase] = useState<Phase>("boot");
   const [code, setCode] = useState("");
   const [message, setMessage] = useState("");
-  const [pending, setPending] = useState<RedeemCode | null>(null);
-  const [result, setResult] = useState<RedeemCode | null>(null);
+  const [pending, setPending] = useState<DecodedKey | null>(null);
+  const [status, setStatus] = useState<KeyCheckError | null>(null);
+  const [result, setResult] = useState<RedeemResult | null>(null);
   const [theme, setTheme] = useState<Theme>("light");
   const [soundOn, setSoundOn] = useState(true);
   const [host, setHost] = useState("");
-  const [copied, setCopied] = useState<CopyKind | null>(null);
+  const [copied, setCopied] = useState(false);
   const [copyError, setCopyError] = useState("");
   const [trigger, setTrigger] = useState(0);
-  const [now, setNow] = useState(0);
-  const [overlayMs, setOverlayMs] = useState(1600);
 
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
@@ -698,7 +566,7 @@ export default function RedeemExperience() {
   const fanfareRef = useRef<FanfareApi | null>(null);
   const soundOnRef = useRef(true);
   const copiedTimer = useRef<number | null>(null);
-  const finishRef = useRef<() => void>(() => {});
+  const checkAbortRef = useRef<AbortController | null>(null);
 
   const getFanfare = useCallback((): FanfareApi => {
     if (!fanfareRef.current) {
@@ -763,15 +631,9 @@ export default function RedeemExperience() {
 
   useEffect(() => () => {
     if (copiedTimer.current) window.clearTimeout(copiedTimer.current);
+    checkAbortRef.current?.abort();
     fanfareRef.current?.close();
   }, []);
-
-  /* Expiry countdown ticks once per second after redeem. */
-  useEffect(() => {
-    if (phase !== "redeemed") return;
-    const id = window.setInterval(() => setNow(Date.now()), 1000);
-    return () => window.clearInterval(id);
-  }, [phase]);
 
   useEffect(() => {
     if (phase !== "redeemed") return;
@@ -781,55 +643,91 @@ export default function RedeemExperience() {
   useEffect(() => {
     if (phase !== "redeemed" || !result) return;
     const previous = document.title;
-    document.title = `${result.name ?? "Your API key"} · Redeemed · InferencePort AI`;
+    document.title = `${result.info.name ?? "Your API key"} · Verified · InferencePort AI`;
     return () => {
       document.title = previous;
     };
   }, [phase, result]);
 
-  /* Confetti runs on the first reveal and on every replay. */
+  /* Confetti fires after the backend verifies the key. */
   useEffect(() => {
     if (phase !== "redeemed" || trigger === 0) return;
     confettiRef.current?.celebrate();
   }, [phase, trigger]);
 
-  const handleDecoded = useCallback(() => {
-    finishRef.current();
-  }, []);
-
+  /* Check the decoded key with the backend, then load its real metadata. */
   useEffect(() => {
-    finishRef.current = () => {
-      if (!pending) return;
-      setResult(pending);
-      setPending(null);
-      setNow(Date.now());
-      setTrigger((value) => value + 1);
-      setPhase("redeemed");
-      window.scrollTo({ top: 0, left: 0, behavior: "auto" });
-      getFanfare().reveal();
-    };
-  });
+    if (phase !== "checking" || !pending) return;
 
-  const startRedeem = () => {
-    if (phase !== "ready" || !code) return;
-    let decoded: RedeemCode;
+    let cancelled = false;
+    const controller = new AbortController();
+    checkAbortRef.current = controller;
+    const timer = window.setTimeout(() => controller.abort(), 15000);
+    const reduced = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
+    const minDelay = new Promise<void>((resolve) => {
+      window.setTimeout(resolve, reduced ? 150 : 900);
+    });
+
+    void (async () => {
+      try {
+        const [info] = await Promise.all([
+          fetchKeyInfo(pending.apiKey, { signal: controller.signal, apiBase: API_BASE }),
+          minDelay,
+        ]);
+        if (cancelled) return;
+        setResult({ apiKey: pending.apiKey, info });
+        setPending(null);
+        setStatus(null);
+        setCopied(false);
+        setCopyError("");
+        setTrigger((value) => value + 1);
+        setPhase("redeemed");
+        window.scrollTo({ top: 0, left: 0, behavior: "auto" });
+        getFanfare().reveal();
+      } catch (error) {
+        if (cancelled) return;
+        const failure = error instanceof KeyCheckError
+          ? error.code === "aborted"
+            ? new KeyCheckError("network", "The server took too long to answer. Try again.")
+            : error
+          : new KeyCheckError("server", "The server could not verify this key. Try again.");
+        setStatus(failure);
+        setPending(null);
+        setPhase("rejected");
+        window.scrollTo({ top: 0, left: 0, behavior: "auto" });
+      } finally {
+        window.clearTimeout(timer);
+        if (checkAbortRef.current === controller) checkAbortRef.current = null;
+      }
+    })();
+
+    return () => {
+      cancelled = true;
+      controller.abort();
+    };
+  }, [phase, pending, getFanfare]);
+
+  const startRedeem = useCallback(() => {
+    if (!code) return;
+    let decoded: DecodedKey;
     try {
-      decoded = decodeRedeemCode(code, new URLSearchParams(window.location.search));
+      decoded = decodeRedeemCode(code);
     } catch (error) {
-      setMessage(error instanceof RedeemError ? error.message : "This redeem code could not be decoded. Check that you copied the whole link.");
+      setMessage(error instanceof RedeemError ? error.message : "This redeem code could not be decoded.");
+      setStatus(null);
       setPhase("invalid");
       window.scrollTo({ top: 0, left: 0, behavior: "auto" });
       return;
     }
     const reduced = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
-    const duration = reduced ? 220 : 1600;
-    setOverlayMs(duration);
     setPending(decoded);
-    setCopied(null);
+    setResult(null);
+    setStatus(null);
+    setCopied(false);
     setCopyError("");
-    setPhase("redeeming");
-    getFanfare().riser(Math.max(0.18, duration / 1000 - 0.2));
-  };
+    setPhase("checking");
+    getFanfare().riser(reduced ? 0.15 : 0.7);
+  }, [code, getFanfare]);
 
   const toggleTheme = () => {
     const next: Theme = theme === "dark" ? "light" : "dark";
@@ -856,13 +754,7 @@ export default function RedeemExperience() {
     if (next) fanfare.copy();
   };
 
-  const replayMoment = () => {
-    setTrigger((value) => value + 1);
-    setNow(Date.now());
-    getFanfare().reveal();
-  };
-
-  const copyText = async (text: string, kind: CopyKind) => {
+  const copyText = async (text: string) => {
     try {
       if (navigator.clipboard?.writeText) {
         await navigator.clipboard.writeText(text);
@@ -879,10 +771,10 @@ export default function RedeemExperience() {
         if (!ok) throw new Error("copy failed");
       }
       setCopyError("");
-      setCopied(kind);
+      setCopied(true);
       getFanfare().copy();
       if (copiedTimer.current) window.clearTimeout(copiedTimer.current);
-      copiedTimer.current = window.setTimeout(() => setCopied(null), 2200);
+      copiedTimer.current = window.setTimeout(() => setCopied(false), 2200);
     } catch {
       setCopyError("Your browser blocked the clipboard. Select the key and copy it manually.");
     }
@@ -890,7 +782,7 @@ export default function RedeemExperience() {
 
   const onCopyKey = (event: ReactMouseEvent<HTMLButtonElement>) => {
     if (!result) return;
-    void copyText(result.apiKey, "key");
+    void copyText(result.apiKey);
     const rect = event.currentTarget.getBoundingClientRect();
     confettiRef.current?.burst(rect.left + rect.width / 2, rect.top + rect.height / 2, 26);
   };
@@ -918,7 +810,7 @@ export default function RedeemExperience() {
 
       {phase === "boot" && <BootScreen />}
 
-      {phase === "ready" && <ReadyScreen code={code} host={host} onRedeem={startRedeem} />}
+      {phase === "ready" && <ReadyScreen code={code} onRedeem={startRedeem} />}
 
       {(phase === "missing" || phase === "invalid") && (
         <EntryScreen
@@ -926,9 +818,14 @@ export default function RedeemExperience() {
           invalid={phase === "invalid"}
           message={phase === "invalid" ? message : ""}
           initialCode={phase === "invalid" ? code : ""}
-          host={host}
           onSubmitCode={openCode}
         />
+      )}
+
+      {phase === "checking" && pending && <CheckingOverlay code={pending.code} />}
+
+      {phase === "rejected" && status && (
+        <RejectedScreen error={status} host={host} onRetry={startRedeem} />
       )}
 
       {phase === "redeemed" && result && (
@@ -936,18 +833,11 @@ export default function RedeemExperience() {
           result={result}
           host={host}
           trigger={trigger}
-          now={now || Date.now()}
           headingRef={headingRef}
           copied={copied}
           copyError={copyError}
           onCopyKey={onCopyKey}
-          onCopyCurl={() => { void copyText(CURL_SNIPPET, "curl"); }}
-          onReplay={replayMoment}
         />
-      )}
-
-      {phase === "redeeming" && pending && (
-        <DecodeOverlay result={pending} durationMs={overlayMs} onDone={handleDecoded} />
       )}
 
       <canvas ref={canvasRef} className={s.confettiCanvas} aria-hidden="true" />

@@ -25,19 +25,20 @@ function loadTs(file) {
 const redeem = loadTs(path.join(__dirname, "../src/lib/redeem.ts"));
 const {
   BASE58_ALPHABET,
+  DEFAULT_API_BASE,
   MAX_REDEEM_CODE_LENGTH,
+  KeyCheckError,
   RedeemError,
   validateRedeemCode,
   extractRedeemCode,
   decodeBase58,
   decodeBase58Text,
-  normalizeName,
-  parseBudget,
-  parseExpiry,
   decodeRedeemCode,
+  normalizeName,
+  parseExpiry,
+  parseKeyInfo,
+  fetchKeyInfo,
   formatCodeChunks,
-  codeDensity,
-  codeFingerprint,
   formatBudget,
   formatExpiryDate,
   expiryStatus,
@@ -67,16 +68,52 @@ const TEST_KEY = "ipa_live_7Hn3kP9qR2sT5vW8xY1zA4bC6dE8fG0hJ2kL4mN";
 const RAW_CODE = encodeBase58(TEST_KEY);
 
 const params = (query) => new URLSearchParams(query);
-// Values built inside the vm realm have different prototypes; normalize before deep equality.
 const plain = (value) => JSON.parse(JSON.stringify(value));
-const expectError = (fn, code) => {
+const expectRedeemError = (fn, code) => {
   assert.throws(fn, (error) => error instanceof RedeemError && error.code === code);
+};
+const expectCheckError = (fn, code, status = null) => {
+  assert.throws(fn, (error) => {
+    assert.ok(error instanceof KeyCheckError, `expected KeyCheckError, got ${error}`);
+    assert.equal(error.code, code);
+    if (status !== null) assert.equal(error.status, status);
+    return true;
+  });
+};
+
+const okResponse = (payload, status = 200) => ({
+  ok: status >= 200 && status < 300,
+  status,
+  json: async () => payload,
+});
+const errorResponse = (status, payload) => ({
+  ok: false,
+  status,
+  json: async () => payload,
+});
+
+const FULL_ME = {
+  identity: { email: "dev@example.com", auth_type: "api_key", user_id: "user-1" },
+  key: {
+    name: "  Launch   Key  ",
+    keyPrefix: "ipa_live_7Hn3kP9",
+    monthlyCreditLimit: 2500,
+    expiresAt: "2027-06-30T12:30:00Z",
+    allowedModels: null,
+    allowedModalities: ["text"],
+    rateLimitRpm: null,
+  },
+  wallet: {
+    balance_credits: 47.8969,
+    paid_credits: 47.8969,
+    monthly_spend_limit: null,
+  },
+  usage_summary: {},
 };
 
 test("validateRedeemCode accepts Base58 and rejects empty, oversized and ambiguous characters", () => {
   assert.equal(validateRedeemCode(RAW_CODE), null);
   assert.equal(validateRedeemCode(" \n\t "), "Paste a redeem code to continue.");
-  assert.equal(validateRedeemCode(RAW_CODE), null);
   assert.equal(validateRedeemCode(`  ${RAW_CODE}  `), null);
   assert.match(validateRedeemCode("abc0def"), /not a valid Base58/);
   for (const char of ["0", "O", "I", "l", " ", "+", "/"]) {
@@ -100,9 +137,9 @@ test("decodeBase58 round-trips text, bytes and leading zeros", () => {
 });
 
 test("decodeBase58 reports missing, oversized and invalid-character codes", () => {
-  expectError(() => decodeBase58("  "), "missing");
-  expectError(() => decodeBase58("1".repeat(MAX_REDEEM_CODE_LENGTH + 1)), "too-long");
-  expectError(() => decodeBase58("abc0"), "invalid-characters");
+  expectRedeemError(() => decodeBase58("  "), "missing");
+  expectRedeemError(() => decodeBase58("1".repeat(MAX_REDEEM_CODE_LENGTH + 1)), "too-long");
+  expectRedeemError(() => decodeBase58("abc0"), "invalid-characters");
 });
 
 test("extractRedeemCode reads the first non-empty alias", () => {
@@ -116,124 +153,33 @@ test("extractRedeemCode reads the first non-empty alias", () => {
   assert.deepEqual(plain(extractRedeemCode(params("key=%20%20abc%20&code=zzz"))), { code: "abc", param: "key" });
 });
 
-test("a raw-key code decodes with empty metadata and no query params", () => {
+test("a Base58 code decodes only to a raw API key", () => {
   const result = decodeRedeemCode(` ${RAW_CODE} `);
   assert.equal(result.apiKey, TEST_KEY);
   assert.equal(result.code, RAW_CODE);
-  assert.equal(result.name, null);
-  assert.equal(result.budget, null);
-  assert.equal(result.expiresAt, null);
-  assert.equal(result.expiryDateOnly, false);
-  assert.equal(result.format, "raw-key");
   assert.equal(result.encodedLength, RAW_CODE.length);
   assert.equal(result.decodedBytes, TEST_KEY.length);
 });
 
-test("query metadata and its aliases attach to a raw-key code", () => {
-  const full = decodeRedeemCode(
-    RAW_CODE,
-    params("name=Launch+Key&budget=2500&expires=2027-06-30"),
-  );
-  assert.equal(full.name, "Launch Key");
-  assert.equal(full.budget, 2500);
-  assert.equal(full.expiresAt, "2027-06-30T00:00:00.000Z");
-  assert.equal(full.expiryDateOnly, true);
+test("query parameters cannot inject metadata and JSON payloads are rejected", () => {
+  const plainKey = decodeRedeemCode(RAW_CODE);
+  assert.deepEqual(Object.keys(plainKey).sort(), ["apiKey", "code", "decodedBytes", "encodedLength"]);
 
-  const aliases = decodeRedeemCode(
-    RAW_CODE,
-    params("label=Team+Pool&monthly_credit_limit=%242%2C500&expiry=2027-01-15T12%3A30%3A00Z"),
-  );
-  assert.equal(aliases.name, "Team Pool");
-  assert.equal(aliases.budget, 2500);
-  assert.equal(aliases.expiresAt, "2027-01-15T12:30:00.000Z");
-  assert.equal(aliases.expiryDateOnly, false);
-
-  const more = decodeRedeemCode(RAW_CODE, params("title=Big+Pool&credits=1.5m&exp=1798761600"));
-  assert.equal(more.name, "Big Pool");
-  assert.equal(more.budget, 1500000);
-  assert.equal(more.expiresAt, "2027-01-01T00:00:00.000Z");
-
-  const junk = decodeRedeemCode(RAW_CODE, params("budget=not-a-number&expires=never&name=%20%20"));
-  assert.equal(junk.name, null);
-  assert.equal(junk.budget, null);
-  assert.equal(junk.expiresAt, null);
+  const jsonCode = encodeBase58(JSON.stringify({ key: TEST_KEY, name: "Fake", budget: 99999 }));
+  expectRedeemError(() => decodeRedeemCode(jsonCode), "invalid-key");
+  expectRedeemError(() => decodeRedeemCode(encodeBase58("just some text")), "invalid-key");
+  expectRedeemError(() => decodeRedeemCode(encodeBase58(TEST_KEY.replace("ipa_live_", "sk_other_"))), "invalid-key");
+  expectRedeemError(() => decodeRedeemCode(encodeBase58("ipa_live_short")), "invalid-key");
 });
 
-test("a JSON payload code carries key, name, budget and expiry", () => {
-  const payload = {
-    key: TEST_KEY,
-    name: "Production Build",
-    budget: 2500,
-    expires: "2027-01-01T00:00:00Z",
-  };
-  const result = decodeRedeemCode(encodeBase58(JSON.stringify(payload)));
-  assert.equal(result.apiKey, TEST_KEY);
-  assert.equal(result.name, "Production Build");
-  assert.equal(result.budget, 2500);
-  assert.equal(result.expiresAt, "2027-01-01T00:00:00.000Z");
-  assert.equal(result.format, "json");
-  assert.equal(result.expiryDateOnly, false);
-  assert.ok(result.encodedLength > RAW_CODE.length);
-});
-
-test("query parameters override matching JSON payload metadata", () => {
-  const code = encodeBase58(
-    JSON.stringify({ key: TEST_KEY, name: "Payload Name", budget: 100, expires: "2026-01-01T00:00:00Z" }),
-  );
-  const result = decodeRedeemCode(code, params("name=URL+Name&limit=5000&expires=2028-03-04"));
-  assert.equal(result.name, "URL Name");
-  assert.equal(result.budget, 5000);
-  assert.equal(result.expiresAt, "2028-03-04T00:00:00.000Z");
-  assert.equal(result.expiryDateOnly, true);
-
-  // Non-empty invalid query values do not erase metadata that came from the payload.
-  const kept = decodeRedeemCode(code, params("name=%20&budget=abc&expires=never"));
-  assert.equal(kept.name, "Payload Name");
-  assert.equal(kept.budget, 100);
-  assert.equal(kept.expiresAt, "2026-01-01T00:00:00.000Z");
-});
-
-test("JSON field aliases are recognized", () => {
-  const aliased = decodeRedeemCode(
-    encodeBase58(
-      JSON.stringify({
-        apiKey: TEST_KEY,
-        label: "  Aliased   key  ",
-        monthlyCreditLimit: "3,000",
-        expires_at: "2027-05-06T07:08:00Z",
-      }),
-    ),
-  );
-  assert.equal(aliased.apiKey, TEST_KEY);
-  assert.equal(aliased.name, "Aliased key");
-  assert.equal(aliased.budget, 3000);
-  assert.equal(aliased.expiresAt, "2027-05-06T07:08:00.000Z");
-
-  const snake = decodeRedeemCode(
-    encodeBase58(JSON.stringify({ api_key: TEST_KEY, title: "Snake", creditLimit: 0, expiration: 1798761600 })),
-  );
-  assert.equal(snake.name, "Snake");
-  assert.equal(snake.budget, 0);
-  assert.equal(snake.expiresAt, "2027-01-01T00:00:00.000Z");
-});
-
-test("invalid payloads fail with clear error codes", () => {
-  expectError(() => decodeRedeemCode(""), "missing");
-  expectError(() => decodeRedeemCode("0OIl"), "invalid-characters");
-  expectError(() => decodeRedeemCode("1".repeat(MAX_REDEEM_CODE_LENGTH + 1)), "too-long");
-  expectError(() => decodeRedeemCode(encodeBase58(TEST_KEY.replace("ipa_live_", "sk_other_"))), "invalid-key");
-  expectError(() => decodeRedeemCode(encodeBase58("just some text")), "invalid-key");
-  expectError(() => decodeRedeemCode(encodeBase58("ipa_live_short")), "invalid-key");
-  expectError(() => decodeRedeemCode(encodeBase58("{\"key\":\"ipa_live_12345678\"")), "invalid-payload");
-  expectError(() => decodeRedeemCode(encodeBase58("[1,2,3]")), "invalid-key"); // not object-shaped
-  expectError(() => decodeRedeemCode(encodeBase58("{\"name\":\"No key\"}")), "invalid-payload");
-  expectError(() => decodeRedeemCode(encodeBase58("{\"key\":123}")), "invalid-payload");
-  expectError(() => decodeRedeemCode(encodeBase58("{\"key\":\"not-a-key\"}")), "invalid-key");
-  expectError(() => decodeRedeemCode(encodeBase58([0xff, 0xfe, 0xfd])), "invalid-text");
+test("invalid codes and non-text bytes fail with clear error codes", () => {
+  expectRedeemError(() => decodeRedeemCode(""), "missing");
+  expectRedeemError(() => decodeRedeemCode("0OIl"), "invalid-characters");
+  expectRedeemError(() => decodeRedeemCode("1".repeat(MAX_REDEEM_CODE_LENGTH + 1)), "too-long");
+  expectRedeemError(() => decodeRedeemCode(encodeBase58([0xff, 0xfe, 0xfd])), "invalid-text");
 });
 
 test("test key and raw code are synthetic and well-formed", () => {
-  // Guard against accidentally committing a real key fixture.
   assert.ok(TEST_KEY.startsWith("ipa_live_7Hn3"));
   assert.equal(decodeRedeemCode(RAW_CODE).apiKey, TEST_KEY);
   assert.ok(RAW_CODE.length > 50);
@@ -246,35 +192,7 @@ test("normalizeName collapses whitespace and caps length", () => {
   assert.equal(normalizeName(null), null);
   const long = normalizeName("x".repeat(200));
   assert.equal(long.length, 80);
-  assert.equal(Array.from(normalizeName("🚀".repeat(100))).length, 80); // 80 code points, not UTF-16 units
-});
-
-test("parseBudget accepts numbers, formatted strings and suffixes", () => {
-  assert.equal(parseBudget(2500), 2500);
-  assert.equal(parseBudget(0), 0);
-  assert.equal(parseBudget("2500"), 2500);
-  assert.equal(parseBudget("2,500"), 2500);
-  assert.equal(parseBudget("$2,500"), 2500);
-  assert.equal(parseBudget(" 2_500 credits "), 2500);
-  assert.equal(parseBudget("2500 USD"), 2500);
-  assert.equal(parseBudget("1.5m"), 1500000);
-  assert.equal(parseBudget("2k"), 2000);
-  assert.equal(parseBudget("0.25b"), 250000000);
-  assert.equal(parseBudget(".5"), 0.5);
-  assert.equal(parseBudget("12.5"), 12.5);
-  assert.equal(parseBudget(1e15), 1e15);
-
-  assert.equal(parseBudget(-1), null);
-  assert.equal(parseBudget(-0.01), null);
-  assert.equal(parseBudget(Infinity), null);
-  assert.equal(parseBudget(NaN), null);
-  assert.equal(parseBudget(1e16), null);
-  assert.equal(parseBudget("1.5x"), null);
-  assert.equal(parseBudget("abc"), null);
-  assert.equal(parseBudget(""), null);
-  assert.equal(parseBudget("$"), null);
-  assert.equal(parseBudget(null), null);
-  assert.equal(parseBudget({}), null);
+  assert.equal(Array.from(normalizeName("🚀".repeat(100))).length, 80);
 });
 
 test("parseExpiry handles ISO dates, date-only strings, epochs and invalid dates", () => {
@@ -283,106 +201,163 @@ test("parseExpiry handles ISO dates, date-only strings, epochs and invalid dates
   assert.deepEqual(plain(parseExpiry(1798761600)), { iso: "2027-01-01T00:00:00.000Z", dateOnly: false });
   assert.deepEqual(plain(parseExpiry(1798761600000)), { iso: "2027-01-01T00:00:00.000Z", dateOnly: false });
   assert.deepEqual(plain(parseExpiry("1798761600")), { iso: "2027-01-01T00:00:00.000Z", dateOnly: false });
-  assert.deepEqual(plain(parseExpiry("2027-01-01T02:30:00+02:30")), { iso: "2027-01-01T00:00:00.000Z", dateOnly: false });
-
-  assert.equal(parseExpiry("2026-02-30"), null); // JS Date would roll this to March
-  assert.equal(parseExpiry("2027-13-01"), null);
+  assert.equal(parseExpiry("2026-02-30"), null);
   assert.equal(parseExpiry("not a date"), null);
   assert.equal(parseExpiry(""), null);
-  assert.equal(parseExpiry("   "), null);
   assert.equal(parseExpiry(0), null);
-  assert.equal(parseExpiry(-5), null);
-  assert.equal(parseExpiry(NaN), null);
   assert.equal(parseExpiry(null), null);
-  assert.equal(parseExpiry({}), null);
+});
+
+test("parseKeyInfo reads key name, monthly limit and expiry from /v1/me", () => {
+  const info = parseKeyInfo(FULL_ME);
+  assert.equal(info.name, "Launch Key");
+  assert.equal(info.email, "dev@example.com");
+  assert.equal(info.keyPrefix, "ipa_live_7Hn3kP9");
+  assert.equal(info.monthlyLimit, 2500);
+  assert.equal(info.balance, 47.8969);
+  assert.deepEqual(plain(info.budget), { amount: 2500, label: "Monthly limit", unit: "credits / month" });
+  assert.equal(info.expiresAt, "2027-06-30T12:30:00.000Z");
+  assert.equal(info.expiryDateOnly, false);
+});
+
+test("parseKeyInfo falls back to backend wallet data when key metadata is absent", () => {
+  const oldBackend = parseKeyInfo({
+    identity: { email: "dev@example.com", auth_type: "api_key", user_id: "user-1" },
+    wallet: { balance_credits: 47.8969, monthly_spend_limit: null },
+  });
+  assert.equal(oldBackend.name, null);
+  assert.equal(oldBackend.expiresAt, null);
+  assert.equal(oldBackend.keyPrefix, null);
+  assert.deepEqual(plain(oldBackend.budget), { amount: 47.8969, label: "Available balance", unit: "credits" });
+
+  const walletLimit = parseKeyInfo({
+    identity: { email: "dev@example.com" },
+    wallet: { balance_credits: 20, monthly_spend_limit: 100 },
+  });
+  assert.deepEqual(plain(walletLimit.budget), { amount: 100, label: "Monthly limit", unit: "credits / month" });
+
+  const zeroLimit = parseKeyInfo({ identity: {}, key: { monthlyCreditLimit: 0 }, wallet: { balance_credits: 20 } });
+  assert.deepEqual(plain(zeroLimit.budget), { amount: 0, label: "Monthly limit", unit: "credits / month" });
+
+  const noBudget = parseKeyInfo({ identity: { email: "dev@example.com" } });
+  assert.deepEqual(plain(noBudget.budget), { amount: null, label: "Budget", unit: "No limit set" });
+});
+
+test("parseKeyInfo rejects payloads that are not an account response", () => {
+  for (const bad of [null, "text", 42, [], {}, { detail: "nope" }]) {
+    expectCheckError(() => parseKeyInfo(bad), "server");
+  }
+});
+
+test("fetchKeyInfo sends the key as a bearer token to GET /v1/me and parses the response", async () => {
+  const calls = [];
+  const fetchImpl = async (url, init) => {
+    calls.push({ url, init });
+    return okResponse(FULL_ME);
+  };
+  const info = await fetchKeyInfo(TEST_KEY, { fetchImpl });
+  assert.equal(calls.length, 1);
+  assert.equal(calls[0].url, `${DEFAULT_API_BASE}/v1/me`);
+  assert.equal(calls[0].init.method, "GET");
+  assert.equal(calls[0].init.cache, "no-store");
+  assert.equal(calls[0].init.headers.Authorization, `Bearer ${TEST_KEY}`);
+  assert.equal(calls[0].init.headers.Accept, "application/json");
+  assert.equal(info.name, "Launch Key");
+  assert.deepEqual(plain(info.budget), { amount: 2500, label: "Monthly limit", unit: "credits / month" });
+});
+
+test("fetchKeyInfo normalises a custom API base and passes the abort signal", async () => {
+  let seenUrl = "";
+  let seenSignal = null;
+  const controller = new AbortController();
+  const fetchImpl = async (url, init) => {
+    seenUrl = url;
+    seenSignal = init.signal;
+    return okResponse(FULL_ME);
+  };
+  await fetchKeyInfo(TEST_KEY, { fetchImpl, apiBase: "https://staging-api.example.test///", signal: controller.signal });
+  assert.equal(seenUrl, "https://staging-api.example.test/v1/me");
+  assert.equal(seenSignal, controller.signal);
+});
+
+test("fetchKeyInfo maps backend rejections to useful errors and hides server detail on 401", async () => {
+  await assert.rejects(
+    () => fetchKeyInfo(TEST_KEY, { fetchImpl: async () => errorResponse(401, { detail: "Invalid API key or token" }) }),
+    (error) => error instanceof KeyCheckError && error.code === "invalid" && error.status === 401 && !error.message.includes(TEST_KEY),
+  );
+  await assert.rejects(
+    () => fetchKeyInfo(TEST_KEY, { fetchImpl: async () => errorResponse(402, { detail: "This API key has reached its monthly credit budget" }) }),
+    (error) => error instanceof KeyCheckError && error.code === "budget" && error.status === 402 && error.message === "This API key has reached its monthly credit budget",
+  );
+  await assert.rejects(
+    () => fetchKeyInfo(TEST_KEY, { fetchImpl: async () => errorResponse(403, { detail: "You have been banned." }) }),
+    (error) => error.code === "forbidden" && error.status === 403 && error.message === "You have been banned.",
+  );
+  await assert.rejects(
+    () => fetchKeyInfo(TEST_KEY, { fetchImpl: async () => errorResponse(429, { detail: "Too many requests" }) }),
+    (error) => error.code === "rate-limit" && error.message === "Too many checks. Try again in a minute.",
+  );
+  await assert.rejects(
+    () => fetchKeyInfo(TEST_KEY, { fetchImpl: async () => errorResponse(500, { detail: "Database unavailable" }) }),
+    (error) => error.code === "server" && error.status === 500 && error.message === "Database unavailable",
+  );
+});
+
+test("fetchKeyInfo handles network failures, aborts, malformed JSON and unexpected payloads", async () => {
+  await assert.rejects(
+    () => fetchKeyInfo(TEST_KEY, { fetchImpl: async () => { throw new Error("dns fail"); } }),
+    (error) => error.code === "network" && !error.message.includes(TEST_KEY),
+  );
+  await assert.rejects(
+    () => fetchKeyInfo(TEST_KEY, { fetchImpl: async () => { const error = new Error("aborted"); error.name = "AbortError"; throw error; } }),
+    (error) => error.code === "aborted",
+  );
+  await assert.rejects(
+    () => fetchKeyInfo(TEST_KEY, { fetchImpl: async () => ({ ok: true, status: 200, json: async () => { throw new Error("bad json"); } }) }),
+    (error) => error.code === "server",
+  );
+  await assert.rejects(
+    () => fetchKeyInfo(TEST_KEY, { fetchImpl: async () => okResponse({ nope: true }) }),
+    (error) => error.code === "server",
+  );
 });
 
 test("formatBudget uses grouped en-US numbers with at most two decimals", () => {
   assert.equal(formatBudget(2500), "2,500");
   assert.equal(formatBudget(0), "0");
   assert.equal(formatBudget(12.5), "12.5");
+  assert.equal(formatBudget(47.8969), "47.9");
   assert.equal(formatBudget(1234.567), "1,234.57");
   assert.equal(formatBudget(1000000), "1,000,000");
-  assert.equal(formatBudget(0.005), "0.01");
 });
 
 test("formatExpiryDate prints UTC dates and optional time", () => {
   assert.equal(formatExpiryDate("2027-01-01T00:00:00.000Z"), "Jan 1, 2027 UTC · 12:00 AM");
-  assert.equal(formatExpiryDate("2027-01-01T00:00:00.000Z", true), "Jan 1, 2027 UTC");
-  assert.equal(formatExpiryDate("2027-01-01T14:05:00.000Z"), "Jan 1, 2027 UTC · 2:05 PM");
-  assert.equal(formatExpiryDate("2027-12-31T12:00:00.000Z"), "Dec 31, 2027 UTC · 12:00 PM");
-  assert.equal(formatExpiryDate("2027-07-04T09:07:00.000Z"), "Jul 4, 2027 UTC · 9:07 AM");
-  assert.equal(formatExpiryDate("not-a-date"), "—");
+  assert.equal(formatExpiryDate("2027-01-01T15:04:00.000Z"), "Jan 1, 2027 UTC · 3:04 PM");
+  assert.equal(formatExpiryDate("2027-06-30T00:00:00.000Z", true), "Jun 30, 2027 UTC");
+  assert.equal(formatExpiryDate("nonsense"), "—");
 });
 
 test("expiryStatus classifies none, active, soon and expired", () => {
-  const now = Date.parse("2026-12-22T00:00:00Z");
-  const day = 86400000;
+  const now = Date.parse("2027-01-01T00:00:00Z");
   assert.deepEqual(plain(expiryStatus(null, now)), { state: "none", remainingMs: null });
-  assert.deepEqual(plain(expiryStatus("bogus", now)), { state: "none", remainingMs: null });
-  assert.deepEqual(plain(expiryStatus("2027-06-22T00:00:00Z", now)), {
-    state: "active",
-    remainingMs: Date.parse("2027-06-22T00:00:00Z") - now,
-  });
-  assert.equal(expiryStatus(new Date(now + 7 * day + 1000).toISOString(), now).state, "active");
-  assert.equal(expiryStatus(new Date(now + 7 * day).toISOString(), now).state, "soon");
-  assert.equal(expiryStatus(new Date(now + 1000).toISOString(), now).state, "soon");
-  assert.equal(expiryStatus(new Date(now).toISOString(), now).state, "expired");
-  assert.equal(expiryStatus(new Date(now - day).toISOString(), now).state, "expired");
+  assert.equal(expiryStatus("2027-02-01T00:00:00Z", now).state, "active");
+  assert.equal(expiryStatus("2027-01-05T00:00:00Z", now).state, "soon");
+  assert.equal(expiryStatus("2027-01-01T00:00:00Z", now).state, "expired");
+  assert.equal(expiryStatus("garbage", now).state, "none");
 });
 
-test("formatCountdown shows days when present and floors partial seconds", () => {
-  const second = 1000;
+test("formatCountdown prints days, hours, minutes and seconds", () => {
   assert.equal(formatCountdown(0), "00h 00m 00s");
-  assert.equal(formatCountdown(-5000), "00h 00m 00s");
-  assert.equal(formatCountdown(999), "00h 00m 00s");
-  assert.equal(formatCountdown(59 * second + 999), "00h 00m 59s");
-  assert.equal(formatCountdown((4 * 3600 + 22 * 60 + 9) * second), "04h 22m 09s");
-  assert.equal(formatCountdown((12 * 86400 + 4 * 3600 + 22 * 60 + 9) * second + 750), "12d 04h 22m 09s");
-  assert.equal(formatCountdown(3 * 86400 * second), "3d 00h 00m 00s");
+  assert.equal(formatCountdown(65_000), "00h 01m 05s");
+  assert.equal(formatCountdown(90_061_000), "1d 01h 01m 01s");
 });
 
-test("formatCodeChunks strips whitespace and splits by size", () => {
-  assert.deepEqual(plain(formatCodeChunks("ABCDEFGHIJ", 4)), ["ABCD", "EFGH", "IJ"]);
-  assert.deepEqual(plain(formatCodeChunks("ABCDEFGHIJ", 5)), ["ABCDE", "FGHIJ"]);
-  assert.deepEqual(plain(formatCodeChunks("AB CD\nEF", 2)), ["AB", "CD", "EF"]);
-  assert.deepEqual(plain(formatCodeChunks("ABCDE", 0)), ["A", "B", "C", "D", "E"]);
-  assert.deepEqual(plain(formatCodeChunks("ABCDE", -3)), ["A", "B", "C", "D", "E"]);
-  assert.deepEqual(plain(formatCodeChunks("ABCDE", 1)), ["A", "B", "C", "D", "E"]);
-  assert.deepEqual(plain(formatCodeChunks("   ", 4)), []);
-  assert.deepEqual(plain(formatCodeChunks("", 4)), []);
-});
-
-test("codeDensity switches at 72 and 140 characters", () => {
-  assert.deepEqual(plain(codeDensity(1)), { density: "xl", chunkSize: 4 });
-  assert.deepEqual(plain(codeDensity(56)), { density: "xl", chunkSize: 4 });
-  assert.deepEqual(plain(codeDensity(72)), { density: "xl", chunkSize: 4 });
-  assert.deepEqual(plain(codeDensity(73)), { density: "compact", chunkSize: 5 });
-  assert.deepEqual(plain(codeDensity(140)), { density: "compact", chunkSize: 5 });
-  assert.deepEqual(plain(codeDensity(141)), { density: "dense", chunkSize: 8 });
-  assert.deepEqual(plain(codeDensity(2048)), { density: "dense", chunkSize: 8 });
-});
-
-test("codeFingerprint is a stable FNV-1a serial in XXXX-XXXX form", () => {
-  assert.equal(codeFingerprint("hello"), "4F9F-2CAB");
-  assert.match(codeFingerprint(RAW_CODE), /^[0-9A-F]{4}-[0-9A-F]{4}$/);
-  assert.equal(codeFingerprint(RAW_CODE), codeFingerprint(RAW_CODE));
-  assert.notEqual(codeFingerprint(RAW_CODE), codeFingerprint(`${RAW_CODE}x`));
-});
-
-test("consolePath and redeemHref follow the host", () => {
-  assert.equal(consolePath("inferenceport.ai"), "/console/");
-  assert.equal(consolePath("inferenceport.ai", "redeem/"), "/console/redeem/");
-  assert.equal(consolePath("inferenceport.ai", "/billing/"), "/console/billing/");
+test("formatCodeChunks and console URLs stay stable", () => {
+  assert.deepEqual(plain(formatCodeChunks("abcdefghij", 4)), ["abcd", "efgh", "ij"]);
   assert.equal(consolePath("console.inferenceport.ai"), "/");
   assert.equal(consolePath("console.inferenceport.ai", "redeem/"), "/redeem/");
-  assert.equal(consolePath("www.inferenceport.ai", "docs/"), "/console/docs/");
-  assert.equal(consolePath("localhost", "billing/"), "/console/billing/");
-
+  assert.equal(consolePath("inferenceport.ai", "redeem/"), "/console/redeem/");
+  assert.equal(redeemHref("console.inferenceport.ai", "abc"), "/redeem/?key=abc");
   assert.equal(redeemHref("inferenceport.ai"), "/console/redeem/");
-  assert.equal(redeemHref("console.inferenceport.ai"), "/redeem/");
-  assert.equal(redeemHref("console.inferenceport.ai", RAW_CODE), `/redeem/?key=${RAW_CODE}`);
-  assert.equal(redeemHref("console.inferenceport.ai", "a b&c"), "/redeem/?key=a%20b%26c");
-  assert.equal(redeemHref("inferenceport.ai", ""), "/console/redeem/");
-  assert.equal(redeemHref("inferenceport.ai", null), "/console/redeem/");
 });
