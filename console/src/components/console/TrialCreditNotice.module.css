@@ -9,5 +9,5 @@
 .copy strong { font-size:.93rem; font-weight:600; }
 .copy p { margin:0; color:var(--text-2); font-size:.82rem; line-height:1.45; overflow-wrap:anywhere; }
 .copy .error { color:var(--text); }
-.notice button { flex:none; white-space:normal; }
+.notice button { flex:none; white-space:normal; max-width:100%; }
 @media (max-width:480px) { .notice button { width:100%; } }

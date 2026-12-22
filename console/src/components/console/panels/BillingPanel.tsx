@@ -105,7 +105,7 @@ export default function BillingPanel({ config, session, apiBase }: BillingPanelP
 
   return (
     <div className={`${styles.panel} ${styles.active}`}>
-      <TrialCreditNotice key={session.user.id} session={session} apiBase={apiBase} onClaimed={loadBillingData} />
+      <TrialCreditNotice key={session.user.id} session={session} apiBase={apiBase} className={billingStyles.trialNotice} onClaimed={loadBillingData} />
       <section className={`${styles.card} ${styles.wide}`}>
         <div className={styles.heading}>Pay-as-you-go wallet</div>
         <p className={`${styles.muted} ${styles.tiny}`}>Prepaid credits for model API, storage, and hosting charges. These are separate from subscription plan allowances below.</p>

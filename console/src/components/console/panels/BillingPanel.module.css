@@ -4,7 +4,8 @@
   gap: 1.25rem;
 }
 
-
+/* The panel grid is 12 implicit columns; the notice slot must span all of them like the cards. */
+.trialNotice { grid-column: span 12; min-width: 0; }
 
 .balanceCard { background: var(--surface-2); border: 1.5px solid var(--border); border-radius: 14px; padding: 1.75rem; }
 

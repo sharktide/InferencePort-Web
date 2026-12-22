@@ -10,6 +10,7 @@ interface Props {
   session: Session;
   apiBase: string;
   compact?: boolean;
+  className?: string;
   onClaimed?: () => void;
 }
 
@@ -24,7 +25,7 @@ const messages: Record<string, string> = {
   unavailable: "The trial offer is currently unavailable.",
 };
 
-export default function TrialCreditNotice({ session, apiBase, compact = false, onClaimed }: Props) {
+export default function TrialCreditNotice({ session, apiBase, compact = false, className, onClaimed }: Props) {
   const token = session.access_token;
   const [eligible, setEligible] = useState(false);
   const [result, setResult] = useState("");
@@ -107,7 +108,7 @@ export default function TrialCreditNotice({ session, apiBase, compact = false, o
 
   if (!eligible && !result && !error && !returnId) return null;
   return (
-    <aside className={styles.notice} aria-label="Trial credits">
+    <aside className={className ? `${styles.notice} ${className}` : styles.notice} aria-label="Trial credits">
       <div className={styles.symbol}><Icon name={result === "claimed" ? "check-circle" : "credit-card"} size={20} aria-hidden="true" /></div>
       <div className={styles.copy}>
         <strong>{result === "claimed" ? "Trial credits claimed" : returnId ? "Payment method verification" : eligible ? "Start with $1 in free API credits" : "Trial credits"}</strong>
