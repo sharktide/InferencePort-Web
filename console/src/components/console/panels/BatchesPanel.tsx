@@ -45,62 +45,41 @@ function message(error: unknown) {
   return error instanceof Error ? error.message : "Request failed";
 }
 
-export default function BatchesPanel({ apiBase }: { apiBase: string }) {
-  const [secret, setSecret] = useState("");
+type BatchProps = {
+  apiBase: string;
+  session: { access_token: string; user: { id: string } } | null;
+  organization: { id: string; slug: string; name: string; role: string } | null;
+};
+
+export default function BatchesPanel({ apiBase, session, organization }: BatchProps) {
+  const canSpend = !organization || ["owner", "admin", "member"].includes(organization.role);
   return (
     <section className={styles.root}>
       <header className={styles.row}>
         <div>
           <h1>Batches</h1>
-          <p>Run chat or embedding requests from a JSONL file.</p>
+          <p>Batches for {organization?.name ?? "your account"}</p>
         </div>
-        {secret && (
-          <button onClick={() => setSecret("")}>Disconnect key</button>
-        )}
       </header>
-      {!secret ? (
-        <form
-          method="post"
-          className={styles.box}
-          onSubmit={(e) => {
-            e.preventDefault();
-            const key = String(
-              new FormData(e.currentTarget).get("token") || "",
-            ).trim();
-            if (key) setSecret(key);
-          }}
-        >
-          <h2>Connect a Lightning API key</h2>
-          <p>
-            Each key has its own jobs and files. Use the same key to retrieve
-            results. The key determines which account or organization pays.
-            Native batches reserve credits before submission. Your batch rate or
-            contract applies to successful requests.
-          </p>
-          <div className={styles.row}>
-            <input
-              type="password"
-              autoComplete="off"
-              name="token"
-              aria-label="Lightning API key"
-              placeholder="Lightning API key"
-              required
-            />
-            <button className={styles.primary}>Connect</button>
-          </div>
-          <small>
-            The console keeps this key in memory until you disconnect or leave
-            the page. Lightning encrypts it while jobs are active.
-          </small>
-        </form>
-      ) : (
-        <Workspace apiBase={apiBase} secret={secret} />
+      {session && (
+        <Workspace
+          key={JSON.stringify([apiBase, session.user.id, organization?.id])}
+          apiBase={apiBase}
+          token={session.access_token}
+          orgSlug={organization?.slug}
+          canSpend={canSpend}
+        />
       )}
     </section>
   );
 }
 
-function Workspace({ apiBase, secret }: { apiBase: string; secret: string }) {
+function Workspace({ apiBase, token, orgSlug, canSpend }: {
+  apiBase: string;
+  token: string;
+  orgSlug?: string;
+  canSpend: boolean;
+}) {
   const [page, setPage] = useState<Page | null>(null);
   const [history, setHistory] = useState<string[]>([]);
   const [error, setError] = useState("");
@@ -133,12 +112,15 @@ function Workspace({ apiBase, secret }: { apiBase: string; secret: string }) {
           "Connect to a trusted Lightning API endpoint to use batches.",
         );
       }
-      const response = await fetch(apiBase + "/v1/" + path, {
+      const headers = new Headers(init.headers);
+      headers.set("Authorization", "Bearer " + token);
+      if (orgSlug) headers.set("X-InferencePort-Org", orgSlug);
+      const response = await fetch(apiBase.replace(/\/$/, "") + "/v1/" + path, {
         ...init,
         signal,
         cache: "no-store",
         redirect: "error",
-        headers: { ...init.headers, Authorization: "Bearer " + secret },
+        headers,
       });
       if (!response.ok) {
         const payload = await response.json().catch(() => null);
@@ -151,7 +133,7 @@ function Workspace({ apiBase, secret }: { apiBase: string; secret: string }) {
       }
       return response;
     },
-    [apiBase, secret],
+    [apiBase, token, orgSlug],
   );
   const cursor = history.at(-1);
   const [loadError, setLoadError] = useState("");
@@ -217,7 +199,7 @@ function Workspace({ apiBase, secret }: { apiBase: string; secret: string }) {
     if (picker.current) picker.current.value = "";
   }
   function submit() {
-    if (!file || uncertain) return;
+    if (!canSpend || !file || uncertain) return;
     void run("Submitting", async (signal) => {
       const url = hookUrl.current?.value.trim() || "";
       const signingKey = hookSecret.current?.value || "";
@@ -230,10 +212,6 @@ function Workspace({ apiBase, secret }: { apiBase: string; secret: string }) {
         )
           throw new Error(
             "Enter an HTTPS webhook URL and a 16–256 character signing secret, or clear both fields.",
-          );
-        if (signingKey === secret)
-          throw new Error(
-            "Use a dedicated signing secret distinct from your API key.",
           );
       }
       let id = uploaded;
@@ -353,7 +331,7 @@ function Workspace({ apiBase, secret }: { apiBase: string; secret: string }) {
   };
   return (
     <>
-      <section className={styles.box}>
+      {canSpend && <section className={styles.box}>
         <h2>New batch</h2>
         <div className={styles.fields}>
           <label>
@@ -472,7 +450,7 @@ function Workspace({ apiBase, secret }: { apiBase: string; secret: string }) {
             </div>
           </div>
         )}
-      </section>
+      </section>}
       <div role="status">{busy ? busy + "…" : notice}</div>
       {error && <p role="alert">{error}</p>}
       <div className={styles.row}>
@@ -482,7 +460,7 @@ function Workspace({ apiBase, secret }: { apiBase: string; secret: string }) {
       {loadError && <p role="alert">{loadError}</p>}
       {!page && !loadError && <p>Loading batches…</p>}
       {page && !page.data.length && (
-        <p className={styles.box}>No batches for this key yet.</p>
+        <p className={styles.box}>No batches yet.</p>
       )}
       {page?.data.map((job) => {
         const { total, completed, failed } = job.request_counts;
@@ -514,7 +492,7 @@ function Workspace({ apiBase, secret }: { apiBase: string; secret: string }) {
               <span>
                 {completed} completed · {failed} failed · {total} total
               </span>
-              {active.has(job.status) && (
+              {canSpend && active.has(job.status) && (
                 <button
                   disabled={!!busy || job.status === "cancelling"}
                   onClick={() => cancel(job.id)}
@@ -547,7 +525,7 @@ function Workspace({ apiBase, secret }: { apiBase: string; secret: string }) {
                         <button disabled={!!busy} onClick={() => download(id)}>
                           Download {label.toLowerCase()}
                         </button>
-                        {!active.has(job.status) && (
+                        {canSpend && !active.has(job.status) && (
                           <button
                             aria-label={"Delete " + label}
                             disabled={!!busy}
@@ -568,7 +546,7 @@ function Workspace({ apiBase, secret }: { apiBase: string; secret: string }) {
                   <button disabled={!!busy} onClick={() => deliveries(job.id)}>
                     Check delivery
                   </button>
-                  {delivery?.can_redeliver && (
+                  {canSpend && delivery?.can_redeliver && (
                     <button
                       disabled={!!busy}
                       onClick={() => deliveries(job.id, delivery.id)}
@@ -621,3 +599,4 @@ function Workspace({ apiBase, secret }: { apiBase: string; secret: string }) {
     </>
   );
 }
+

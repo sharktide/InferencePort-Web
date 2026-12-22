@@ -75,7 +75,7 @@ const WORK_TABS = new Set(["models", "playground", "batches", "agents", "buckets
 
 function tabAvailable(tab: string, org: OrgSummary | null): boolean {
   if (isOrgSection(tab)) return !!org && orgSectionAllowed(tab, org.role);
-  if (org && WORK_TABS.has(tab) && !SPENDING_ROLES.includes(org.role)) return false;
+  if (org && tab !== "batches" && WORK_TABS.has(tab) && !SPENDING_ROLES.includes(org.role)) return false;
   /* Deploy is listed in the Work/Build navigation for roles that can spend; keep saved tabs consistent with that. */
   if (org && tab === "deploy" && !SPENDING_ROLES.includes(org.role)) return false;
   if (org) return !PERSONAL_ONLY_TABS.has(tab);
@@ -401,7 +401,7 @@ function ConsoleFrame({
       billing: <BillingPanel config={config} session={session} apiBase={apiBase} />,
       models: <ModelsPanel config={config} session={session} apiBase={apiBase} theme={theme} />,
       playground: <PlaygroundPanel config={config} session={session} apiBase={apiBase} theme={theme} />,
-      batches: <BatchesPanel key={JSON.stringify([apiBase, activeOrg?.id, session?.user.id])} apiBase={apiBase} />,
+      batches: <BatchesPanel key={JSON.stringify([apiBase, activeOrg?.id, session?.user.id])} apiBase={apiBase} session={session} organization={activeOrg} />,
       sparkboxes: <SparkboxesPanel key={`${activeOrg?.id ?? "personal"}:${session?.user?.id ?? "signed-out"}`} session={session} apiBase={apiBase} workspace={activeOrg} />,
       deploy: <DeployPanel session={session} apiBase={apiBase} config={config} theme={theme} />,
       buckets: <BucketsPanel key={`${activeOrg?.id ?? "personal"}:${session?.user?.id ?? "signed-out"}`} apiBase={apiBase} session={session} />,
@@ -463,3 +463,4 @@ function ConsoleFrame({
     </div>
   );
 }
+
