@@ -10,6 +10,7 @@ export const BASE58_ALPHABET = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnop
 export const MAX_REDEEM_CODE_LENGTH = 2048;
 export const REDEEM_QUERY_KEYS = ["key", "code", "c", "k", "redeem"] as const;
 export const DEFAULT_API_BASE = "https://api.inferenceport.ai";
+export const STAGING_API_BASE = "https://staging-api.inferenceport.ai";
 export const KEY_INFO_PATH = "/v1/me";
 
 const RAW_KEY_RE = /^ipa_(?:live|test)_[A-Za-z0-9_-]{8,256}$/;
@@ -59,6 +60,19 @@ export class KeyCheckError extends Error {
 
 export interface ParamSource {
   get(name: string): string | null;
+}
+
+/** True when the URL asks the console to use the staging API (`?staging=true`). */
+export function isStaging(search: string | ParamSource): boolean {
+  const params = typeof search === "string" ? new URLSearchParams(search) : search;
+  return params.get("staging") === "true";
+}
+
+/** Picks the API base for the redeem page. `?staging=true` uses the staging API, like the console. */
+export function resolveRedeemApiBase(search: string | ParamSource = "", configuredBase = DEFAULT_API_BASE): string {
+  if (isStaging(search)) return STAGING_API_BASE;
+  const base = String(configuredBase || "").trim().replace(/\/+$/, "");
+  return base || DEFAULT_API_BASE;
 }
 
 export interface DecodedKey {
@@ -428,7 +442,11 @@ export function consolePath(hostname: string, suffix = ""): string {
   return clean ? `${prefix}/${clean}` : `${prefix}/`;
 }
 
-export function redeemHref(hostname: string, code?: string | null): string {
+export function redeemHref(hostname: string, code?: string | null, search: string | ParamSource = ""): string {
   const base = consolePath(hostname, "redeem/");
-  return code ? `${base}?key=${encodeURIComponent(code)}` : base;
+  const params = new URLSearchParams();
+  if (code) params.set("key", code);
+  if (isStaging(search)) params.set("staging", "true");
+  const query = params.toString();
+  return query ? `${base}?${query}` : base;
 }

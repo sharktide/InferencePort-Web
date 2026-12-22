@@ -22,7 +22,9 @@ import {
   fetchKeyInfo,
   formatBudget,
   formatExpiryDate,
+  isStaging,
   redeemHref,
+  resolveRedeemApiBase,
   validateRedeemCode,
   type DecodedKey,
   type KeyBudget,
@@ -40,7 +42,7 @@ interface RedeemResult {
   info: KeyInfo;
 }
 
-const API_BASE = process.env.NEXT_PUBLIC_INFERENCEPORT_API_BASE || DEFAULT_API_BASE;
+const CONFIGURED_API_BASE = process.env.NEXT_PUBLIC_INFERENCEPORT_API_BASE || DEFAULT_API_BASE;
 const DOCS_HREF = "https://docs.inferenceport.ai/";
 
 function roleLabel(role: string): string {
@@ -107,18 +109,20 @@ function SpeakerIcon({ on }: { on: boolean }) {
 
 function Topbar({
   host,
+  staging,
   theme,
   soundOn,
   onThemeToggle,
   onSoundToggle,
 }: {
   host: string;
+  staging: boolean;
   theme: Theme;
   soundOn: boolean;
   onThemeToggle: () => void;
   onSoundToggle: () => void;
 }) {
-  const consoleHref = consolePath(host);
+  const consoleHref = `${consolePath(host)}${staging ? "?staging=true" : ""}`;
   return (
     <header className={s.topbar}>
       <div className={s.topbarInner}>
@@ -383,6 +387,7 @@ function BudgetCard({ budget, trigger }: { budget: KeyBudget; trigger: number })
 function RedeemedScreen({
   result,
   host,
+  staging,
   trigger,
   headingRef,
   copied,
@@ -391,6 +396,7 @@ function RedeemedScreen({
 }: {
   result: RedeemResult;
   host: string;
+  staging: boolean;
   trigger: number;
   headingRef: RefObject<HTMLHeadingElement>;
   copied: boolean;
@@ -415,8 +421,9 @@ function RedeemedScreen({
         ? s.pillExpired
         : s.pillNone;
 
-  const apiKeysHref = consolePath(host, "api-key/");
-  const redeemBase = redeemHref(host);
+  const stagingQuery = staging ? "?staging=true" : "";
+  const apiKeysHref = `${consolePath(host, "api-key/")}${stagingQuery}`;
+  const redeemBase = redeemHref(host, null, stagingQuery);
 
   return (
     <main className={s.main}>
@@ -517,14 +524,16 @@ function RedeemedScreen({
 function RejectedScreen({
   error,
   host,
+  staging,
   onRetry,
 }: {
   error: KeyCheckError;
   host: string;
+  staging: boolean;
   onRetry: () => void;
 }) {
   const canRetry = error.code === "network" || error.code === "server" || error.code === "rate-limit";
-  const redeemBase = redeemHref(host);
+  const redeemBase = redeemHref(host, null, staging ? "?staging=true" : "");
 
   return (
     <main className={s.main}>
@@ -567,6 +576,7 @@ export default function RedeemExperience() {
   const [theme, setTheme] = useState<Theme>("light");
   const [soundOn, setSoundOn] = useState(true);
   const [host, setHost] = useState("");
+  const [staging, setStaging] = useState(false);
   const [copied, setCopied] = useState(false);
   const [copyError, setCopyError] = useState("");
   const [trigger, setTrigger] = useState(0);
@@ -590,6 +600,7 @@ export default function RedeemExperience() {
   /* Boot: read console theme, sound preference and the redeem code from the URL. */
   useEffect(() => {
     setHost(window.location.hostname);
+    setStaging(isStaging(window.location.search));
 
     let storedTheme: string | null = null;
     try {
@@ -682,7 +693,10 @@ export default function RedeemExperience() {
     void (async () => {
       try {
         const [info] = await Promise.all([
-          fetchKeyInfo(pending.apiKey, { signal: controller.signal, apiBase: API_BASE }),
+          fetchKeyInfo(pending.apiKey, {
+            signal: controller.signal,
+            apiBase: resolveRedeemApiBase(window.location.search, CONFIGURED_API_BASE),
+          }),
           minDelay,
         ]);
         if (cancelled) return;
@@ -806,13 +820,14 @@ export default function RedeemExperience() {
   };
 
   const openCode = (nextCode: string) => {
-    window.location.assign(redeemHref(window.location.hostname, nextCode));
+    window.location.assign(redeemHref(window.location.hostname, nextCode, staging ? "?staging=true" : ""));
   };
 
   return (
     <div className={s.experience} data-phase={phase} onPointerDown={handleRootPointerDown}>
       <Topbar
         host={host}
+        staging={staging}
         theme={theme}
         soundOn={soundOn}
         onThemeToggle={toggleTheme}
@@ -836,13 +851,14 @@ export default function RedeemExperience() {
       {phase === "checking" && pending && <CheckingOverlay code={pending.code} />}
 
       {phase === "rejected" && status && (
-        <RejectedScreen error={status} host={host} onRetry={startRedeem} />
+        <RejectedScreen error={status} host={host} staging={staging} onRetry={startRedeem} />
       )}
 
       {phase === "redeemed" && result && (
         <RedeemedScreen
           result={result}
           host={host}
+          staging={staging}
           trigger={trigger}
           headingRef={headingRef}
           copied={copied}

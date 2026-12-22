@@ -26,6 +26,7 @@ const redeem = loadTs(path.join(__dirname, "../src/lib/redeem.ts"));
 const {
   BASE58_ALPHABET,
   DEFAULT_API_BASE,
+  STAGING_API_BASE,
   MAX_REDEEM_CODE_LENGTH,
   KeyCheckError,
   RedeemError,
@@ -38,6 +39,8 @@ const {
   parseExpiry,
   parseKeyInfo,
   fetchKeyInfo,
+  isStaging,
+  resolveRedeemApiBase,
   formatBudget,
   formatExpiryDate,
   expiryStatus,
@@ -311,6 +314,32 @@ test("fetchKeyInfo normalises a custom API base and passes the abort signal", as
   assert.equal(seenSignal, controller.signal);
 });
 
+test("resolveRedeemApiBase sends ?staging=true key checks to the staging API", async () => {
+  assert.equal(STAGING_API_BASE, "https://staging-api.inferenceport.ai");
+  assert.equal(isStaging("?staging=true"), true);
+  assert.equal(isStaging("?key=abc&staging=true"), true);
+  assert.equal(isStaging(params("staging=true")), true);
+  assert.equal(isStaging("?staging=false"), false);
+  assert.equal(isStaging("?staging=1"), false);
+  assert.equal(isStaging(""), false);
+
+  assert.equal(resolveRedeemApiBase("?staging=true", "https://custom.example.test/"), STAGING_API_BASE);
+  assert.equal(resolveRedeemApiBase("?key=abc&staging=true"), STAGING_API_BASE);
+  assert.equal(resolveRedeemApiBase("?staging=false", "https://custom.example.test///"), "https://custom.example.test");
+  assert.equal(resolveRedeemApiBase("", ""), DEFAULT_API_BASE);
+  assert.equal(resolveRedeemApiBase("?key=abc"), DEFAULT_API_BASE);
+
+  let seenUrl = "";
+  await fetchKeyInfo(TEST_KEY, {
+    fetchImpl: async (url) => {
+      seenUrl = url;
+      return okResponse(FULL_ME);
+    },
+    apiBase: resolveRedeemApiBase("?staging=true", "https://api.example.test"),
+  });
+  assert.equal(seenUrl, "https://staging-api.inferenceport.ai/v1/me");
+});
+
 test("fetchKeyInfo maps backend rejections to useful errors and hides server detail on 401", async () => {
   await assert.rejects(
     () => fetchKeyInfo(TEST_KEY, { fetchImpl: async () => errorResponse(401, { detail: "Invalid API key or token" }) }),
@@ -390,4 +419,7 @@ test("console URLs stay stable", () => {
   assert.equal(consolePath("inferenceport.ai", "redeem/"), "/console/redeem/");
   assert.equal(redeemHref("console.inferenceport.ai", "abc"), "/redeem/?key=abc");
   assert.equal(redeemHref("inferenceport.ai"), "/console/redeem/");
+  assert.equal(redeemHref("console.inferenceport.ai", "abc", "?staging=true"), "/redeem/?key=abc&staging=true");
+  assert.equal(redeemHref("inferenceport.ai", null, "?key=abc&staging=true"), "/console/redeem/?staging=true");
+  assert.equal(redeemHref("inferenceport.ai", "abc", "?staging=false"), "/console/redeem/?key=abc");
 });
