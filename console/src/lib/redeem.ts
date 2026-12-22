@@ -89,8 +89,14 @@ export interface ExpiryStatus {
 
 export interface KeyBudget {
   amount: number | null;
-  label: "Monthly limit" | "Available balance" | "Budget";
+  label: "Monthly limit";
   unit: string;
+}
+
+export interface KeyOrganization {
+  name: string;
+  slug: string | null;
+  role: string | null;
 }
 
 export interface KeyInfo {
@@ -99,7 +105,9 @@ export interface KeyInfo {
   keyPrefix: string | null;
   budget: KeyBudget;
   monthlyLimit: number | null;
-  balance: number | null;
+  allowedModels: string[] | null;
+  hasKeyMetadata: boolean;
+  organization: KeyOrganization | null;
   expiresAt: string | null;
   expiryDateOnly: boolean;
 }
@@ -109,8 +117,6 @@ export interface FetchKeyInfoOptions {
   apiBase?: string;
   fetchImpl?: typeof fetch;
 }
-
-export type CodeDensity = "xl" | "compact" | "dense";
 
 /** Returns a user-facing problem with the code's shape, or null when it can be decoded. */
 export function validateRedeemCode(value: string): string | null {
@@ -220,6 +226,34 @@ function textValue(value: unknown): string | null {
   return clean || null;
 }
 
+function stringList(value: unknown, maxItems = 100, maxLength = 160): string[] | null {
+  if (!Array.isArray(value)) return null;
+  const out: string[] = [];
+  const seen = new Set<string>();
+  for (const item of value) {
+    if (typeof item !== "string") continue;
+    const clean = item.trim();
+    if (!clean || clean.length > maxLength) continue;
+    const key = clean.toLowerCase();
+    if (seen.has(key)) continue;
+    seen.add(key);
+    out.push(clean);
+    if (out.length >= maxItems) break;
+  }
+  return out.length ? out : null;
+}
+
+function parseOrganization(value: unknown): KeyOrganization | null {
+  if (!isRecord(value)) return null;
+  const name = normalizeName(value.name);
+  if (!name) return null;
+  return {
+    name,
+    slug: textValue(value.slug),
+    role: textValue(value.role)?.toLowerCase() ?? null,
+  };
+}
+
 /** Parses ISO dates, date-only strings and epoch timestamps (seconds or milliseconds). */
 export function parseExpiry(value: unknown): ParsedExpiry | null {
   if (typeof value === "number") {
@@ -268,20 +302,13 @@ export function parseKeyInfo(payload: unknown): KeyInfo {
   }
 
   const monthlyLimit = finiteAmount(key?.monthlyCreditLimit ?? key?.monthly_credit_limit);
-  const walletLimit = finiteAmount(wallet?.monthly_spend_limit ?? wallet?.monthlySpendLimit);
-  const balance = finiteAmount(wallet?.balance_credits ?? wallet?.balanceCredits);
   const expiry = parseExpiry(key?.expiresAt ?? key?.expires_at);
 
-  let budget: KeyBudget;
-  if (monthlyLimit !== null) {
-    budget = { amount: monthlyLimit, label: "Monthly limit", unit: "credits / month" };
-  } else if (walletLimit !== null) {
-    budget = { amount: walletLimit, label: "Monthly limit", unit: "credits / month" };
-  } else if (balance !== null) {
-    budget = { amount: balance, label: "Available balance", unit: "credits" };
-  } else {
-    budget = { amount: null, label: "Budget", unit: "No limit set" };
-  }
+  // The budget card shows the key's own monthly limit. Never fall back to the
+  // account or organization wallet balance: a key without a limit is unlimited.
+  const budget: KeyBudget = monthlyLimit !== null
+    ? { amount: monthlyLimit, label: "Monthly limit", unit: "credits / month" }
+    : { amount: null, label: "Monthly limit", unit: "No limit set" };
 
   return {
     name: normalizeName(key?.name),
@@ -289,7 +316,9 @@ export function parseKeyInfo(payload: unknown): KeyInfo {
     keyPrefix: textValue(key?.keyPrefix ?? key?.key_prefix),
     budget,
     monthlyLimit,
-    balance,
+    allowedModels: stringList(key?.allowedModels ?? key?.allowed_models),
+    hasKeyMetadata: key !== null,
+    organization: parseOrganization(key?.organization),
     expiresAt: expiry?.iso ?? null,
     expiryDateOnly: expiry?.dateOnly ?? false,
   };
@@ -351,22 +380,6 @@ export async function fetchKeyInfo(apiKey: string, options: FetchKeyInfoOptions 
   }
 
   return parseKeyInfo(data);
-}
-
-/** Splits a Base58 code into readable, non-wrapping chunks for the ticket. */
-export function formatCodeChunks(code: string, size: number): string[] {
-  const clean = code.replace(/\s+/g, "");
-  if (clean.length === 0) return [];
-  const step = Math.max(1, Math.floor(size) || 1);
-  const chunks: string[] = [];
-  for (let i = 0; i < clean.length; i += step) chunks.push(clean.slice(i, i + step));
-  return chunks;
-}
-
-export function codeDensity(length: number): { density: CodeDensity; chunkSize: number } {
-  if (length <= 72) return { density: "xl", chunkSize: 4 };
-  if (length <= 140) return { density: "compact", chunkSize: 5 };
-  return { density: "dense", chunkSize: 8 };
 }
 
 export function formatBudget(value: number): string {

@@ -38,7 +38,6 @@ const {
   parseExpiry,
   parseKeyInfo,
   fetchKeyInfo,
-  formatCodeChunks,
   formatBudget,
   formatExpiryDate,
   expiryStatus,
@@ -99,9 +98,10 @@ const FULL_ME = {
     keyPrefix: "ipa_live_7Hn3kP9",
     monthlyCreditLimit: 2500,
     expiresAt: "2027-06-30T12:30:00Z",
-    allowedModels: null,
+    allowedModels: ["  gpt-4o ", "claude-sonnet-*", "gpt-4o", 7, ""],
     allowedModalities: ["text"],
     rateLimitRpm: null,
+    organization: { id: "org-1", name: "  Acme   Labs ", slug: "acme", role: "Owner" },
   },
   wallet: {
     balance_credits: 47.8969,
@@ -208,19 +208,22 @@ test("parseExpiry handles ISO dates, date-only strings, epochs and invalid dates
   assert.equal(parseExpiry(null), null);
 });
 
-test("parseKeyInfo reads key name, monthly limit and expiry from /v1/me", () => {
+test("parseKeyInfo reads key name, monthly limit, models and organization from /v1/me", () => {
   const info = parseKeyInfo(FULL_ME);
   assert.equal(info.name, "Launch Key");
   assert.equal(info.email, "dev@example.com");
   assert.equal(info.keyPrefix, "ipa_live_7Hn3kP9");
   assert.equal(info.monthlyLimit, 2500);
-  assert.equal(info.balance, 47.8969);
+  assert.equal("balance" in info, false);
   assert.deepEqual(plain(info.budget), { amount: 2500, label: "Monthly limit", unit: "credits / month" });
+  assert.deepEqual(plain(info.allowedModels), ["gpt-4o", "claude-sonnet-*"]);
+  assert.equal(info.hasKeyMetadata, true);
+  assert.deepEqual(plain(info.organization), { name: "Acme Labs", slug: "acme", role: "owner" });
   assert.equal(info.expiresAt, "2027-06-30T12:30:00.000Z");
   assert.equal(info.expiryDateOnly, false);
 });
 
-test("parseKeyInfo falls back to backend wallet data when key metadata is absent", () => {
+test("parseKeyInfo shows the key's own limit and never falls back to wallet balances", () => {
   const oldBackend = parseKeyInfo({
     identity: { email: "dev@example.com", auth_type: "api_key", user_id: "user-1" },
     wallet: { balance_credits: 47.8969, monthly_spend_limit: null },
@@ -228,19 +231,45 @@ test("parseKeyInfo falls back to backend wallet data when key metadata is absent
   assert.equal(oldBackend.name, null);
   assert.equal(oldBackend.expiresAt, null);
   assert.equal(oldBackend.keyPrefix, null);
-  assert.deepEqual(plain(oldBackend.budget), { amount: 47.8969, label: "Available balance", unit: "credits" });
+  assert.equal(oldBackend.hasKeyMetadata, false);
+  assert.equal(oldBackend.allowedModels, null);
+  assert.equal(oldBackend.organization, null);
+  assert.deepEqual(plain(oldBackend.budget), { amount: null, label: "Monthly limit", unit: "No limit set" });
+
+  const fullMe = parseKeyInfo(FULL_ME);
+  assert.deepEqual(plain(fullMe.budget), { amount: 2500, label: "Monthly limit", unit: "credits / month" });
 
   const walletLimit = parseKeyInfo({
     identity: { email: "dev@example.com" },
     wallet: { balance_credits: 20, monthly_spend_limit: 100 },
+    key: { monthlyCreditLimit: null },
   });
-  assert.deepEqual(plain(walletLimit.budget), { amount: 100, label: "Monthly limit", unit: "credits / month" });
+  assert.deepEqual(plain(walletLimit.budget), { amount: null, label: "Monthly limit", unit: "No limit set" });
 
   const zeroLimit = parseKeyInfo({ identity: {}, key: { monthlyCreditLimit: 0 }, wallet: { balance_credits: 20 } });
   assert.deepEqual(plain(zeroLimit.budget), { amount: 0, label: "Monthly limit", unit: "credits / month" });
 
   const noBudget = parseKeyInfo({ identity: { email: "dev@example.com" } });
-  assert.deepEqual(plain(noBudget.budget), { amount: null, label: "Budget", unit: "No limit set" });
+  assert.deepEqual(plain(noBudget.budget), { amount: null, label: "Monthly limit", unit: "No limit set" });
+});
+
+test("parseKeyInfo treats missing, empty and invalid allowed models as all models", () => {
+  for (const allowedModels of [null, undefined, [], ["  "], [42], "gpt-4o"]) {
+    const info = parseKeyInfo({ identity: {}, key: { monthlyCreditLimit: 10, allowedModels } });
+    assert.equal(info.allowedModels, null, `allowedModels=${JSON.stringify(allowedModels)}`);
+    assert.equal(info.hasKeyMetadata, true);
+  }
+  const deduped = parseKeyInfo({ identity: {}, key: { allowedModels: ["A", "a", " B "] } });
+  assert.deepEqual(plain(deduped.allowedModels), ["A", "B"]);
+});
+
+test("parseKeyInfo ignores malformed organization details", () => {
+  for (const organization of [null, "Acme", {}, { name: "  " }, { slug: "acme" }]) {
+    const info = parseKeyInfo({ identity: {}, key: { organization } });
+    assert.equal(info.organization, null, `organization=${JSON.stringify(organization)}`);
+  }
+  const noRole = parseKeyInfo({ identity: {}, key: { organization: { name: "Acme" } } });
+  assert.deepEqual(plain(noRole.organization), { name: "Acme", slug: null, role: null });
 });
 
 test("parseKeyInfo rejects payloads that are not an account response", () => {
@@ -264,6 +293,8 @@ test("fetchKeyInfo sends the key as a bearer token to GET /v1/me and parses the 
   assert.equal(calls[0].init.headers.Accept, "application/json");
   assert.equal(info.name, "Launch Key");
   assert.deepEqual(plain(info.budget), { amount: 2500, label: "Monthly limit", unit: "credits / month" });
+  assert.deepEqual(plain(info.allowedModels), ["gpt-4o", "claude-sonnet-*"]);
+  assert.equal(info.organization.name, "Acme Labs");
 });
 
 test("fetchKeyInfo normalises a custom API base and passes the abort signal", async () => {
@@ -353,8 +384,7 @@ test("formatCountdown prints days, hours, minutes and seconds", () => {
   assert.equal(formatCountdown(90_061_000), "1d 01h 01m 01s");
 });
 
-test("formatCodeChunks and console URLs stay stable", () => {
-  assert.deepEqual(plain(formatCodeChunks("abcdefghij", 4)), ["abcd", "efgh", "ij"]);
+test("console URLs stay stable", () => {
   assert.equal(consolePath("console.inferenceport.ai"), "/");
   assert.equal(consolePath("console.inferenceport.ai", "redeem/"), "/redeem/");
   assert.equal(consolePath("inferenceport.ai", "redeem/"), "/console/redeem/");

@@ -3,10 +3,8 @@
 import {
   useCallback,
   useEffect,
-  useMemo,
   useRef,
   useState,
-  type CSSProperties,
   type FormEvent,
   type MouseEvent as ReactMouseEvent,
   type PointerEvent as ReactPointerEvent,
@@ -17,14 +15,12 @@ import {
   DEFAULT_API_BASE,
   KeyCheckError,
   RedeemError,
-  codeDensity,
   consolePath,
   decodeRedeemCode,
   expiryStatus,
   extractRedeemCode,
   fetchKeyInfo,
   formatBudget,
-  formatCodeChunks,
   formatExpiryDate,
   redeemHref,
   validateRedeemCode,
@@ -47,8 +43,8 @@ interface RedeemResult {
 const API_BASE = process.env.NEXT_PUBLIC_INFERENCEPORT_API_BASE || DEFAULT_API_BASE;
 const DOCS_HREF = "https://docs.inferenceport.ai/";
 
-function cssVars(vars: Record<string, string | number>): CSSProperties {
-  return vars as CSSProperties;
+function roleLabel(role: string): string {
+  return role.replace(/[_-]+/g, " ").replace(/\b\w/g, (char) => char.toUpperCase());
 }
 
 function checkErrorTitle(code: KeyCheckErrorCode): string {
@@ -179,11 +175,6 @@ function BootScreen() {
 /* ------------------------------------------------------------------ */
 
 function ReadyScreen({ code, onRedeem }: { code: string; onRedeem: () => void }) {
-  const { density, chunks } = useMemo(() => {
-    const info = codeDensity(code.length);
-    return { density: info.density, chunks: formatCodeChunks(code, info.chunkSize) };
-  }, [code]);
-
   return (
     <main className={s.main}>
       <section className={s.ready} aria-labelledby="redeem-title">
@@ -200,24 +191,9 @@ function ReadyScreen({ code, onRedeem }: { code: string; onRedeem: () => void })
           </header>
 
           <div className={s.codeBody}>
-            <div
-              className={s.code}
-              data-density={density}
-              role="img"
-              aria-label={`Redeem code, ${code.length} characters`}
-            >
-              <span className={s.srOnly}>{code}</span>
-              {chunks.map((chunk, index) => (
-                <span
-                  key={`${chunk}-${index}`}
-                  aria-hidden="true"
-                  className={s.codeChunk}
-                  style={cssVars({ "--i": index })}
-                >
-                  {chunk}
-                </span>
-              ))}
-            </div>
+            <code className={s.code} aria-label={`Redeem code, ${code.length} characters`}>
+              {code}
+            </code>
           </div>
 
           <div className={s.ticketCut} aria-hidden="true">
@@ -464,6 +440,21 @@ function RedeemedScreen({
               <span className={`${s.pill} ${pillClass}`}>{statusLabel}</span>
             </dd>
           </div>
+          {info.organization && (
+            <div className={s.metaItem}>
+              <dt className={s.metaLabel}>Organization</dt>
+              <dd className={s.metaValue}>
+                <span>{info.organization.name}</span>
+                {info.organization.role && (
+                  <span
+                    className={`${s.pill} ${info.organization.role === "owner" ? s.pillOwner : s.pillNone}`}
+                  >
+                    {roleLabel(info.organization.role)}
+                  </span>
+                )}
+              </dd>
+            </div>
+          )}
           {info.email && (
             <div className={s.metaItem}>
               <dt className={s.metaLabel}>Account</dt>
@@ -471,6 +462,26 @@ function RedeemedScreen({
             </div>
           )}
         </dl>
+
+        {info.hasKeyMetadata && (
+          <section className={s.modelsPanel} aria-labelledby="models-title">
+            <div className={s.modelsHead}>
+              <h2 className={s.keyTitle} id="models-title">Allowed models</h2>
+              <span className={`${s.pill} ${s.pillNone}`}>
+                {info.allowedModels ? `${info.allowedModels.length} allowed` : "All models"}
+              </span>
+            </div>
+            {info.allowedModels ? (
+              <ul className={s.modelList}>
+                {info.allowedModels.map((model) => (
+                  <li className={s.modelChip} key={model}>{model}</li>
+                ))}
+              </ul>
+            ) : (
+              <p className={s.modelsAll}>This key can use every model.</p>
+            )}
+          </section>
+        )}
 
         <section className={s.keyPanel} aria-labelledby="key-title">
           <h2 className={s.keyTitle} id="key-title">API key</h2>
