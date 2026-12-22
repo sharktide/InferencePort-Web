@@ -256,7 +256,7 @@ export default function LimitsEditor({ idPrefix, draft, onChange, fields, locks 
             ))}
           </div>
           <span className={styles.hintText}>
-            Each capability is independent. Select nothing to block every capability except key verification (GET /v1/me). Management routes are off unless you enable them.
+            Each capability is independent. Select nothing to block every capability. Key verification (GET /v1/me), plan and usage reads, and public routes still work. Management routes are off unless you enable them.
           </span>
           {hintNode("scopes")}
         </fieldset>
