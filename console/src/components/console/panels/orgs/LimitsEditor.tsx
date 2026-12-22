@@ -125,21 +125,23 @@ const LABELS: Record<FieldKey, string> = {
   budget: "Monthly credit limit",
   models: "Allowed models",
   modalities: "Allowed modalities",
-  scopes: "Extra capabilities",
+  scopes: "Capabilities",
   rpm: "Rate limit (requests per minute)",
   ip: "IP allowlist",
 };
 
 const SCOPE_LABELS: Record<ApiKeyScope, string> = {
-  management: "Management routes",
+  generation: "Generation",
+  shield: "AI Shield",
   buckets: "Buckets",
   sparkboxes: "Sparkboxes",
   mcp: "MCP",
+  management: "Management routes",
 };
 
 export function scopeListLabel(scopes: ApiKeyScope[] | null | undefined): string {
   const list = scopes ?? [...DEFAULT_API_KEY_SCOPES];
-  if (list.length === 0) return "Generation only";
+  if (list.length === 0) return "No capabilities";
   return list.map((scope) => SCOPE_LABELS[scope] ?? scope).join(", ");
 }
 
@@ -254,7 +256,7 @@ export default function LimitsEditor({ idPrefix, draft, onChange, fields, locks 
             ))}
           </div>
           <span className={styles.hintText}>
-            Generation requests are always allowed. Management routes are off unless you enable Management routes.
+            Each capability is independent. Select nothing to block every capability except key verification (GET /v1/me). Management routes are off unless you enable them.
           </span>
           {hintNode("scopes")}
         </fieldset>

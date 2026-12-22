@@ -150,9 +150,9 @@ export interface OrgInvitationPreview { org_name: string; org_slug: string; emai
 export interface OrgTeam { id: string; slug: string; name: string; description: string | null; member_count: number; created_at: string }
 export interface OrgTeamMember { user_id: string; email: string | null; username: string | null; role: "maintainer" | "member" }
 
-export const API_KEY_SCOPES = ["management", "buckets", "sparkboxes", "mcp"] as const;
+export const API_KEY_SCOPES = ["generation", "shield", "buckets", "sparkboxes", "mcp", "management"] as const;
 export type ApiKeyScope = (typeof API_KEY_SCOPES)[number];
-export const DEFAULT_API_KEY_SCOPES: readonly ApiKeyScope[] = ["buckets", "sparkboxes", "mcp"];
+export const DEFAULT_API_KEY_SCOPES: readonly ApiKeyScope[] = ["generation", "shield", "buckets", "sparkboxes", "mcp"];
 
 export interface OrgApiKey {
   id: string; name: string; description: string | null; key_prefix: string; created_at: string;
