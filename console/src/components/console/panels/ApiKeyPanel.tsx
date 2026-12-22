@@ -4,7 +4,8 @@ import { useState, useEffect, useCallback, useRef } from "react";
 import styles from "./Panel.module.css";
 import AssetStorageSettings, { useAssetCall } from "./AssetStorageSettings";
 import { useModal } from "../../Modal";
-import LimitsEditor, { draftFrom, emptyDraft, parseDraft, type LimitsDraft } from "./orgs/LimitsEditor";
+import LimitsEditor, { draftFrom, emptyDraft, parseDraft, scopeListLabel, type LimitsDraft } from "./orgs/LimitsEditor";
+import { API_KEY_SCOPES, DEFAULT_API_KEY_SCOPES } from "../../../lib/orgs";
 
 interface Props { session: any; apiBase: string; }
 
@@ -19,6 +20,7 @@ export default function ApiKeyPanel({ session, apiBase }: Props) {
   const [reveal, setReveal] = useState<{ raw: string; name: string } | null>(null);
   const [busy, setBusy] = useState(false);
   const [restrictionSupport, setRestrictionSupport] = useState<"loading" | "supported" | "unsupported" | "error">("loading");
+  const [scopesSupported, setScopesSupported] = useState(false);
   const newestRefresh = useRef(0);
   const newestProbe = useRef(0);
   const activeToken = session?.access_token as string | undefined;
@@ -57,6 +59,7 @@ export default function ApiKeyPanel({ session, apiBase }: Props) {
     const seq = ++newestProbe.current;
     if (!token) return setRestrictionSupport("unsupported");
     setRestrictionSupport("loading");
+    setScopesSupported(false);
     try {
       // Only an explicit 404 means an older server. Network/5xx errors must
       // never quietly create an unrestricted key.
@@ -68,9 +71,14 @@ export default function ApiKeyPanel({ session, apiBase }: Props) {
       if (res.status === 404) { setRestrictionSupport("unsupported"); return; }
       if (!res.ok) { setRestrictionSupport("error"); return; }
       const data = await res.json();
-      setRestrictionSupport(data?.personalKeyRestrictions === true ? "supported" : "error");
+      const supported = data?.personalKeyRestrictions === true;
+      setRestrictionSupport(supported ? "supported" : "error");
+      setScopesSupported(supported && data?.keyScopes === true);
     } catch {
-      if (seq === newestProbe.current && token === activeTokenRef.current) setRestrictionSupport("error");
+      if (seq === newestProbe.current && token === activeTokenRef.current) {
+        setRestrictionSupport("error");
+        setScopesSupported(false);
+      }
     }
   }, [activeToken, apiBase]);
 
@@ -88,19 +96,26 @@ export default function ApiKeyPanel({ session, apiBase }: Props) {
     setAdvancedOpen(false);
     setStatus("");
     setRestrictionSupport("loading");
+    setScopesSupported(false);
     void refresh();
     void probeCapabilities();
     // Requests started for a previous token are ignored by sequence and token.
   }, [refresh, probeCapabilities]);
 
 
+  const limitFields = () => (scopesSupported
+    ? ["budget", "models", "modalities", "scopes"] as const
+    : ["budget", "models", "modalities"] as const);
+
   const getLimits = (draft: LimitsDraft) => {
-    const parsed = parseDraft(draft, ["budget", "models", "modalities"]);
+    const fields = [...limitFields()];
+    const parsed = parseDraft(draft, fields);
     if ("error" in parsed) throw new Error(parsed.error);
     return {
       monthly_credit_limit: parsed.value.monthly_credit_limit,
       allowed_models: parsed.value.allowed_models,
       allowed_modalities: parsed.value.allowed_modalities,
+      ...(scopesSupported ? { scopes: parsed.value.scopes ?? [] } : {}),
     };
   };
 
@@ -135,6 +150,7 @@ export default function ApiKeyPanel({ session, apiBase }: Props) {
         monthly_credit_limit: k.monthlyCreditLimit ?? null,
         allowed_models: k.allowedModels ?? null,
         allowed_modalities: k.allowedModalities ?? null,
+        scopes: Array.isArray(k.scopes) ? k.scopes : null,
       }),
     });
   };
@@ -150,6 +166,7 @@ export default function ApiKeyPanel({ session, apiBase }: Props) {
         monthly_credit_limit: live.monthlyCreditLimit ?? null,
         allowed_models: live.allowedModels ?? null,
         allowed_modalities: live.allowedModalities ?? null,
+        scopes: Array.isArray(live.scopes) ? live.scopes : null,
       }));
       // PATCH only fields edited in this tab, avoiding resets of other fields.
       const changes = Object.fromEntries(
@@ -173,8 +190,11 @@ export default function ApiKeyPanel({ session, apiBase }: Props) {
     try { await fj(`/v1/lightning-api-keys/${encodeURIComponent(id)}`, { method: "DELETE", headers: authH() }); await refresh(); } catch (e: any) { setStatus(`Error: ${e.message}`); }
   };
 
+  const scopesChanged = scopesSupported && API_KEY_SCOPES.some(
+    (scope) => createLimits.scopes.includes(scope) !== DEFAULT_API_KEY_SCOPES.includes(scope),
+  );
   const configuredRestrictions = restrictionSupport === "supported" &&
-    Boolean(createLimits.budget.trim() || createLimits.models.trim() || createLimits.modalities.length);
+    Boolean(createLimits.budget.trim() || createLimits.models.trim() || createLimits.modalities.length || scopesChanged);
   const hasAdvancedSettings = Boolean(keyExpiry.trim() || configuredRestrictions);
 
   if (!session) return <div className={`${styles.panel} ${styles.active} ${styles.apiKeyPanel}`}><div className={`${styles.lockedOverlay} ${styles.panelLock}`}>Sign in to create and manage Lightning API keys.</div></div>;
@@ -200,7 +220,7 @@ export default function ApiKeyPanel({ session, apiBase }: Props) {
                   <span className={styles.apiKeyAdvancedToggleMain}>
                     <span className={styles.apiKeyAdvancedTitle}>Advanced settings</span>
                     <span className={styles.apiKeyAdvancedSummary}>
-                      {hasAdvancedSettings ? "Custom settings configured" : "Optional · expiration, spending and model access"}
+                      {hasAdvancedSettings ? "Custom settings configured" : "Optional · expiration, spending, model access and capabilities"}
                     </span>
                   </span>
                   <span className={`${styles.apiKeyAdvancedChevron} ${advancedOpen ? styles.apiKeyAdvancedChevronOpen : ""}`} aria-hidden="true" />
@@ -214,10 +234,10 @@ export default function ApiKeyPanel({ session, apiBase }: Props) {
                     {restrictionSupport === "supported" ? (
                       <>
                         <p className={styles.apiKeyAdvancedHelp}>
-                          Optional key-level limits. Leave a field blank to allow all; account limits still apply.
+                          Optional key-level limits and capabilities. Leave a field blank to allow all; account limits still apply.
                         </p>
                         <LimitsEditor idPrefix="personal-new-key" draft={createLimits}
-                          onChange={setCreateLimits} fields={["budget", "models", "modalities"]} disabled={busy} />
+                          onChange={setCreateLimits} fields={[...limitFields()]} disabled={busy} />
                       </>
                     ) : restrictionSupport === "unsupported" ? (
                       <p className={styles.apiKeyAdvancedHelp}>
@@ -288,6 +308,7 @@ export default function ApiKeyPanel({ session, apiBase }: Props) {
                       <div>Spent this UTC month: <strong>{Number(k.monthSpend || 0).toLocaleString()}</strong> / {k.monthlyCreditLimit == null ? "no key limit" : `${Number(k.monthlyCreditLimit).toLocaleString()} credits`}</div>
                       <div>Allowed models: {k.allowedModels?.length ? k.allowedModels.join(", ") : "All"}</div>
                       <div>Allowed modalities: {k.allowedModalities?.length ? k.allowedModalities.join(", ") : "All"}</div>
+                      <div>Capabilities: {scopeListLabel(Array.isArray(k.scopes) ? k.scopes : undefined)}</div>
                       <div>Last used: {fmt(k.lastUsedAt)}</div>
                     </div>
                   </details>
@@ -303,7 +324,7 @@ export default function ApiKeyPanel({ session, apiBase }: Props) {
                     <div className={styles.heading}>Edit restrictions — {k.name}</div>
                     <LimitsEditor idPrefix={`personal-key-${k.id}`} draft={editing?.draft ?? emptyDraft()}
                       onChange={(draft) => setEditing((current) => current && current.id === k.id ? { ...current, draft } : current)}
-                      fields={["budget", "models", "modalities"]} disabled={busy} />
+                      fields={[...limitFields()]} disabled={busy} />
                     <div className={styles.row}>
                       <button type="button" onClick={saveLimits} disabled={busy}>Save limits</button>
                       <button type="button" className="ghost" onClick={() => setEditing(null)} disabled={busy}>Cancel</button>
