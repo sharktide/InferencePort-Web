@@ -60,9 +60,10 @@
 
 /* Forms */
 .formRow { display: flex; gap: 0.6rem; align-items: flex-end; flex-wrap: wrap; }
-.formGrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 0.85rem; align-items: end; }
+.formGrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr)); gap: 0.85rem; align-items: end; }
+.formGrid > * { min-width: 0; }
 .field { display: flex; flex-direction: column; gap: 0.35rem; min-width: 0; font-size: 0.8125rem; font-weight: 600; color: var(--text-2); }
-.field input, .field select { font-weight: 400; min-width: 0; }
+.field input, .field select { font-weight: 400; min-width: 0; max-width: 100%; }
 .fieldset { border: 1px solid var(--border); border-radius: var(--r-1); padding: 0.65rem 0.85rem; min-width: 0; display: grid; gap: 0.4rem; }
 .fieldset legend { font-size: 0.8125rem; font-weight: 600; color: var(--text-2); padding: 0 0.3rem; }
 .checkItem { display: flex; align-items: center; gap: 0.45rem; font-size: 0.875rem; color: var(--text); cursor: pointer; }
@@ -94,7 +95,8 @@
 
 /* Dialogs */
 .overlay { position: fixed; inset: 0; background: var(--overlay); display: flex; align-items: center; justify-content: center; z-index: 1000; padding: 1.5rem; }
-.dialog { width: 100%; max-width: 460px; max-height: calc(100dvh - 3rem); overflow-y: auto; background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-2); box-shadow: var(--shadow-lg); padding: 1.75rem; display: grid; gap: 0.85rem; }
+.dialog { width: 100%; max-width: 460px; min-width: 0; max-height: calc(100dvh - 3rem); overflow-y: auto; overflow-x: hidden; background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-2); box-shadow: var(--shadow-lg); padding: 1.75rem; display: grid; gap: 0.85rem; }
+.dialog > * { min-width: 0; }
 .dialogWide { max-width: 820px; }
 .dialogTitle { margin: 0; font-size: 1.15rem; font-weight: 600; color: var(--text); letter-spacing: -0.015em; }
 .dialogBody { margin: 0; font-size: 0.9rem; line-height: 1.55; color: var(--text-2); }
@@ -102,6 +104,7 @@
 
 @media (max-width: 640px) {
   .dialog { padding: 1.25rem; }
+  .formGrid { grid-template-columns: minmax(0, 1fr); }
   .formRow > * { flex: 1 1 100%; }
   .dl { grid-template-columns: 1fr; gap: 0.15rem; }
   .dl dt { margin-top: 0.4rem; }
