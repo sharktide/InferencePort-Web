@@ -1,10 +1,10 @@
 "use client";
 
-import { MODALITIES, type Modality } from "../../../../lib/orgs";
+import { API_KEY_SCOPES, DEFAULT_API_KEY_SCOPES, MODALITIES, type ApiKeyScope, type Modality } from "../../../../lib/orgs";
 import styles from "./manage.module.css";
 
 /** Fields the editor can show. `locks` maps a field to a hint when the plan does not allow it. */
-export type FieldKey = "description" | "budget" | "models" | "modalities" | "rpm" | "ip";
+export type FieldKey = "description" | "budget" | "models" | "modalities" | "scopes" | "rpm" | "ip";
 
 /** Present = locked; the value is the hint shown next to the disabled control. */
 export type LockMap = Partial<Record<FieldKey, string>>;
@@ -15,6 +15,7 @@ export interface LimitsDraft {
   budget: string;
   models: string;
   modalities: Modality[];
+  scopes: ApiKeyScope[];
   rpm: string;
   ips: string;
 }
@@ -24,17 +25,21 @@ export interface ParsedLimits {
   monthly_credit_limit: number | null;
   allowed_models: string[] | null;
   allowed_modalities: Modality[] | null;
+  scopes: ApiKeyScope[] | null;
   rate_limit_rpm: number | null;
   ip_allowlist: string[] | null;
 }
 
-export const emptyDraft = (): LimitsDraft => ({ description: "", budget: "", models: "", modalities: [], rpm: "", ips: "" });
+export const emptyDraft = (): LimitsDraft => ({
+  description: "", budget: "", models: "", modalities: [], scopes: [...DEFAULT_API_KEY_SCOPES], rpm: "", ips: "",
+});
 
 export function draftFrom(v: {
   description?: string | null;
   monthly_credit_limit?: number | null;
   allowed_models?: string[] | null;
   allowed_modalities?: Modality[] | null;
+  scopes?: ApiKeyScope[] | null;
   rate_limit_rpm?: number | null;
   ip_allowlist?: string[] | null;
 }): LimitsDraft {
@@ -43,6 +48,7 @@ export function draftFrom(v: {
     budget: v.monthly_credit_limit != null ? String(v.monthly_credit_limit) : "",
     models: (v.allowed_models ?? []).join("\n"),
     modalities: v.allowed_modalities ?? [],
+    scopes: v.scopes ? [...v.scopes] : [...DEFAULT_API_KEY_SCOPES],
     rpm: v.rate_limit_rpm != null ? String(v.rate_limit_rpm) : "",
     ips: (v.ip_allowlist ?? []).join("\n"),
   };
@@ -63,6 +69,7 @@ export function parseDraft(d: LimitsDraft, fields: FieldKey[]): { value: ParsedL
     monthly_credit_limit: null,
     allowed_models: null,
     allowed_modalities: null,
+    scopes: null,
     rate_limit_rpm: null,
     ip_allowlist: null,
   };
@@ -85,6 +92,9 @@ export function parseDraft(d: LimitsDraft, fields: FieldKey[]): { value: ParsedL
   }
   if (has("modalities")) {
     value.allowed_modalities = d.modalities.length > 0 ? [...d.modalities] : null;
+  }
+  if (has("scopes")) {
+    value.scopes = API_KEY_SCOPES.filter((scope) => d.scopes.includes(scope));
   }
   if (has("rpm") && d.rpm.trim() !== "") {
     const n = Number(d.rpm);
@@ -115,9 +125,25 @@ const LABELS: Record<FieldKey, string> = {
   budget: "Monthly credit limit",
   models: "Allowed models",
   modalities: "Allowed modalities",
+  scopes: "Capabilities",
   rpm: "Rate limit (requests per minute)",
   ip: "IP allowlist",
 };
+
+const SCOPE_LABELS: Record<ApiKeyScope, string> = {
+  generation: "Generation",
+  shield: "AI Shield",
+  buckets: "Buckets",
+  sparkboxes: "Sparkboxes",
+  mcp: "MCP",
+  management: "Management routes",
+};
+
+export function scopeListLabel(scopes: ApiKeyScope[] | null | undefined): string {
+  const list = scopes ?? [...DEFAULT_API_KEY_SCOPES];
+  if (list.length === 0) return "No capabilities";
+  return list.map((scope) => SCOPE_LABELS[scope] ?? scope).join(", ");
+}
 
 /** Controlled form for limits. Locked fields stay visible, disabled, with the plan hint. */
 export default function LimitsEditor({ idPrefix, draft, onChange, fields, locks = {}, disabled = false, budgetLabel }: Props) {
@@ -131,6 +157,8 @@ export default function LimitsEditor({ idPrefix, draft, onChange, fields, locks 
 
   const toggleModality = (m: Modality) =>
     set({ modalities: draft.modalities.includes(m) ? draft.modalities.filter((x) => x !== m) : [...draft.modalities, m] });
+  const toggleScope = (scope: ApiKeyScope) =>
+    set({ scopes: draft.scopes.includes(scope) ? draft.scopes.filter((x) => x !== scope) : API_KEY_SCOPES.filter((s) => s === scope || draft.scopes.includes(s)) });
 
   return (
     <div className={styles.editor}>
@@ -209,6 +237,28 @@ export default function LimitsEditor({ idPrefix, draft, onChange, fields, locks 
           </div>
           <span className={styles.hintText}>None selected means every modality is allowed.</span>
           {hintNode("modalities")}
+        </fieldset>
+      )}
+
+      {has("scopes") && (
+        <fieldset className={styles.fieldset} disabled={isDisabled("scopes")}>
+          <legend>{LABELS.scopes}</legend>
+          <div className={styles.checkGrid}>
+            {API_KEY_SCOPES.map((scope) => (
+              <label key={scope} className={styles.checkItem}>
+                <input
+                  type="checkbox"
+                  checked={draft.scopes.includes(scope)}
+                  onChange={() => toggleScope(scope)}
+                />
+                {SCOPE_LABELS[scope]}
+              </label>
+            ))}
+          </div>
+          <span className={styles.hintText}>
+            Each capability is independent. Select nothing to block every capability. Key verification (GET /v1/me), plan and usage reads, and public routes still work. Management routes are off unless you enable them.
+          </span>
+          {hintNode("scopes")}
         </fieldset>
       )}
 

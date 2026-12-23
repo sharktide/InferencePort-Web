@@ -6,7 +6,7 @@ import AssetStorageSettings from "../AssetStorageSettings";
 import shared from "./orgs.module.css";
 import manage from "./manage.module.css";
 import { useModal } from "../../../Modal";
-import type { ApiKeyRestrictions, OrgApi, OrgApiKey, OrgDetail } from "../../../../lib/orgs";
+import { DEFAULT_API_KEY_SCOPES, type ApiKeyRestrictions, type OrgApi, type OrgApiKey, type OrgDetail } from "../../../../lib/orgs";
 import { Badge, CopyButton, Callout, errorText, formatDate } from "./shared";
 import LimitsEditor, {
   draftFrom,
@@ -14,6 +14,7 @@ import LimitsEditor, {
   fmtCredits,
   parseDraft,
   planHint,
+  scopeListLabel,
   type FieldKey,
   type LimitsDraft,
   type LockMap,
@@ -50,6 +51,9 @@ function restrictionLabels(k: OrgApiKey): string[] {
   if (k.monthly_credit_limit != null) out.push(`Budget ${fmtCredits(k.monthly_credit_limit)}/mo`);
   if (k.allowed_models && k.allowed_models.length) out.push(`${k.allowed_models.length} model pattern${k.allowed_models.length === 1 ? "" : "s"}`);
   if (k.allowed_modalities && k.allowed_modalities.length) out.push(k.allowed_modalities.join(", "));
+  if (Array.isArray(k.scopes) && k.scopes.join(",") !== DEFAULT_API_KEY_SCOPES.join(",")) {
+    out.push(scopeListLabel(k.scopes));
+  }
   if (k.rate_limit_rpm != null) out.push(`${k.rate_limit_rpm} rpm`);
   if (k.ip_allowlist && k.ip_allowlist.length) out.push(`${k.ip_allowlist.length} IP range${k.ip_allowlist.length === 1 ? "" : "s"}`);
   return out;
@@ -219,7 +223,7 @@ export default function ApiKeysTab({ api, org, onChanged, userId, apiBase }: Pro
         <span className={manage.hintText}>
           {atLimit
             ? `Your plan allows ${ent.max_api_keys} keys. Revoke one to create another.`
-            : "Keys can be limited by budget, models, modalities, rate and IP range."}
+            : "Keys can be limited by budget, models, modalities, capabilities, rate and IP range."}
         </span>
         <button type="button" disabled={busy || atLimit || !canCreate} title={canCreate ? undefined : "Your role cannot create API keys"} onClick={() => setDialog({ mode: "create" })}>
           Create API key
@@ -276,10 +280,11 @@ function KeyDialog({
     locks.rpm = hint;
     locks.models = hint;
     locks.modalities = hint;
+    locks.scopes = hint;
   }
   if (!ent.key_ip_allowlist) locks.ip = planHint("key_ip_allowlist");
 
-  const gatedFields = (["budget", "models", "modalities", "rpm", "ip"] as FieldKey[]).filter((f) => !locks[f]);
+  const gatedFields = (["budget", "models", "modalities", "scopes", "rpm", "ip"] as FieldKey[]).filter((f) => !locks[f]);
   const isCreate = existing === null;
 
   const [name, setName] = useState("");
@@ -299,6 +304,7 @@ function KeyDialog({
       ...(gatedFields.includes("budget") ? { monthly_credit_limit: v.monthly_credit_limit } : {}),
       ...(gatedFields.includes("models") ? { allowed_models: v.allowed_models } : {}),
       ...(gatedFields.includes("modalities") ? { allowed_modalities: v.allowed_modalities } : {}),
+      ...(gatedFields.includes("scopes") ? { scopes: v.scopes ?? [] } : {}),
       ...(gatedFields.includes("rpm") ? { rate_limit_rpm: v.rate_limit_rpm } : {}),
       ...(gatedFields.includes("ip") ? { ip_allowlist: v.ip_allowlist } : {}),
     };
@@ -386,12 +392,12 @@ function KeyDialog({
 
         <details className={manage.advanced}>
           <summary>Advanced key restrictions</summary>
-          <p className={manage.hintText}>Narrow this key by budget, models, modalities, request rate or IP range.</p>
+          <p className={manage.hintText}>Narrow this key by budget, models, modalities, capabilities, request rate or IP range.</p>
           <LimitsEditor
             idPrefix="key-limits"
             draft={draft}
             onChange={setDraft}
-            fields={["description", "budget", "models", "modalities", "rpm", "ip"]}
+            fields={["description", "budget", "models", "modalities", "scopes", "rpm", "ip"]}
             locks={locks}
             disabled={busy}
             budgetLabel="Monthly credit budget"
