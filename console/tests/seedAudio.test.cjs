@@ -12,6 +12,15 @@ const compiled = ts.transpileModule(source, {
 const lib = {};
 vm.runInNewContext(compiled, { exports: lib, module: { exports: lib } });
 
+const withStorage = (items) => {
+  const scoped = {};
+  const sessionStorage = {
+    getItem: (key) => (Object.prototype.hasOwnProperty.call(items, key) ? items[key] : null),
+  };
+  vm.runInNewContext(compiled, { exports: scoped, module: { exports: scoped }, sessionStorage });
+  return scoped;
+};
+
 const form = (patch) => ({ ...lib.emptySeedForm(), ...patch });
 const plain = (value) => JSON.parse(JSON.stringify(value));
 const model = {
@@ -75,4 +84,46 @@ test("the hold matches the API's per-output caps", () => {
 test("voice ids read as names", () => {
   assert.equal(lib.voiceLabel("en_female_allison_uranus_bigtts"), "Allison · en female");
   assert.equal(lib.voiceLabel("something-else"), "something-else");
+});
+
+test("saved jobs and the open Seed tab are scoped to one user and workspace", () => {
+  assert.equal(lib.seedJobsKey("u1", "org"), "console-seed-audio:u1:org");
+  assert.equal(lib.seedOpenKey("u1", "org"), "console-seed-audio-open:u1:org");
+  assert.notEqual(lib.seedJobsKey("u1", "a"), lib.seedJobsKey("u1", "b"));
+  assert.notEqual(lib.seedOpenKey("u1", ""), lib.seedJobsKey("u1", ""));
+});
+
+test("saved Seed jobs are detected only when a stored entry is a real job", () => {
+  const jobs = [{ id: "job_1", mode: "generate", label: "rain", createdAt: 1 }];
+  assert.equal(withStorage({ "console-seed-audio:u1:org": JSON.stringify(jobs) }).hasSavedSeedJobs("console-seed-audio:u1:org"), true);
+  assert.equal(withStorage({ k: JSON.stringify([{ id: "job_1", mode: "bogus" }]) }).hasSavedSeedJobs("k"), false);
+  assert.equal(withStorage({ k: JSON.stringify([{ mode: "generate" }]) }).hasSavedSeedJobs("k"), false);
+  assert.equal(withStorage({ k: "not json" }).hasSavedSeedJobs("k"), false);
+  assert.equal(withStorage({}).hasSavedSeedJobs("missing"), false);
+  assert.equal(lib.hasSavedSeedJobs("missing"), false);
+});
+
+test("the job limit drops old done jobs but never a pending job", () => {
+  const pending = (n) => ({ id: `pending${n}` });
+  const done = (n, status = "completed") => ({ id: `done${n}`, data: { status } });
+  const lost = (n) => ({ id: `lost${n}`, lost: "gone" });
+  const jobs = [
+    pending(1),
+    ...Array.from({ length: 15 }, (_, i) => done(i + 1)),
+    pending(2),
+    lost(1),
+    done(16, "failed"),
+  ];
+  const ids = lib.capSeedJobs(jobs).map((j) => j.id);
+  assert.equal(ids.includes("pending1"), true);
+  assert.equal(ids.includes("pending2"), true);
+  assert.equal(ids.includes("done1"), true);
+  assert.equal(ids.includes("done12"), true);
+  assert.equal(ids.includes("done13"), false);
+  assert.equal(ids.includes("lost1"), false);
+  assert.equal(ids.includes("done16"), false);
+  assert.deepEqual(ids, ["pending1", "done1", "done2", "done3", "done4", "done5", "done6", "done7", "done8", "done9", "done10", "done11", "done12", "pending2"]);
+  const manyPending = Array.from({ length: 20 }, (_, i) => pending(i));
+  assert.equal(lib.capSeedJobs(manyPending).length, 20);
+  assert.equal(lib.capSeedJobs([...manyPending, ...Array.from({ length: 20 }, (_, i) => done(i))]).length, 32);
 });

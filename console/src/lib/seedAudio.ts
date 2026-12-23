@@ -24,6 +24,45 @@ export const SAMPLE_RATES: Record<string, number[]> = {
   OGG: [8000, 12000, 16000, 24000, 48000],
 };
 
+export const SEED_JOB_LIMIT = 12;
+
+/** Session storage key for saved Seed Audio jobs, scoped to one user and workspace. */
+export function seedJobsKey(userId: string, orgSlug: string): string {
+  return `console-seed-audio:${userId}:${orgSlug}`;
+}
+
+/** Session storage key that remembers the open Seed Audio tab for one user and workspace. */
+export function seedOpenKey(userId: string, orgSlug: string): string {
+  return `console-seed-audio-open:${userId}:${orgSlug}`;
+}
+
+/** True when this browser tab has at least one saved Seed Audio job for the key. */
+export function hasSavedSeedJobs(key: string): boolean {
+  try {
+    const list = JSON.parse(globalThis.sessionStorage?.getItem(key) || "[]");
+    return Array.isArray(list)
+      && list.some((j: any) => typeof j?.id === "string" && typeof j?.mode === "string" && j.mode in SEED_CAPABILITY);
+  } catch {
+    return false;
+  }
+}
+
+/** A job is done when it has a final status or its tracking was lost. */
+export function seedJobDone(job: { data?: any; lost?: string }): boolean {
+  const status = job?.data?.status;
+  return status === "completed" || status === "failed" || !!job?.lost;
+}
+
+/** Drop the oldest done jobs past the limit, but never drop a job that is still pending. Input is newest first. */
+export function capSeedJobs<T extends { data?: any; lost?: string }>(jobs: T[], limit = SEED_JOB_LIMIT): T[] {
+  let done = 0;
+  return jobs.filter((job) => {
+    if (!seedJobDone(job)) return true;
+    done += 1;
+    return done <= limit;
+  });
+}
+
 export interface SeedForm {
   mode: SeedMode;
   prompt: string;

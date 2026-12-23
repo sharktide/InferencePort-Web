@@ -14,13 +14,12 @@ import { apiJson, bearer, errorMessage, fileToDataUrl, jsonHeaders, uid } from "
 import { slug } from "./models";
 import {
   SAMPLE_RATES, SEED_CAPABILITY, SEED_MAX_REFERENCES, SEED_MAX_SECONDS, SEED_PATH,
-  buildSeedRequest, emptySeedForm, seedFormError, seedHold, voiceLabel,
+  buildSeedRequest, capSeedJobs, emptySeedForm, seedFormError, seedHold, seedJobDone, seedJobsKey, voiceLabel,
   type SeedForm, type SeedMode,
 } from "../../../lib/seedAudio";
 
 const POLL_MS = 3000;
 const MAX_POLL_FAILURES = 5;
-const MAX_JOBS = 12;
 const MAX_IMAGE_BYTES = 10 * 1024 * 1024;
 
 const FILE_LABEL: Record<string, string> = {
@@ -48,7 +47,15 @@ const finished = (job: Job) => job.data?.status === "completed" || job.data?.sta
 function readJobs(key: string): Job[] {
   try {
     const list = JSON.parse(sessionStorage.getItem(key) || "[]");
-    return Array.isArray(list) ? list.filter((j) => typeof j?.id === "string" && j.mode in MODE_LABEL).slice(0, MAX_JOBS) : [];
+    if (!Array.isArray(list)) return [];
+    return capSeedJobs(list
+      .filter((j) => typeof j?.id === "string" && j.mode in MODE_LABEL)
+      .map((j): Job => ({
+        id: j.id,
+        mode: j.mode,
+        label: typeof j.label === "string" ? j.label : j.id,
+        createdAt: typeof j.createdAt === "number" ? j.createdAt : 0,
+      })));
   } catch {
     return [];
   }
@@ -66,7 +73,7 @@ interface Props {
 
 export default function SeedAudio({ session, apiBase, models, initialModel, chips }: Props) {
   const orgSlug = useOptionalOrgContext()?.activeSlug || "";
-  const storageKey = `console-seed-audio:${session?.user?.id || ""}:${orgSlug}`;
+  const storageKey = seedJobsKey(session?.user?.id || "", orgSlug);
   const [form, setForm] = useState<SeedForm>(emptySeedForm);
   const [model, setModel] = useState("");
   const [voices, setVoices] = useState<string[]>([]);
@@ -130,10 +137,10 @@ export default function SeedAudio({ session, apiBase, models, initialModel, chip
   }, [store]);
 
   const patchJob = (key: string, id: string, patch: Partial<Job>) =>
-    setStore((s) => (s.key === key ? { key, jobs: s.jobs.map((j) => (j.id === id ? { ...j, ...patch } : j)) } : s));
+    setStore((s) => (s.key === key ? { key, jobs: capSeedJobs(s.jobs.map((j) => (j.id === id ? { ...j, ...patch } : j))) } : s));
 
   /* One polling loop for every unfinished job. */
-  const pendingIds = jobs.filter((j) => !finished(j) && !j.lost).map((j) => j.id).join();
+  const pendingIds = jobs.filter((j) => !seedJobDone(j)).map((j) => j.id).join();
   useEffect(() => {
     if (!pendingIds) return;
     const key = storageKey;
@@ -203,7 +210,7 @@ export default function SeedAudio({ session, apiBase, models, initialModel, chip
       if (!data?.id) throw new Error("The server did not return a job id.");
       const text = form.mode === "dubbing" ? `Dub to ${form.language}` : form.prompt.trim();
       const job: Job = { id: data.id, mode: form.mode, label: text.slice(0, 48) || uid(), createdAt: Date.now(), data };
-      setStore((s) => (s.key === key ? { key, jobs: [job, ...s.jobs].slice(0, MAX_JOBS) } : s));
+      setStore((s) => (s.key === key ? { key, jobs: capSeedJobs([job, ...s.jobs]) } : s));
       setActiveId(job.id);
     } catch (e: any) {
       setError(String(e?.message || "Request failed").slice(0, 500));

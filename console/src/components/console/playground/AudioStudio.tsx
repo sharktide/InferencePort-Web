@@ -2,6 +2,7 @@
 
 import { Fragment, memo, useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent, type MouseEvent as ReactMouseEvent } from "react";
 import Icon from "../../Icon";
+import { useOptionalOrgContext } from "../OrgContext";
 import shared from "./Playground.module.css";
 import styles from "./AudioStudio.module.css";
 import { Advanced, Button, Dropzone, ErrorNote, Field, IconButton, ModelSelect, Range, Segmented, StatusLine, cx } from "./ui";
@@ -9,7 +10,7 @@ import { dedupe, slug } from "./models";
 import { dataUrlToBlob, uid } from "./api";
 import type { StudioProps } from "./types";
 import { billingUnit, formatModelPrice } from "../../../lib/modelPricing";
-import { SEED_CAPABILITY } from "../../../lib/seedAudio";
+import { SEED_CAPABILITY, hasSavedSeedJobs, seedJobsKey, seedOpenKey } from "../../../lib/seedAudio";
 import SeedAudio from "./SeedAudio";
 
 /* ---------- Task catalogue (endpoints and capability ids match AudioPlayground) ---------- */
@@ -786,6 +787,8 @@ function OutputCard({ result }: { result: Result }) {
 /* ---------- Studio ---------- */
 
 export default function AudioStudio({ session, apiBase, apiPrefix, models, initialModel }: StudioProps) {
+  const orgSlug = useOptionalOrgContext()?.activeSlug || "";
+  const userId = session?.user?.id || "";
   const [taskId, setTaskId] = useState<TaskId>("music");
   const appliedLaunch = useRef("");
   const [model, setModel] = useState("");
@@ -812,6 +815,7 @@ export default function AudioStudio({ session, apiBase, apiPrefix, models, initi
   const [seedOpened, setSeedOpened] = useState(false);
   const historyRef = useRef<Result[]>([]);
   const abortRef = useRef<AbortController | null>(null);
+  const seedRestored = useRef("");
 
   const selectedTask = TASKS.find((t) => t.id === taskId) ?? TASKS[0];
   // Speech with "Character timings" switches to the timestamps endpoint.
@@ -871,6 +875,29 @@ export default function AudioStudio({ session, apiBase, apiPrefix, models, initi
   const seedModels = useMemo(() =>
     apiPrefix !== "/v1" ? [] : dedupe(models.filter((m) => m?.is_ready !== false && isSeedAudio(m))), [apiPrefix, models]);
   const seedOn = seed && seedModels.length > 0;
+  const seedRemembered = seed && apiPrefix === "/v1";
+  const seedSessionKey = `${userId}:${orgSlug}`;
+
+  /* Reopen Seed Audio after a reload when it was open or saved Seed jobs exist. */
+  useEffect(() => {
+    if (!userId || seedModels.length === 0 || seedRestored.current === seedSessionKey) return;
+    seedRestored.current = seedSessionKey;
+    let wasOpen = false;
+    try { wasOpen = sessionStorage.getItem(seedOpenKey(userId, orgSlug)) === "1"; } catch { /* storage is optional */ }
+    if (wasOpen || hasSavedSeedJobs(seedJobsKey(userId, orgSlug))) {
+      setSeed(true);
+      setSeedOpened(true);
+    }
+  }, [userId, orgSlug, seedModels.length, seedSessionKey]);
+
+  /* Remember the open Seed Audio tab so a reload can return to it. */
+  useEffect(() => {
+    if (!userId) return;
+    try {
+      if (seedRemembered) sessionStorage.setItem(seedOpenKey(userId, orgSlug), "1");
+      else sessionStorage.removeItem(seedOpenKey(userId, orgSlug));
+    } catch { /* storage is optional */ }
+  }, [seedRemembered, userId, orgSlug]);
 
   const openSeed = () => {
     abortRef.current?.abort();
