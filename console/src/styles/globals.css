@@ -181,6 +181,7 @@ code {
 
 input, select, textarea {
   min-width: 0;
+  max-width: 100%;
   font-family: var(--sans);
   font-size: 0.9375rem;
   width: 100%;
@@ -200,6 +201,36 @@ input:focus, select:focus, textarea:focus {
 input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
 input::placeholder, textarea::placeholder { color: var(--muted); opacity: 1; }
 input[type="checkbox"], input[type="radio"] { width: auto; accent-color: var(--brand); }
+
+/* iOS Safari renders date and time inputs as native menu buttons: after the cascade it forces
+   a minimum width, content-box sizing and a centered value, so they overflow narrow dialogs.
+   appearance: none turns those adjustments off while keeping the native picker. */
+input[type="date"],
+input[type="time"],
+input[type="datetime-local"],
+input[type="month"],
+input[type="week"] {
+  -webkit-appearance: none;
+  appearance: none;
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  text-align: left;
+}
+input[type="date"]::-webkit-date-and-time-value,
+input[type="time"]::-webkit-date-and-time-value,
+input[type="datetime-local"]::-webkit-date-and-time-value,
+input[type="month"]::-webkit-date-and-time-value,
+input[type="week"]::-webkit-date-and-time-value {
+  margin: 0;
+  text-align: left;
+  min-height: 1.2em;
+  min-height: 1lh;
+}
+input::-webkit-datetime-edit, input::-webkit-datetime-edit-fields-wrapper { padding: 0; }
+input::-webkit-calendar-picker-indicator { padding-block: 0; margin-block: 0; cursor: pointer; }
 
 label {
   display: grid;

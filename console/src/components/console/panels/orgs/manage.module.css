@@ -3,7 +3,7 @@
 .editor { display: grid; gap: 0.95rem; min-width: 0; }
 .fieldBlock { display: grid; gap: 0.3rem; min-width: 0; }
 .field { display: flex; flex-direction: column; gap: 0.35rem; min-width: 0; font-size: 0.8125rem; font-weight: 600; color: var(--text-2); }
-.field input, .field textarea, .field select { font-weight: 400; min-width: 0; }
+.field input, .field textarea, .field select { font-weight: 400; min-width: 0; max-width: 100%; }
 .field textarea { resize: vertical; font-family: var(--mono); font-size: 0.8125rem; }
 .hintText { font-size: 0.75rem; color: var(--muted); line-height: 1.45; }
 .lockHint { font-size: 0.75rem; color: var(--text-2); font-weight: 600; }
@@ -70,7 +70,7 @@
 
 .dialogActions { display: flex; gap: 0.6rem; flex-wrap: wrap; justify-content: flex-end; }
 
-.advanced { display: grid; gap: 0.75rem; padding: 0.85rem 0.95rem; border: 1px solid var(--border); border-radius: 8px; background: var(--surface-2); }
+.advanced { display: grid; gap: 0.75rem; min-width: 0; padding: 0.85rem 0.95rem; border: 1px solid var(--border); border-radius: 8px; background: var(--surface-2); }
 .advanced summary { color: var(--text); font-size: 0.875rem; font-weight: 600; cursor: pointer; }
 .advanced summary:focus-visible { outline: 2px solid var(--brand); outline-offset: 3px; border-radius: 3px; }
 .advanced[open] summary { margin-bottom: 0.1rem; }
