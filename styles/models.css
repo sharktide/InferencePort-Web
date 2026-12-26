@@ -25,8 +25,9 @@
 .mp-logo-lg { width: 34px; height: 34px; border-radius: 9px; }
 .mp-logo-lg b { font-size: 0.9rem; }
 .mp-art-frame, .mp-card-art { position: relative; display: grid; place-items: center; overflow: hidden; background: var(--bg-alt); }
-.mp-art-frame b, .mp-card-art b { font-size: 3rem; font-weight: 800; color: var(--border); }
-.mp-art-frame img, .mp-card-art img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.mp-art-logo { width: 72px; height: 72px; border-radius: 18px; }
+.mp-art-logo b { font-size: 2rem; }
+.mp-art-frame > img, .mp-card-art > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 
 /* Hero */
 .mp-hero { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 40px; align-items: center; }
@@ -55,7 +56,7 @@
 .mp-stat small { display: block; font-size: 0.74rem; color: var(--text-muted); line-height: 1.35; }
 .mp-flow, .mp-stack { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 .mp-mod { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 8px; background: var(--bg-alt); border: 1px solid var(--border); }
-.mp-arrow { color: var(--text-muted); }
+.mp-arrow { width: 18px; height: 18px; color: var(--text-muted); }
 .mp-meter { height: 5px; margin: 0 0 6px; border-radius: 9px; background: var(--bg-alt); overflow: hidden; }
 .mp-meter i { display: block; height: 100%; background: var(--gold); border-radius: 9px; }
 
@@ -76,7 +77,7 @@
 .mp-price-card small { display: block; margin-top: 8px; font-size: 0.78rem; color: var(--text-body); font-weight: 600; }
 .mp-spread { display: flex; justify-content: space-between; flex-wrap: wrap; margin-top: 16px; font: 500 0.64rem var(--mono); color: var(--text-muted); }
 .mp-spread-line { position: relative; flex-basis: 100%; height: 18px; margin: 0 5px 3px; border-bottom: 1px solid var(--border); }
-.mp-spread-line i { position: absolute; bottom: 0; width: 1px; height: 7px; background: var(--text-muted); opacity: 0.45; }
+.mp-spread-line i { position: absolute; bottom: 0; width: 1px; height: 7px; background: var(--text-muted); opacity: 0.7; }
 .mp-spread-line em { position: absolute; bottom: -5px; width: 11px; height: 11px; margin-left: -5.5px; border-radius: 50%; background: var(--gold); border: 2px solid var(--ink); }
 .mp-big-free { font-size: 2rem; font-weight: 800; color: var(--ink); }
 
@@ -176,7 +177,7 @@
 .mp-card { min-width: 0; content-visibility: auto; contain-intrinsic-size: auto 290px; }
 .mp-card a { display: flex; flex-direction: column; height: 100%; overflow: hidden; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); color: var(--text-body); transition: transform 0.15s var(--ease), border-color 0.15s var(--ease); }
 .mp-card a:hover { border-color: var(--ink); transform: translateY(-3px); }
-.mp-card-art { aspect-ratio: 16 / 10; border-bottom: 1px solid var(--border); }
+.mp-card-art { aspect-ratio: 4 / 3; border-bottom: 1px solid var(--border); }
 .mp-card-body { display: flex; flex-direction: column; gap: 6px; padding: 12px 14px 14px; }
 .mp-card-title { display: flex; align-items: center; gap: 8px; min-width: 0; color: var(--ink); font-size: 0.92rem; }
 .mp-card-title b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -194,7 +195,7 @@
   .mp-wrap { padding: 16px 16px 72px; }
   .mp-hero { grid-template-columns: minmax(0, 1fr); gap: 18px; }
   .mp-art { order: -1; }
-  .mp-art-frame { aspect-ratio: 2 / 1; border-radius: 12px; }
+  .mp-art-frame { aspect-ratio: 16 / 9; border-radius: 12px; }
   .mp-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .mp-stat { padding: 12px; }
   .mp-stat dd { font-size: 1.2rem; flex-wrap: wrap; }

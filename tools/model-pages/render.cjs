@@ -70,8 +70,9 @@ module.exports = function createRenderer(lib) {
     return `<span class="${className}" aria-hidden="true"><b>${esc(Array.from(name)[0].toUpperCase())}</b>${img}</span>`;
   }
 
+  /* Not every model has cover art, so the publisher's logo sits underneath. */
   const art = (model, className, eager = false) =>
-    `<span class="${className}"><b aria-hidden="true">${esc(Array.from(model.publisherName)[0].toUpperCase())}</b><img src="${esc(artUrl(model))}" alt="${eager ? `${esc(model.name)} cover art` : ""}" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async" data-remote></span>`;
+    `<span class="${className}">${logo(model.raw.publisher_url, model.publisherName, "mp-logo mp-art-logo")}<img src="${esc(artUrl(model))}" alt="${eager ? `${esc(model.name)} cover art` : ""}" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async" data-remote></span>`;
 
   // ------------------------------------------------------------ comparisons
 
@@ -288,10 +289,13 @@ ${example ? `<p class="mp-caption mp-calc-static">${esc(example)}</p>` : ""}
     if (model.kind !== "text" || points.length < 10 || !points.some((p) => p.m === model)) return "";
     const xs = points.map((p) => p.x);
     const ys = points.map((p) => p.y);
-    const [minX, maxX, minY, maxY] = [Math.min(...xs) * 0.9, Math.max(...xs) * 1.15, Math.min(...ys) * 0.85, Math.max(...ys) * 1.2];
-    const px = (x) => +logPosition(x, minX, maxX).toFixed(2);
+    // A few tiny-context models would squash everyone else, so they share the left edge.
+    const floor = 16384;
+    const pinned = Math.min(...xs) < floor;
+    const [minX, maxX, minY, maxY] = [Math.max(Math.min(...xs) * 0.9, floor), Math.max(...xs) * 1.15, Math.min(...ys) * 0.85, Math.max(...ys) * 1.2];
+    const px = (x) => +logPosition(Math.max(x, minX), minX, maxX).toFixed(2);
     const py = (y) => +(100 - logPosition(y, minY, maxY)).toFixed(2);
-    const xTicks = [8192, 32768, 131072, 524288, 2097152].filter((t) => t > minX && t < maxX)
+    const xTicks = (pinned ? '<span class="mp-xtick" style="left:0%">≤16K</span>' : "") + [32768, 131072, 262144, 524288, 1048576].filter((t) => t > minX && t < maxX)
       .map((t) => `<span class="mp-xtick" style="left:${px(t)}%">${t >= 1048576 ? `${t / 1048576}M` : `${t / 1024}K`}</span>`).join("");
     const yTicks = [0.01, 0.1, 1, 10, 100].filter((t) => t > minY && t < maxY)
       .map((t) => `<span class="mp-ytick" style="top:${py(t)}%">$${t}</span>`).join("");
