@@ -29,6 +29,8 @@ const KINDS = [
   ["3d", "3D"], ["embedding", "Embeddings"], ["decision", "Decision"], ["realtime", "Realtime"],
 ];
 const KIND_LABEL = Object.fromEntries(KINDS);
+// The same names as they read before the word "model".
+const KIND_NOUN = { text: "Text", image: "Image", video: "Video", audio: "Audio", "3d": "3D", embedding: "Embedding", decision: "Decision", realtime: "Realtime" };
 
 const PUBLISHER_NAMES = {
   "alibaba": "Alibaba", "amazon": "Amazon", "anthropic": "Anthropic", "assemblyai": "AssemblyAI",
@@ -619,7 +621,7 @@ function modelPage(model, models, date) {
   const body = `<article class="mp-wrap">
 <nav class="mp-crumbs" aria-label="Breadcrumb"><a href="/models/">Models</a> <span aria-hidden="true">/</span> <a href="/models/#${esc(model.kind)}">${esc(KIND_LABEL[model.kind])}</a> <span aria-hidden="true">/</span> <span aria-current="page">${esc(model.name)}</span></nav>
 <header class="mp-head">
-<p class="mp-kicker">${esc(model.publisherName)} · ${esc(KIND_LABEL[model.kind])} model</p>
+<p class="mp-kicker">${esc(model.publisherName)} · ${esc(KIND_NOUN[model.kind])} model</p>
 <h1>${esc(model.name)}</h1>
 <p class="mp-id"><code>${esc(model.id)}</code> <button type="button" class="mp-copy" data-copy="${esc(model.id)}" hidden>Copy ID</button></p>
 ${model.description ? `<p class="mp-lede">${esc(model.description)}</p>` : ""}
@@ -637,7 +639,7 @@ ${model.providers.length ? `<section aria-labelledby="providers">
 </section>` : ""}
 ${codeSection(model)}
 ${others.length ? `<section aria-labelledby="similar">
-<h2 id="similar">Similar ${esc(KIND_LABEL[model.kind].toLowerCase())} models</h2>
+<h2 id="similar">Similar ${esc(model.kind === "3d" ? "3D" : KIND_NOUN[model.kind].toLowerCase())} models</h2>
 ${table(["Model", "Publisher", "Price"], others.map((m) => `<tr><th scope="row"><a href="${m.url}">${esc(m.name)}</a></th><td>${esc(m.publisherName)}</td><td>${esc(headline(m))}</td></tr>`))}
 <p><a href="/models/">Browse every model</a></p>
 </section>` : ""}
@@ -682,7 +684,7 @@ function indexPage(models) {
       .sort((a, b) => (a.raw.featured_rank ?? 1e9) - (b.raw.featured_rank ?? 1e9) || a.name.localeCompare(b.name));
     if (!group.length) return "";
     return `<section aria-labelledby="${kind}" data-model-group>
-<h2 id="${kind}">${label} models <span class="mp-count">${group.length}</span></h2>
+<h2 id="${kind}">${KIND_NOUN[kind]} models <span class="mp-count">${group.length}</span></h2>
 ${table(["Model", "Publisher", "Price"], group.map((m) => `<tr data-search="${esc(`${m.name} ${m.id} ${m.publisherName}`.toLowerCase())}"><th scope="row"><a href="${m.url}">${esc(m.name)}</a></th><td>${esc(m.publisherName)}</td><td>${esc(headline(m))}</td></tr>`))}
 </section>`;
   }).filter(Boolean);
