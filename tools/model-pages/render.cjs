@@ -502,12 +502,16 @@ ${model.description ? `<p class="mp-lede">${esc(model.description)}</p>` : ""}
 <figure class="mp-art">${art(model, "mp-art-frame", true)}</figure>
 </header>
 ${statTiles(model, models)}
-<nav class="mp-nav" aria-label="On this page"><div>${sections.map(([id, label, glyph]) => `<a href="#${id}">${icon(glyph)}${label}</a>`).join("")}</div></nav>
+<div class="mp-layout">
+<nav class="mp-nav" aria-label="On this page"><div>${sections.map(([id, label, glyph]) => `<a href="#${id}">${icon(glyph)}${label}</a>`).join("")}</div><a class="mp-button mp-button-primary mp-nav-cta" href="/console">Get an API key</a></nav>
+<div class="mp-content">
 ${sections.map(([id, label, glyph, content]) => `<section id="${id}" aria-labelledby="${id}-title">
 <h2 id="${id}-title">${icon(glyph)}${id === "code" ? `Call ${esc(model.name)}` : id === "pricing" ? `${esc(model.name)} pricing` : label}</h2>
 ${content}
 </section>`).join("\n")}
-${more.items.length ? `<section aria-labelledby="more-title"><h2 id="more-title">${esc(more.title)}</h2><ul class="mp-grid">${more.items.map((m) => card(m)).join("")}</ul><p><a class="mp-button" href="/models/">All ${models.length} models ${icon("arrow")}</a></p></section>` : ""}
+</div>
+</div>
+${more.items.length ? `<section class="mp-related" aria-labelledby="more-title"><h2 id="more-title">${esc(more.title)}</h2><ul class="mp-grid">${more.items.map((m) => card(m)).join("")}</ul><p><a class="mp-button" href="/models/">All ${models.length} models ${icon("arrow")}</a></p></section>` : ""}
 </article>`;
     return shell({
       title, description, url: model.url, alternate: `${model.url}.md`, body,
