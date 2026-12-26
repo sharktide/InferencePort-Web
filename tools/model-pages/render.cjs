@@ -188,7 +188,7 @@ module.exports = function createRenderer(lib) {
       const note = standing(rate.value, values);
       return `<li>
 <div class="mp-price-head"><h3>${esc(rate.label)}</h3><p><strong>${esc(money(rate.value))}</strong>${shared ? "" : ` <span>${esc(rate.unit)}</span>`}</p></div>
-${spread(rate.value, values)}${note ? `<small>${esc(note)} ${esc(KIND_NOUN[model.kind].toLowerCase())} models</small>` : ""}
+${spread(rate.value, values)}${note ? `<small${/^Cheaper than ([5-9]\d|100)%/.test(note) ? ' class="is-good"' : ""}>${esc(note)} ${esc(KIND_NOUN[model.kind].toLowerCase())} models</small>` : ""}
 </li>`;
     }).join("")}</ul>`;
   }
@@ -241,32 +241,35 @@ ${example ? `<p class="mp-example mp-calc-static">${esc(example)}</p>` : ""}
 </div>`;
   }
 
+  /* The standard price is already shown large, so only the other tiers are listed. */
   function tiers(model) {
     const pricing = model.raw.service_tier_pricing;
     if (!pricing || typeof pricing !== "object") return "";
-    const base = primary(model);
-    if (!base) return "";
-    const columns = Object.entries(pricing)
+    const all = Object.entries(pricing)
       .filter(([tier]) => /^[a-z0-9_-]+$/.test(tier))
-      .map(([tier, snapshot]) => {
-        const rates = ratesOf(snapshot || {}, model.kind);
-        const rate = primary({ raw: snapshot || {}, kind: model.kind });
-        return rate && { tier, rates, value: rate.value };
-      }).filter(Boolean)
-      .sort((a, b) => (b.tier === "standard") - (a.tier === "standard"));
-    if (columns.length < 2) return "";
-    const standard = columns[0];
-    const labels = [...new Set(columns.flatMap((c) => c.rates.map((r) => r.label)))];
-    const unit = sharedUnit(columns.flatMap((c) => c.rates));
-    const head = columns.map((c) => {
-      const change = Math.round((c.value / standard.value - 1) * 100);
-      return `<th scope="col">${esc(titleCase(c.tier))}${c === standard || !change ? "" : ` <em>${change > 0 ? "+" : "−"}${Math.abs(change)}%</em>`}</th>`;
+      .map(([tier, snapshot]) => ({ tier, rates: ratesOf(snapshot || {}, model.kind) }))
+      .filter((t) => t.rates.length);
+    if (all.length < 2) return "";
+    const shown = ratesOf(model.raw, model.kind);
+    const same = (a, b) => a.length === b.length && a.every((r, i) => r.label === b[i].label && r.unit === b[i].unit && r.value === b[i].value);
+    // Should the standard tier ever differ from the large price, it is listed too.
+    const others = all.filter((t) => !(t.tier === "standard" && same(t.rates, shown)));
+    if (!others.length) return "";
+    const unit = sharedUnit(all.flatMap((t) => t.rates));
+    const items = others.map(({ tier, rates }) => {
+      // A badge only where every charge moves by the same share.
+      const changes = new Set(rates.map((rate) => {
+        const base = shown.find((r) => r.label === rate.label && r.unit === rate.unit);
+        return base?.value ? Math.round((rate.value / base.value - 1) * 100) : null;
+      }));
+      const change = changes.size === 1 ? [...changes][0] : null;
+      const badge = change ? `<em>${change > 0 ? "+" : "−"}${Math.abs(change)}%</em>` : "";
+      return `<li class="mp-tier${change < 0 ? " is-cheaper" : ""}">
+<p><b>${esc(titleCase(tier))}</b>${badge}</p>
+<dl>${rates.map((rate) => `<div><dt>${esc(rate.label)}</dt><dd>${esc(money(rate.value))}${unit ? "" : ` <small>${esc(rate.unit)}</small>`}</dd></div>`).join("")}</dl>
+</li>`;
     }).join("");
-    const body = labels.map((label) => `<tr><th scope="row">${esc(label)}</th>${columns.map((c) => {
-      const rate = c.rates.find((r) => r.label === label);
-      return `<td>${rate ? `${esc(money(rate.value))}${unit ? "" : ` <small>${esc(rate.unit)}</small>`}` : "–"}</td>`;
-    }).join("")}</tr>`).join("");
-    return `<div class="mp-block"><h3>Service tiers</h3><div class="mp-table"><table><thead><tr><td></td>${head}</tr></thead><tbody>${body}</tbody></table></div></div>`;
+    return `<div class="mp-block"><h3>Other service tiers</h3><ul class="mp-tiers">${items}</ul></div>`;
   }
 
   // ------------------------------------------------------------ charts
@@ -346,9 +349,14 @@ ${example ? `<p class="mp-example mp-calc-static">${esc(example)}</p>` : ""}
     const out = [];
     const supported = [...new Set([...list(raw.supported_features), ...list(raw.capabilities), ...list(raw.supported_question_types)])];
     const seenNames = new Set();
+    // Say each thing once: image input is under Specs, and both tool keys mean the same.
+    const repeated = new Set([
+      ...(supported.includes("tools") ? ["function_calling"] : []),
+      ...(list(raw.input_modalities).includes("image") ? ["vision"] : []),
+    ]);
     const cards = supported.map((key) => {
       const [name, glyph] = FEATURES[key] || [titleCase(String(key)), "spark"];
-      if (seenNames.has(name)) return "";
+      if (seenNames.has(name) || repeated.has(key)) return "";
       seenNames.add(name);
       return `<li>${icon(glyph)}<span>${esc(name)}</span></li>`;
     }).join("");
@@ -466,7 +474,7 @@ ${body}
       ? { title: `More from ${model.publisherName}`, items: kin.slice(0, 4) }
       : { title: `More ${KIND_NOUN[model.kind].toLowerCase()} models`, items: related(model, models, 4).map((e) => e.model) };
 
-    // Each entry is one panel. Only those with a tab label appear in the menu.
+    // Each entry is one section of the page. Only those with a tab label appear in the menu.
     const unit = sharedUnit(ratesOf(model.raw, model.kind));
     const sections = [
       { id: "pricing", tab: "Pricing", glyph: "price", title: "Pricing", aside: unit,
@@ -483,7 +491,7 @@ ${body}
 <nav class="mp-crumbs" aria-label="Breadcrumb"><a href="/models/">Models</a> <span aria-hidden="true">/</span> <a href="/models/#${esc(model.kind)}">${esc(KIND_NOUN[model.kind])}</a></nav>
 <header class="mp-hero">
 <div class="mp-hero-copy">
-<p class="mp-publisher">${logo(model.raw.publisher_url, model.publisherName, "mp-logo mp-logo-lg")}<span>${esc(model.publisherName)}</span><em>${icon(ICONS[model.kind] ? model.kind : "spark")}${esc(KIND_NOUN[model.kind])}</em></p>
+<p class="mp-publisher">${logo(model.raw.publisher_url, model.publisherName, "mp-logo mp-logo-lg")}<span>${esc(model.publisherName)}</span></p>
 <h1>${esc(model.name)}</h1>
 <p class="mp-idrow"><button type="button" class="mp-id" data-copy="${esc(model.id)}" title="Copy model ID"><code>${esc(model.id)}</code>${icon("copy")}</button>${weights ? `<a class="mp-weights" href="https://huggingface.co/${esc(weights)}" rel="noopener noreferrer" target="_blank">Model weights ${icon("out")}</a>` : ""}</p>
 ${model.description ? `<p class="mp-lede">${esc(model.description)}</p>` : ""}
@@ -494,8 +502,8 @@ ${model.description ? `<p class="mp-lede">${esc(model.description)}</p>` : ""}
 <div class="mp-layout">
 <nav class="mp-nav" aria-label="On this page"><div>${sections.filter((x) => x.tab).map((x) => `<a href="#${x.id}">${icon(x.glyph)}${x.tab}</a>`).join("")}</div><a class="mp-button mp-button-primary mp-nav-cta" href="/console">Get an API key</a></nav>
 <div class="mp-content">
-${sections.map((x) => `<section id="${x.id}" class="mp-panel" aria-labelledby="${x.id}-title">
-<header class="mp-panel-head"><h2 id="${x.id}-title">${x.tab ? `<span class="mp-sr">${esc(model.name)} </span>` : ""}${esc(x.title)}</h2>${x.aside ? `<span>${esc(x.aside)}</span>` : ""}</header>
+${sections.map((x) => `<section id="${x.id}" class="mp-topic" aria-labelledby="${x.id}-title">
+<header class="mp-topic-head"><h2 id="${x.id}-title">${x.tab ? `<span class="mp-sr">${esc(model.name)} </span>` : ""}${esc(x.title)}</h2>${x.aside ? `<span>${esc(x.aside)}</span>` : ""}</header>
 ${x.content}
 </section>`).join("\n")}
 </div>
