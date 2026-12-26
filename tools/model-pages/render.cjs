@@ -129,72 +129,55 @@ module.exports = function createRenderer(lib) {
     if (values.length < 5) return "";
     const min = Math.min(...values);
     const max = Math.max(...values);
-    const ticks = [...new Set(values.map((v) => logPosition(v, min, max).toFixed(1)))]
-      .map((x) => `<i style="left:${x}%"></i>`).join("");
-    return `<div class="mp-spread" aria-hidden="true"><div class="mp-spread-line">${ticks}<em style="left:${logPosition(value, min, max).toFixed(1)}%"></em></div><span>${esc(money(min))}</span><span>${esc(money(max))}</span></div>`;
+    return `<div class="mp-spread" aria-hidden="true"><div class="mp-spread-line"><em style="left:${logPosition(value, min, max).toFixed(1)}%"></em></div><span>${esc(money(min))}</span><span>${esc(money(max))}</span></div>`;
   }
 
-  // ------------------------------------------------------------ hero and tiles
+  // ------------------------------------------------------------ overview
 
   const MODALITY_NAMES = { text: "Text", image: "Image", video: "Video", audio: "Audio", "3d": "3D", file: "File", embedding: "Embedding", decision: "Decision" };
-  const modalityIcons = (values) => values.map((v) => `<span class="mp-mod" title="${esc(MODALITY_NAMES[v] || v)}">${icon(ICONS[v] ? v : "file")}<span class="mp-sr">${esc(MODALITY_NAMES[v] || v)}</span></span>`).join("");
+  const modalities = (values) => values.map((v) => `<span class="mp-mod">${icon(ICONS[v] ? v : "file")}${esc(MODALITY_NAMES[v] || v)}</span>`).join("");
 
-  function tile(label, value, extra = "", className = "") {
-    return `<div class="mp-stat ${className}"><dt>${esc(label)}</dt><dd>${value}</dd>${extra}</div>`;
-  }
+  const row = (label, value, extra = "") => `<div class="mp-fact"><dt>${esc(label)}</dt><dd>${value}</dd>${extra}</div>`;
 
-  function headlineTile(model) {
-    const rates = ratesOf(model.raw, model.kind);
-    const find = (label) => rates.find((r) => r.label === label);
-    const small = (text) => `<small>${esc(text)}</small>`;
-    if (model.kind === "text" && find("Input") && find("Output")) {
-      return tile("Input / output", `${esc(money(find("Input").value))} <u>/</u> ${esc(money(find("Output").value))}`, small("per 1M tokens"), "mp-stat-price");
-    }
-    if (model.kind === "3d" && rates.length > 1) {
-      const values = rates.map((r) => r.value);
-      return tile("Price", `${esc(money(Math.min(...values)))}<u>–</u>${esc(money(Math.max(...values)))}`, small("per model"), "mp-stat-price");
-    }
-    const rate = primary(model);
-    if (!rate) return tile("Price", esc(headline(model)), "", "mp-stat-price");
-    // Say which charge this is when a model has more than one kind of it.
-    const label = ["Image", "Video", "3D model", "Request"].includes(rate.label) || rates.length === 1 ? "Price" : rate.label;
-    return tile(label, esc(money(rate.value)), small(rate.unit), "mp-stat-price");
-  }
-
-  function statTiles(model, models) {
+  /* What the model takes, gives and holds, and who hosts it: one fact per row. */
+  function overview(model, models) {
     const raw = model.raw;
-    const tiles = [headlineTile(model)];
+    const rows = [];
     const input = list(raw.input_modalities);
     const output = list(raw.output_modalities);
-    if (input.length && output.length) {
-      tiles.push(tile("Modalities", `<span class="mp-flow">${modalityIcons(input)}${icon("arrow", "mp-arrow")}${modalityIcons(output)}</span>`));
-    }
+    if (input.length) rows.push(row("Input", modalities(input)));
+    if (output.length) rows.push(row("Output", modalities(output)));
     if (positive(raw.context_length)) {
       const all = models.filter((m) => m.kind === model.kind && positive(m.raw.context_length)).map((m) => Number(m.raw.context_length));
       const share = all.length >= 5 ? Math.round((all.filter((v) => v < Number(raw.context_length)).length / all.length) * 100) : null;
-      tiles.push(tile("Context", esc(compactTokens(Number(raw.context_length))),
-        share === null ? "<small>tokens</small>" : `<div class="mp-meter" aria-hidden="true"><i style="width:${share}%"></i></div><small>Larger than ${share}% of ${esc(KIND_NOUN[model.kind].toLowerCase())} models</small>`));
+      rows.push(row("Context window", `${esc(compactTokens(Number(raw.context_length)))} tokens`,
+        share === null ? "" : `<div class="mp-fact-note"><div class="mp-meter" aria-hidden="true"><i style="width:${share}%"></i></div><small>Larger than ${share}% of ${esc(KIND_NOUN[model.kind].toLowerCase())} models</small></div>`));
     }
-    if (model.kind === "text" && positive(raw.max_output_length)) tiles.push(tile("Max output", esc(compactTokens(Number(raw.max_output_length))), "<small>tokens</small>"));
-    if (model.kind === "video" && positive(raw.max_duration_seconds)) tiles.push(tile("Longest clip", `${esc(raw.max_duration_seconds)}s`, raw.resolution ? `<small>${esc(raw.resolution)}</small>` : ""));
-    if (model.kind === "embedding" && positive(raw.dimensions)) tiles.push(tile("Dimensions", esc(count(raw.dimensions)), "<small>per vector</small>"));
-    if (list(raw.voices).length) tiles.push(tile("Voices", esc(list(raw.voices).length), "<small>built in</small>"));
+    if (model.kind === "text" && positive(raw.max_output_length)) rows.push(row("Max output", `${esc(compactTokens(Number(raw.max_output_length)))} tokens`));
+    if (model.kind === "video" && positive(raw.max_duration_seconds)) rows.push(row("Longest clip", `${esc(raw.max_duration_seconds)} seconds`));
+    if (model.kind === "video" && raw.resolution) rows.push(row("Resolution", esc(raw.resolution)));
+    if (model.kind === "embedding" && positive(raw.dimensions)) rows.push(row("Dimensions", `${esc(count(raw.dimensions))} per vector`));
+    if (list(raw.voices).length) rows.push(row("Built-in voices", esc(list(raw.voices).length)));
     if (model.providers.length) {
-      tiles.push(tile(model.providers.length === 1 ? "Provider" : "Providers",
-        `<span class="mp-stack">${model.providers.slice(0, 4).map((p) => logo(p.domain, p.name)).join("")}</span>`,
-        `<small>${esc(model.providers.length === 1 ? model.providers[0].name : `${model.providers.length} hosts`)}</small>`));
+      rows.push(row(model.providers.length === 1 ? "Provider" : "Providers", model.providers.map((p) =>
+        `<a class="mp-provider" href="${esc(p.website)}" rel="noopener noreferrer" target="_blank">${logo(p.domain, p.name)}${esc(p.name)}</a>`).join("")));
     }
-    return `<dl class="mp-stats">${tiles.join("")}</dl>`;
+    return rows.length ? `<dl class="mp-facts">${rows.join("")}</dl>` : "";
   }
 
   // ------------------------------------------------------------ pricing
 
-  const RATE_ICONS = { Input: "arrow", Output: "out", "Cached input": "clock", "Text input": "text", "Image input": "image", "Image output": "image", "Audio input": "audio", "Audio output": "audio", "Text output": "text", "Text in": "text", Image: "image", Video: "video" };
 
-  function priceCards(model, models) {
+  /* The unit every charge shares, so it can be said once. */
+  function sharedUnit(rates) {
+    return rates.length && rates.every((r) => r.unit === rates[0].unit) ? rates[0].unit : "";
+  }
+
+  function priceRows(model, models) {
     const rates = ratesOf(model.raw, model.kind);
     if (!rates.length) return `<p class="mp-big-free">${esc(headline(model, rates))}</p>`;
-    return `<div class="mp-prices">${rates.map((rate) => {
+    const shared = sharedUnit(rates);
+    return `<ul class="mp-prices">${rates.map((rate) => {
       // Compare like with like: same kind of model, same charge, same unit.
       const values = [];
       for (const m of models) {
@@ -203,12 +186,11 @@ module.exports = function createRenderer(lib) {
         if (other) values.push(other.value);
       }
       const note = standing(rate.value, values);
-      return `<div class="mp-price-card">
-<h3>${icon(rate.label.startsWith("Cached") ? "clock" : RATE_ICONS[rate.label] || (ICONS[model.kind] ? model.kind : "price"))}${esc(rate.label)}</h3>
-<p><strong>${esc(money(rate.value))}</strong> <span>${esc(rate.unit)}</span></p>
+      return `<li>
+<div class="mp-price-head"><h3>${esc(rate.label)}</h3><p><strong>${esc(money(rate.value))}</strong>${shared ? "" : ` <span>${esc(rate.unit)}</span>`}</p></div>
 ${spread(rate.value, values)}${note ? `<small>${esc(note)} ${esc(KIND_NOUN[model.kind].toLowerCase())} models</small>` : ""}
-</div>`;
-    }).join("")}</div>`;
+</li>`;
+    }).join("")}</ul>`;
   }
 
   /* Sliders whose total is the sum of coefficient × the named inputs. */
@@ -250,12 +232,12 @@ ${spread(rate.value, values)}${note ? `<small>${esc(note)} ${esc(KIND_NOUN[model
   function calculator(model) {
     const spec = calculatorSpec(model);
     const example = costExample(model);
-    if (!spec) return example ? `<p class="mp-caption">${esc(example)}</p>` : "";
+    if (!spec) return example ? `<p class="mp-example">${esc(example)}</p>` : "";
     const total = spec.terms.reduce((sum, [coefficient, ...keys]) => sum + keys.reduce((product, key) => product * spec.inputs.find((i) => i.key === key).value, coefficient), 0);
     return `<div class="mp-calc" data-calc="${esc(JSON.stringify(spec))}">
 <div class="mp-calc-total"><span>Estimated cost</span><output aria-live="polite">${esc(money(total))}</output></div>
 <div class="mp-calc-inputs" hidden></div>
-${example ? `<p class="mp-caption mp-calc-static">${esc(example)}</p>` : ""}
+${example ? `<p class="mp-example mp-calc-static">${esc(example)}</p>` : ""}
 </div>`;
   }
 
@@ -264,23 +246,27 @@ ${example ? `<p class="mp-caption mp-calc-static">${esc(example)}</p>` : ""}
     if (!pricing || typeof pricing !== "object") return "";
     const base = primary(model);
     if (!base) return "";
-    const rows = Object.entries(pricing)
+    const columns = Object.entries(pricing)
       .filter(([tier]) => /^[a-z0-9_-]+$/.test(tier))
       .map(([tier, snapshot]) => {
         const rates = ratesOf(snapshot || {}, model.kind);
         const rate = primary({ raw: snapshot || {}, kind: model.kind });
         return rate && { tier, rates, value: rate.value };
-      }).filter(Boolean);
-    if (rows.length < 2) return "";
-    const standard = rows.find((r) => r.tier === "standard") || rows[0];
-    const max = Math.max(...rows.map((r) => r.value));
-    return `<h3 class="mp-sub">Service tiers</h3><div class="mp-tiers">${rows.map((row) => {
-      const change = Math.round((row.value / standard.value - 1) * 100);
-      const badge = row === standard || !change ? "" : `<em>${change > 0 ? "+" : "−"}${Math.abs(change)}%</em>`;
-      return `<div class="mp-tier${row === standard ? " is-standard" : ""}"><h4>${esc(titleCase(row.tier))}${badge}</h4>
-<div class="mp-meter" aria-hidden="true"><i style="width:${Math.max(4, Math.round((row.value / max) * 100))}%"></i></div>
-<ul>${row.rates.map((r) => `<li><span>${esc(r.label)}</span><b>${esc(money(r.value))}</b> <small>${esc(r.unit)}</small></li>`).join("")}</ul></div>`;
-    }).join("")}</div>`;
+      }).filter(Boolean)
+      .sort((a, b) => (b.tier === "standard") - (a.tier === "standard"));
+    if (columns.length < 2) return "";
+    const standard = columns[0];
+    const labels = [...new Set(columns.flatMap((c) => c.rates.map((r) => r.label)))];
+    const unit = sharedUnit(columns.flatMap((c) => c.rates));
+    const head = columns.map((c) => {
+      const change = Math.round((c.value / standard.value - 1) * 100);
+      return `<th scope="col">${esc(titleCase(c.tier))}${c === standard || !change ? "" : ` <em>${change > 0 ? "+" : "−"}${Math.abs(change)}%</em>`}</th>`;
+    }).join("");
+    const body = labels.map((label) => `<tr><th scope="row">${esc(label)}</th>${columns.map((c) => {
+      const rate = c.rates.find((r) => r.label === label);
+      return `<td>${rate ? `${esc(money(rate.value))}${unit ? "" : ` <small>${esc(rate.unit)}</small>`}` : "–"}</td>`;
+    }).join("")}</tr>`).join("");
+    return `<div class="mp-block"><h3>Service tiers</h3><div class="mp-table"><table><thead><tr><td></td>${head}</tr></thead><tbody>${body}</tbody></table></div></div>`;
   }
 
   // ------------------------------------------------------------ charts
@@ -471,8 +457,6 @@ ${body}
 
     const compare = scatter(model, models) + bars(model, models);
     const capability = features(model);
-    const providers = model.providers.map((p) =>
-      `<li><a href="${esc(p.website)}" rel="noopener noreferrer" target="_blank">${logo(p.domain, p.name, "mp-logo mp-logo-lg")}<span>${esc(p.name)}</span>${icon("out")}</a></li>`).join("");
 
     const kin = models.filter((m) => m !== model && m.publisher === model.publisher && m.kind === model.kind)
       .sort((a, b) => (a.raw.featured_rank ?? 1e9) - (b.raw.featured_rank ?? 1e9) || a.name.localeCompare(b.name));
@@ -480,14 +464,18 @@ ${body}
       ? { title: `More from ${model.publisherName}`, items: kin.slice(0, 4) }
       : { title: `More ${KIND_NOUN[model.kind].toLowerCase()} models`, items: related(model, models, 4).map((e) => e.model) };
 
+    // Each entry is one panel. Only those with a tab label appear in the menu.
+    const unit = sharedUnit(ratesOf(model.raw, model.kind));
     const sections = [
-      ["pricing", "Pricing", "price", `${priceCards(model, models)}${calculator(model)}${tiers(model)}
-<p class="mp-caption">List prices in USD, ${esc(date)}. Account discounts can lower what you pay.</p>`],
-      ["compare", "Compare", "chart", compare],
-      ["features", "Features", "features", capability],
-      ["providers", "Providers", "server", providers ? `<ul class="mp-providers">${providers}</ul>` : ""],
-      ["code", "API", "code", codeSection(model)],
-    ].filter(([, , , content]) => content);
+      { id: "pricing", tab: "Pricing", glyph: "price", title: "Pricing", aside: unit,
+        content: `${priceRows(model, models)}${tiers(model)}
+<p class="mp-caption">List prices in USD, ${esc(date)}. Account discounts can lower what you pay.</p>` },
+      { id: "calculator", glyph: "chart", title: calculatorSpec(model) ? "Cost calculator" : "Cost example", content: calculator(model) },
+      { id: "overview", tab: "Specs", glyph: "list", title: "Specs", content: overview(model, models) },
+      { id: "compare", tab: "Compare", glyph: "chart", title: "Compare", content: compare },
+      { id: "features", tab: "Features", glyph: "features", title: "Features", content: capability },
+      { id: "code", tab: "API", glyph: "code", title: "API", content: codeSection(model) },
+    ].filter((section) => section.content);
 
     const body = `<article class="mp-wrap">
 <nav class="mp-crumbs" aria-label="Breadcrumb"><a href="/models/">Models</a> <span aria-hidden="true">/</span> <a href="/models/#${esc(model.kind)}">${esc(KIND_NOUN[model.kind])}</a></nav>
@@ -501,13 +489,12 @@ ${model.description ? `<p class="mp-lede">${esc(model.description)}</p>` : ""}
 </div>
 <figure class="mp-art">${art(model, "mp-art-frame", true)}</figure>
 </header>
-${statTiles(model, models)}
 <div class="mp-layout">
-<nav class="mp-nav" aria-label="On this page"><div>${sections.map(([id, label, glyph]) => `<a href="#${id}">${icon(glyph)}${label}</a>`).join("")}</div><a class="mp-button mp-button-primary mp-nav-cta" href="/console">Get an API key</a></nav>
+<nav class="mp-nav" aria-label="On this page"><div>${sections.filter((x) => x.tab).map((x) => `<a href="#${x.id}">${icon(x.glyph)}${x.tab}</a>`).join("")}</div><a class="mp-button mp-button-primary mp-nav-cta" href="/console">Get an API key</a></nav>
 <div class="mp-content">
-${sections.map(([id, label, glyph, content]) => `<section id="${id}" aria-labelledby="${id}-title">
-<h2 id="${id}-title">${icon(glyph)}${id === "code" ? `Call ${esc(model.name)}` : id === "pricing" ? `${esc(model.name)} pricing` : label}</h2>
-${content}
+${sections.map((x) => `<section id="${x.id}" class="mp-panel" aria-labelledby="${x.id}-title">
+<header class="mp-panel-head"><h2 id="${x.id}-title">${x.tab ? `<span class="mp-sr">${esc(model.name)} </span>` : ""}${esc(x.title)}</h2>${x.aside ? `<span>${esc(x.aside)}</span>` : ""}</header>
+${x.content}
 </section>`).join("\n")}
 </div>
 </div>
