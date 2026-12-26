@@ -115,7 +115,10 @@
       range.max = log ? 1000 : input.max;
       range.step = 1;
       range.value = toSlider(input.value);
+      const fill = () => range.style.setProperty("--fill", `${((range.value - range.min) / (range.max - range.min || 1)) * 100}%`);
+      fill();
       range.addEventListener("input", () => {
+        fill();
         values[input.key] = fromSlider(range.value);
         shown.textContent = values[input.key].toLocaleString("en-US");
         range.setAttribute("aria-valuetext", shown.textContent);

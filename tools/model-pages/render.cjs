@@ -65,7 +65,8 @@ module.exports = function createRenderer(lib) {
   /* A letter sits under every remote image, so a missing one still looks intended. */
   function logo(domain, name, className = "mp-logo") {
     const clean = String(domain || "").replace(/^www\./, "");
-    const img = /^[a-z0-9.-]+\.[a-z]{2,}$/i.test(clean)
+    // A code host's logo says nothing about who made the model.
+    const img = /^[a-z0-9.-]+\.[a-z]{2,}$/i.test(clean) && !/^(github\.com|huggingface\.co)$/i.test(clean)
       ? `<img src="${esc(logoUrl(clean))}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" data-remote data-logo>` : "";
     return `<span class="${className}" aria-hidden="true"><b>${esc(Array.from(name)[0].toUpperCase())}</b>${img}</span>`;
   }
@@ -155,7 +156,9 @@ module.exports = function createRenderer(lib) {
     }
     const rate = primary(model);
     if (!rate) return tile("Price", esc(headline(model)), "", "mp-stat-price");
-    return tile("Price", esc(money(rate.value)), small(rate.unit), "mp-stat-price");
+    // Say which charge this is when a model has more than one kind of it.
+    const label = ["Image", "Video", "3D model", "Request"].includes(rate.label) || rates.length === 1 ? "Price" : rate.label;
+    return tile(label, esc(money(rate.value)), small(rate.unit), "mp-stat-price");
   }
 
   function statTiles(model, models) {
@@ -186,7 +189,7 @@ module.exports = function createRenderer(lib) {
 
   // ------------------------------------------------------------ pricing
 
-  const RATE_ICONS = { Input: "arrow", Output: "out", "Cached input": "clock", "Text input": "text", "Image input": "image", "Image output": "image", "Audio input": "audio", "Audio output": "audio", "Text output": "text", Image: "image", Video: "video" };
+  const RATE_ICONS = { Input: "arrow", Output: "out", "Cached input": "clock", "Text input": "text", "Image input": "image", "Image output": "image", "Audio input": "audio", "Audio output": "audio", "Text output": "text", "Text in": "text", Image: "image", Video: "video" };
 
   function priceCards(model, models) {
     const rates = ratesOf(model.raw, model.kind);
@@ -201,7 +204,7 @@ module.exports = function createRenderer(lib) {
       }
       const note = standing(rate.value, values);
       return `<div class="mp-price-card">
-<h3>${icon(RATE_ICONS[rate.label] || (ICONS[model.kind] ? model.kind : "price"))}${esc(rate.label)}</h3>
+<h3>${icon(rate.label.startsWith("Cached") ? "clock" : RATE_ICONS[rate.label] || (ICONS[model.kind] ? model.kind : "price"))}${esc(rate.label)}</h3>
 <p><strong>${esc(money(rate.value))}</strong> <span>${esc(rate.unit)}</span></p>
 ${spread(rate.value, values)}${note ? `<small>${esc(note)} ${esc(KIND_NOUN[model.kind].toLowerCase())} models</small>` : ""}
 </div>`;
@@ -334,9 +337,8 @@ ${example ? `<p class="mp-caption mp-calc-static">${esc(example)}</p>` : ""}
     const inputMax = Math.max(max, ...rows.map((r) => input(r.model) || 0));
     const two = model.kind === "text";
     const bar = (value, className) => `<span class="mp-bar ${className}"><i style="width:${Math.max(1.5, (value / (two ? inputMax : max)) * 100).toFixed(1)}%"></i><b>${esc(money(value))}</b></span>`;
-    const title = two ? "Price next to similar models" : `${self.label} price next to similar models`;
     return `<figure class="mp-chart">
-<figcaption><h3>${esc(title)}</h3><p class="mp-legend">${two ? '<span class="is-input">Input</span><span class="is-output">Output</span>' : ""}<span class="mp-unit">${esc(self.unit)}</span></p></figcaption>
+<figcaption><h3>Price next to similar models</h3><p class="mp-legend">${two ? '<span class="is-input">Input</span><span class="is-output">Output</span>' : ""}<span class="mp-unit">${esc(two ? self.unit : `${self.label}, ${self.unit}`)}</span></p></figcaption>
 <ul class="mp-bars">${rows.map((row) => `<li class="${row.model === model ? "is-self" : ""}">
 <a href="${row.model.url}"${row.model === model ? ' aria-current="page"' : ""}>${logo(row.model.raw.publisher_url, row.model.publisherName)}<span>${esc(row.model.name)}</span></a>
 <div>${two && input(row.model) ? bar(input(row.model), "is-input") : ""}${bar(row.value, "is-output")}</div></li>`).join("")}</ul>
@@ -472,8 +474,8 @@ ${body}
     const providers = model.providers.map((p) =>
       `<li><a href="${esc(p.website)}" rel="noopener noreferrer" target="_blank">${logo(p.domain, p.name, "mp-logo mp-logo-lg")}<span>${esc(p.name)}</span>${icon("out")}</a></li>`).join("");
 
-    const kin = models.filter((m) => m !== model && m.publisher === model.publisher)
-      .sort((a, b) => (a.kind !== model.kind) - (b.kind !== model.kind) || (a.raw.featured_rank ?? 1e9) - (b.raw.featured_rank ?? 1e9) || a.name.localeCompare(b.name));
+    const kin = models.filter((m) => m !== model && m.publisher === model.publisher && m.kind === model.kind)
+      .sort((a, b) => (a.raw.featured_rank ?? 1e9) - (b.raw.featured_rank ?? 1e9) || a.name.localeCompare(b.name));
     const more = kin.length >= 2
       ? { title: `More from ${model.publisherName}`, items: kin.slice(0, 4) }
       : { title: `More ${KIND_NOUN[model.kind].toLowerCase()} models`, items: related(model, models, 4).map((e) => e.model) };
