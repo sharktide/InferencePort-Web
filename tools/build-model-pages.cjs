@@ -18,6 +18,7 @@
 const fs = require("node:fs");
 const path = require("node:path");
 const vm = require("node:vm");
+const createRenderer = require("./model-pages/render.cjs");
 
 const ROOT = path.resolve(__dirname, "..");
 const SITE = "https://inferenceport.ai";
@@ -516,195 +517,12 @@ function quickstart(model) {
   return null;
 }
 
-// ---------------------------------------------------------------- related
+// ---------------------------------------------------------------- pages
 
-function related(model, models, limit = 5) {
-  const price = (m) => ratesOf(m.raw, m.kind)[0]?.value ?? 0;
-  const own = price(model);
-  const use = (m) => list(m.raw.capabilities)[0] || "";
-  const score = (m) => (m.publisher === model.publisher ? 0 : 1000)
-    + Math.abs(Math.log((price(m) || 1e-9) / (own || 1e-9)));
-  return models
-    .filter((m) => m !== model && m.kind === model.kind && (model.kind !== "audio" || use(m) === use(model)))
-    .sort((a, b) => score(a) - score(b) || a.id.localeCompare(b.id))
-    .slice(0, limit);
-}
-
-// ---------------------------------------------------------------- HTML
-
-function shell({ title, description, url, body, alternate, ld }) {
-  return `<!doctype html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>${esc(title)}</title>
-  <meta name="description" content="${esc(description)}" />
-  <link rel="canonical" href="${SITE}${url}" />
-  <meta property="og:type" content="website" />
-  <meta property="og:title" content="${esc(title)}" />
-  <meta property="og:description" content="${esc(description)}" />
-  <meta property="og:url" content="${SITE}${url}" />
-  <meta property="og:image" content="${SITE}/icon.png" />
-${alternate ? `  <link rel="alternate" type="text/markdown" href="${alternate}" />\n` : ""}  <link rel="icon" href="/img/favicon.ico" />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/styles/shared.css" />
-  <link rel="stylesheet" href="/styles/models.css" />
-  <script src="/scripts/theme.js"></script>
-  <script src="/components/ip-navbar.js"></script>
-  <script src="/components/ip-footer.js"></script>
-${ld ? `  <script type="application/ld+json">${jsonLd(ld)}</script>\n` : ""}  <link rel="stylesheet" href="/styles/material.css" />
-</head>
-<body class="material-site material-models">
-  <ip-navbar active="marketplace"></ip-navbar>
-  <main class="mp">
-${body}
-  </main>
-  <ip-footer></ip-footer>
-  <script src="/scripts/model-page.js"></script>
-</body>
-</html>
-`;
-}
-
-const table = (head, rows, className = "mp-table") => `<div class="mp-scroll"><table class="${className}">
-${head ? `<thead><tr>${head.map((h) => `<th scope="col">${esc(h)}</th>`).join("")}</tr></thead>\n` : ""}<tbody>
-${rows.join("\n")}
-</tbody></table></div>`;
-
-function pricingSection(model, date) {
-  const rates = ratesOf(model.raw, model.kind);
-  const example = costExample(model);
-  const rows = rates.map((r) => `<tr><th scope="row">${esc(r.label)}</th><td>${esc(money(r.value))}</td><td>${esc(r.unit)}</td></tr>`);
-  const tiers = model.raw.service_tier_pricing && typeof model.raw.service_tier_pricing === "object"
-    ? Object.entries(model.raw.service_tier_pricing).filter(([tier]) => tier !== "standard" && /^[a-z0-9_-]+$/.test(tier))
-    : [];
-  const tierRows = tiers.map(([tier, snapshot]) => {
-    const tierRates = ratesOf(snapshot || {}, model.kind);
-    if (!tierRates.length) return "";
-    return `<tr><th scope="row">${esc(titleCase(tier))}</th><td>${tierRates.map((r) => esc(`${r.label}: ${rateText(r)}`)).join("<br>")}</td></tr>`;
-  }).filter(Boolean);
-  return `<section aria-labelledby="pricing">
-<h2 id="pricing">${esc(model.name)} pricing</h2>
-${rows.length ? table(["What is billed", "Price (USD)", "Unit"], rows) : `<p>${esc(headline(model, rates))}</p>`}
-${example ? `<p class="mp-example"><strong>Example:</strong> ${esc(example)}</p>` : ""}
-${tierRows.length ? `<h3>Service tiers</h3>\n${table(["Tier", "Price"], tierRows)}` : ""}
-<p class="mp-note">List prices as of ${esc(date)}. Account discounts and request options can change what you are charged.</p>
-</section>`;
-}
-
-const LANGUAGES = [["curl", "cURL"], ["python", "Python"], ["javascript", "JavaScript"]];
-
-function codeSection(model) {
-  const start = quickstart(model);
-  if (!start) return "";
-  const blocks = LANGUAGES.filter(([key]) => start.samples[key]).map(([key, label]) =>
-    `<div class="mp-code" data-language="${key}"><h3>${label}</h3><pre tabindex="0"><code>${esc(start.samples[key])}</code></pre></div>`);
-  return `<section aria-labelledby="quickstart">
-<h2 id="quickstart">Call ${esc(model.name)} from the API</h2>
-<p><code>${esc(start.endpoint)}</code> with an API key from the <a href="/console">console</a>, set as <code>INFERENCEPORT_API_KEY</code>.</p>
-${start.note ? `<p class="mp-note">${esc(start.note)}</p>` : ""}
-<div class="mp-samples">
-${blocks.join("\n")}
-</div>
-</section>`;
-}
-
-const domainLink = (p) => `<li><a href="${esc(p.website)}" rel="noopener noreferrer" target="_blank">${esc(p.name)}</a></li>`;
-
-function modelPage(model, models, date) {
-  const price = headline(model);
-  const context = model.kind === "text" && positive(model.raw.context_length) ? ` ${compactTokens(model.raw.context_length)} context.` : "";
-  const title = `${model.title} API pricing and quickstart | InferencePort AI`;
-  const description = `${model.title} by ${model.publisherName} on InferencePort AI. ${price}.${context} API examples, limits and similar models.`;
-  const others = related(model, models);
-  const body = `<article class="mp-wrap">
-<nav class="mp-crumbs" aria-label="Breadcrumb"><a href="/models/">Models</a> <span aria-hidden="true">/</span> <a href="/models/#${esc(model.kind)}">${esc(KIND_LABEL[model.kind])}</a> <span aria-hidden="true">/</span> <span aria-current="page">${esc(model.name)}</span></nav>
-<header class="mp-head">
-<p class="mp-kicker">${esc(model.publisherName)} · ${esc(KIND_NOUN[model.kind])} model</p>
-<h1>${esc(model.name)}</h1>
-<p class="mp-id"><code>${esc(model.id)}</code> <button type="button" class="mp-copy" data-copy="${esc(model.id)}" hidden>Copy ID</button></p>
-${model.description ? `<p class="mp-lede">${esc(model.description)}</p>` : ""}
-<p class="mp-price">${esc(price)}</p>
-<p class="mp-actions"><a class="mp-button mp-button-primary" href="/console">Open console</a> <a class="mp-button" href="https://docs.inferenceport.ai" rel="noopener" target="_blank">API docs</a></p>
-</header>
-${pricingSection(model, date)}
-<section aria-labelledby="details">
-<h2 id="details">Details and limits</h2>
-${table(null, facts(model).map(([label, value]) => `<tr><th scope="row">${esc(label)}</th><td>${esc(value)}</td></tr>`), "mp-table mp-facts")}
-</section>
-${model.providers.length ? `<section aria-labelledby="providers">
-<h2 id="providers">Providers</h2>
-<ul class="mp-providers">${model.providers.map(domainLink).join("")}</ul>
-</section>` : ""}
-${codeSection(model)}
-${others.length ? `<section aria-labelledby="similar">
-<h2 id="similar">Similar ${esc(model.kind === "3d" ? "3D" : KIND_NOUN[model.kind].toLowerCase())} models</h2>
-${table(["Model", "Publisher", "Price"], others.map((m) => `<tr><th scope="row"><a href="${m.url}">${esc(m.name)}</a></th><td>${esc(m.publisherName)}</td><td>${esc(headline(m))}</td></tr>`))}
-<p><a href="/models/">Browse every model</a></p>
-</section>` : ""}
-</article>`;
-  return shell({
-    title, description, url: model.url, alternate: `${model.url}.md`, body,
-    ld: {
-      "@context": "https://schema.org",
-      "@type": "BreadcrumbList",
-      itemListElement: [
-        { "@type": "ListItem", position: 1, name: "Models", item: `${SITE}/models/` },
-        { "@type": "ListItem", position: 2, name: model.name, item: `${SITE}${model.url}` },
-      ],
-    },
-  });
-}
-
-/* A plain-text twin for agents, linked from the page's <head>. */
-function markdownPage(model, date) {
-  const start = quickstart(model);
-  const cell = (value) => String(value).replace(/\|/g, "\\|").replace(/[<>]/g, "");
-  const lines = [
-    `# ${cell(model.name)}`, "",
-    model.description ? `${cell(model.description)}\n` : null,
-    `Page: ${SITE}${model.url}`, "",
-    `## Pricing (USD, as of ${date})`, "",
-    ...ratesOf(model.raw, model.kind).map((r) => `- ${cell(r.label)}: ${rateText(r)}`),
-    costExample(model) ? `\n${costExample(model)}` : null, "",
-    "## Details", "",
-    ...facts(model).map(([label, value]) => `- ${label}: ${cell(value)}`), "",
-  ];
-  if (start) {
-    const [language, sample] = start.samples.curl ? ["sh", start.samples.curl] : ["python", start.samples.python];
-    lines.push("## Quickstart", "", `Endpoint: \`${start.endpoint}\``, start.note ? `\n${start.note}` : null, "", `\`\`\`${language}`, sample, "```", "");
-  }
-  return lines.filter((line) => line !== null).join("\n");
-}
-
-function indexPage(models) {
-  const sections = KINDS.map(([kind, label]) => {
-    const group = models.filter((m) => m.kind === kind)
-      .sort((a, b) => (a.raw.featured_rank ?? 1e9) - (b.raw.featured_rank ?? 1e9) || a.name.localeCompare(b.name));
-    if (!group.length) return "";
-    return `<section aria-labelledby="${kind}" data-model-group>
-<h2 id="${kind}">${KIND_NOUN[kind]} models <span class="mp-count">${group.length}</span></h2>
-${table(["Model", "Publisher", "Price"], group.map((m) => `<tr data-search="${esc(`${m.name} ${m.id} ${m.publisherName}`.toLowerCase())}"><th scope="row"><a href="${m.url}">${esc(m.name)}</a></th><td>${esc(m.publisherName)}</td><td>${esc(headline(m))}</td></tr>`))}
-</section>`;
-  }).filter(Boolean);
-  const body = `<div class="mp-wrap">
-<header class="mp-head">
-<h1>AI model API pricing</h1>
-<p class="mp-lede">All ${models.length} models on the InferencePort AI API, with prices, limits and code for each one. To filter and compare them interactively, use the <a href="/marketplace.html">marketplace</a>.</p>
-<nav class="mp-jump" aria-label="Model types">${KINDS.filter(([kind]) => models.some((m) => m.kind === kind)).map(([kind, label]) => `<a href="#${kind}">${label}</a>`).join("")}</nav>
-<p><label class="mp-search" hidden>Search models <input type="search" id="mp-search" autocomplete="off" placeholder="Name, ID or publisher" /></label></p>
-<p id="mp-search-status" class="mp-note" role="status"></p>
-</header>
-${sections.join("\n")}
-</div>`;
-  return shell({
-    title: "AI model API pricing: every model | InferencePort AI",
-    description: `Prices, limits and API examples for ${models.length} text, image, video, audio, 3D, embedding, decision and realtime models on InferencePort AI.`,
-    url: "/models/",
-    body,
-  });
-}
+const { modelPage, indexPage, markdownPage, calculatorSpec, primary, standing } = createRenderer({
+  esc, jsonLd, list, num, positive, money, count, compactTokens, titleCase, words,
+  ratesOf, headline, rateText, costExample, clipSeconds, facts, quickstart, KINDS, KIND_NOUN,
+});
 
 function sitemap(models) {
   const urls = ["/models/", ...models.map((m) => m.url)];
@@ -771,7 +589,7 @@ async function main() {
   console.log(`Wrote ${written} model pages to ${path.join(outDir, "models")}`);
 }
 
-module.exports = { generate, loadCatalog, prepare, ratesOf, headline, costExample, quickstart, money };
+module.exports = { generate, loadCatalog, prepare, ratesOf, headline, costExample, quickstart, money, calculatorSpec, primary, standing };
 
 if (require.main === module) {
   main().catch((error) => {
