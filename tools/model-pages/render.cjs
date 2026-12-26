@@ -292,7 +292,9 @@ ${example ? `<p class="mp-example mp-calc-static">${esc(example)}</p>` : ""}
       const self = m === model;
       const kin = !self && m.publisher === model.publisher;
       const tip = `${m.name} · ${money(y)} · ${compactTokens(x)}`;
-      return `<a class="mp-dot${self ? " is-self" : kin ? " is-kin" : ""}${px(x) > 60 ? " tip-left" : ""}" href="${m.url}" style="left:${px(x)}%;top:${py(y)}%" data-tip="${esc(tip)}" tabindex="${self ? 0 : -1}"><span class="mp-sr">${esc(tip)}</span></a>`;
+      // Its own label stays short so it fits a phone; the legend already names it.
+      const label = self ? `${money(y)} · ${compactTokens(x)}` : tip;
+      return `<a class="mp-dot${self ? " is-self" : kin ? " is-kin" : ""}${px(x) > 60 ? " tip-left" : ""}" href="${m.url}" style="left:${px(x)}%;top:${py(y)}%" data-tip="${esc(label)}" tabindex="${self ? 0 : -1}"><span class="mp-sr">${esc(tip)}</span></a>`;
     };
     // This model is drawn last, so nothing covers it.
     const ordered = [...points].sort((a, b) => (a.m === model) - (b.m === model) || (a.m.publisher === model.publisher) - (b.m.publisher === model.publisher));
