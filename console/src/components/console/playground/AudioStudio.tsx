@@ -2,6 +2,7 @@
 
 import { Fragment, memo, useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent, type MouseEvent as ReactMouseEvent } from "react";
 import Icon from "../../Icon";
+import { useOptionalOrgContext } from "../OrgContext";
 import shared from "./Playground.module.css";
 import styles from "./AudioStudio.module.css";
 import { Advanced, Button, Dropzone, ErrorNote, Field, IconButton, ModelSelect, Range, Segmented, StatusLine, cx } from "./ui";
@@ -9,6 +10,8 @@ import { dedupe, slug } from "./models";
 import { dataUrlToBlob, uid } from "./api";
 import type { StudioProps } from "./types";
 import { billingUnit, formatModelPrice } from "../../../lib/modelPricing";
+import { SEED_CAPABILITY, hasSavedSeedJobs, seedJobsKey, seedOpenKey } from "../../../lib/seedAudio";
+import SeedAudio from "./SeedAudio";
 
 /* ---------- Task catalogue (endpoints and capability ids match AudioPlayground) ---------- */
 
@@ -210,6 +213,9 @@ async function readResult(r: Response, task: TaskId, format: string): Promise<Dr
 }
 
 /* ---------- Helpers ---------- */
+
+const isSeedAudio = (m: any): boolean =>
+  Array.isArray(m?.capabilities) && Object.values(SEED_CAPABILITY).some((c) => m.capabilities.includes(c));
 
 const supportsTask = (m: any, def: TaskDef): boolean => {
   if (Array.isArray(m?.capabilities)) return m.capabilities.includes(def.capability);
@@ -781,6 +787,8 @@ function OutputCard({ result }: { result: Result }) {
 /* ---------- Studio ---------- */
 
 export default function AudioStudio({ session, apiBase, apiPrefix, models, initialModel }: StudioProps) {
+  const orgSlug = useOptionalOrgContext()?.activeSlug || "";
+  const userId = session?.user?.id || "";
   const [taskId, setTaskId] = useState<TaskId>("music");
   const appliedLaunch = useRef("");
   const [model, setModel] = useState("");
@@ -802,8 +810,12 @@ export default function AudioStudio({ session, apiBase, apiPrefix, models, initi
   const [activeId, setActiveId] = useState<string | null>(null);
   const [timings, setTimings] = useState(false);
 
+  // Seed Audio has its own form and job list; it stays mounted once opened so jobs keep polling.
+  const [seed, setSeed] = useState(false);
+  const [seedOpened, setSeedOpened] = useState(false);
   const historyRef = useRef<Result[]>([]);
   const abortRef = useRef<AbortController | null>(null);
+  const seedRestored = useRef("");
 
   const selectedTask = TASKS.find((t) => t.id === taskId) ?? TASKS[0];
   // Speech with "Character timings" switches to the timestamps endpoint.
@@ -835,10 +847,17 @@ export default function AudioStudio({ session, apiBase, apiPrefix, models, initi
     const key = apiPrefix + ":" + (initialModel ?? "");
     if (!initialModel || appliedLaunch.current === key) return;
     const candidate = models.find((item) => slug(item) === initialModel);
+    if (apiPrefix === "/v1" && isSeedAudio(candidate)) {
+      setSeed(true);
+      setSeedOpened(true);
+      appliedLaunch.current = key;
+      return;
+    }
     const target = apiPrefix === "/v1"
       ? TASKS.find((item) => candidate && supportsTask(candidate, item))
       : candidate && (candidate.type === "audio" || candidate.output_modalities?.includes("audio")) ? TASKS[0] : undefined;
     if (!target) return;
+    setSeed(false);
     setTaskId(target.id);
     setTimings(false);
     setModel(initialModel);
@@ -853,7 +872,42 @@ export default function AudioStudio({ session, apiBase, apiPrefix, models, initi
   const current = history.find((h) => h.id === activeId) ?? null;
   const clampDuration = () => Math.min(90, Math.max(1, Math.round(Number(duration)) || 10));
 
+  const seedModels = useMemo(() =>
+    apiPrefix !== "/v1" ? [] : dedupe(models.filter((m) => m?.is_ready !== false && isSeedAudio(m))), [apiPrefix, models]);
+  const seedOn = seed && seedModels.length > 0;
+  const seedRemembered = seed && apiPrefix === "/v1";
+  const seedSessionKey = `${userId}:${orgSlug}`;
+
+  /* Reopen Seed Audio after a reload when it was open or saved Seed jobs exist. */
+  useEffect(() => {
+    if (!userId || seedModels.length === 0 || seedRestored.current === seedSessionKey) return;
+    seedRestored.current = seedSessionKey;
+    let wasOpen = false;
+    try { wasOpen = sessionStorage.getItem(seedOpenKey(userId, orgSlug)) === "1"; } catch { /* storage is optional */ }
+    if (wasOpen || hasSavedSeedJobs(seedJobsKey(userId, orgSlug))) {
+      setSeed(true);
+      setSeedOpened(true);
+    }
+  }, [userId, orgSlug, seedModels.length, seedSessionKey]);
+
+  /* Remember the open Seed Audio tab so a reload can return to it. */
+  useEffect(() => {
+    if (!userId) return;
+    try {
+      if (seedRemembered) sessionStorage.setItem(seedOpenKey(userId, orgSlug), "1");
+      else sessionStorage.removeItem(seedOpenKey(userId, orgSlug));
+    } catch { /* storage is optional */ }
+  }, [seedRemembered, userId, orgSlug]);
+
+  const openSeed = () => {
+    abortRef.current?.abort();
+    setBusy(false);
+    setSeed(true);
+    setSeedOpened(true);
+  };
+
   const selectTask = (id: TaskId) => {
+    setSeed(false);
     if (id === taskId) return;
     abortRef.current?.abort();
     setTaskId(id);
@@ -978,27 +1032,43 @@ export default function AudioStudio({ session, apiBase, apiPrefix, models, initi
   const isSpeech = task.id === "speech" || task.id === "timestamps";
   const hasAdvanced = task.id !== "voice-isolator" && task.id !== "stem-separation";
 
+  const chips = (
+    <div className={styles.chipRow} role="tablist" aria-label="Task">
+      {shownChips.map((id) => {
+        const on = !seedOn && taskId === id;
+        return (
+          <button
+            key={id}
+            type="button"
+            role="tab"
+            aria-selected={on}
+            className={cx(styles.taskChip, on && styles.taskChipOn)}
+            onClick={() => selectTask(id)}
+          >
+            {TASKS.find((t) => t.id === id)?.label}
+          </button>
+        );
+      })}
+      {seedModels.length > 0 && (
+        <button type="button" role="tab" aria-selected={seedOn} className={cx(styles.taskChip, seedOn && styles.taskChipOn)} onClick={openSeed}>
+          Seed Audio
+        </button>
+      )}
+    </div>
+  );
+
   return (
+    <>
+    {seedOpened && (
+      <div hidden={!seedOn}>
+        <SeedAudio session={session} apiBase={apiBase} models={seedModels} initialModel={initialModel} chips={chips} />
+      </div>
+    )}
+    <div hidden={seedOn}>
     <div className={shared.studio}>
       <aside className={shared.controls} aria-label="Audio controls">
         <div className={styles.rail}>
-          <div className={styles.chipRow} role="tablist" aria-label="Task">
-            {shownChips.map((id) => {
-              const on = taskId === id;
-              return (
-                <button
-                  key={id}
-                  type="button"
-                  role="tab"
-                  aria-selected={on}
-                  className={cx(styles.taskChip, on && styles.taskChipOn)}
-                  onClick={() => selectTask(id)}
-                >
-                  {TASKS.find((t) => t.id === id)?.label}
-                </button>
-              );
-            })}
-          </div>
+          {chips}
 
           {modelReason && <p className={styles.note}>{modelReason}</p>}
 
@@ -1172,5 +1242,7 @@ export default function AudioStudio({ session, apiBase, apiPrefix, models, initi
         )}
       </section>
     </div>
+    </div>
+    </>
   );
 }

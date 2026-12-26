@@ -36,6 +36,7 @@ export default function PaygApiPanel({ session }: Props) {
             <li><code>POST /v1/images/generations</code> for image generation</li>
             <li><code>POST /v1/videos</code> and <code>POST /v1/3d/generations</code> for asynchronous media jobs</li>
             <li><code>POST /v1/audio/*</code> for music, speech, transcription, and audio tools</li>
+            <li><code>POST /v1/audio/generations</code>, <code>/v1/audio/dubbing</code> and <code>/v1/audio/stem-separation</code> with <code>seed-audio-1.5</code> run asynchronous jobs; poll <code>GET /v1/audio/jobs/{"{job_id}"}</code> and list voices with <code>GET /v1/audio/voices</code></li>
             <li><code>POST /v1/embeddings</code> for text vectors; realtime and decision workflows are also available in Playground</li>
           </ul>
           <h3>Request example</h3>

@@ -15,7 +15,8 @@
     "test:usage": "node --test tests/usageAnalytics.test.cjs tests/usageChartData.test.cjs",
     "test:year": "node --test tests/yearInReview.test.cjs tests/ledgerHistory.test.cjs",
     "test:playground": "node --test tests/playgroundChatStorage.test.cjs",
-    "test:tiers": "node --test tests/serviceTiers.test.cjs"
+    "test:tiers": "node --test tests/serviceTiers.test.cjs",
+    "test:seed-audio": "node --test tests/seedAudio.test.cjs"
   },
   "dependencies": {
     "@google/model-viewer": "^4.3.1",
