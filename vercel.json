@@ -5,6 +5,12 @@
   "installCommand": "echo 'Using root buildCommand instead'",
   "headers": [
     {
+      "source": "/models/(.*)\\.md",
+      "headers": [
+        { "key": "X-Robots-Tag", "value": "noindex" }
+      ]
+    },
+    {
       "source": "/(.*)",
       "headers": [
         { "key": "X-Content-Type-Options", "value": "nosniff" },

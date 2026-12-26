@@ -356,6 +356,7 @@
 			.provider-chevron { transition: none; }
 		}
 	
+.model-card-page { font-size: .8rem; font-weight: 600; align-self: flex-start; }
 .model-card-description { font-size: .84rem; line-height: 1.6; color: var(--text-body); margin: 0; overflow-wrap: anywhere; white-space: pre-line; }
 
 		.model-card-tiers {

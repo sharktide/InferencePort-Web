@@ -32,4 +32,7 @@ cp googlec1c18fb443d3acae.html dist/ 2>/dev/null || true
 # Copy Next.js static export into dist/console/
 cp -r console/out/* dist/console/ 2>/dev/null || { mkdir -p dist/console && cp -r console/out/* dist/console/; }
 
+# One static page per model, from the public model catalog
+node tools/build-model-pages.cjs dist
+
 echo "Build complete. Output in dist/"

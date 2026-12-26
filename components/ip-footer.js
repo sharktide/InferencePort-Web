@@ -25,6 +25,7 @@ class IpFooter extends HTMLElement {
 				<li><a href="/sparkboxes.html">Sparkboxes</a></li>
 				<li><a href="/index.html#buckets">Buckets</a></li>
 				<li><a href="/marketplace.html">Model Catalog</a></li>
+				<li><a href="/models/">Model Pricing</a></li>
 				<li><a href="/install.html">Desktop App</a></li>
 				<li><a href="/lightning.html">Lightning Chat</a></li>
 				<li><a href="/shield.html">AI Shield</a></li>

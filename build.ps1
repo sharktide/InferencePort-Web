@@ -53,4 +53,8 @@ if (-not (Test-Path "dist/console")) {
 }
 Copy-Item -Recurse -Force "console/out/*" "dist/console/"
 
+# One static page per model, from the public model catalog
+node tools/build-model-pages.cjs dist
+if ($LASTEXITCODE -ne 0) { throw "Model pages failed to build" }
+
 Write-Output "Build complete. Output in dist/"

@@ -145,6 +145,7 @@
 			</h1>
 			<p class="lead mt-3">
 				Browse all available AI models across text, image, video, audio, 3D, embeddings, decisions and realtime.
+				<a href="/models/">See pricing and API details for every model.</a>
 			</p>
 		  </div>
       <figure class="material-plate"><img src="/img/motion/model-api.webp" width="720" height="539" alt="Illustration of a model inference chip connected to specialized processing modules" decoding="async" fetchpriority="high" /></figure>
@@ -510,7 +511,11 @@
 			const onlyLocal = activeFilter === "local";
 			document.getElementById("price-range").disabled = onlyLocal;
 			document.getElementById("price-sort").disabled = onlyLocal;
-			await loadModels();
+			const pages = fetch("/models/index.json")
+				.then((res) => (res.ok ? res.json() : {}))
+				.then(setModelPages)
+				.catch(() => {});
+			await Promise.all([loadModels(), pages]);
 			renderAll();
 			scrollToHashModel();
 		});

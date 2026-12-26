@@ -1,0 +1,44 @@
+/* Model pages (/models/). Neutral surfaces and hairlines from the material
+   theme; yellow only on the primary action. */
+.mp-wrap { max-width: 960px; margin: 0 auto; padding: 32px 24px 80px; }
+.mp section { margin-top: 48px; }
+.mp h1 { font-size: clamp(2rem, 5vw, 3.2rem); font-weight: 800; letter-spacing: -0.045em; line-height: 1.05; margin: 0; overflow-wrap: anywhere; }
+.mp h2 { font-size: 1.35rem; margin: 0 0 14px; scroll-margin-top: 90px; }
+.mp h3 { font-size: 0.95rem; margin: 22px 0 8px; }
+.mp p { line-height: 1.7; }
+.mp code { font-family: var(--mono); font-size: 0.9em; overflow-wrap: anywhere; }
+.mp-crumbs { font-size: 0.82rem; color: var(--text-muted); margin-bottom: 24px; }
+.mp-kicker { font-family: var(--mono); font-size: 0.74rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-muted); margin: 0 0 10px; }
+.mp-lede { font-size: 1.05rem; max-width: 68ch; }
+.mp-price { font-weight: 700; color: var(--ink); font-size: 1.1rem; }
+.mp-actions { display: flex; flex-wrap: wrap; gap: 10px; margin: 20px 0 0; }
+.mp-button { display: inline-block; padding: 9px 16px; border: 1px solid var(--border); border-radius: 5px; color: var(--ink); font-weight: 600; font-size: 0.88rem; }
+.mp-button-primary { background: var(--gold); border-color: var(--gold); color: #1c1b18; }
+.mp-button-primary:hover { color: #1c1b18; }
+.mp-copy { font: 600 0.75rem var(--mono); padding: 4px 10px; border: 1px solid var(--border); border-radius: 5px; background: var(--surface); color: var(--ink); cursor: pointer; }
+.mp-scroll { overflow-x: auto; }
+.mp-table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+.mp-table th, .mp-table td { text-align: left; vertical-align: top; padding: 10px 14px 10px 0; border-bottom: 1px solid var(--border-light); }
+.mp-table thead th { font-family: var(--mono); font-size: 0.68rem; font-weight: 500; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-muted); border-bottom-color: var(--border); }
+.mp-table tbody th { font-weight: 600; color: var(--ink); }
+.mp-facts tbody th { width: 30%; min-width: 120px; }
+.mp-facts td { overflow-wrap: anywhere; }
+.mp-example { border-left: 2px solid var(--border); padding-left: 14px; }
+.mp-note { font-size: 0.82rem; color: var(--text-muted); }
+.mp-providers { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; padding: 0; margin: 0; }
+.mp-providers a { display: inline-block; padding: 6px 12px; border: 1px solid var(--border); border-radius: 5px; color: var(--ink); font-size: 0.86rem; }
+.mp-code pre { margin: 0; max-height: 30rem; overflow: auto; padding: 16px; border-radius: 7px; border: 1px solid var(--material-terminal-line); background: var(--material-terminal); color: var(--material-terminal-ink); font-size: 0.82rem; line-height: 1.6; }
+.mp-code pre code { white-space: pre; overflow-wrap: normal; font-size: inherit; color: inherit; }
+.mp-code { min-width: 0; }
+.mp-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0 10px; }
+.mp-tabs button { font: 600 0.8rem var(--mono); padding: 6px 12px; border: 1px solid var(--border); border-radius: 5px; background: transparent; color: var(--text-muted); cursor: pointer; }
+.mp-tabs button[aria-pressed="true"] { background: var(--surface); color: var(--ink); border-color: var(--ink); }
+.mp-tabs .mp-copy { margin-left: auto; }
+.mp-samples.is-tabbed h3 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.mp-jump { display: flex; flex-wrap: wrap; gap: 8px; margin: 18px 0; }
+.mp-jump a { padding: 5px 12px; border: 1px solid var(--border); border-radius: 5px; color: var(--ink); font-size: 0.84rem; }
+.mp-count { font: 500 0.8rem var(--mono); color: var(--text-muted); margin-left: 6px; }
+.mp-search { display: block; font-size: 0.85rem; font-weight: 600; }
+.mp-search[hidden] { display: none; }
+.mp-search input { display: block; width: min(100%, 420px); margin-top: 6px; padding: 10px 12px; font: inherit; border: 1px solid var(--border); border-radius: 5px; background: var(--surface); color: var(--ink); }
+.mp [hidden] { display: none !important; }

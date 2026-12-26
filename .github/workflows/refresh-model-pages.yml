@@ -1,0 +1,29 @@
+# Model pages are written at build time, so redeploy once a day to pick up
+# catalog changes. Needs a Vercel deploy hook saved as the repository secret
+# VERCEL_DEPLOY_HOOK_URL; does nothing until that secret exists.
+name: Refresh model pages
+
+on:
+  schedule:
+    - cron: '17 9 * * *'
+  workflow_dispatch:
+  # Lets the backend ask for a rebuild right after a catalog change ships.
+  repository_dispatch:
+    types: [models-changed]
+
+permissions: {}
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Trigger the Vercel deploy hook
+        env:
+          HOOK_URL: ${{ secrets.VERCEL_DEPLOY_HOOK_URL }}
+        run: |
+          if [ -z "$HOOK_URL" ]; then
+            echo "VERCEL_DEPLOY_HOOK_URL is not set; skipping."
+            exit 0
+          fi
+          curl --fail --silent --show-error -X POST "$HOOK_URL" > /dev/null
