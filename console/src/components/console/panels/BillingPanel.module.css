@@ -389,3 +389,10 @@
   .planCard { padding: 1rem; }
   .packCard { padding: 1rem; }
 }
+
+/* Buy dialog: a native <dialog>, so focus trapping and Escape come from the browser. */
+.buyDialog { margin: auto; max-width: 440px; max-height: calc(100dvh - 2rem); overflow-y: auto; color: var(--text); }
+.buyDialog::backdrop { background: var(--overlay); backdrop-filter: blur(2px); }
+.buyChoices { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.6rem; margin-bottom: 1rem; }
+.buyChoices button { display: grid; grid-template-columns: minmax(0, 1fr); justify-content: stretch; gap: 0.25rem; width: 100%; height: auto; padding: 0.85rem 1rem; text-align: left; white-space: normal; }
+.buyChoices span { font-size: 0.8125rem; font-weight: 400; color: var(--text-2); line-height: 1.5; }
