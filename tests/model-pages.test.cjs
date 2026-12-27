@@ -128,3 +128,30 @@ test("both build scripts write the pages and search engines are told about them"
   assert.match(read(root, "build.ps1"), /node tools\/build-model-pages\.cjs dist/);
   assert.match(read(root, "robots.txt"), /Sitemap: https:\/\/inferenceport\.ai\/sitemap-models\.xml/);
 });
+
+test("shows a base rate and add-ons apart, with the parameter for each", () => {
+  const group = (label, kind, options) => ({ label, kind, options });
+  const model = { id: "acme-parts", name: "Acme Parts", type: "3d", aliases: ["acme/acme-parts"], pricing: { request: "0.5" },
+    price_tiers: { medium: "0.5" },
+    price_components: [
+      group("Geometry", "base", [{ label: "Low", price: 0.1, params: { quality: "low" } }, { label: "Medium", price: 0.2, default: true, params: { quality: "medium" } }]),
+      group("Texture", "addon", [{ label: "Off", price: 0, params: { texture: false } }, { label: "4K", price: 0.3, default: true, params: { texture_size: 4096 } }]),
+    ] };
+  const out = fs.mkdtempSync(path.join(os.tmpdir(), "model-pages-"));
+  pages.generate([model], out, { minCount: 1, date: "2026-01-02" });
+  const page = read(out, "models/acme/acme-parts/index.html");
+  const text = read(out, "models/acme/acme-parts.md");
+  assert.equal(pages.headline(pages.prepare([model])[0]), "From $0.10 per model");
+  assert.match(page, /With nothing set, it costs <b>\$0\.50<\/b>/);
+  assert.match(page, /&quot;texture_size&quot;: 4096/);
+  assert.match(page, /<strong>\+\$0\.30<\/strong>/);
+  const spec = JSON.parse(page.match(/data-calc="([^"]*)"/)[1].replace(/&quot;/g, '"').replace(/&amp;/g, "&"));
+  assert.deepEqual(spec.choices.map((c) => [c.label, c.value, c.options.length]), [["Geometry", 0.2, 2], ["Texture", 0.3, 2]]);
+  assert.deepEqual(spec.terms, [[1, "n", "c0"], [1, "n", "c1"]]);
+  assert.match(text, /### Texture \(add-on\)/);
+  assert.match(text, /- 4K: \+\$0\.30 \(`"texture_size": 4096`\), default/);
+
+  // A half-published breakdown is ignored rather than shown wrong.
+  const broken = { ...model, price_components: [group("Geometry", "base", [{ label: "Low", price: null }])] };
+  assert.equal(pages.headline(pages.prepare([broken])[0]), "$0.50 per model");
+});

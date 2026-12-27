@@ -84,6 +84,18 @@
 			return s.includes(".") ? s.replace(/0+$/, "").replace(/\.$/, "") : s;
 		}
 
+		// Cheapest job where a 3D model publishes a base rate plus add-ons.
+		function componentFloor(m) {
+			const groups = Array.isArray(m?.price_components) ? m.price_components : [];
+			let total = 0;
+			for (const group of groups) {
+				const prices = (Array.isArray(group?.options) ? group.options : []).map((o) => num(o?.price));
+				if (!prices.length || prices.includes(null)) return null;
+				total += Math.min(...prices);
+			}
+			return groups.length ? Math.round(total * 1e6) / 1e6 : null;
+		}
+
 		function billingUnit(m) {
 			if (typeof m?.billing_unit === "string" && m.billing_unit) return m.billing_unit;
 			if (num(m?.price_per_1k_chars) != null) return "input_chars";
@@ -152,6 +164,8 @@
 				const request = num(p.request);
 				if (image !== null) parts.push(`$${fmtRate(image)}/gen`);
 				if (request !== null) parts.push(`$${fmtRate(request)}/request`);
+			} else if (type === "3d" && componentFloor(m) !== null) {
+				parts.push(`From $${componentFloor(m).toFixed(3).replace(/0$/, "")}/model + add-ons`);
 			} else if (type === "3d") {
 				const values = m?.price_tiers && typeof m.price_tiers === "object" ? Object.values(m.price_tiers).map(num).filter((v) => v !== null) : [];
 				if (values.length) {
@@ -200,6 +214,8 @@
 				return lowestListedPrice(p.request, ...tokens);
 			}
 			if (type === "3d") {
+				const floor = componentFloor(m);
+				if (floor !== null) return floor;
 				const tiers = m?.price_tiers && typeof m.price_tiers === "object" ? Object.values(m.price_tiers) : [];
 				return lowestListedPrice(...tiers, p.request, ...tokens);
 			}

@@ -99,6 +99,31 @@
     const update = () => {
       total.textContent = money(spec.terms.reduce((sum, [coefficient, ...keys]) => sum + keys.reduce((product, key) => product * values[key], coefficient), 0));
     };
+    // Parameter choices: one button per option, the price added for each model.
+    (spec.choices || []).forEach((choice) => {
+      values[choice.key] = choice.value;
+      if (choice.options.length < 2) return;
+      const group = document.createElement("fieldset");
+      const name = document.createElement("legend");
+      name.textContent = choice.label;
+      group.append(name);
+      choice.options.forEach((option) => {
+        const label = document.createElement("label");
+        const radio = document.createElement("input");
+        radio.type = "radio";
+        radio.name = `mp-${choice.key}`;
+        radio.checked = option.standard;
+        radio.addEventListener("change", () => {
+          values[choice.key] = option.price;
+          update();
+        });
+        const text = document.createElement("span");
+        text.textContent = option.label;
+        label.append(radio, text);
+        group.append(label);
+      });
+      box.append(group);
+    });
     spec.inputs.forEach((input) => {
       values[input.key] = input.value;
       const log = input.max / input.min > 50;
