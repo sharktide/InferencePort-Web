@@ -80,6 +80,10 @@
   ],
   "rewrites": [
     {
+      "source": "/account-fn/:name(verify_password|delete_account)",
+      "destination": "https://dpixehhdbtzsbckfektd.supabase.co/functions/v1/:name"
+    },
+    {
       "source": "/ip-api/(.*)",
       "destination": "https://api.inferenceport.ai/$1"
     },
@@ -109,6 +113,10 @@
     }
   ],
   "routes": [
+    {
+      "src": "^/account-fn/(verify_password|delete_account)$",
+      "dest": "https://dpixehhdbtzsbckfektd.supabase.co/functions/v1/$1"
+    },
     {
       "src": "/(.*)",
       "has": [
