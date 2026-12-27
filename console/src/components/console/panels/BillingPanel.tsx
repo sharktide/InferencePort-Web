@@ -6,6 +6,8 @@ import billingStyles from "./BillingPanel.module.css";
 import { useModal } from "../../Modal";
 import TrialCreditNotice from "../TrialCreditNotice";
 import { fractionalCreditsLabel } from "../../../lib/usageAnalytics";
+import { BuyDialog, SubscriptionCard } from "../CreditSubscription";
+import { buyOptions, money, renewalDate, type BuyOption, type CreditSubscriptionState } from "../../../lib/creditSubscription";
 
 interface BillingPanelProps { config: any; session: any; apiBase: string; }
 
@@ -34,6 +36,10 @@ export default function BillingPanel({ config, session, apiBase }: BillingPanelP
   const [showAllPacks, setShowAllPacks] = useState(false);
   const [checkoutPack, setCheckoutPack] = useState<string | null>(null);
   const checkoutPending = useRef(false);
+  const [creditSub, setCreditSub] = useState<CreditSubscriptionState | null>(null);
+  const [creditSubLoading, setCreditSubLoading] = useState(true);
+  const [buyPack, setBuyPack] = useState<any>(null);
+  const [subBusy, setSubBusy] = useState(false);
   const [deployments, setDeployments] = useState<any[]>([]);
 
   const DEFAULT_PACK_IDS = new Set(["pack_10", "pack_50", "pack_100", "pack_200"]);
@@ -70,6 +76,78 @@ export default function BillingPanel({ config, session, apiBase }: BillingPanelP
   }, [session, apiBase]);
 
   useEffect(() => { if (session?.access_token) loadBillingData(); }, [session, loadBillingData]);
+
+  /* Loaded on its own so a subscription outage never blocks one-time purchases. */
+  const loadCreditSub = useCallback(async () => {
+    if (!session?.access_token) return;
+    try {
+      setCreditSub(await fj("/v1/credits/subscription", { headers: authH() }));
+    } catch {
+      setCreditSub(null);
+    } finally {
+      setCreditSubLoading(false);
+    }
+  }, [session, apiBase]);
+
+  useEffect(() => { loadCreditSub(); }, [loadCreditSub]);
+
+  const openStripe = async (path: string, hostname: string, body?: object) => {
+    const data = await fj(path, { method: "POST", headers: authH(), body: body && JSON.stringify(body) });
+    const url = new URL(data.url);
+    if (url.protocol !== "https:" || url.hostname !== hostname) throw new Error("Unexpected checkout address.");
+    window.location.assign(url.toString());
+  };
+
+  const purchase = async (pack: any, option: BuyOption) => {
+    if (checkoutPending.current) return;
+    if (option === "switch") return void changePack(pack.id);
+    checkoutPending.current = true;
+    setCheckoutPack(pack.id);
+    try {
+      const path = option === "subscribe" ? "/v1/credits/subscription/checkout" : "/v1/credits/checkout";
+      await openStripe(path, "checkout.stripe.com", { pack_id: pack.id });
+    } catch (error) {
+      checkoutPending.current = false;
+      setCheckoutPack(null);
+      await modal.alert(error instanceof Error ? error.message : "Unable to start checkout.");
+      if (option === "subscribe") loadCreditSub();
+    }
+  };
+
+  const runSubscriptionChange = async (work: () => Promise<void>) => {
+    setSubBusy(true);
+    try {
+      await work();
+    } catch (error) {
+      await modal.alert(error instanceof Error ? error.message : "Unable to update the subscription.");
+    } finally {
+      await loadCreditSub();
+      setSubBusy(false);
+    }
+  };
+
+  const changePack = (packId: string) => runSubscriptionChange(async () => {
+    const data = await fj("/v1/credits/subscription/change", { method: "POST", headers: authH(), body: JSON.stringify({ pack_id: packId }) });
+    const next = data.subscription?.pending;
+    await modal.alert(next
+      ? `Your monthly pack changes to ${money(next.amount_cents)} on ${renewalDate(data.subscription.current_period_end)}.`
+      : "Your monthly pack stays as it is.", "Subscription updated");
+  });
+
+  const subscriptionAction = async (action: "cancel" | "resume" | "payment-method") => {
+    const subscription = creditSub?.subscription;
+    if (action === "cancel" && subscription) {
+      const paidUp = ["active", "trialing"].includes(subscription.status);
+      const message = paidUp
+        ? `You keep your credits, and the subscription ends on ${renewalDate(subscription.current_period_end)}. Progress toward the next bonus is lost.`
+        : "The subscription ends now and the unpaid charge is no longer retried. Progress toward the next bonus is lost.";
+      if (!await modal.confirm(message, "Cancel monthly credits?")) return;
+    }
+    await runSubscriptionChange(async () => {
+      if (action === "payment-method") await openStripe("/v1/credits/subscription/payment-method", "billing.stripe.com");
+      else await fj(`/v1/credits/subscription/${action}`, { method: "POST", headers: authH() });
+    });
+  };
 
   const fmt = (v: string | null) => { if (!v) return "Never"; const d = new Date(v); return Number.isNaN(d.getTime()) ? v : d.toLocaleString(); };
 
@@ -161,9 +239,19 @@ export default function BillingPanel({ config, session, apiBase }: BillingPanelP
           : billingError ? null : <div className={styles.lockedOverlay}>Sign in to view your credit balance.</div>}
       </section>
 
+      {creditSub && <SubscriptionCard state={creditSub} busy={subBusy} onAction={subscriptionAction} onKeepCurrent={changePack} />}
+      {buyPack && creditSub && (
+        <BuyDialog
+          pack={buyPack}
+          state={creditSub}
+          onClose={() => setBuyPack(null)}
+          onChoose={(option) => { setBuyPack(null); purchase(buyPack, option); }}
+        />
+      )}
+
       <section className={`${styles.card} ${styles.wide}`}>
         <div className={styles.heading}>Add wallet credits</div>
-        <p className={`${styles.muted} ${styles.tiny}`}>Choose a credit pack. The price and credit amount are shown for each option.</p>
+        <p className={`${styles.muted} ${styles.tiny}`}>Choose a credit pack, then buy it once or subscribe monthly for a loyalty bonus.</p>
         <div className={showAllPacks ? billingStyles.packsGrid : `${billingStyles.packsGrid} ${billingStyles.packsGridConstrained}`}>
           {visiblePacks.map((p: any) => (
             <div key={p.label} className={billingStyles.packCard}>
@@ -172,29 +260,13 @@ export default function BillingPanel({ config, session, apiBase }: BillingPanelP
               <div className={billingStyles.packUsd}>${Number(p.amountUsd).toFixed(2)} USD</div>
               <button
                 className={billingStyles.packBtn}
-                disabled={!p.id || checkoutPack !== null}
+                disabled={!p.id || checkoutPack !== null || creditSubLoading || subBusy}
                 aria-busy={checkoutPack === p.id}
-                onClick={async () => {
-                  if (checkoutPending.current) return;
+                onClick={() => {
                   if (!session?.access_token) return void modal.alert("Sign in first.");
-                  checkoutPending.current = true;
-                  setCheckoutPack(p.id);
-                  try {
-                    const data = await fj("/v1/credits/checkout", {
-                      method: "POST",
-                      headers: authH(),
-                      body: JSON.stringify({ pack_id: p.id }),
-                    });
-                    const url = new URL(data.url);
-                    if (url.protocol !== "https:" || url.hostname !== "checkout.stripe.com") {
-                      throw new Error("Unexpected checkout address.");
-                    }
-                    window.location.assign(url.toString());
-                  } catch (error) {
-                    checkoutPending.current = false;
-                    setCheckoutPack(null);
-                    await modal.alert(error instanceof Error ? error.message : "Unable to start checkout.");
-                  }
+                  // With only one way to buy, skip the choice.
+                  if (creditSub && (buyOptions(creditSub, p.id).length > 1 || creditSub.subscription)) setBuyPack(p);
+                  else purchase(p, "once");
                 }}
               >
                 {checkoutPack === p.id ? "Opening checkout…" : !p.id ? "Unavailable" : "Add credits"}
@@ -400,7 +472,7 @@ export default function BillingPanel({ config, session, apiBase }: BillingPanelP
             const adjustment = Number(e.metadata?.fractional_rounding_adjustment || 0);
             return (
               <div key={i} className={styles.ledgerRow}>
-                <div><strong>{isRounding ? "Rounding adjustment" : e.entry_type}</strong><div className={`${styles.muted} ${styles.tiny}`}>{isRounding ? `Accrued ${fractionalCreditsLabel(accrued)} + rounding ${fractionalCreditsLabel(adjustment)}` : (e.usage_kind || "None")}</div></div>
+                <div><strong>{isRounding ? "Rounding adjustment" : e.source === "subscription_loyalty_bonus" ? "Loyalty bonus" : e.source === "stripe_subscription_invoice" ? "Monthly credits" : e.entry_type}</strong><div className={`${styles.muted} ${styles.tiny}`}>{isRounding ? `Accrued ${fractionalCreditsLabel(accrued)} + rounding ${fractionalCreditsLabel(adjustment)}` : (e.usage_kind || "None")}</div></div>
                 <div style={{ fontFamily: "var(--mono)", fontSize: "0.8rem" }}>{Number(e.delta_credits || 0).toFixed(4)}</div>
                 <div style={{ fontFamily: "var(--mono)", fontSize: "0.8rem" }}>{isRounding ? "—" : (e.units != null ? e.units : "None")} {isRounding ? "" : (e.unit_label || "")}</div>
                 <div className={`${styles.muted} ${styles.tiny}`}>{e.created_at || ""}</div>
