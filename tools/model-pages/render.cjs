@@ -52,6 +52,9 @@ module.exports = function createRenderer(lib) {
   const icon = (name, className = "mp-icon") =>
     `<svg class="${className}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${ICONS[name] || ICONS.spark}"/></svg>`;
 
+  /* "text", "image" and so on inside a sentence; "3D" keeps its capital. */
+  const nounOf = (model) => (model.kind === "3d" ? "3D" : KIND_NOUN[model.kind].toLowerCase());
+
   // ------------------------------------------------------------ images
 
   /* The same cover art the marketplace cards use. */
@@ -151,7 +154,7 @@ module.exports = function createRenderer(lib) {
       const all = models.filter((m) => m.kind === model.kind && positive(m.raw.context_length)).map((m) => Number(m.raw.context_length));
       const share = all.length >= 5 ? Math.round((all.filter((v) => v < Number(raw.context_length)).length / all.length) * 100) : null;
       rows.push(row("Context window", `${esc(compactTokens(Number(raw.context_length)))} tokens`,
-        share === null ? "" : `<div class="mp-fact-note"><div class="mp-meter" aria-hidden="true"><i style="width:${share}%"></i></div><small>Larger than ${share}% of ${esc(KIND_NOUN[model.kind].toLowerCase())} models</small></div>`));
+        share === null ? "" : `<div class="mp-fact-note"><div class="mp-meter" aria-hidden="true"><i style="width:${share}%"></i></div><small>Larger than ${share}% of ${esc(nounOf(model))} models</small></div>`));
     }
     if (model.kind === "text" && positive(raw.max_output_length)) rows.push(row("Max output", `${esc(compactTokens(Number(raw.max_output_length)))} tokens`));
     if (model.kind === "video" && positive(raw.max_duration_seconds)) rows.push(row("Longest clip", `${esc(raw.max_duration_seconds)} seconds`));
@@ -188,7 +191,7 @@ module.exports = function createRenderer(lib) {
       const note = standing(rate.value, values);
       return `<li>
 <div class="mp-price-head"><h3>${esc(rate.label)}</h3><p><strong>${esc(money(rate.value))}</strong>${shared ? "" : ` <span>${esc(rate.unit)}</span>`}</p></div>
-${spread(rate.value, values)}${note ? `<small${/^Cheaper than ([5-9]\d|100)%/.test(note) ? ' class="is-good"' : ""}>${esc(note)} ${esc(KIND_NOUN[model.kind].toLowerCase())} models</small>` : ""}
+${spread(rate.value, values)}${note ? `<small${/^Cheaper than ([5-9]\d|100)%/.test(note) ? ' class="is-good"' : ""}>${esc(note)} ${esc(nounOf(model))} models</small>` : ""}
 </li>`;
     }).join("")}</ul>`;
   }
@@ -465,14 +468,15 @@ ${body}
     const description = `${model.title} by ${model.publisherName} on InferencePort AI. ${price}.${context} Live list price, comparison chart and API code.`;
     const weights = /^[\w.-]+\/[\w.-]+$/.test(model.raw.hugging_face_id || "") ? model.raw.hugging_face_id : "";
 
-    const compare = scatter(model, models) + bars(model, models);
+    const charts = scatter(model, models) + bars(model, models);
+    const compare = charts ? `<div class="mp-charts">${charts}</div>` : "";
     const capability = features(model);
 
     const kin = models.filter((m) => m !== model && m.publisher === model.publisher && m.kind === model.kind)
       .sort((a, b) => (a.raw.featured_rank ?? 1e9) - (b.raw.featured_rank ?? 1e9) || a.name.localeCompare(b.name));
     const more = kin.length >= 2
       ? { title: `More from ${model.publisherName}`, items: kin.slice(0, 4) }
-      : { title: `More ${KIND_NOUN[model.kind].toLowerCase()} models`, items: related(model, models, 4).map((e) => e.model) };
+      : { title: `More ${nounOf(model)} models`, items: related(model, models, 4).map((e) => e.model) };
 
     // Each entry is one section of the page. Only those with a tab label appear in the menu.
     const unit = sharedUnit(ratesOf(model.raw, model.kind));
@@ -487,7 +491,17 @@ ${body}
       { id: "code", tab: "API", glyph: "code", title: "API", content: codeSection(model) },
     ].filter((section) => section.content);
 
-    const body = `<article class="mp-wrap">
+    // Full-width bands, shaded alternately. Price and calculator share the first.
+    const section = (x) => `<section id="${x.id}" class="mp-topic" aria-labelledby="${x.id}-title">
+<header class="mp-topic-head"><h2 id="${x.id}-title">${x.tab ? `<span class="mp-sr">${esc(model.name)} </span>` : ""}${esc(x.title)}</h2>${x.aside ? `<span>${esc(x.aside)}</span>` : ""}</header>
+${x.content}
+</section>`;
+    const bands = [["pricing", "calculator"], ["overview"], ["compare"], ["features"], ["code"]]
+      .map((ids) => sections.filter((x) => ids.includes(x.id))).filter((found) => found.length);
+    const shade = (index) => (index % 2 ? "" : " is-alt");
+
+    const body = `<article class="mp-model">
+<div class="mp-band mp-band-hero"><div class="mp-in">
 <nav class="mp-crumbs" aria-label="Breadcrumb"><a href="/models/">Models</a> <span aria-hidden="true">/</span> <a href="/models/#${esc(model.kind)}">${esc(KIND_NOUN[model.kind])}</a></nav>
 <header class="mp-hero">
 <div class="mp-hero-copy">
@@ -497,18 +511,14 @@ ${body}
 ${model.description ? `<p class="mp-lede">${esc(model.description)}</p>` : ""}
 <p class="mp-actions"><a class="mp-button mp-button-primary" href="/console">Get an API key</a> <a class="mp-button" href="#code">${icon("code")}Get the code</a></p>
 </div>
-<figure class="mp-art">${art(model, "mp-art-frame", true)}</figure>
+<figure class="mp-art"><img class="mp-glow" src="${esc(artUrl(model))}" alt="" aria-hidden="true" decoding="async" data-remote>${art(model, "mp-art-frame", true)}</figure>
 </header>
-<div class="mp-layout">
-<nav class="mp-nav" aria-label="On this page"><div>${sections.filter((x) => x.tab).map((x) => `<a href="#${x.id}">${icon(x.glyph)}${x.tab}</a>`).join("")}</div><a class="mp-button mp-button-primary mp-nav-cta" href="/console">Get an API key</a></nav>
-<div class="mp-content">
-${sections.map((x) => `<section id="${x.id}" class="mp-topic" aria-labelledby="${x.id}-title">
-<header class="mp-topic-head"><h2 id="${x.id}-title">${x.tab ? `<span class="mp-sr">${esc(model.name)} </span>` : ""}${esc(x.title)}</h2>${x.aside ? `<span>${esc(x.aside)}</span>` : ""}</header>
-${x.content}
-</section>`).join("\n")}
-</div>
-</div>
-${more.items.length ? `<section class="mp-related" aria-labelledby="more-title"><h2 id="more-title">${esc(more.title)}</h2><ul class="mp-grid">${more.items.map((m) => card(m)).join("")}</ul><p><a class="mp-button" href="/models/">All ${models.length} models ${icon("arrow")}</a></p></section>` : ""}
+</div></div>
+<nav class="mp-nav mp-subnav" aria-label="On this page"><div class="mp-in"><div class="mp-links">${sections.filter((x) => x.tab).map((x) => `<a href="#${x.id}">${icon(x.glyph)}${x.tab}</a>`).join("")}</div><a class="mp-button mp-button-primary mp-nav-cta" href="/console">Get an API key</a></div></nav>
+${bands.map((found, i) => `<div class="mp-band${shade(i)}"><div class="mp-in${found.length > 1 ? " mp-pair" : ""}">
+${found.map(section).join("\n")}
+</div></div>`).join("\n")}
+${more.items.length ? `<section class="mp-band mp-related${shade(bands.length)}" aria-labelledby="more-title"><div class="mp-in"><h2 id="more-title">${esc(more.title)}</h2><ul class="mp-grid">${more.items.map((m) => card(m)).join("")}</ul><p><a class="mp-button" href="/models/">All ${models.length} models ${icon("arrow")}</a></p></div></section>` : ""}
 </article>`;
     return shell({
       title, description, url: model.url, alternate: `${model.url}.md`, body,
