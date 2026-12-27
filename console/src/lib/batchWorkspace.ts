@@ -54,3 +54,11 @@ export function batchRows(lines: string[], endpoint: string, settings: Record<st
 			}) + "\n",
 	);
 }
+
+/** Tier variants and workspace aliases inherit the base object's fields in the playground.
+ * Neither selector is evidence of a native batch route for that exact model. */
+export function supportsBatch(model: any, endpoint: string): boolean {
+  return !!model?.id && model.is_ready !== false && !model.resolved_model &&
+    !model.base_model && (!model.service_tier || model.service_tier === "standard") &&
+    Array.isArray(model.batch_endpoints) && model.batch_endpoints.includes(endpoint);
+}

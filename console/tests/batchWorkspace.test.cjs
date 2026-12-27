@@ -90,3 +90,15 @@ test("embedding rows preserve settings and enforce request limits", () => {
 	assert.throws(() => exportsObj.batchRows([], endpoint, settings));
 	assert.throws(() => exportsObj.batchRows(Array(50001), endpoint, settings));
 });
+
+test("only the selected native endpoint enables batch controls", () => {
+  const endpoint = "/v1/chat/completions";
+  const base = { id: "example", batch_endpoints: [endpoint] };
+  const supports = exportsObj.supportsBatch;
+  assert.equal(supports(base, endpoint), true);
+  assert.equal(supports(base, "/v1/embeddings"), false);
+  assert.equal(supports({ id: "embed", batch_endpoints: ["/v1/embeddings"] }, "/v1/embeddings"), true);
+  for (const model of [undefined, {}, { id: "example" }, { ...base, is_ready: false },
+    { ...base, service_tier: "flex" }, { ...base, resolved_model: "example" },
+    { ...base, batch_endpoints: endpoint }]) assert.equal(supports(model, endpoint), false);
+});
