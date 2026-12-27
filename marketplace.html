@@ -199,6 +199,7 @@
 			<div class="models-grid" id="available-models"></div>
 			<div class="no-results" id="no-results" style="display: none;">No models match these filters. <button type="button" id="clear-filters" class="btn btn-link">Clear filters</button></div>
 			<div class="pagination" id="pagination"></div>
+			<!-- model-directory --><!-- /model-directory -->
 		</div>
 	</section>
 
@@ -510,7 +511,11 @@
 			const onlyLocal = activeFilter === "local";
 			document.getElementById("price-range").disabled = onlyLocal;
 			document.getElementById("price-sort").disabled = onlyLocal;
-			await loadModels();
+			const pages = fetch("/models/index.json")
+				.then((res) => (res.ok ? res.json() : {}))
+				.then(setModelPages)
+				.catch(() => {});
+			await Promise.all([loadModels(), pages]);
 			renderAll();
 			scrollToHashModel();
 		});

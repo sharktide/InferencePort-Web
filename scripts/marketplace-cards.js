@@ -250,6 +250,14 @@
 			return tier === "standard" ? "Standard" : tier.charAt(0).toUpperCase() + tier.slice(1);
 		}
 
+		// Filled from /models/index.json, so a card never links to a missing page.
+		let modelPages = {};
+		function setModelPages(pages) { modelPages = pages && typeof pages === "object" ? pages : {}; }
+		function modelPagePath(m) {
+			const path = Object.prototype.hasOwnProperty.call(modelPages, m?.id) ? modelPages[m.id] : "";
+			return typeof path === "string" && path.startsWith("/models/") ? path : "";
+		}
+
 		function renderCloudCard(m) {
 			const type = modelType(m);
 			const displayName = m.name || m.id || "Unnamed model";
@@ -294,6 +302,15 @@
 				description.className = "model-card-description";
 				description.textContent = m.description;
 				card.querySelector(".model-card-top").after(description);
+			}
+
+			const pagePath = modelPagePath(m);
+			if (pagePath) {
+				const page = document.createElement("a");
+				page.className = "model-card-page";
+				page.href = pagePath;
+				page.textContent = "Pricing and API details";
+				card.querySelector(".btn-console").before(page);
 			}
 
 			const disclosure = window.InferencePortMarketplaceProviders.createProviderDisclosure(m.providers);
