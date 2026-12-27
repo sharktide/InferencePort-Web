@@ -128,3 +128,10 @@ test("both build scripts write the pages and search engines are told about them"
   assert.match(read(root, "build.ps1"), /node tools\/build-model-pages\.cjs dist/);
   assert.match(read(root, "robots.txt"), /Sitemap: https:\/\/inferenceport\.ai\/sitemap-models\.xml/);
 });
+
+test("sends a prompt, not an image, to a text-to-3D model", () => {
+  const [model] = pages.prepare([{ id: "acme-words", input_modalities: ["text"], output_modalities: ["3d"] }]);
+  const code = JSON.stringify(pages.quickstart(model).samples);
+  assert.match(code, /diving helmet/);
+  assert.doesNotMatch(code, /image_urls/);
+});
