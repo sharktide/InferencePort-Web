@@ -50,6 +50,7 @@ const MAX_POLL_FAILURES = 3;
 const MAX_EDGE = 1536;
 const MAX_PASSTHROUGH_BYTES = 3 * 1024 * 1024;
 const MAX_PROMPT_CHARS = 2000;
+const MAX_REFERENCES = 4;
 const RESOLUTION_ORDER: Resolution[] = ["low", "medium", "high", "ultra"];
 
 /** Used only when the catalog has no 3D models yet. */
@@ -182,6 +183,7 @@ export default function ThreeDStudio(props: StudioProps) {
   const [url, setUrl] = useState("");
   const [preparing, setPreparing] = useState(false);
   const [prompt, setPrompt] = useState("");
+  const [references, setReferences] = useState<{ name: string; dataUrl: string; thumb: string }[]>([]);
   /* Empty means the model's own default tier. */
   const [textTier, setTextTier] = useState<Resolution | "">("");
   const [formError, setFormError] = useState("");
@@ -258,13 +260,19 @@ export default function ThreeDStudio(props: StudioProps) {
   const modelObj = catalog.find((m) => slug(m) === activeModel);
   const modelLabel = modelObj ? displayName(modelObj) : activeModel;
   const activeBaseModel = baseModelId(modelObj);
-  const isTextTo3d = Array.isArray(modelObj?.input_modalities) && !modelObj.input_modalities.includes("image");
+  /* A prompt model that takes no separate reference_image_urls field (IP3D). Meshy does, and stays image-based here. */
+  const params: string[] = Array.isArray(modelObj?.supported_parameters) ? modelObj.supported_parameters : [];
+  const isTextTo3d = params.includes("prompt") && !params.includes("reference_image_urls");
+  const allowsReferences = isTextTo3d && params.includes("image_urls");
   const textTiers = isTextTo3d ? RESOLUTION_ORDER.filter((r) => modelObj?.price_tiers?.[r] !== undefined) : [];
   /* Mirrors the API defaults: high where the model offers ultra, otherwise medium. */
   const textResolution: Resolution = textTier && textTiers.includes(textTier)
     ? textTier
     : textTiers.includes("ultra") ? "high" : "medium";
-  const textPrice = Number(modelObj?.price_tiers?.[textResolution]);
+  const referenceGroup = (modelObj?.price_components as any[] | undefined)?.find((g) => g?.label === "Reference images");
+  const referenceCount = allowsReferences ? references.length : 0;
+  const referencePrice = referenceCount ? Number(referenceGroup?.options?.[referenceCount]?.price) : 0;
+  const textPrice = Number(modelObj?.price_tiers?.[textResolution]) + referencePrice;
   const tierRateRaw = modelObj?.service_tier ? modelObj?.price_tiers?.[resolution] : undefined;
   const tierRate = typeof tierRateRaw === "number"
     ? tierRateRaw
@@ -388,13 +396,37 @@ export default function ThreeDStudio(props: StudioProps) {
     }
   };
 
+  const addReferences = async (files: FileList | null) => {
+    const picked = Array.from(files || []);
+    if (!picked.length) return;
+    setFormError("");
+    if (references.length + picked.length > MAX_REFERENCES) {
+      setFormError(`Add at most ${MAX_REFERENCES} reference images.`);
+      return;
+    }
+    setPreparing(true);
+    try {
+      const added: { name: string; dataUrl: string; thumb: string }[] = [];
+      for (const f of picked) {
+        if (f.type !== "image/png" && f.type !== "image/jpeg") throw new Error("Reference images must be PNG or JPEG.");
+        const { dataUrl, thumb } = await prepareImage(f);
+        added.push({ name: f.name, dataUrl, thumb });
+      }
+      setReferences((list) => [...list, ...added].slice(0, MAX_REFERENCES));
+    } catch (e) {
+      setFormError(e instanceof Error ? e.message : "Could not prepare the image.");
+    } finally {
+      setPreparing(false);
+    }
+  };
+
   const submit = async () => {
     if (!canGenerate) return;
     setFormError("");
     let dataUrl = url.trim();
     let thumb = dataUrl;
     if (isTextTo3d) {
-      thumb = "";
+      thumb = referenceCount ? references[0].thumb : "";
     } else if (isSam && samReady && samInput) {
       dataUrl = samInput.image;
       thumb = samInput.thumb;
@@ -415,7 +447,12 @@ export default function ThreeDStudio(props: StudioProps) {
     pollers.current.set(id, { ctrl, failures: 0 });
     const isTrellis = activeBaseModel === "trellis2";
     const body: Record<string, unknown> = isTextTo3d
-      ? { model: activeModel, prompt: prompt.trim(), resolution: textResolution }
+      ? {
+          model: activeModel,
+          prompt: prompt.trim(),
+          resolution: textResolution,
+          ...(referenceCount ? { image_urls: references.map((r) => r.dataUrl) } : {}),
+        }
       : { model: activeModel, image_urls: [dataUrl] };
     if (isSam && samReady && samInput) {
       body.mask_url = samInput.mask;
@@ -522,6 +559,34 @@ export default function ThreeDStudio(props: StudioProps) {
                 onChange={(e) => setPrompt(e.target.value)}
               />
             </Field>
+            {allowsReferences && (
+              <Field label="Reference images (optional)" right={<span className={shared.readout}>{references.length}/{MAX_REFERENCES}</span>}>
+                <input
+                  type="file"
+                  multiple
+                  accept="image/png,image/jpeg"
+                  aria-label="Add reference images"
+                  disabled={preparing || references.length >= MAX_REFERENCES}
+                  onChange={(e) => {
+                    void addReferences(e.target.files);
+                    e.target.value = "";
+                  }}
+                />
+                {references.length > 0 && (
+                  <div className={styles.references}>
+                    {references.map((r, i) => (
+                      <div key={i} className={styles.reference}>
+                        <img src={r.thumb} alt={r.name} />
+                        <IconButton icon="x" label={`Remove ${r.name}`} onClick={() => setReferences((list) => list.filter((_, n) => n !== i))} />
+                      </div>
+                    ))}
+                  </div>
+                )}
+                {Number.isFinite(Number(referenceGroup?.options?.[1]?.price)) && (
+                  <span className={shared.hint}>${Number(referenceGroup.options[1].price).toFixed(2)} extra per image.</span>
+                )}
+              </Field>
+            )}
             {textTiers.length > 0 && (
               <Field label="Quality" right={<span className={shared.readout}>{Number.isFinite(textPrice) ? `$${textPrice.toFixed(2)}` : ""}</span>}>
                 <Segmented<Resolution>

@@ -114,6 +114,23 @@
   .mp .mp-prices:has(.mp-spread) .mp-price-head p { margin-top: 10px; }
 }
 
+/* Base rate and add-ons: an open list per group, one line per option. */
+.mp .mp-parts-sum { margin: -12px 0 32px; color: var(--text-muted); }
+/* The list is long, so on wide screens the calculator stays beside it. */
+@media (min-width: 1041px) { .mp .mp-pair:has(.mp-parts) > #calculator { position: sticky; top: 88px; } }
+.mp-parts-sum b { color: var(--ink); }
+.mp-part + .mp-part { margin-top: 32px; }
+.mp-part h3 { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin: 0 0 4px; font-size: 1rem; }
+.mp-part h3 span { font: 500 0.72rem var(--mono); color: var(--text-muted); }
+.mp .mp-part ul { margin: 0; padding: 0; list-style: none; }
+.mp-part li { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 12px 0; border-bottom: 1px solid var(--border); }
+.mp-part li:last-child { border-bottom: 0; }
+.mp .mp-part li p { margin: 0; min-width: 0; }
+.mp-part li b { font-weight: 500; font-size: 0.95rem; color: var(--ink); }
+.mp-part li em { margin-left: 6px; padding: 2px 8px; border-radius: 99px; background: color-mix(in srgb, var(--gold) 18%, transparent); font: 600 0.68rem var(--mono); font-style: normal; }
+.mp-part li code { display: block; margin-top: 3px; font-size: 0.74rem; color: var(--text-muted); overflow-wrap: anywhere; }
+.mp-part li strong { font-size: 1.2rem; font-weight: 800; color: var(--ink); white-space: nowrap; }
+
 /* Service tiers: a boundary each, and colour for the one that saves money */
 .mp .mp-tiers { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); gap: 16px; }
 .mp-tier { padding: 20px 22px; border: 1px solid var(--border); border-radius: 14px; }
@@ -141,6 +158,13 @@
 .mp-calc-inputs input::-moz-range-track { height: 6px; border-radius: 9px; background: var(--border); }
 .mp-calc-inputs input::-moz-range-progress { height: 6px; border-radius: 9px; background: var(--gold); }
 .mp-calc-inputs input::-moz-range-thumb { width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--ink); background: var(--gold); }
+.mp-calc-inputs fieldset { display: flex; flex-wrap: wrap; gap: 8px; min-width: 0; margin: 0; padding: 0; border: 0; }
+.mp-calc-inputs legend { margin-bottom: 8px; padding: 0; font-size: 0.86rem; }
+.mp .mp-calc-inputs fieldset label { display: block; position: relative; cursor: pointer; }
+.mp-calc-inputs fieldset input { position: absolute; opacity: 0; inset: 0; width: 100%; height: 100%; margin: 0; appearance: auto; -webkit-appearance: auto; }
+.mp-calc-inputs fieldset span { display: block; padding: 8px 14px; border: 1px solid var(--border); border-radius: 99px; color: var(--text-muted); }
+.mp-calc-inputs fieldset input:checked + span { border-color: var(--gold); background: color-mix(in srgb, var(--gold) 14%, transparent); color: var(--ink); }
+.mp-calc-inputs fieldset input:focus-visible + span { outline: 2px solid var(--gold); outline-offset: 2px; }
 .mp-calc-static { grid-column: 2; margin: 0 !important; }
 .mp-calc.is-live .mp-calc-static { display: none; }
 

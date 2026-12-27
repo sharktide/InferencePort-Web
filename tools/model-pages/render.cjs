@@ -47,7 +47,7 @@ const FEATURES = {
 };
 
 module.exports = function createRenderer(lib) {
-  const { esc, jsonLd, list, num, positive, money, count, compactTokens, titleCase, words, ratesOf, headline, rateText, costExample, clipSeconds, facts, quickstart, KINDS, KIND_NOUN } = lib;
+  const { esc, jsonLd, list, num, positive, money, count, compactTokens, titleCase, words, ratesOf, componentsOf, headline, rateText, costExample, clipSeconds, facts, quickstart, KINDS, KIND_NOUN } = lib;
 
   const icon = (name, className = "mp-icon") =>
     `<svg class="${className}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${ICONS[name] || ICONS.spark}"/></svg>`;
@@ -176,7 +176,24 @@ module.exports = function createRenderer(lib) {
     return rates.length && rates.every((r) => r.unit === rates[0].unit) ? rates[0].unit : "";
   }
 
+  /* The base rate and each add-on on their own, with the parameter that picks it. */
+  function componentRows(parts) {
+    // "Default" only means something where there is a choice.
+    const row = (option, addon, choice) => `<li${option.standard ? ' class="is-default"' : ""}>
+<p><b>${esc(option.label)}</b>${option.standard && choice ? " <em>Default</em>" : ""}${option.params.length ? `<code>${esc(option.params.join(", "))}</code>` : ""}</p>
+<strong>${addon ? "+" : ""}${esc(money(option.price))}</strong>
+</li>`;
+    const groups = parts.groups.map((group) => `<div class="mp-part${group.addon ? " is-addon" : ""}">
+<h3>${esc(group.label)} <span>${group.addon ? "Add-on" : "Base rate"}</span></h3>
+<ul>${group.options.map((option) => row(option, group.addon, group.options.length > 1)).join("")}</ul>
+</div>`).join("");
+    return `<p class="mp-parts-sum">A job costs one choice from each group. With nothing set, it costs <b>${esc(money(parts.standard))}</b>.</p>
+<div class="mp-parts">${groups}</div>`;
+  }
+
   function priceRows(model, models) {
+    const parts = model.kind === "3d" ? componentsOf(model.raw) : null;
+    if (parts) return componentRows(parts);
     const rates = ratesOf(model.raw, model.kind);
     if (!rates.length) return `<p class="mp-big-free">${esc(headline(model, rates))}</p>`;
     const shared = sharedUnit(rates);
@@ -220,6 +237,15 @@ ${spread(rate.value, values)}${note ? `<small${/^Cheaper than ([5-9]\d|100)%/.te
       const max = positive(raw.max_duration_seconds) ?? Math.max(seconds, 10);
       return { inputs: [slider("n", "Clips", 1, 10000, 100), slider("s", "Seconds each", positive(raw.min_duration_seconds) ?? 1, max, seconds)], terms: [[find("Video"), "n", "s"]] };
     }
+    const parts = kind === "3d" ? componentsOf(raw) : null;
+    if (parts) {
+      // Groups with one option are a fixed part of every job, not a choice.
+      const choices = parts.groups.map((group, i) => ({
+        key: `c${i}`, label: group.label, value: group.options.find((o) => o.standard).price,
+        options: group.options.map((o) => ({ label: o.label, price: o.price, standard: o.standard })),
+      }));
+      return { inputs: [slider("n", "Models", 1, 10000, 10)], choices, terms: choices.map((c) => [1, "n", c.key]) };
+    }
     if (kind === "3d" && rates.length) return one(slider("n", rates.length > 1 ? `Models (${rates[0].label.toLowerCase()})` : "Models", 1, 10000, 10), rates[0].value);
     if (kind === "audio" || kind === "realtime") {
       if (unit("per 1,000 characters")) return one(slider("c", "Characters", 1000, 100000000, 100000), unit("per 1,000 characters") / 1000);
@@ -236,7 +262,8 @@ ${spread(rate.value, values)}${note ? `<small${/^Cheaper than ([5-9]\d|100)%/.te
     const spec = calculatorSpec(model);
     const example = costExample(model);
     if (!spec) return example ? `<p class="mp-example">${esc(example)}</p>` : "";
-    const total = spec.terms.reduce((sum, [coefficient, ...keys]) => sum + keys.reduce((product, key) => product * spec.inputs.find((i) => i.key === key).value, coefficient), 0);
+    const values = [...spec.inputs, ...(spec.choices || [])];
+    const total = spec.terms.reduce((sum, [coefficient, ...keys]) => sum + keys.reduce((product, key) => product * values.find((i) => i.key === key).value, coefficient), 0);
     return `<div class="mp-calc" data-calc="${esc(JSON.stringify(spec))}">
 <div class="mp-calc-total"><span>Estimated cost</span><output aria-live="polite">${esc(money(total))}</output></div>
 <div class="mp-calc-inputs" hidden></div>
@@ -550,6 +577,18 @@ ${groups.join("\n")}
 </details>`;
   }
 
+  function pricingLines(model, cell) {
+    const parts = model.kind === "3d" ? componentsOf(model.raw) : null;
+    if (!parts) return ratesOf(model.raw, model.kind).map((r) => `- ${cell(r.label)}: ${rateText(r)}`);
+    return [
+      `Per model, one choice from each group. A request with no options costs ${money(parts.standard)}.`,
+      ...parts.groups.flatMap((group) => [
+        "", `### ${cell(group.label)} (${group.addon ? "add-on" : "base rate"})`, "",
+        ...group.options.map((o) => `- ${cell(o.label)}: ${group.addon ? "+" : ""}${money(o.price)}${o.params.length ? ` (\`${o.params.join(", ")}\`)` : ""}${o.standard ? ", default" : ""}`),
+      ]),
+    ];
+  }
+
   /* A plain-text twin for agents, linked from the page's <head>. */
   function markdownPage(model, date) {
     const start = quickstart(model);
@@ -559,7 +598,7 @@ ${groups.join("\n")}
       model.description ? `${cell(model.description)}\n` : null,
       `Page: ${SITE}${model.url}`, "",
       `## Pricing (USD, as of ${date})`, "",
-      ...ratesOf(model.raw, model.kind).map((r) => `- ${cell(r.label)}: ${rateText(r)}`),
+      ...pricingLines(model, cell),
       costExample(model) ? `\n${costExample(model)}` : null, "",
       "## Details", "",
       ...facts(model).map(([label, value]) => `- ${label}: ${cell(value)}`), "",

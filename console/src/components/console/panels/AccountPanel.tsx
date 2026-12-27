@@ -5,6 +5,7 @@ import styles from "./Panel.module.css";
 import accountStyles from "./AccountPanel.module.css";
 import { useModal } from "../../Modal";
 import { createOrgApi } from "../../../lib/orgs";
+import { deleteAccount } from "../../../lib/accountDeletion";
 
 type AuthMode = "signin" | "signup" | "forgot";
 const FALLBACK_API_BASE = "https://us-east-2.api.inferenceport.ai";
@@ -110,14 +111,19 @@ export default function AccountPanel({ config, session, supabase }: AccountPanel
     if (!supabase || !session?.user) return;
     if (!await modal.confirm("Delete your account permanently?")) return;
     try {
+      let credentials: { email: string; password: string } | undefined;
       if (session.user.app_metadata?.provider === "email") {
         const password = await modal.prompt("Confirm your password:");
         if (!password) return;
-        const vr = await fetch(config.supabase.deletePasswordVerifyEndpoint, { method: "POST", credentials: "include", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email: session.user.email, password }) });
-        if (!vr.ok) throw new Error("Password verification failed");
+        credentials = { email: session.user.email, password };
       }
-      const dr = await fetch(config.supabase.deleteAccountEndpoint, { method: "POST", credentials: "include", headers: { "Content-Type": "application/json", Authorization: `Bearer ${session.access_token}` } });
-      if (!dr.ok) { const p = await dr.json().catch(() => ({})); throw new Error(p.error || "Delete failed"); }
+      await deleteAccount({
+        verifyEndpoint: config.supabase.deletePasswordVerifyEndpoint,
+        deleteEndpoint: config.supabase.deleteAccountEndpoint,
+        hostname: window.location.hostname,
+        accessToken: session.access_token,
+        credentials,
+      });
       await supabase.auth.signOut(); await modal.alert("Account deleted.");
     } catch (err: any) { await modal.alert(err.message); }
   };

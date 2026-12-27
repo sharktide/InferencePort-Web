@@ -151,3 +151,6 @@
 .maskSurface canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: .48; touch-action: none; cursor: crosshair; }
 /* Text-to-3D jobs have no source image to show. */
 span.thumbImg, span.jobThumb { display: grid; place-items: center; color: var(--muted); }
+.references { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0.4rem 0; }
+.reference { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.reference img { width: 56px; height: 56px; object-fit: cover; border-radius: var(--r-0); background: var(--surface-2); }
