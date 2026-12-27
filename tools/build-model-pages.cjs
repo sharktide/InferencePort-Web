@@ -161,6 +161,38 @@ function prepare(catalog) {
 
 // ---------------------------------------------------------------- pricing
 
+const PARAM_NAME = /^[a-z][a-z0-9_]*$/;
+const PARAM_TEXT = /^[A-Za-z0-9._-]+$/;
+const usd = (value) => Math.round(value * 1e6) / 1e6;
+
+/* A base rate and its add-ons, where the catalog publishes them as
+   price_components: a job costs one option from each group. Anything
+   incomplete returns null, so the page falls back to the plain list price. */
+function componentsOf(raw) {
+  const published = Array.isArray(raw.price_components) ? raw.price_components : [];
+  const groups = published.map((group) => ({
+    label: String(group?.label || ""),
+    addon: group?.kind === "addon",
+    options: (Array.isArray(group?.options) ? group.options : []).map((option) => ({
+      label: String(option?.label || ""),
+      price: num(option?.price),
+      standard: option?.default === true,
+      params: Object.entries(option?.params && typeof option.params === "object" ? option.params : {})
+        .filter(([key, value]) => PARAM_NAME.test(key) && PARAM_TEXT.test(String(value)))
+        .map(([key, value]) => `"${key}": ${JSON.stringify(value)}`),
+    })),
+  }));
+  const complete = (group) => group.label && group.options.every((o) => o.label && o.price !== null)
+    && group.options.filter((o) => o.standard).length === 1;
+  if (!groups.length || !groups.every(complete)) return null;
+  const total = (pick) => usd(groups.reduce((sum, group) => sum + pick(group.options), 0));
+  return {
+    groups,
+    lowest: total((options) => Math.min(...options.map((o) => o.price))),
+    standard: total((options) => options.find((o) => o.standard).price),
+  };
+}
+
 /* Each rate is { label, value, unit }: value in USD per the unit named. */
 function ratesOf(raw, kind) {
   const rates = [];
@@ -188,6 +220,9 @@ function ratesOf(raw, kind) {
     add("Image output", tokens.image_out, "per 1M tokens");
   } else if (kind === "video") {
     add("Video", raw.price_per_second ?? p.request, "per second");
+  } else if (kind === "3d" && componentsOf(raw)) {
+    // Models are compared on what a request with default settings costs.
+    add("3D model", componentsOf(raw).standard, "per model");
   } else if (kind === "3d") {
     const tiers = raw.price_tiers && typeof raw.price_tiers === "object" ? Object.entries(raw.price_tiers) : [];
     if (tiers.length) for (const [tier, value] of tiers) add(`${titleCase(tier)} quality`, value, "per model");
@@ -234,6 +269,8 @@ const rateText = (rate) => `${money(rate.value)} ${rate.unit}`;
 
 /* The one-line price used in titles, tables and descriptions. */
 function headline(model, rates = ratesOf(model.raw, model.kind)) {
+  const parts = model.kind === "3d" ? componentsOf(model.raw) : null;
+  if (parts) return `From ${money(parts.lowest)} per model`;
   if (!rates.length) return model.raw.is_free === true ? "Free" : "See the console";
   const by = (label) => rates.find((r) => r.label === label);
   if (model.kind === "text" && by("Input") && by("Output")) {
@@ -266,6 +303,9 @@ function costExample(model) {
   if (kind === "video" && find("Video")) {
     const seconds = clipSeconds(raw);
     return `A ${seconds}-second clip costs ${money(seconds * find("Video"))}. 100 such clips cost ${money(100 * seconds * find("Video"))}.`;
+  }
+  if (kind === "3d" && componentsOf(raw)) {
+    return `10 models cost ${money(10 * componentsOf(raw).standard)} with default settings.`;
   }
   if (kind === "3d" && rates.length) {
     return `10 models cost ${money(10 * rates[0].value)}${rates.length > 1 ? ` at ${rates[0].label.toLowerCase()}` : ""}.`;
@@ -521,7 +561,7 @@ function quickstart(model) {
 
 const { modelPage, directory, markdownPage, calculatorSpec, primary, standing } = createRenderer({
   esc, jsonLd, list, num, positive, money, count, compactTokens, titleCase, words,
-  ratesOf, headline, rateText, costExample, clipSeconds, facts, quickstart, KINDS, KIND_NOUN,
+  ratesOf, componentsOf, headline, rateText, costExample, clipSeconds, facts, quickstart, KINDS, KIND_NOUN,
 });
 
 function sitemap(models) {

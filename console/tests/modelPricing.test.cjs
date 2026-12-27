@@ -50,6 +50,8 @@ const cases = [
   ["unclassified multimodal token prices remain visible", {"pricing":{"token_pricing":{"image_out":"0.8125"}}}, 0.8125, "Img Out: $0.8125/M tokens"],
   ["zero video second fee does not hide paid token rates", {"type":"video","pricing":{"request":0,"prompt":"0.000005"}}, 5, "$0/sec · In: $5/M tokens"],
   ["zero audio second fee does not hide paid token rates", {"type":"audio","price_per_second":0,"pricing":{"prompt":"0.000008"}}, 8, "$0/sec · In: $8/M tokens"],
+  ["3D base rate plus add-ons shows the cheapest job, not the bundled tiers", {"type":"3d","price_tiers":{"medium":"0.504"},"pricing":{"request":"0.504"},"price_components":[{"label":"Geometry","kind":"base","options":[{"price":0.168},{"price":0.216,"default":true}]},{"label":"Texture","kind":"addon","options":[{"price":0},{"price":0.288,"default":true}]}]}, 0.168, "From $0.168/model + add-ons"],
+  ["3D add-on floor keeps two decimals", {"type":"3d","pricing":{"request":"1.2"},"price_components":[{"label":"Mesh","kind":"base","options":[{"price":0.8,"default":true}]}]}, 0.8, "From $0.80/model + add-ons"],
   ["unclassified mixed token and request rates remain visible", {"type":"text","pricing":{"token_pricing":{"text_in":2,"image_out":0.9},"prompt":"0.000003","request":0.2}}, 0.2, "In: $3/M tokens · Text: $2/M tokens · Img Out: $0.9/M tokens · $0.2/request"],
 ];
 
