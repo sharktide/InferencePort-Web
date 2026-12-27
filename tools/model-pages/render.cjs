@@ -545,7 +545,7 @@ ${more.items.length ? `<section class="mp-band mp-related${shade(bands.length)}"
 <ul>${inKind.map((m) => `<li><a href="${m.url}">${esc(m.name)}</a></li>`).join("")}</ul>` : "";
     }).filter(Boolean);
     return `<details class="model-directory">
-<summary>All ${models.length} models, with pricing and API details</summary>
+<summary>All ${models.length} cloud models, with pricing and API details</summary>
 ${groups.join("\n")}
 </details>`;
   }
