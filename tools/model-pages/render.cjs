@@ -1,5 +1,5 @@
 /*
- * HTML for /models/. Everything drawn here comes from the public catalog:
+ * HTML for the pages under /models/. Everything drawn here comes from the public catalog:
  * prices, limits and capabilities. Charts compare catalog values only.
  */
 "use strict";
@@ -502,7 +502,7 @@ ${x.content}
 
     const body = `<article class="mp-model">
 <div class="mp-band mp-band-hero"><div class="mp-in">
-<nav class="mp-crumbs" aria-label="Breadcrumb"><a href="/models/">Models</a> <span aria-hidden="true">/</span> <a href="/models/#${esc(model.kind)}">${esc(KIND_NOUN[model.kind])}</a></nav>
+<nav class="mp-crumbs" aria-label="Breadcrumb"><a href="/marketplace.html">Models</a> <span aria-hidden="true">/</span> <a href="/marketplace.html?modality=${esc(model.kind)}">${esc(KIND_NOUN[model.kind])}</a></nav>
 <header class="mp-hero">
 <div class="mp-hero-copy">
 <p class="mp-publisher">${logo(model.raw.publisher_url, model.publisherName, "mp-logo mp-logo-lg")}<span>${esc(model.publisherName)}</span></p>
@@ -518,7 +518,7 @@ ${model.description ? `<p class="mp-lede">${esc(model.description)}</p>` : ""}
 ${bands.map((found, i) => `<div class="mp-band${shade(i)}"><div class="mp-in${found.length > 1 ? " mp-pair" : ""}">
 ${found.map(section).join("\n")}
 </div></div>`).join("\n")}
-${more.items.length ? `<section class="mp-band mp-related${shade(bands.length)}" aria-labelledby="more-title"><div class="mp-in"><h2 id="more-title">${esc(more.title)}</h2><ul class="mp-grid">${more.items.map((m) => card(m)).join("")}</ul><p><a class="mp-button" href="/models/">All ${models.length} models ${icon("arrow")}</a></p></div></section>` : ""}
+${more.items.length ? `<section class="mp-band mp-related${shade(bands.length)}" aria-labelledby="more-title"><div class="mp-in"><h2 id="more-title">${esc(more.title)}</h2><ul class="mp-grid">${more.items.map((m) => card(m)).join("")}</ul><p><a class="mp-button" href="/marketplace.html">All ${models.length} models ${icon("arrow")}</a></p></div></section>` : ""}
 </article>`;
     return shell({
       title, description, url: model.url, alternate: `${model.url}.md`, body,
@@ -526,41 +526,28 @@ ${more.items.length ? `<section class="mp-band mp-related${shade(bands.length)}"
         "@context": "https://schema.org",
         "@type": "BreadcrumbList",
         itemListElement: [
-          { "@type": "ListItem", position: 1, name: "Models", item: `${SITE}/models/` },
+          { "@type": "ListItem", position: 1, name: "Models", item: `${SITE}/marketplace.html` },
           { "@type": "ListItem", position: 2, name: model.name, item: `${SITE}${model.url}` },
         ],
       },
     });
   }
 
-  function indexPage(models) {
-    const present = KINDS.filter(([kind]) => models.some((m) => m.kind === kind));
-    const sections = present.map(([kind]) => {
-      const inKind = models.filter((m) => m.kind === kind)
-        .sort((a, b) => (a.raw.featured_rank ?? 1e9) - (b.raw.featured_rank ?? 1e9) || a.name.localeCompare(b.name));
-      return `<section id="${kind}" aria-labelledby="${kind}-title" data-model-group="${kind}">
-<h2 id="${kind}-title">${icon(ICONS[kind] ? kind : "spark")}${KIND_NOUN[kind]} models <span class="mp-count">${inKind.length}</span></h2>
-<ul class="mp-grid">${inKind.map((m) => card(m, ` data-search="${esc(`${m.name} ${m.id} ${m.publisherName}`.toLowerCase())}"`)).join("")}</ul>
-</section>`;
-    });
-    const publishers = [...new Map(models.map((m) => [m.publisherName, m.raw.publisher_url])).entries()];
-    const body = `<div class="mp-wrap">
-<header class="mp-index-head">
-<h1>AI model API pricing</h1>
-<p class="mp-lede">${models.length} models from ${publishers.length} publishers, one API.</p>
-<div class="mp-wall" aria-hidden="true">${publishers.slice(0, 24).map(([name, domain]) => logo(domain, name, "mp-logo mp-logo-lg")).join("")}</div>
-<p><label class="mp-search" hidden><span class="mp-sr">Search models</span><input type="search" id="mp-search" autocomplete="off" placeholder="Search by name, ID or publisher" /></label></p>
-<p id="mp-search-status" class="mp-caption" role="status"></p>
-</header>
-<nav class="mp-nav" aria-label="Model types"><div>${present.map(([kind]) => `<a href="#${kind}">${icon(ICONS[kind] ? kind : "spark")}${KIND_NOUN[kind]}</a>`).join("")}<a href="/marketplace.html">Marketplace ${icon("out")}</a></div></nav>
-${sections.join("\n")}
-</div>`;
-    return shell({
-      title: "AI model API pricing: every model | InferencePort AI",
-      description: `Prices, limits and API examples for ${models.length} text, image, video, audio, 3D, embedding, decision and realtime models on InferencePort AI.`,
-      url: "/models/",
-      body,
-    });
+  /*
+   * Plain links to every model page, written into the marketplace at build time.
+   * The marketplace draws its cards with JavaScript, a screenful at a time, so
+   * this is how search engines and agents find the rest.
+   */
+  function directory(models) {
+    const groups = KINDS.map(([kind]) => {
+      const inKind = models.filter((m) => m.kind === kind).sort((a, b) => a.name.localeCompare(b.name));
+      return inKind.length ? `<h2>${KIND_NOUN[kind]} models</h2>
+<ul>${inKind.map((m) => `<li><a href="${m.url}">${esc(m.name)}</a></li>`).join("")}</ul>` : "";
+    }).filter(Boolean);
+    return `<details class="model-directory">
+<summary>All ${models.length} models, with pricing and API details</summary>
+${groups.join("\n")}
+</details>`;
   }
 
   /* A plain-text twin for agents, linked from the page's <head>. */
@@ -584,5 +571,5 @@ ${sections.join("\n")}
     return lines.filter((line) => line !== null).join("\n");
   }
 
-  return { modelPage, indexPage, markdownPage, calculatorSpec, primary, standing };
+  return { modelPage, directory, markdownPage, calculatorSpec, primary, standing };
 };

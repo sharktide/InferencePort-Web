@@ -21,9 +21,8 @@ Applications call AI Shield for risk decisions, the unified API gateway for host
 - [Managed agents](https://inferenceport.ai/index.html#agents): Host agents on your prompt, model, and MCP tools, and call them like a model.
 - [Council MCP](https://inferenceport.ai/index.html#council): A council of models, cross-reviewed into one answer, inside any MCP client.
 - [Model deployments](https://inferenceport.ai/index.html#deploy): Deploy any open model on demand and use it from the API.
-- [Model pages](https://inferenceport.ai/models/): Price, limits, API quickstart and similar models for every hosted model. Add `.md` to a model page address for plain text.
 - [Lightning](https://inferenceport.ai/lightning.html): Lightning Text v2 streams up to 1,000 words per second, and Lightning Image Turbo is the default image model.
-- [Model marketplace](https://inferenceport.ai/marketplace.html): Browse cloud and local models across text, image, video, audio, 3D, embeddings, decisions, and realtime.
+- [Model marketplace](https://inferenceport.ai/marketplace.html): Browse cloud and local models across text, image, video, audio, 3D, embeddings, decisions, and realtime. Every hosted model links to its own page with price, limits and API quickstart; add `.md` to that page address for plain text.
 - [AI Shield](https://inferenceport.ai/shield.html): Fraud, abuse, bot, prompt-attack, account-takeover, web-attack, upload, and data-leak detection in one API.
 - [ipx CLI](https://inferenceport.ai/ipx.html): Chat, generate media, call the Pay-to-Go API, manage organizations, deploy models, run agents and Council MCP, host local models, and run Shield from the terminal and CI.
 - [Install the desktop app](https://inferenceport.ai/install.html): Download for Windows, macOS, and Linux, including CUDA, ROCm, and NVIDIA Jetson builds; run local models and host a server for your team.

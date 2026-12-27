@@ -148,23 +148,4 @@
     }, { passive: true });
     mark();
   }
-
-  const search = document.getElementById("mp-search");
-  if (!search) return;
-  search.closest("label").hidden = false;
-  const status = document.getElementById("mp-search-status");
-  search.addEventListener("input", () => {
-    const query = search.value.trim().toLowerCase();
-    let shown = 0;
-    document.querySelectorAll("[data-model-group]").forEach((group) => {
-      let visible = 0;
-      group.querySelectorAll("[data-search]").forEach((card) => {
-        card.hidden = !card.dataset.search.includes(query);
-        if (!card.hidden) visible += 1;
-      });
-      group.hidden = !visible;
-      shown += visible;
-    });
-    status.textContent = query ? `${shown} model${shown === 1 ? "" : "s"} match` : "";
-  });
 })();

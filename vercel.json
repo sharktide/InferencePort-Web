@@ -30,6 +30,16 @@
   ],
   "redirects": [
     {
+      "source": "/models",
+      "destination": "/marketplace.html",
+      "permanent": false
+    },
+    {
+      "source": "/models/",
+      "destination": "/marketplace.html",
+      "permanent": false
+    },
+    {
       "source": "/solutions.html",
       "destination": "/platform.html",
       "permanent": false

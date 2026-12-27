@@ -3,10 +3,8 @@
    (a cheaper service tier, the estimate), with yellow as the only accent.
    Publisher logos and cover art carry the colour. */
 .mp { --mp-line: var(--border-light); --mp-radius: 12px; }
-.mp-wrap { max-width: 1280px; margin: 0 auto; padding: 40px 40px 128px; }
 .mp h1 { font-size: clamp(2.2rem, 4.6vw, 3.6rem); font-weight: 800; letter-spacing: -0.045em; line-height: 1.06; margin: 24px 0 0; overflow-wrap: anywhere; }
-.mp h2 { display: flex; align-items: center; gap: 12px; font-size: 1.5rem; margin: 0 0 36px; }
-.mp h2 .mp-icon { width: 22px; height: 22px; color: var(--material-accent); }
+.mp h2 { font-size: 1.5rem; margin: 0 0 36px; }
 .mp h3, .mp h4 { font-size: 0.92rem; margin: 0; color: var(--ink); letter-spacing: -0.01em; }
 .mp p { line-height: 1.75; margin: 0; }
 .mp ul { list-style: none; margin: 0; padding: 0; }
@@ -215,7 +213,6 @@
 /* Cards */
 .mp .mp-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 32px; }
 .mp-card { min-width: 0; }
-.mp-card[data-search] { content-visibility: auto; contain-intrinsic-size: auto 350px; }
 .mp-card a { display: flex; flex-direction: column; height: 100%; color: var(--text-body); }
 .mp-card a:hover .mp-card-title b { text-decoration: underline; }
 .mp-card-art { aspect-ratio: 4 / 3; border-radius: 14px; }
@@ -224,18 +221,6 @@
 .mp-card-title b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .mp-card-price { font: 600 0.76rem var(--mono); color: var(--ink); line-height: 1.6; }
 .mp-card-meta { display: flex; justify-content: space-between; gap: 12px; font-size: 0.76rem; color: var(--text-muted); }
-
-/* Index */
-.mp-index-head .mp-lede { margin-top: 20px; }
-.mp-wall { display: flex; flex-wrap: wrap; gap: 14px; margin: 40px 0; }
-.mp-search { display: block; }
-.mp-search input { width: min(100%, 560px); padding: 16px 20px; font: inherit; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); color: var(--ink); }
-.mp-count { font: 500 0.82rem var(--mono); color: var(--text-muted); }
-.mp-wrap > .mp-nav { position: sticky; top: 0; z-index: 20; margin-top: 40px; background: var(--bg); border-bottom: 1px solid var(--border); }
-.mp-wrap > .mp-nav div { display: flex; gap: 12px; overflow-x: auto; scrollbar-width: none; }
-.mp-wrap > .mp-nav a { padding: 18px 14px 16px; border-bottom: 2px solid transparent; }
-.mp-wrap > .mp-nav a.is-active { color: var(--ink); border-bottom-color: var(--gold); }
-.mp-wrap > section { margin-top: 96px; scroll-margin-top: 80px; }
 
 /* Desktop: use the width instead of stacking one narrow column */
 @media (min-width: 1041px) {
@@ -283,7 +268,6 @@
 }
 
 @media (max-width: 760px) {
-  .mp-wrap { padding: 20px 16px 96px; }
   .mp-in { padding: 0 16px; }
   .mp-band { padding: 48px 0; }
   .mp-band-hero { padding: 20px 0 40px; }
@@ -316,10 +300,8 @@
   .mp-code pre { padding: 16px; font-size: 0.76rem; }
   .mp-tabs { gap: 6px; }
   .mp-tabs button { padding: 8px 8px; font-size: 0.73rem; }
-  .mp-wrap > section { margin-top: 64px; }
   /* Cards become open rows: thumbnail beside the facts */
   .mp .mp-grid { grid-template-columns: minmax(0, 1fr); gap: 0; }
-  .mp-card[data-search] { contain-intrinsic-size: auto 128px; }
   .mp-card a { flex-direction: row; align-items: center; gap: 18px; padding: 22px 0; border-bottom: 1px solid var(--mp-line); }
   .mp-card-art { flex: none; width: 84px; aspect-ratio: 1; border-radius: 12px; }
   .mp-card-art .mp-art-logo { width: 40px; height: 40px; border-radius: 10px; }

@@ -387,3 +387,9 @@
 			background: rgba(16, 185, 129, 0.14);
 			border-color: rgba(52, 211, 153, 0.30);
 		}
+/* Links to every model page, filled in at build time. */
+.model-directory { margin-top: 48px; padding-top: 24px; border-top: 1px solid var(--border); }
+.model-directory summary { cursor: pointer; font-weight: 600; }
+.model-directory h2 { margin: 32px 0 12px; font-size: 1rem; }
+.model-directory ul { columns: 220px; column-gap: 32px; margin: 0; padding: 0; list-style: none; }
+.model-directory li { break-inside: avoid; padding: 5px 0; font-size: 0.9rem; }

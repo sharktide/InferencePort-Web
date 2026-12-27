@@ -11,7 +11,8 @@ The console Decisions playground and marketplace filter read the backend catalog
 
 `build.sh` and `build.ps1` run `tools/build-model-pages.cjs`, which reads the public
 catalog at `https://api.inferenceport.ai/v1/models` and writes one page per model to
-`dist/models/`, plus `dist/sitemap-models.xml`. The page layout is in
+`dist/models/`, plus `dist/sitemap-models.xml`, and adds a link to each page to
+`dist/marketplace.html`, which is the list of models. The page layout is in
 `tools/model-pages/render.cjs`. Only the fields named in those two files
 are published. The build fails if the catalog cannot be read or looks too short, so
 the previous deployment stays live.

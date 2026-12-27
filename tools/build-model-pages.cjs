@@ -519,13 +519,13 @@ function quickstart(model) {
 
 // ---------------------------------------------------------------- pages
 
-const { modelPage, indexPage, markdownPage, calculatorSpec, primary, standing } = createRenderer({
+const { modelPage, directory, markdownPage, calculatorSpec, primary, standing } = createRenderer({
   esc, jsonLd, list, num, positive, money, count, compactTokens, titleCase, words,
   ratesOf, headline, rateText, costExample, clipSeconds, facts, quickstart, KINDS, KIND_NOUN,
 });
 
 function sitemap(models) {
-  const urls = ["/models/", ...models.map((m) => m.url)];
+  const urls = models.map((m) => m.url);
   return `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${urls.map((url) => `  <url><loc>${SITE}${esc(url)}</loc></url>`).join("\n")}
@@ -538,6 +538,16 @@ ${urls.map((url) => `  <url><loc>${SITE}${esc(url)}</loc></url>`).join("\n")}
 function write(file, content) {
   fs.mkdirSync(path.dirname(file), { recursive: true });
   fs.writeFileSync(file, content);
+}
+
+/* The marketplace is the list of models: put the links to their pages in it. */
+function linkFromMarketplace(outDir, links) {
+  const file = path.join(outDir, "marketplace.html");
+  if (!fs.existsSync(file)) return;
+  const markers = /<!-- model-directory -->[\s\S]*?<!-- \/model-directory -->/;
+  const page = fs.readFileSync(file, "utf8");
+  if (!markers.test(page)) throw new Error("marketplace.html has no model-directory markers");
+  fs.writeFileSync(file, page.replace(markers, () => `<!-- model-directory -->\n${links}\n<!-- /model-directory -->`));
 }
 
 async function loadCatalog(env = process.env) {
@@ -572,7 +582,7 @@ function generate(catalog, outDir, { minCount = 100, date = new Date().toISOStri
     write(path.join(base, "index.html"), modelPage(model, models, date));
     write(`${base}.md`, markdownPage(model, date));
   }
-  write(path.join(dir, "index.html"), indexPage(models));
+  linkFromMarketplace(outDir, directory(models));
   write(path.join(dir, "index.json"), JSON.stringify(Object.fromEntries(models.map((m) => [m.id, m.url]))));
   write(path.join(outDir, "sitemap-models.xml"), sitemap(models));
   return models.length;

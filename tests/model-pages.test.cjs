@@ -30,6 +30,7 @@ const catalog = [
 
 function build() {
   const out = fs.mkdtempSync(path.join(os.tmpdir(), "model-pages-"));
+  fs.copyFileSync(path.join(root, "marketplace.html"), path.join(out, "marketplace.html"));
   const written = pages.generate(catalog, out, { minCount: 1, date: "2026-01-02" });
   return { out, written };
 }
@@ -48,19 +49,37 @@ test("writes a page, a text twin and a sitemap entry for every usable model", ()
   assert.equal(map["acme-chat"], "/models/acme/acme-chat");
   assert.equal(map["acme/decide"], "/models/acme/decide");
   const sitemap = read(out, "sitemap-models.xml");
-  const index = read(out, "models/index.html");
+  const marketplace = read(out, "marketplace.html");
   for (const url of Object.values(map)) {
     assert.ok(fs.existsSync(path.join(out, url, "index.html")), url);
     assert.ok(fs.existsSync(path.join(out, `${url}.md`)), url);
     assert.ok(sitemap.includes(`<loc>https://inferenceport.ai${url}</loc>`), url);
-    assert.ok(index.includes(`href="${url}"`), url);
+    assert.ok(marketplace.includes(`href="${url}"`), url);
   }
+});
+
+test("the marketplace is the only list of models", () => {
+  const { out } = build();
+  assert.ok(!fs.existsSync(path.join(out, "models/index.html")));
+  assert.doesNotMatch(read(out, "sitemap-models.xml"), /\/models\/<\/loc>/);
+  const page = read(out, "models/acme/acme-chat/index.html");
+  assert.match(page, /href="\/marketplace\.html\?modality=text"/);
+  assert.doesNotMatch(page, /href="\/models\/(#[^"]*)?"/);
+  const redirects = JSON.parse(read(root, "vercel.json")).redirects;
+  for (const source of ["/models", "/models/"]) {
+    assert.equal(redirects.find((r) => r.source === source)?.destination, "/marketplace.html", source);
+  }
+  // Running twice on one folder replaces the links rather than adding more.
+  pages.generate(catalog, out, { minCount: 1 });
+  assert.equal(read(out, "marketplace.html").match(/class="model-directory"/g).length, 1);
 });
 
 test("never publishes supplier routes and escapes catalog text", () => {
   const { out } = build();
   for (const file of files(out)) {
-    assert.doesNotMatch(read(file), /secret-route|openrouter|gatewaything|:floor|rm -rf/i, file);
+    // The marketplace's own script is not generated; only check what was added to it.
+    const text = file.endsWith("marketplace.html") ? read(file).match(/<details class="model-directory">[\s\S]*?<\/details>/)[0] : read(file);
+    assert.doesNotMatch(text, /secret-route|openrouter|gatewaything|:floor|rm -rf/i, file);
   }
   const page = read(out, "models/acme/acme-chat/index.html");
   assert.match(page, /Acme &lt;Chat&gt;/);
