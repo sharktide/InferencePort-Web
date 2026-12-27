@@ -155,3 +155,10 @@ test("shows a base rate and add-ons apart, with the parameter for each", () => {
   const broken = { ...model, price_components: [group("Geometry", "base", [{ label: "Low", price: null }])] };
   assert.equal(pages.headline(pages.prepare([broken])[0]), "$0.50 per model");
 });
+
+test("sends a prompt, not an image, to a text-to-3D model", () => {
+  const [model] = pages.prepare([{ id: "acme-words", supported_parameters: ["prompt", "image_urls"], output_modalities: ["3d"] }]);
+  const code = JSON.stringify(pages.quickstart(model).samples);
+  assert.match(code, /diving helmet/);
+  assert.doesNotMatch(code, /image_urls/);
+});

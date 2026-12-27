@@ -522,7 +522,9 @@ function quickstart(model) {
     return json("/v1/videos/generations", { model: id, prompt: "A paper boat drifting down a rainy street", duration: clipSeconds(raw) }, "video.mp4");
   }
   if (kind === "3d") {
-    const body = { model: id, image_urls: [IMAGE_URL] };
+    const params = list(raw.supported_parameters);
+    const textOnly = params.includes("prompt") && !params.includes("reference_image_urls");
+    const body = textOnly ? { model: id, prompt: "A weathered brass diving helmet" } : { model: id, image_urls: [IMAGE_URL] };
     if (id.startsWith("sam-3d")) body.mask_url = "https://example.com/mask.png";
     return json("/v1/3d/generations", body, null,
       "The call returns a job_id. Poll GET /v1/3d/jobs/{job_id} until the status is completed.");
