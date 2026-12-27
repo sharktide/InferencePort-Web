@@ -56,7 +56,7 @@ export function slug(m: any): string {
   return m?.id || m?.upstream_id || m?.openrouter?.slug || "";
 }
 
-export // Cheapest job where a 3D model publishes a base rate plus add-ons.
+// Cheapest job where a 3D model publishes a base rate plus add-ons.
 function componentFloor(m: any): number | null {
   const groups: any[] = Array.isArray(m?.price_components) ? m.price_components : [];
   let total = 0;
@@ -68,7 +68,7 @@ function componentFloor(m: any): number | null {
   return groups.length ? Math.round(total * 1e6) / 1e6 : null;
 }
 
-function billingUnit(m: any): string {
+export function billingUnit(m: any): string {
   if (typeof m?.billing_unit === "string" && m.billing_unit) return m.billing_unit;
   if (num(m?.price_per_1k_chars) != null) return "input_chars";
   if (num(m?.price_per_million_bytes) != null) return "input_bytes";
