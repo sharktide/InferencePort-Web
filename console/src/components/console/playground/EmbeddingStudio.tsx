@@ -6,6 +6,7 @@ import styles from "./EmbeddingStudio.module.css";
 import type { StudioProps } from "./types";
 import { embeddingModels, slug } from "./models";
 import { assertOk, downloadHref, jsonHeaders } from "./api";
+import BatchActions from "./BatchActions";
 import { Advanced, Button, cx, EmptyStage, ErrorNote, Field, IconButton, ModelSelect, Segmented } from "./ui";
 
 const DEFAULT_MODEL = "text-embedding-3-small";
@@ -157,6 +158,11 @@ export default function EmbeddingStudio({ session, apiBase, apiPrefix, models, i
         </Button>
 
         <ModelSelect models={catalog} value={model} onChange={setModel} label="Model" hint={catalog.length ? undefined : "No embedding models are available right now."} />
+
+        <BatchActions apiBase={apiBase} session={session} endpoint="/v1/embeddings" text={text}
+          settings={{ model, encoding_format: format, ...(dimensions ? { dimensions: Number(dimensions) } : {}) }}
+          invalid={dimensions && (Number(dimensions) < MIN_DIMENSIONS || Number(dimensions) > (maxDims ?? 4096))
+            ? "Check the dimensions in embedding settings." : undefined} />
 
         <ErrorNote onDismiss={() => setError("")}>{error}</ErrorNote>
 
