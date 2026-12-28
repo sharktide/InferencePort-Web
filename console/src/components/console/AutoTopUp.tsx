@@ -10,7 +10,16 @@ type Card = { id: string; label: string };
 type State = {
   packs: Pack[];
   settings:
-    | (Pack & { enabled: boolean; pending: boolean; threshold: number; card: string; outcome: string | null })
+    | (Pack & {
+        consent_id: string;
+        monthly_limit: number;
+        paid_count: number;
+        enabled: boolean;
+        pending: boolean;
+        threshold: number;
+        card: string;
+        outcome: string | null;
+      })
     | null;
 };
 const price = (p: Pack) => "$" + (p.cents / 100).toFixed(2);
@@ -21,13 +30,21 @@ export default function AutoTopUp({ token, apiBase }: { token: string; apiBase: 
   const [method, setMethod] = useState("");
   const [packId, setPack] = useState("");
   const [threshold, setThreshold] = useState("2");
+  const [limit, setLimit] = useState("3");
   const [consent, setConsent] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const current = data?.settings;
   const pack = data?.packs.find((p) => p.pack === packId);
   const card = cards?.find((c) => c.id === method);
-  const valid = !!pack && !!card && Number(threshold) > 0 && Number(threshold) <= pack.credits;
+  const valid =
+    Number.isInteger(Number(limit)) &&
+    Number(limit) >= 1 &&
+    Number(limit) <= 10000 &&
+    !!pack &&
+    !!card &&
+    Number(threshold) > 0 &&
+    Number(threshold) <= pack.credits;
 
   const request = useCallback(
     async (path = "", body?: object) => {
@@ -63,6 +80,24 @@ export default function AutoTopUp({ token, apiBase }: { token: string; apiBase: 
     };
   }, [request]);
 
+  useEffect(() => {
+    if (!current?.pending || busy) return;
+    let active = true;
+    const timer = window.setTimeout(() => {
+      request()
+        .then((d) => {
+          if (active) setData(d);
+        })
+        .catch(() => {
+          if (active) setError("Refresh to check your payment status.");
+        });
+    }, 15000);
+    return () => {
+      active = false;
+      window.clearTimeout(timer);
+    };
+  }, [current, busy, request]);
+
   async function run(action: () => Promise<void>) {
     if (busy) return;
     setBusy(true);
@@ -71,6 +106,11 @@ export default function AutoTopUp({ token, apiBase }: { token: string; apiBase: 
       await action();
     } catch (e) {
       setError(e instanceof Error ? e.message : "Check billing and try again.");
+      try {
+        setData(await request());
+      } catch {
+        /* Keep the original error and reload action. */
+      }
     } finally {
       setBusy(false);
     }
@@ -78,12 +118,14 @@ export default function AutoTopUp({ token, apiBase }: { token: string; apiBase: 
   async function refresh() {
     setCards(undefined);
     setConsent(false);
+    setData(undefined);
     setData(await request());
   }
   async function configure() {
     const list: Card[] = await request("/cards", {});
     setCards(list);
     setMethod(list[0]?.id || "");
+    setLimit(String(current?.monthly_limit ?? 3));
     setPack(data?.packs[0]?.pack || "");
     setConsent(false);
   }
@@ -104,7 +146,8 @@ export default function AutoTopUp({ token, apiBase }: { token: string; apiBase: 
             {current?.enabled ? (
               <>
                 Below {current.threshold} credits, charge {price(current)} USD to {current.card} for{" "}
-                {current.credits} credits. Disable to change settings.
+                {current.credits} credits. {current.paid_count} of {current.monthly_limit} top-ups used this
+                month. Disable to change settings.
               </>
             ) : (
               "Automatically buy a credit pack when your personal wallet runs low."
@@ -135,6 +178,11 @@ export default function AutoTopUp({ token, apiBase }: { token: string; apiBase: 
           )
         )}
       </div>
+      {current?.enabled && current.paid_count >= current.monthly_limit && (
+        <p role="status">
+          Monthly limit reached. Automatic purchases resume on the first of next month (UTC).
+        </p>
+      )}
       {current?.pending && (
         <p role="status">
           A top-up is pending. Disabling stops future purchases. This payment may still complete.{" "}
@@ -160,7 +208,16 @@ export default function AutoTopUp({ token, apiBase }: { token: string; apiBase: 
             e.preventDefault();
             if (!valid || !pack || !card || !consent) return;
             void run(async () => {
-              await request("", { ...pack, threshold, method, card: card.label, consent: "off_session_v1" });
+              setConsent(false);
+              await request("", {
+                ...pack,
+                threshold,
+                previous_consent: current?.consent_id ?? null,
+                monthly_limit: Number(limit),
+                method,
+                card: card.label,
+                consent: "off_session_v1",
+              });
               await refresh();
             });
           }}
@@ -199,6 +256,21 @@ export default function AutoTopUp({ token, apiBase }: { token: string; apiBase: 
                       </option>
                     ))}
                   </select>
+                </label>
+                <label>
+                  Max top-ups per month
+                  <input
+                    required
+                    type="number"
+                    step="1"
+                    min="1"
+                    max="10000"
+                    value={limit}
+                    onChange={(e) => {
+                      setLimit(e.target.value);
+                      setConsent(false);
+                    }}
+                  />
                 </label>
                 <label>
                   Saved card
@@ -243,7 +315,15 @@ export default function AutoTopUp({ token, apiBase }: { token: string; apiBase: 
                   <span>
                     I authorize InferencePort to charge {card.label} <strong>{price(pack)} USD</strong> for{" "}
                     {pack.credits} credits each time my balance is below {threshold || "…"} credits, even when
-                    I’m offline. This can charge immediately and repeat without a monthly cap.
+                    I’m offline. This can charge immediately and repeat up to {limit || "…"} times per UTC
+                    calendar month
+                    {valid && (
+                      <> (up to {price({ ...pack, cents: pack.cents * Number(limit) })} USD at this price)</>
+                    )}
+                    .
+                    {current?.paid_count ? (
+                      <> {current.paid_count} prior top-ups count toward this month’s limit.</>
+                    ) : null}
                   </span>
                 </label>
                 <div>
