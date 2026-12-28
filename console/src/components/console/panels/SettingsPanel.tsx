@@ -4,6 +4,7 @@ import type { OrgApi, OrgDetail } from "../../../lib/orgs";
 import { navigateConsole } from "../ContextSwitcher";
 import Icon, { type IconName } from "../../Icon";
 import LoadingState from "../LoadingState";
+import AssetConversionSettings from "./AssetConversionSettings";
 import ModelAliasSettings from "./ModelAliasSettings";
 import AssetStorageSettings, { useAssetCall, type AssetCall } from "./AssetStorageSettings";
 import { type AssetPolicy } from "./AssetStorageEditor";
@@ -54,6 +55,10 @@ function WorkspaceSettings({ call, canManage, canManageAliases, organization }: 
         <div className={ui.settingCopy}><strong>Model aliases</strong><p>Use stable model IDs and change their targets globally without updating your applications.</p></div>
         <button type="button" className="ghost" onClick={() => setAliasesOpen(true)}>Configure</button>
       </div>}
+    </section>}
+    {canManageAliases && <section className={ui.settingsSection} aria-labelledby="asset-conversion-settings">
+      <h3 id="asset-conversion-settings">Asset conversion</h3>
+      <AssetConversionSettings call={call}/>
     </section>}
     <section className={ui.settingsSection} aria-labelledby="related-settings">
       <h3 id="related-settings">{organization ? "Organization" : "Account"}</h3>
