@@ -5,6 +5,7 @@ import styles from "./Panel.module.css";
 import billingStyles from "./BillingPanel.module.css";
 import { useModal } from "../../Modal";
 import TrialCreditNotice from "../TrialCreditNotice";
+import AutoTopUp from "../AutoTopUp";
 import { fractionalCreditsLabel } from "../../../lib/usageAnalytics";
 import { BuyDialog, SubscriptionCard } from "../CreditSubscription";
 import { buyOptions, money, renewalDate, type BuyOption, type CreditSubscriptionState } from "../../../lib/creditSubscription";
@@ -239,6 +240,7 @@ export default function BillingPanel({ config, session, apiBase }: BillingPanelP
           : billingError ? null : <div className={styles.lockedOverlay}>Sign in to view your credit balance.</div>}
       </section>
 
+      <AutoTopUp key={session.user.id} token={session.access_token} apiBase={apiBase} />
       {creditSub && <SubscriptionCard state={creditSub} busy={subBusy} onAction={subscriptionAction} onKeepCurrent={changePack} />}
       {buyPack && creditSub && (
         <BuyDialog
