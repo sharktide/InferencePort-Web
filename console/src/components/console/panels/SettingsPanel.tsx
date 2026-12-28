@@ -50,12 +50,15 @@ function WorkspaceSettings({ call, canManage, canManageAliases, organization }: 
         </div>
         {policy ? <button type="button" className="ghost" onClick={() => setOpen(true)}>Configure</button> : error ? <button type="button" className="ghost" onClick={() => setRetry(x => x + 1)}>Retry</button> : <LoadingState label="Loading" compact/>}
       </div>}
-      {canManageAliases && <AssetConversionSettings call={call}/>}
       {canManageAliases && <div className={ui.settingRow}>
         <div className={ui.settingIcon}><Icon name="cube" size={22}/></div>
         <div className={ui.settingCopy}><strong>Model aliases</strong><p>Use stable model IDs and change their targets globally without updating your applications.</p></div>
         <button type="button" className="ghost" onClick={() => setAliasesOpen(true)}>Configure</button>
       </div>}
+    </section>}
+    {canManageAliases && <section className={ui.settingsSection} aria-labelledby="asset-conversion-settings">
+      <h3 id="asset-conversion-settings">Asset conversion</h3>
+      <AssetConversionSettings call={call}/>
     </section>}
     <section className={ui.settingsSection} aria-labelledby="related-settings">
       <h3 id="related-settings">{organization ? "Organization" : "Account"}</h3>

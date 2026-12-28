@@ -65,16 +65,16 @@ export default function AssetConversionSettings({ call }: { call: AssetCall }) {
     <div className={ui.settingRow}>
       <div className={ui.settingIcon}><Icon name="cube" size={22}/></div>
       <div className={ui.settingCopy}>
-        <strong>Asset conversion</strong>
-        <p>Automatically convert generated and edited images to a preferred file format.</p>
+        <strong>Automatic image conversion</strong>
+        <p>Automatically convert generated and edited static images to a preferred format. Video, audio and 3D assets are unchanged.</p>
         {saved !== null && <span className={ui.policyState}><span data-enabled={saved !== "original"}/>{formats[saved]}</span>}
         {!open && error && <p className={ui.error} role="alert">{error}</p>}
       </div>
       {saved !== null ? <button type="button" className="ghost" onClick={() => { setDraft(saved); setError(""); setOpen(true); }}>Configure</button>
         : error ? <button type="button" className="ghost" onClick={() => setRetry(x => x + 1)}>Retry</button> : <LoadingState label="Loading" compact/>}
     </div>
-    {open && <BucketDialog compact title="Asset conversion"
-      description="Set the default image format for this workspace." busy={busy} onClose={() => { setOpen(false); setError(""); }}
+    {open && <BucketDialog compact title="Automatic image conversion"
+      description="Set the default output format for generated and edited images in this workspace." busy={busy} onClose={() => { setOpen(false); setError(""); }}
       footer={<div className={ui.footer}>
         <button type="button" className="ghost" disabled={busy} onClick={() => { setOpen(false); setError(""); }}>Cancel</button>
         <button type="button" className={ui.save} disabled={busy || saved === draft} onClick={() => void save()}>{busy ? "Saving…" : "Save changes"}</button>
@@ -86,7 +86,7 @@ export default function AssetConversionSettings({ call }: { call: AssetCall }) {
           </select>
         </label>
         <p className={ui.hint}>{draft === "original" ? "Keep the model’s native output." : draft === "jpeg" ? "JPEG is lossy and replaces transparency with white." : draft === "png" ? "PNG preserves image quality and transparency." : "Useful for smaller files; preserves transparency using lossy compression."}</p>
-        <p className={ui.hint}>Applies to static images from the Pay-to-Go API, including assets saved to Buckets. Native vector and GIF outputs are unchanged.</p>
+        <p className={ui.hint}>Image-only: applies to static Pay-to-Go image generations and edits, including assets saved to Buckets. Video, audio, 3D, vector and animated outputs are unchanged.</p>
         <p className={ui.hint}>Override per request using <code>asset_format</code>. If conversion fails, the original image is returned.</p>
         {error && <p className={ui.error} role="alert">{error}</p>}
       </div>

@@ -634,7 +634,7 @@ export default function ImageStudio(props: StudioProps) {
               />
             </Field>
 
-            {apiPrefix === "/v1" && <Field label="Asset format">
+            {apiPrefix === "/v1" && <Field label="Image output format">
               <select value={assetFormat} onChange={e => setAssetFormat(e.target.value)} disabled={busy}>
                 <option value="">Workspace default</option>
                 <option value="original">Original</option>
