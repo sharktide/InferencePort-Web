@@ -50,8 +50,19 @@ const CREDIT_HEADER = "X-Payg-Credits-Charged";
 const EDIT_UNSUPPORTED = "This API deployment doesn't expose image editing yet.";
 
 const isAbort = (e: unknown) => (e as { name?: string } | null)?.name === "AbortError";
-const mimeOf = (b64: string) => (b64.startsWith("/9j/") ? "image/jpeg" : "image/png");
-const extOf = (mime: string) => (mime === "image/jpeg" ? "jpg" : "png");
+const IMAGE_EXT: Record<string, string> = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp", "image/avif": "avif", "image/gif": "gif", "image/svg+xml": "svg" };
+const extOf = (mime: string) => IMAGE_EXT[mime] || "png";
+function mimeOf(b64: string, hint?: string) {
+  if (b64.startsWith("/9j/")) return "image/jpeg";
+  if (b64.startsWith("iVBORw0KGgo")) return "image/png";
+  try {
+    const head = atob(b64.slice(0, 24));
+    if (head.startsWith("RIFF") && head.slice(8, 12) === "WEBP") return "image/webp";
+    if (head.slice(4, 12) === "ftypavif" || head.slice(4, 12) === "ftypavis") return "image/avif";
+    if (head.startsWith("GIF87a") || head.startsWith("GIF89a")) return "image/gif";
+  } catch { /* use a safe fallback */ }
+  return hint && Object.prototype.hasOwnProperty.call(IMAGE_EXT, hint) ? hint : "image/png";
+}
 const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
 const revokeIfBlob = (u?: string) => { if (u && u.startsWith("blob:")) URL.revokeObjectURL(u); };
 const revokeItem = (it: Item) => { revokeIfBlob(it.src); revokeIfBlob(it.before); };
@@ -126,10 +137,10 @@ function parseImages(data: any): { src: string; ext: string }[] {
   const list: any[] = Array.isArray(data?.data) ? data.data : [];
   for (const entry of list) {
     if (typeof entry?.b64_json === "string" && entry.b64_json) {
-      const mime = mimeOf(entry.b64_json);
+      const mime = mimeOf(entry.b64_json, entry.mime_type);
       out.push({ src: b64ToBlobUrl(entry.b64_json, mime), ext: extOf(mime) });
     } else if (typeof entry?.url === "string" && entry.url) {
-      out.push({ src: entry.url, ext: "png" });
+      out.push({ src: entry.url, ext: extOf(entry.mime_type) });
     }
   }
   return out;
@@ -176,6 +187,7 @@ export default function ImageStudio(props: StudioProps) {
   }, [initialModel, genModels, editInfo.list]);
   const [sizeId, setSizeId] = useState("auto");
   const [count, setCount] = useState(1);
+  const [assetFormat, setAssetFormat] = useState("");
 
   const [busy, setBusy] = useState(false);
   const [pending, setPending] = useState(0);
@@ -377,6 +389,7 @@ export default function ImageStudio(props: StudioProps) {
       if (chosen) body.model = chosen;
       if (size) body.size = size;
       if (n > 1) body.n = n;
+      if (apiPrefix === "/v1" && assetFormat) body.asset_format = assetFormat;
       const { data, headers } = await apiJson(
         props,
         `${apiPrefix}/images/generations`,
@@ -412,6 +425,7 @@ export default function ImageStudio(props: StudioProps) {
         fd.append("mask", mask, "mask.png");
       }
       if (n > 1) fd.append("n", String(n));
+      if (apiPrefix === "/v1" && assetFormat) fd.append("asset_format", assetFormat);
       if (size) fd.append("size", size);
 
       // Multipart: the browser sets the boundary, so no Content-Type header here.
@@ -619,6 +633,17 @@ export default function ImageStudio(props: StudioProps) {
                 options={[1, 2, 3, 4].map((v) => ({ value: v, label: String(v) }))}
               />
             </Field>
+
+            {apiPrefix === "/v1" && <Field label="Asset format">
+              <select value={assetFormat} onChange={e => setAssetFormat(e.target.value)} disabled={busy}>
+                <option value="">Workspace default</option>
+                <option value="original">Original</option>
+                <option value="webp">WebP</option>
+                <option value="avif">AVIF</option>
+                <option value="png">PNG</option>
+                <option value="jpeg">JPEG</option>
+              </select>
+            </Field>}
 
             {mode === "edit" && (
               <>

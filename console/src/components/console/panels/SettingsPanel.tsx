@@ -4,6 +4,7 @@ import type { OrgApi, OrgDetail } from "../../../lib/orgs";
 import { navigateConsole } from "../ContextSwitcher";
 import Icon, { type IconName } from "../../Icon";
 import LoadingState from "../LoadingState";
+import AssetConversionSettings from "./AssetConversionSettings";
 import ModelAliasSettings from "./ModelAliasSettings";
 import AssetStorageSettings, { useAssetCall, type AssetCall } from "./AssetStorageSettings";
 import { type AssetPolicy } from "./AssetStorageEditor";
@@ -49,6 +50,7 @@ function WorkspaceSettings({ call, canManage, canManageAliases, organization }: 
         </div>
         {policy ? <button type="button" className="ghost" onClick={() => setOpen(true)}>Configure</button> : error ? <button type="button" className="ghost" onClick={() => setRetry(x => x + 1)}>Retry</button> : <LoadingState label="Loading" compact/>}
       </div>}
+      {canManageAliases && <AssetConversionSettings call={call}/>}
       {canManageAliases && <div className={ui.settingRow}>
         <div className={ui.settingIcon}><Icon name="cube" size={22}/></div>
         <div className={ui.settingCopy}><strong>Model aliases</strong><p>Use stable model IDs and change their targets globally without updating your applications.</p></div>
