@@ -31,7 +31,7 @@ test("each request path selects one destination and links to its walkthrough", (
   }
 });
 
-test("all eight distinct product renders and the console preview ship in the static build", () => {
+test("all eight distinct product renders ship in the static build", () => {
   const gallery = html.slice(html.indexOf('class="lp-platform-layers"'), html.indexOf('class="lp-platform-addons"'));
   const services = ["model-api.webp","ipai-3.webp","sparkboxes.webp","deployments.webp","agents.webp","buckets.webp","shield.webp","lightning.webp"];
   for (const name of services) {
@@ -39,17 +39,18 @@ test("all eight distinct product renders and the console preview ship in the sta
     assert.ok(read("img/motion/" + name).length);
   }
   assert.equal((gallery.match(/class="lp-platform-layer"/g) || []).length, services.length);
-  assert.ok(html.includes('src="/img/motion/console.webp"'));
-  assert.ok(read("img/motion/console.webp").length);
   assert.match(read("build.sh"), /for d in img styles components schemas scripts/);
 });
 
 test("the complete AI cloud leads the hero, which follows the site theme", () => {
   const hero = html.slice(html.indexOf('class="lp-hero-grid"'), html.indexOf('class="lp-hero-metrics"'));
-  assert.match(hero, /<h1[^>]*>AI models and<br \/><em>managed infrastructure\.<\/em><\/h1>/);
-  assert.match(hero, /class="lp-hero-product"/);
-  assert.match(hero, /class="lp-hero-services"/);
-  assert.match(hero, /src="\/img\/motion\/console\.webp"/);
+  assert.match(hero, /<h1[^>]*>One stack for<br \/><em>your AI app\.<\/em><\/h1>/);
+  assert.match(hero, /class="request-map"/);
+  assert.match(hero, /class="request-steps"/);
+  assert.match(hero, /class="vendor-steps"/);
+  for (const target of ["#shield", "#agents", "#buckets", "#api", "sparkboxes.html"]) {
+    assert.ok(hero.includes('href="' + target + '"'));
+  }
   assert.match(hero, /data-demo-open/);
   assert.doesNotMatch(hero, /One unified API|client\.chat\.completions\.create/);
   const css = read("styles/home-showcase.css");
