@@ -6,7 +6,7 @@ import billing from "./panels/BillingPanel.module.css";
 import styles from "./AutoTopUp.module.css";
 
 type Pack = { pack: string; credits: number; cents: number };
-type Card = { id: string; label: string };
+type Card = { id: string; label: string; type?: string };
 type State = {
   packs: Pack[];
   settings:
@@ -192,7 +192,7 @@ export default function AutoTopUp({ token, apiBase }: { token: string; apiBase: 
         </p>
       )}
       {!current?.enabled && ["failed", "paused"].includes(current?.outcome || "") && (
-        <p role="status">Auto top-up stopped. Check your card and pack before enabling again.</p>
+        <p role="status">Auto top-up stopped. Check your payment method and pack before enabling again.</p>
       )}
       {error && (
         <div role="alert">
@@ -273,7 +273,7 @@ export default function AutoTopUp({ token, apiBase }: { token: string; apiBase: 
                   />
                 </label>
                 <label>
-                  Saved card
+                  Saved payment method
                   <select
                     required
                     value={method}
@@ -291,15 +291,20 @@ export default function AutoTopUp({ token, apiBase }: { token: string; apiBase: 
                 </label>
               </div>
             ) : (
-              <p>No saved card. Add one with Stripe, then return here to enable auto top-up.</p>
+              <p>No saved payment method. Add one with Stripe, then return here to enable auto top-up.</p>
             )}
             <div>
               <button type="button" className="ghost" onClick={() => run(addCard)}>
-                Add card with Stripe ↗
+                Add payment method with Stripe ↗
               </button>
             </div>
             {pack && card && (
               <>
+                {card.type === "us_bank_account" && (
+                  <p className={panel.muted}>
+                    Bank payments can take several business days. Credits are added once the payment clears.
+                  </p>
+                )}
                 <p className={panel.muted}>
                   Choose a threshold up to {pack.credits} credits. You’ll get an email when enabled and for
                   each top-up. Disable anytime in Billing.
