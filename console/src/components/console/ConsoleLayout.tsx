@@ -450,9 +450,11 @@ function ConsoleFrame({
             onUnclaimedCount={setUnclaimedRewards}
           />
           {/* Org pages are keyed by org so no data from another org stays on screen. Work tabs (playground etc.) are NOT
-              remounted on a context switch: the org header changes per request, and people keep their prompt. */}
+              remounted on a context switch: the org header changes per request, and people keep their prompt.
+              The key must not change just because the org list finished loading: a remount drops panel state, such as an
+              open invitation whose token has already left the URL. */}
           {(!session || !workspaceReady || activeTab !== "rewards") && (
-            <div key={WORK_TABS.has(activeTab) ? "work" : (orgs === null ? "init" : (activeSlug ?? "personal"))} className={styles.contextFrame}>
+            <div key={WORK_TABS.has(activeTab) ? "work" : (activeSlug ?? "personal")} className={styles.contextFrame}>
               {renderSection(activeTab)}
             </div>
           )}
