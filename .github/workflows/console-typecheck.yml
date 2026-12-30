@@ -34,3 +34,20 @@ jobs:
       - run: node --test tests/serviceTiers.test.cjs
       - run: node --test tests/creditSubscription.test.cjs
       - run: node --test tests/accountDeletion.test.cjs
+
+  invite-dialog:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: console
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: console/package-lock.json
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:org-invite
