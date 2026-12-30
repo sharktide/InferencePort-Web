@@ -52,6 +52,8 @@ const MAX_PASSTHROUGH_BYTES = 3 * 1024 * 1024;
 const MAX_PROMPT_CHARS = 2000;
 const MAX_REFERENCES = 4;
 const RESOLUTION_ORDER: Resolution[] = ["low", "medium", "high", "ultra"];
+/* These take a prompt or images, never both. */
+const PROMPT_OR_IMAGE_MODELS = ["tripo-h3.5", "tripo-p2"];
 
 /** Used only when the catalog has no 3D models yet. */
 const FALLBACK_MODELS = [
@@ -264,6 +266,7 @@ export default function ThreeDStudio(props: StudioProps) {
   const params: string[] = Array.isArray(modelObj?.supported_parameters) ? modelObj.supported_parameters : [];
   const isTextTo3d = params.includes("prompt") && !params.includes("reference_image_urls");
   const allowsReferences = isTextTo3d && params.includes("image_urls");
+  const promptOrImages = allowsReferences && PROMPT_OR_IMAGE_MODELS.includes(activeBaseModel);
   const textTiers = isTextTo3d ? RESOLUTION_ORDER.filter((r) => modelObj?.price_tiers?.[r] !== undefined) : [];
   /* Mirrors the API defaults: high where the model offers ultra, otherwise medium. */
   const textResolution: Resolution = textTier && textTiers.includes(textTier)
@@ -294,6 +297,8 @@ export default function ThreeDStudio(props: StudioProps) {
   if (preparing) blocker = "Preparing the image";
   else if (!session) blocker = "Sign in to generate 3D models.";
   else if (!activeModel) blocker = "No 3D model is available right now.";
+  else if (promptOrImages && prompt.trim() && references.length) blocker = "Use a prompt or images, not both.";
+  else if (promptOrImages) blocker = prompt.trim() || references.length ? "" : "Describe the object or add images of it.";
   else if (isTextTo3d) blocker = prompt.trim() ? "" : "Describe the object to create.";
   else if (sourceMode === "upload" && !file) blocker = "Add a source image.";
   else if (sourceMode === "url" && !url.trim()) blocker = "Add an image URL.";
@@ -446,7 +451,12 @@ export default function ThreeDStudio(props: StudioProps) {
     const ctrl = new AbortController();
     pollers.current.set(id, { ctrl, failures: 0 });
     const isTrellis = activeBaseModel === "trellis2";
-    const body: Record<string, unknown> = isTextTo3d
+    const body: Record<string, unknown> = promptOrImages
+      ? {
+          model: activeModel,
+          ...(referenceCount ? { image_urls: references.map((r) => r.dataUrl) } : { prompt: prompt.trim() }),
+        }
+      : isTextTo3d
       ? {
           model: activeModel,
           prompt: prompt.trim(),
@@ -465,7 +475,7 @@ export default function ThreeDStudio(props: StudioProps) {
       id,
       model: activeModel,
       modelLabel,
-      resolution: isTextTo3d ? textResolution : isTrellis ? resolution : undefined,
+      resolution: promptOrImages ? undefined : isTextTo3d ? textResolution : isTrellis ? resolution : undefined,
       prompt: isTextTo3d ? prompt.trim() : undefined,
       thumb,
       status: "submitting",
@@ -560,12 +570,12 @@ export default function ThreeDStudio(props: StudioProps) {
               />
             </Field>
             {allowsReferences && (
-              <Field label="Reference images (optional)" right={<span className={shared.readout}>{references.length}/{MAX_REFERENCES}</span>}>
+              <Field label={promptOrImages ? "Or use images (front, left, back, right)" : "Reference images (optional)"} right={<span className={shared.readout}>{references.length}/{MAX_REFERENCES}</span>}>
                 <input
                   type="file"
                   multiple
                   accept="image/png,image/jpeg"
-                  aria-label="Add reference images"
+                  aria-label={promptOrImages ? "Add images of the object" : "Add reference images"}
                   disabled={preparing || references.length >= MAX_REFERENCES}
                   onChange={(e) => {
                     void addReferences(e.target.files);
