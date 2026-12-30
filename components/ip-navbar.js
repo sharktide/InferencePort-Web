@@ -31,12 +31,13 @@ class IpNavbar extends HTMLElement {
 		<div class="ipn-panel" id="ipn-panel">
 			<ul class="ipn-links">
 				<li class="ipn-item">
-					<button class="ipn-link ipn-dd${on("platform", "install", "lightning", "shield", "solutions", "ipx", "tools", "decision", "ipai-3", "sparkboxes")}" type="button" aria-expanded="false">Products ${CARET}</button>
+					<button class="ipn-link ipn-dd${on("platform", "install", "lightning", "shield", "solutions", "ipx", "tools", "decision", "ipai-3", "ip3d", "sparkboxes")}" type="button" aria-expanded="false">Products ${CARET}</button>
 					<div class="ipn-menu">
 						<div class="ipn-mega">
 							<div class="ipn-col"><h5>Models &amp; agents</h5>
 								${mi("/index.html#api","api","c-api","Model API","Hosted models across eight modalities.", "model-api")}
 								${mi("/ipai-3.html","chat","c-chat","IPAI-3","Adaptive models powered by Helix.", "ipai-3")}
+								${mi("/ip3d.html","api","c-api","IP3D","Text to textured 3D models.", "ip3d")}
 								${mi("/index.html#agents","agents","c-console","Managed Agents","Host agents with tool execution.", "agents")}
 								${mi("/marketplace.html","catalog","c-app","Model Catalog","Browse cloud and local models.", "marketplace")}
 							</div>

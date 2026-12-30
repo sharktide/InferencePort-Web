@@ -9,7 +9,7 @@ const css = read("styles/material.css");
 test("every public sitemap page opts into the material theme, after its page styles", () => {
   const pages = [...read("sitemap.xml").matchAll(/<loc>https:\/\/inferenceport\.ai\/([^<]*)<\/loc>/g)]
     .map(([, name]) => name || "index.html");
-  assert.equal(pages.length, 14);
+  assert.equal(pages.length, 15);
   for (const page of pages) {
     const html = read(page);
     assert.match(html, /<body\b[^>]*\bmaterial-site\b/, page);
@@ -87,7 +87,7 @@ test("public navigation groups products by purpose and uses the same deployment 
   const columns = [...nav.matchAll(/<div class="ipn-col"><h5>([^<]+)<\/h5>([\s\S]*?)<\/div>/g)]
     .map(([,title,items])=>[title,[...items.matchAll(/mi\("[^"]+","[^"]+","[^"]+","([^"]+)"/g)].map(([,name])=>name)]);
   assert.deepEqual(columns, [
-    ["Models &amp; agents",["Model API","IPAI-3","Managed Agents","Model Catalog"]],
+    ["Models &amp; agents",["Model API","IPAI-3","IP3D","Managed Agents","Model Catalog"]],
     ["Compute &amp; storage",["Model Deployments","Sparkboxes","Buckets (Preview)"]],
     ["Tools &amp; apps",["Lightning Chat","Desktop App","ipx CLI","Council MCP","Tools Registry"]],
     ["Security &amp; workspace",["AI Shield","Organizations","Developer Console"]]

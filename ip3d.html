@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>IP3D: Text to 3D API by InferencePort AI</title>
+  <meta name="description" content="IP3D turns a text prompt and optional reference images into a textured GLB 3D model. Spin the examples in your browser, compare IP3D v1.0 and v1.0 Pro, and call it from the API.">
+  <link rel="canonical" href="https://inferenceport.ai/ip3d.html">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="IP3D: Describe it, get a 3D model">
+  <meta property="og:description" content="InferencePort's text to 3D pipeline. Textured GLB output, optional reference images and a flat price per model.">
+  <meta property="og:url" content="https://inferenceport.ai/ip3d.html">
+  <link rel="icon" href="img/favicon.ico">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles/shared.css">
+  <link rel="stylesheet" href="styles/site.css">
+  <link rel="stylesheet" href="styles/ip3d.css">
+  <script src="scripts/theme.js"></script>
+  <script src="components/ip-navbar.js"></script>
+  <script src="components/ip-footer.js"></script>
+  <script src="scripts/ip3d.js" defer></script>
+  <link rel="stylesheet" href="/styles/material.css" />
+</head>
+<body class="ip3d-page material-site">
+  <ip-navbar active="ip3d"></ip-navbar>
+  <main id="main">
+    <section class="ip3d-hero" aria-labelledby="ip3d-title">
+      <div class="wrap ip3d-hero-grid">
+        <div>
+          <p class="ip3d-kicker">InferencePort IP3D</p>
+          <h1 id="ip3d-title">Describe it. Get a 3D model.</h1>
+        </div>
+        <div>
+          <p class="ip3d-lede">IP3D turns a text prompt, with up to four reference images if you have them, into a textured GLB file.</p>
+          <div class="ip3d-actions">
+            <a class="ip3d-action-primary" href="/console/">Try IP3D in the console</a>
+            <a class="ip3d-action-secondary" href="#api">Use the API</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="ip3d-showcase" id="showcase" aria-labelledby="ip3d-showcase-title">
+      <div class="wrap">
+        <div class="ip3d-showcase-head">
+          <h2 id="ip3d-showcase-title">Turn the models over</h2>
+          <p>Drag to rotate, scroll or pinch to zoom, and right-drag or use two fingers to move.</p>
+        </div>
+
+        <div class="ip3d-viewer" id="ip3d-viewer">
+          <div class="ip3d-stage">
+            <canvas id="ip3d-canvas" tabindex="0" role="img" aria-label="Interactive 3D preview. Arrow keys rotate, plus and minus zoom, R resets the view."></canvas>
+            <p class="ip3d-badge" id="ip3d-badge" hidden>Placeholder shape, not IP3D output</p>
+            <div class="ip3d-status" id="ip3d-status" role="status"></div>
+            <div class="ip3d-progress" id="ip3d-progress" aria-hidden="true" hidden><span></span></div>
+            <button type="button" class="ip3d-load" id="ip3d-load" hidden>Load 3D model</button>
+            <button type="button" class="ip3d-activate" id="ip3d-activate" hidden><span>Tap to spin and zoom</span></button>
+            <button type="button" class="ip3d-release" id="ip3d-release" hidden>Done</button>
+            <noscript><p class="ip3d-noscript">Turn on JavaScript to spin the models here.</p></noscript>
+          </div>
+          <div class="ip3d-toolbar" role="toolbar" aria-label="3D preview controls">
+            <div class="ip3d-tool-group" role="group" aria-label="Surface">
+              <button type="button" data-ip3d-mode="textured" aria-pressed="true">Textured</button>
+              <button type="button" data-ip3d-mode="clay" aria-pressed="false">Shape only</button>
+              <button type="button" data-ip3d-mode="wire" aria-pressed="false">Wireframe</button>
+            </div>
+            <div class="ip3d-tool-group" role="group" aria-label="View from">
+              <button type="button" data-ip3d-view="front">Front</button>
+              <button type="button" data-ip3d-view="side">Side</button>
+              <button type="button" data-ip3d-view="back">Back</button>
+              <button type="button" data-ip3d-view="top">Top</button>
+            </div>
+            <div class="ip3d-tool-group" role="group" aria-label="Camera">
+              <button type="button" id="ip3d-spin" aria-pressed="false">Auto-rotate</button>
+              <button type="button" id="ip3d-zoom-out" aria-label="Zoom out">&minus;</button>
+              <button type="button" id="ip3d-zoom-in" aria-label="Zoom in">+</button>
+              <button type="button" id="ip3d-reset">Reset</button>
+              <button type="button" id="ip3d-full" aria-pressed="false">Full screen</button>
+            </div>
+          </div>
+        </div>
+
+        <dl class="ip3d-details" aria-live="polite">
+          <div class="ip3d-detail-prompt"><dt>Prompt</dt><dd id="ip3d-prompt">None. This is a placeholder shape.</dd></div>
+          <div><dt>Made with</dt><dd id="ip3d-made">Placeholder</dd></div>
+          <div><dt>Triangles in preview</dt><dd id="ip3d-triangles">Not loaded</dd></div>
+        </dl>
+
+        <!-- One button per model. To add a real one: put the web copy in img/ip3d/, set data-src, data-bytes,
+             data-prompt and data-made, turn data-yaw if its front faces the wrong way, and drop data-placeholder. -->
+        <div class="ip3d-gallery" role="group" aria-label="Choose a model">
+          <button type="button" aria-pressed="true" data-src="/img/ip3d/placeholder-1.glb" data-bytes="585132" data-yaw="0" data-placeholder data-prompt="None. This is a placeholder shape." data-made="Placeholder"><strong>Model 1</strong><span>Placeholder</span></button>
+          <button type="button" aria-pressed="false" data-src="/img/ip3d/placeholder-2.glb" data-bytes="573784" data-yaw="0" data-placeholder data-prompt="None. This is a placeholder shape." data-made="Placeholder"><strong>Model 2</strong><span>Placeholder</span></button>
+          <button type="button" aria-pressed="false" data-src="/img/ip3d/placeholder-3.glb" data-bytes="459348" data-yaw="0" data-placeholder data-prompt="None. This is a placeholder shape." data-made="Placeholder"><strong>Model 3</strong><span>Placeholder</span></button>
+        </div>
+      </div>
+    </section>
+
+    <section class="ip3d-section ip3d-alt" id="how" aria-labelledby="ip3d-how-title">
+      <div class="wrap">
+        <div class="ip3d-section-head">
+          <h2 id="ip3d-how-title">From one sentence to a finished file</h2>
+          <p>IP3D checks its own reference image before it builds anything in 3D, so a weak start can be fixed first.</p>
+        </div>
+        <ol class="ip3d-steps">
+          <li><h3>Plan</h3><p>Your prompt becomes a brief for one complete object, with shape, materials and colors filled in.</p></li>
+          <li><h3>Draw</h3><p>It renders a reference image from that brief, guided by your own images if you sent any.</p></li>
+          <li><h3>Review</h3><p>The image is checked against the brief. If it falls short, it is rendered once more with the correction.</p></li>
+          <li class="ip3d-step-pro"><h3>Add views <em>Pro</em></h3><p>Back, left and right views are made from the front. Any that don't match are left out.</p></li>
+          <li><h3>Build</h3><p>The approved views become a textured 3D model, delivered as one GLB file.</p></li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="ip3d-section" id="versions" aria-labelledby="ip3d-versions-title">
+      <div class="wrap">
+        <div class="ip3d-section-head">
+          <h2 id="ip3d-versions-title">IP3D v1.0 and v1.0 Pro</h2>
+          <p>Both take the same request. Pro works from several views, which gives it more to go on for the sides you can't see in one picture.</p>
+        </div>
+        <div class="ip3d-table-wrap">
+          <table class="ip3d-table">
+            <thead><tr><th scope="col"><span class="ip3d-sr">Feature</span></th><th scope="col">IP3D v1.0<code>ip3d-v1.0</code></th><th scope="col" class="ip3d-pro">IP3D v1.0 Pro<code>ip3d-v1.0-pro</code></th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Built from</th><td>One front view</td><td class="ip3d-pro">Front, plus back, left and right views that match</td></tr>
+              <tr><th scope="row">If the front image fails review</th><td>Builds from the best attempt</td><td class="ip3d-pro">The job fails and is refunded</td></tr>
+              <tr><th scope="row">Low</th><td>$0.45</td><td class="ip3d-pro">Not offered</td></tr>
+              <tr><th scope="row">Medium</th><td>$0.49 <small>default</small></td><td class="ip3d-pro">$1.09</td></tr>
+              <tr><th scope="row">High</th><td>$0.59</td><td class="ip3d-pro">$1.29 <small>default</small></td></tr>
+              <tr><th scope="row">Ultra</th><td>Not offered</td><td class="ip3d-pro">$3.09</td></tr>
+              <tr><th scope="row">Each reference image</th><td>+$0.03</td><td class="ip3d-pro">+$0.03</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="ip3d-note">Prices are per generated model.</p>
+      </div>
+    </section>
+
+    <section class="ip3d-section ip3d-alt" id="api" aria-labelledby="ip3d-api-title">
+      <div class="wrap ip3d-api-grid">
+        <div>
+          <h2 id="ip3d-api-title">One request, then one file</h2>
+          <p>Submit a job, poll it, and download the GLB.</p>
+          <dl class="ip3d-limits">
+            <div><dt>Prompt</dt><dd>Up to 2,000 characters</dd></div>
+            <div><dt>Reference images</dt><dd>Up to four, PNG or JPEG, at least 256 px a side, 10 MiB and 40 million pixels at most</dd></div>
+            <div><dt>Output</dt><dd>One textured GLB per request</dd></div>
+            <div><dt>Keeping results</dt><dd>Download within one hour of the job finishing</dd></div>
+            <div><dt>Pro time limit</dt><dd>A job still generating after 13.5 minutes fails and is refunded</dd></div>
+          </dl>
+        </div>
+        <div>
+          <div class="ip3d-code">
+            <div class="ip3d-code-head"><span>curl</span><button type="button" id="ip3d-copy">Copy code</button></div>
+            <pre><code id="ip3d-code">curl -X POST https://api.inferenceport.ai/v1/3d/generations \
+  -H "Authorization: Bearer $INFERENCEPORT_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "model": "ip3d-v1.0-pro",
+    "prompt": "A compact wooden desk lamp with a brass shade",
+    "resolution": "high"
+  }'
+
+# The reply holds a job_id. Poll until status is "completed".
+curl "https://api.inferenceport.ai/v1/3d/jobs/$JOB_ID?response_format=url" \
+  -H "Authorization: Bearer $INFERENCEPORT_API_KEY"</code></pre>
+            <p id="ip3d-copy-status" role="status" aria-live="polite"></p>
+          </div>
+          <p class="ip3d-doc-link"><a href="https://docs.inferenceport.ai/en/latest/api/p2g-api.html" target="_blank" rel="noopener">Read the 3D API docs</a></p>
+        </div>
+      </div>
+    </section>
+
+    <section class="ip3d-section ip3d-close" aria-labelledby="ip3d-close-title">
+      <div class="wrap">
+        <h2 id="ip3d-close-title">Bring IP3D into your product</h2>
+        <p>Start with one model in the console, or talk to us about volume and business terms.</p>
+        <div class="ip3d-actions">
+          <a class="ip3d-action-primary" href="/console/">Open the console</a>
+          <a class="ip3d-action-secondary" href="mailto:support@inferenceport.ai?subject=InferencePort%20IP3D">Contact sales</a>
+          <a class="ip3d-action-link" href="/marketplace.html#model-ip3d-v1.0">See IP3D in the model catalog</a>
+        </div>
+      </div>
+    </section>
+  </main>
+  <ip-footer></ip-footer>
+</body>
+</html>

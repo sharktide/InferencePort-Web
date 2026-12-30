@@ -17,6 +17,7 @@ Applications call AI Shield for risk decisions, the unified API gateway for host
 - [Sparkboxes](https://inferenceport.ai/sparkboxes.html): Run compatible models on dedicated CPU endpoints with automatic hibernation.
 - [Buckets](https://inferenceport.ai/index.html#buckets): S3-compatible storage for datasets, weights and outputs.
 - [Pay-to-Go API](https://inferenceport.ai/index.html#api): Unified OpenAI-compatible gateway for text, image, video, audio, 3D, embeddings, decisions, and realtime voice.
+- [IP3D](https://inferenceport.ai/ip3d.html): InferencePort's text-to-3D pipeline (`ip3d-v1.0`, `ip3d-v1.0-pro`): a prompt and up to four optional reference images become a textured GLB through `POST /v1/3d/generations`.
 - [Decision models](https://inferenceport.ai/decision.html): Classify, score, and evaluate typed questions with probabilities through `POST /v1/systemone`.
 - [Managed agents](https://inferenceport.ai/index.html#agents): Host agents on your prompt, model, and MCP tools, and call them like a model.
 - [Council MCP](https://inferenceport.ai/index.html#council): A council of models, cross-reviewed into one answer, inside any MCP client.
