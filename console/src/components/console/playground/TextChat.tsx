@@ -10,6 +10,8 @@ import s from "./TextChat.module.css";
 import type { StudioProps } from "./types";
 import { assertOk, fileToDataUrl, jsonHeaders, uid } from "./api";
 import { accepts, slug, textModels } from "./models";
+import { supportsBatch } from "../../../lib/batchWorkspace";
+import BatchActions from "./BatchActions";
 import { Advanced, Button, ErrorNote, Field, IconButton, ModelSelect, Range, Segmented, cx } from "./ui";
 import { useModal } from "../../Modal";
 import {
@@ -997,6 +999,11 @@ function TextChatSession({
           onChange={setModelPick}
           placeholder="No text models available"
         />
+
+        {apiPrefix === "/v1" && supportsBatch(selected, "/v1/chat/completions") && (
+          <BatchActions apiBase={apiBase} session={session} endpoint="/v1/chat/completions"
+            text={input} settings={buildPayload(cfg, [])} />
+        )}
 
         <Button variant="ghost" icon="plus" className={s.newChat} onClick={newChat} disabled={busy || !activeId}>
           New chat
