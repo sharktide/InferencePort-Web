@@ -53,7 +53,7 @@ const MAX_PROMPT_CHARS = 2000;
 const MAX_REFERENCES = 4;
 const RESOLUTION_ORDER: Resolution[] = ["low", "medium", "high", "ultra"];
 /* These take a prompt or images, never both. */
-const PROMPT_OR_IMAGE_MODELS = ["tripo-h3.5", "tripo-p2"];
+const PROMPT_OR_IMAGE_MODELS = ["tripo-h3.5", "tripo-p2", "tripo-v3.1"];
 
 /** Used only when the catalog has no 3D models yet. */
 const FALLBACK_MODELS = [
