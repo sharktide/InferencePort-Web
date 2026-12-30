@@ -59,6 +59,7 @@
   .legal-page .sub-table thead { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
   .legal-page .sub-table tr { padding:11px 0; border-bottom:1px solid var(--border); }
   .legal-page .sub-table tbody th,.legal-page .sub-table td { padding:0; border:0; }
+  .legal-page .sub-table td:nth-child(2) { width:auto; }
   .legal-page .sub-table td::before { content:attr(data-label) ": "; color:var(--text-muted); }
 }
 @media print { .legal-page .sub-table tr { break-inside:avoid; page-break-inside:avoid; } }
