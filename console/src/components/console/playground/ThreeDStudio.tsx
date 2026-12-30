@@ -102,6 +102,11 @@ function loadModelViewer(): Promise<void> {
     modelViewerLoad = (async () => {
       // @ts-ignore
       await import("@google/model-viewer/dist/model-viewer");
+      /* Tripo v3.1 returns meshopt-compressed GLBs. The bundle already holds the
+         decoder, but only turns it on once a script at this location has loaded,
+         so an empty one is enough and nothing is fetched from elsewhere. */
+      const viewer = window.customElements.get("model-viewer") as { meshoptDecoderLocation?: string } | undefined;
+      if (viewer) viewer.meshoptDecoderLocation = "data:text/javascript,";
     })().catch((e) => {
       modelViewerLoad = null;
       throw e;
