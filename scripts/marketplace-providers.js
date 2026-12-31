@@ -123,12 +123,15 @@
       : policy.training === false
         ? { label: "No training", note: "Prompts and outputs are not used to train models." }
         : { label: "Training not confirmed", note: "We have not confirmed whether prompts are used for training." };
-    const retention = policy.provider_reads_content === true
-      ? { label: "Provider reads data", note: "The model's provider may keep and read your prompts and outputs for its own purposes, such as improving its products.", warn: true }
-      : policy.zero_data_retention === true
-        ? { label: "ZDR: abuse monitoring only", note: "Prompts and outputs are not stored after a live request, and are not read for anything except abuse monitoring. Batches and files you save are stored." }
-        : { label: "No zero data retention", note: "Prompts and outputs may be kept for a time by us or a provider. Whether anyone reads them is not confirmed." };
-    return [training, retention];
+    const access = policy.content_access === "abuse_monitoring_only"
+      ? { label: "Read for abuse monitoring only", note: "Prompts and outputs are read only to monitor for abuse." }
+      : policy.content_access === "provider"
+        ? { label: "Provider reads data", note: "The model's provider may keep and read your prompts and outputs for its own purposes, such as improving its products.", warn: true }
+        : { label: "Access not confirmed", note: "We have not confirmed what prompts and outputs may be read or used for on this route." };
+    const retention = policy.zero_data_retention === true
+      ? { label: "Zero data retention", note: "Prompts and outputs are not stored after a live request. Batches and files you save are stored." }
+      : { label: "No zero data retention", note: "Prompts and outputs may be stored for a time by us or a provider." };
+    return [training, access, retention];
   }
 
   function createDataPolicy(policy) {
