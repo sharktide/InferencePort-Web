@@ -165,6 +165,10 @@ module.exports = function createRenderer(lib) {
       rows.push(row(model.providers.length === 1 ? "Provider" : "Providers", model.providers.map((p) =>
         `<a class="mp-provider" href="${esc(p.website)}" rel="noopener noreferrer" target="_blank">${logo(p.domain, p.name)}${esc(p.name)}</a>`).join("")));
     }
+    if (model.dataPolicy.length) {
+      rows.push(row("Data handling", model.dataPolicy.map((tag) => `<span class="mp-policy${tag.warn ? " is-warn" : ""}">${esc(tag.label)}</span>`).join(" · "),
+        `<div class="mp-fact-note"><small>${esc(model.dataPolicy.map((tag) => tag.note).join(" "))}</small></div>`));
+    }
     return rows.length ? `<dl class="mp-facts">${rows.join("")}</dl>` : "";
   }
 

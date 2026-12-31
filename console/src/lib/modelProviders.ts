@@ -32,3 +32,25 @@ export function modelProviders(value: unknown): ModelProvider[] {
 export function providerLogoUrl(domain: string, theme: "light" | "dark"): string {
   return `https://cdn.brandfetch.io/${encodeURIComponent(domain)}?c=1idhv9JFxNDhJr50XTx${theme === "dark" ? "&theme=dark" : ""}`;
 }
+
+export interface DataPolicyTag {
+  label: string;
+  note: string;
+  warn?: boolean;
+}
+
+// Keep the wording in sync with scripts/marketplace-providers.js.
+// Empty until the catalog publishes data_policy for a model.
+export function dataPolicyTags(value: unknown): DataPolicyTag[] {
+  if (!value || typeof value !== "object") return [];
+  const policy = value as { training?: unknown; zero_data_retention?: unknown };
+  const training: DataPolicyTag = policy.training === true
+    ? { label: "Trains on prompts", note: "Prompts and outputs may be used to train or improve models.", warn: true }
+    : policy.training === false
+      ? { label: "No training", note: "Prompts and outputs are not used to train models." }
+      : { label: "Training not confirmed", note: "We have not confirmed whether prompts are used for training." };
+  const retention: DataPolicyTag = policy.zero_data_retention === true
+    ? { label: "Zero data retention", note: "Prompts and outputs are not kept after a live request. Batches and files you save are stored." }
+    : { label: "No zero data retention", note: "Prompts and outputs may be kept for a time by us or a provider." };
+  return [training, retention];
+}

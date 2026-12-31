@@ -80,6 +80,8 @@
 .mp-mod .mp-icon { color: var(--material-accent); }
 .mp-provider { color: var(--ink); }
 .mp-provider:hover { text-decoration: underline; }
+.mp-policy.is-warn { color: #b45309; }
+[data-theme="dark"] .mp-policy.is-warn { color: #fbbf24; }
 .mp-meter { height: 5px; margin: 0 0 10px; border-radius: 9px; background: var(--border); overflow: hidden; }
 .mp-meter i { display: block; height: 100%; background: var(--gold); border-radius: 9px; }
 

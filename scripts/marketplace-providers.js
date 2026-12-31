@@ -114,7 +114,35 @@
     return details;
   }
 
-  window.InferencePortMarketplaceProviders = { normalizeProviders, createProviderDisclosure };
+  // Keep the wording in sync with console/src/lib/modelProviders.ts.
+  // Shows nothing until the catalog publishes data_policy for a model.
+  function dataPolicyTags(policy) {
+    if (!policy || typeof policy !== "object") return [];
+    const training = policy.training === true
+      ? { label: "Trains on prompts", note: "Prompts and outputs may be used to train or improve models.", warn: true }
+      : policy.training === false
+        ? { label: "No training", note: "Prompts and outputs are not used to train models." }
+        : { label: "Training not confirmed", note: "We have not confirmed whether prompts are used for training." };
+    const retention = policy.zero_data_retention === true
+      ? { label: "Zero data retention", note: "Prompts and outputs are not kept after a live request. Batches and files you save are stored." }
+      : { label: "No zero data retention", note: "Prompts and outputs may be kept for a time by us or a provider." };
+    return [training, retention];
+  }
+
+  function createDataPolicy(policy) {
+    const tags = dataPolicyTags(policy);
+    if (!tags.length) return null;
+    const list = element("ul", "data-policy");
+    list.setAttribute("aria-label", "Data handling");
+    for (const tag of tags) {
+      const item = element("li", tag.warn ? "data-policy-tag is-warn" : "data-policy-tag", tag.label);
+      item.title = tag.note;
+      list.append(item);
+    }
+    return list;
+  }
+
+  window.InferencePortMarketplaceProviders = { normalizeProviders, createProviderDisclosure, dataPolicyTags, createDataPolicy };
 })();
 
 /* Service tier pills use one color per tier and explain the tier on hover. */

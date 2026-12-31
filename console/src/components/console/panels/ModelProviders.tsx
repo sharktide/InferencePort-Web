@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { modelProviders, providerLogoUrl, type ModelProvider } from "../../../lib/modelProviders";
+import { dataPolicyTags, modelProviders, providerLogoUrl, type ModelProvider } from "../../../lib/modelProviders";
 import styles from "./Panel.module.css";
 
 const VETTED_LABEL = "Vetted by InferencePort Trust & Safety";
@@ -13,6 +13,20 @@ function ProviderLogo({ provider, theme }: { provider: ModelProvider; theme: "li
       ? <span aria-hidden="true">{provider.name.slice(0, 1).toUpperCase()}</span>
       : <img src={providerLogoUrl(provider.domain, theme)} alt="" loading="lazy" decoding="async" referrerPolicy="no-referrer" onError={() => setFailed(true)} />}
   </span>;
+}
+
+export function ModelDataPolicy({ policy }: { policy: unknown }) {
+  const tags = dataPolicyTags(policy);
+  if (!tags.length) return null;
+
+  return (
+    <section className={styles.modelProviders} aria-label="Data handling">
+      <h3 className={styles.modelProvidersHeading}>Data handling</h3>
+      <ul className={styles.dataPolicyList}>
+        {tags.map((tag) => <li key={tag.label} className={tag.warn ? styles.dataPolicyWarn : styles.dataPolicyTag} title={tag.note}>{tag.label}</li>)}
+      </ul>
+    </section>
+  );
 }
 
 export default function ModelProviders({ providers, theme }: { providers: unknown; theme: "light" | "dark" }) {

@@ -68,3 +68,17 @@ test("cloud cards insert disclosure immediately before Open console, local cards
   assert.match(cardCss, /\.provider-logo \{ width: 23px; height: 23px;/);
   assert.match(cardCss, /prefers-reduced-motion: reduce/);
 });
+
+test("data handling tags say only what the catalog publishes", () => {
+  const api = harness();
+  const labels = (policy) => api.dataPolicyTags(policy).map((tag) => tag.label).join(" | ");
+  assert.equal(labels({ training: false, zero_data_retention: false }), "No training | No zero data retention");
+  assert.equal(labels({ training: true, zero_data_retention: false }), "Trains on prompts | No zero data retention");
+  assert.equal(labels({ training: null, zero_data_retention: true }), "Training not confirmed | Zero data retention");
+  assert.equal(labels({ zero_data_retention: "yes" }), "Training not confirmed | No zero data retention");
+  assert.equal(api.createDataPolicy(undefined), null);
+  const list = api.createDataPolicy({ training: true });
+  assert.equal(list.children[0].className, "data-policy-tag is-warn");
+  assert.match(list.children[0].title, /may be used to train/);
+  assert.match(cards, /createDataPolicy\(m\.data_policy\)/);
+});
