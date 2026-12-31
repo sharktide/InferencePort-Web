@@ -292,7 +292,8 @@
 
   /* ---------- Controls ---------- */
 
-  items.forEach((item) => item.addEventListener("click", () => choose(item)));
+  /* Picking the model already on show keeps it, so nothing is loaded twice. */
+  items.forEach((item) => item.addEventListener("click", () => { if (item !== current) choose(item); }));
   loadButton.addEventListener("click", show);
 
   document.querySelectorAll("[data-ip3d-mode]").forEach((button) => {

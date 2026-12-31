@@ -51,12 +51,15 @@
 .ip3d-gallery:has(> button:only-child) { display: none; }
 .ip3d-details dt { color: var(--text-muted); font-size: .76rem; font-weight: 500; margin-bottom: 5px; }
 .ip3d-details dd { margin: 0; color: var(--ink); font-size: .94rem; line-height: 1.55; overflow-wrap: anywhere; }
-.ip3d-gallery { display: flex; gap: 0; margin-top: 26px; overflow-x: auto; border-top: 1px solid var(--border); }
-.ip3d-gallery button { flex: 1 0 150px; display: flex; flex-direction: column; gap: 4px; padding: 16px 14px; border: 0; border-top: 2px solid transparent; margin-top: -1px; background: transparent; text-align: left; font-family: inherit; cursor: pointer; }
+.ip3d-gallery { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+.ip3d-gallery button { display: flex; align-items: center; gap: 12px; flex: 0 1 220px; min-width: 150px; padding: 8px 14px 8px 8px; border: 1px solid var(--border); border-radius: 9px; background: transparent; text-align: left; font-family: inherit; cursor: pointer; }
 .ip3d-gallery button:hover { background: var(--surface-hover); }
-.ip3d-gallery button[aria-pressed="true"] { border-top-color: var(--ink); background: var(--bg-alt); }
+.ip3d-gallery button[aria-pressed="true"] { border-color: var(--ink); background: var(--bg-alt); }
+.ip3d-gallery img { display: block; width: 64px; height: 64px; object-fit: contain; }
+.ip3d-gallery button > span { display: flex; flex-direction: column; gap: 4px; }
 .ip3d-gallery strong { color: var(--ink); font-size: .9rem; }
-.ip3d-gallery span { color: var(--text-muted); font-size: .8rem; }
+.ip3d-gallery button > span > span { color: var(--text-muted); font-size: .8rem; }
+@media (max-width: 520px) { .ip3d-gallery button { flex: 1 1 0; min-width: 0; flex-direction: column; gap: 6px; padding: 8px; text-align: center; } }
 
 /* Sections below the viewer */
 .ip3d-section { padding: clamp(60px, 8vw, 104px) 0; border-top: 1px solid var(--border); background: var(--bg); }

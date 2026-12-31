@@ -32,6 +32,12 @@ test("every gallery model is a real GLB of the stated size with no authorship me
   }
 });
 
+test("every gallery button has its own thumbnail", () => {
+  const thumbs = [...html.matchAll(/<img src="(\/img\/ip3d\/[^"]+-thumb\.webp)"/g)].map((match) => match[1]);
+  assert.equal(thumbs.length, models.length);
+  for (const thumb of thumbs) assert.ok(fs.statSync(path.join(root, thumb)).size > 0, thumb);
+});
+
 test("the 3D library is served from this site with its license", () => {
   assert.match(read("scripts/ip3d.js"), /"\/scripts\/vendor\/ip3d-three\.min\.js"/);
   assert.ok(fs.statSync(path.join(root, "scripts/vendor/ip3d-three.min.js")).size > 0);

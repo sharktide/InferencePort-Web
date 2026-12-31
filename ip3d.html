@@ -43,7 +43,7 @@
     <section class="ip3d-showcase" id="showcase" aria-labelledby="ip3d-showcase-title">
       <div class="wrap">
         <div class="ip3d-showcase-head">
-          <h2 id="ip3d-showcase-title">Three words made this</h2>
+          <h2 id="ip3d-showcase-title">A few words made these</h2>
           <p>Drag to rotate, scroll or pinch to zoom, and right-drag or use two fingers to move.</p>
         </div>
 
@@ -79,6 +79,20 @@
           </div>
         </div>
 
+        <!-- One button per model; the row shows once there are two. Only the picked model is loaded. To add one: put a
+             web copy without authorship metadata and a small thumbnail in img/ip3d/, set data-src, data-bytes,
+             data-prompt, data-made and data-full, and turn data-yaw if its front faces the wrong way. -->
+        <div class="ip3d-gallery" role="group" aria-label="Choose a model">
+          <button type="button" aria-pressed="true" data-src="/img/ip3d/ip3d-gpu.glb" data-bytes="5035232" data-yaw="0" data-prompt="A NVIDIA GPU" data-made="IP3D v1.0 Pro, no reference images" data-full="1.5 million triangles, 4K textures">
+            <img src="/img/ip3d/ip3d-gpu-thumb.webp" alt="" width="64" height="64" loading="lazy">
+            <span><strong>Graphics card</strong><span>IP3D v1.0 Pro</span></span>
+          </button>
+          <button type="button" aria-pressed="false" data-src="/img/ip3d/ip3d-fox.glb" data-bytes="4623212" data-yaw="0" data-prompt="A sitting red fox" data-made="IP3D v1.0 Pro, no reference images" data-full="1.5 million triangles, 4K textures">
+            <img src="/img/ip3d/ip3d-fox-thumb.webp" alt="" width="64" height="64" loading="lazy">
+            <span><strong>Red fox</strong><span>IP3D v1.0 Pro</span></span>
+          </button>
+        </div>
+
         <dl class="ip3d-details" aria-live="polite">
           <div><dt>Prompt</dt><dd id="ip3d-prompt">A NVIDIA GPU</dd></div>
           <div><dt>Made with</dt><dd id="ip3d-made">IP3D v1.0 Pro, no reference images</dd></div>
@@ -86,13 +100,6 @@
           <div><dt>Triangles in this preview</dt><dd id="ip3d-triangles">Not loaded</dd></div>
         </dl>
         <p class="ip3d-preview-note">The preview is a smaller copy of the file, so it loads quickly.</p>
-
-        <!-- One button per model; the row shows once there are two. To add one: put a web copy without authorship
-             metadata in img/ip3d/, set data-src, data-bytes, data-prompt, data-made and data-full, and turn
-             data-yaw if its front faces the wrong way. -->
-        <div class="ip3d-gallery" role="group" aria-label="Choose a model">
-          <button type="button" aria-pressed="true" data-src="/img/ip3d/ip3d-gpu.glb" data-bytes="5035232" data-yaw="0" data-prompt="A NVIDIA GPU" data-made="IP3D v1.0 Pro, no reference images" data-full="1.5 million triangles, 4K textures"><strong>Graphics card</strong><span>IP3D v1.0 Pro</span></button>
-        </div>
       </div>
     </section>
 
