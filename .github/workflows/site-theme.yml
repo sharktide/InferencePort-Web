@@ -72,4 +72,4 @@ jobs:
         with:
           node-version: '22'
       - name: Verify public site theme and feature sections
-        run: node --test tests/site-theme.test.cjs tests/marketing-sections.test.cjs tests/marketplace-providers.test.cjs tests/ipai-3-page.test.cjs tests/model-pages.test.cjs
+        run: node --test tests/site-theme.test.cjs tests/marketing-sections.test.cjs tests/marketplace-providers.test.cjs tests/ipai-3-page.test.cjs tests/model-pages.test.cjs tests/site-links.test.cjs
