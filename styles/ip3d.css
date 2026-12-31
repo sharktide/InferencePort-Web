@@ -7,7 +7,7 @@
 .ip3d-hero { padding: clamp(32px, 4vw, 52px) 0 clamp(28px, 3vw, 40px); background: var(--bg-alt); border-bottom: 1px solid var(--border); }
 .ip3d-hero-grid { display: grid; grid-template-columns: 1.15fr .85fr; gap: clamp(24px, 5vw, 76px); align-items: end; }
 .ip3d-kicker { margin: 0 0 14px; color: var(--text-muted); font-family: var(--mono); font-size: .8rem; }
-.ip3d-hero h1 { margin: 0; max-width: 11ch; color: var(--ink); font-size: clamp(2.6rem, 5.2vw, 4.2rem); line-height: 1.04; letter-spacing: -.06em; }
+.ip3d-hero h1 { margin: 0; max-width: 15ch; color: var(--ink); font-size: clamp(2.6rem, 5.2vw, 4.2rem); line-height: 1.04; letter-spacing: -.06em; }
 .ip3d-lede { margin: 0; max-width: 46ch; color: var(--text-body); font-size: 1.1rem; line-height: 1.65; }
 .ip3d-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin-top: 26px; }
 .ip3d-action-primary, .ip3d-action-secondary { display: inline-flex; align-items: center; min-height: 46px; padding: 0 19px; border: 1px solid var(--ink); border-radius: 5px; font-size: .9rem; font-weight: 650; }
@@ -63,13 +63,11 @@
 .ip3d-section.ip3d-alt { background: var(--bg-alt); }
 .ip3d-section-head { max-width: 720px; margin-bottom: 40px; }
 .ip3d-section-head p { margin: 16px 0 0; line-height: 1.65; }
-.ip3d-steps { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0; margin: 0; padding: 0; list-style: none; counter-reset: ip3d; }
-.ip3d-steps li { counter-increment: ip3d; padding: 4px 22px 4px 0; }
-.ip3d-steps li + li { padding-left: 22px; border-left: 1px solid var(--border); }
-.ip3d-steps li::before { content: counter(ip3d); display: block; margin-bottom: 18px; color: var(--text-muted); font-family: var(--mono); font-size: .8rem; }
-.ip3d-steps h3 { margin: 0 0 9px; color: var(--ink); font-size: 1.1rem; }
-.ip3d-steps p { margin: 0; font-size: .88rem; line-height: 1.65; }
-.ip3d-steps em { margin-left: 4px; padding: 2px 7px; border-radius: 3px; background: var(--gold-dim); color: var(--gold-ink); font-size: .72rem; font-style: normal; vertical-align: 2px; }
+.ip3d-does { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 clamp(30px, 6vw, 84px); margin: 0; padding: 0; list-style: none; }
+.ip3d-does li { padding: 28px 0; border-top: 1px solid var(--border); }
+.ip3d-does h3 { margin: 0 0 10px; color: var(--ink); font-size: 1.3rem; letter-spacing: -.02em; }
+.ip3d-does p { max-width: 52ch; margin: 0; font-size: .95rem; line-height: 1.7; }
+.ip3d-does em { margin-left: 6px; padding: 2px 7px; border-radius: 3px; background: var(--gold-dim); color: var(--gold-ink); font-size: .72rem; font-style: normal; letter-spacing: 0; vertical-align: 3px; }
 .ip3d-table-wrap { overflow-x: auto; }
 .ip3d-table { width: 100%; border-collapse: collapse; text-align: left; font-size: .95rem; }
 .ip3d-table th, .ip3d-table td { padding: 15px 16px; border-bottom: 1px solid var(--border); vertical-align: top; }
@@ -99,10 +97,7 @@
 @media (max-width: 900px) {
   .ip3d-hero-grid, .ip3d-api-grid { grid-template-columns: minmax(0, 1fr); }
   .ip3d-hero h1 { max-width: 13ch; }
-  .ip3d-steps { grid-template-columns: minmax(0, 1fr); }
-  .ip3d-steps li { display: grid; grid-template-columns: 30px minmax(0, 1fr); column-gap: 8px; padding: 20px 0; }
-  .ip3d-steps li + li { padding-left: 0; border-left: 0; border-top: 1px solid var(--border); }
-  .ip3d-steps li::before { grid-row: span 2; margin: 3px 0 0; }
+  .ip3d-does { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 640px) {
   .ip3d-stage { height: min(112vw, 62vh); min-height: 320px; }

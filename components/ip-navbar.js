@@ -37,7 +37,7 @@ class IpNavbar extends HTMLElement {
 							<div class="ipn-col"><h5>Models &amp; agents</h5>
 								${mi("/index.html#api","api","c-api","Model API","Hosted models across eight modalities.", "model-api")}
 								${mi("/ipai-3.html","chat","c-chat","IPAI-3","Adaptive models powered by Helix.", "ipai-3")}
-								${mi("/ip3d.html","api","c-api","IP3D","Text to textured 3D models.", "ip3d")}
+								${mi("/ip3d.html","api","c-api","IP3D","Our own 3D generation system.", "ip3d")}
 								${mi("/index.html#agents","agents","c-console","Managed Agents","Host agents with tool execution.", "agents")}
 								${mi("/marketplace.html","catalog","c-app","Model Catalog","Browse cloud and local models.", "marketplace")}
 							</div>
