@@ -12,6 +12,7 @@ class IpFooter extends HTMLElement {
 			<ul>
 				<li><a href="/index.html#api">Model API</a></li>
 				<li><a href="/ipai-3.html">IPAI-3</a></li>
+				<li><a href="/ip3d.html">IP3D</a></li>
 				<li><a href="/index.html#agents">Managed Agents</a></li>
 				<li><a href="/index.html#council">Council MCP</a></li>
 				<li><a href="/ipx.html">ipx CLI</a></li>
