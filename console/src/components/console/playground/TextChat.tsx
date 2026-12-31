@@ -8,7 +8,8 @@ import Icon from "../../Icon";
 import shared from "./Playground.module.css";
 import s from "./TextChat.module.css";
 import type { StudioProps } from "./types";
-import { assertOk, fileToDataUrl, jsonHeaders, uid } from "./api";
+import { fileToDataUrl, uid } from "./api";
+import { CutOffError, requestCompletion } from "./chatStream";
 import { accepts, slug, textModels } from "./models";
 import { supportsBatch } from "../../../lib/batchWorkspace";
 import BatchActions from "./BatchActions";
@@ -44,16 +45,6 @@ interface Cfg {
   topP: number;
   maxTokens: number | null;
   stream: boolean;
-}
-
-interface Usage {
-  promptTokens?: number;
-  completionTokens?: number;
-}
-
-interface Delta {
-  content?: string;
-  reasoning?: string;
 }
 
 type Block =
@@ -113,17 +104,7 @@ async function copyText(text: string): Promise<boolean> {
   }
 }
 
-/* ---------- Streaming client ---------- */
-
-function textOf(v: unknown): string {
-  if (typeof v === "string") return v;
-  if (Array.isArray(v)) return v.map((p: { text?: unknown }) => (typeof p?.text === "string" ? p.text : "")).join("");
-  return "";
-}
-
-function usageOf(u: { prompt_tokens?: number; completion_tokens?: number } | undefined): Usage {
-  return { promptTokens: u?.prompt_tokens, completionTokens: u?.completion_tokens };
-}
+/* ---------- Request payload ---------- */
 
 function buildPayload(cfg: Cfg, history: ChatMsg[]): Record<string, unknown> {
   const messages: unknown[] = [];
@@ -146,75 +127,6 @@ function buildPayload(cfg: Cfg, history: ChatMsg[]): Record<string, unknown> {
   if (cfg.topP !== DEFAULT_TOP_P) body.top_p = cfg.topP;
   if (cfg.maxTokens) body.max_tokens = cfg.maxTokens;
   return body;
-}
-
-/** POSTs a chat completion and reports deltas. Handles SSE and plain JSON responses. */
-async function requestCompletion(
-  url: string,
-  session: StudioProps["session"],
-  payload: Record<string, unknown>,
-  signal: AbortSignal,
-  onDelta: (d: Delta) => void,
-): Promise<Usage> {
-  const r = await fetch(url, { method: "POST", headers: jsonHeaders(session), body: JSON.stringify(payload), signal });
-  await assertOk(r);
-  const usage: Usage = {};
-  const ct = r.headers.get("content-type") ?? "";
-
-  if (!ct.includes("text/event-stream")) {
-    const d = await r.json().catch(() => ({}));
-    const msg = d?.choices?.[0]?.message ?? {};
-    const content = textOf(msg.content);
-    const reasoning = msg.reasoning_content ?? msg.reasoning;
-    if (content) onDelta({ content });
-    if (typeof reasoning === "string" && reasoning) onDelta({ reasoning });
-    return usageOf(d?.usage);
-  }
-
-  if (!r.body) throw new Error("The server returned an empty response.");
-  const reader = r.body.getReader();
-  const decoder = new TextDecoder();
-  let buffer = "";
-
-  /** Returns true when the stream signals completion. */
-  const handle = (raw: string): boolean => {
-    const line = raw.trim();
-    if (!line.startsWith("data:")) return false;
-    const data = line.slice(5).trim();
-    if (!data) return false;
-    if (data === "[DONE]") return true;
-    let j: any;
-    try {
-      j = JSON.parse(data);
-    } catch {
-      return false;
-    }
-    if (j?.error) throw new Error(typeof j.error === "string" ? j.error : j.error?.message || "The stream failed.");
-    const delta = j?.choices?.[0]?.delta ?? {};
-    const content = textOf(delta.content);
-    if (content) onDelta({ content });
-    const reasoning = delta.reasoning_content ?? delta.reasoning;
-    if (typeof reasoning === "string" && reasoning) onDelta({ reasoning });
-    if (j?.usage) Object.assign(usage, usageOf(j.usage));
-    return false;
-  };
-
-  for (;;) {
-    const { done, value } = await reader.read();
-    if (done) break;
-    buffer += decoder.decode(value, { stream: true });
-    const lines = buffer.split("\n");
-    buffer = lines.pop() ?? "";
-    for (const line of lines) {
-      if (handle(line)) {
-        await reader.cancel().catch(() => undefined);
-        return usage;
-      }
-    }
-  }
-  buffer += decoder.decode();
-  for (const line of buffer.split("\n")) if (handle(line)) break;
-  return usage;
 }
 
 /* ---------- Markdown (hand-written, builds React nodes only) ---------- */
@@ -666,7 +578,10 @@ function TextChatSession({
         );
       } catch (e) {
         if (timer !== undefined) clearTimeout(timer);
-        if (ctrl.signal.aborted) {
+        /* A reply that was cut off keeps what arrived, like a stopped one, and says so. */
+        const cutOff = !ctrl.signal.aborted && e instanceof CutOffError;
+        if (cutOff) setError(e.message);
+        if (ctrl.signal.aborted || cutOff) {
           const t = text;
           const r = think;
           update((ts) =>
