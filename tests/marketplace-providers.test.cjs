@@ -74,15 +74,15 @@ test("data handling tags say only what the catalog publishes", () => {
   const labels = (policy) => api.dataPolicyTags(policy).map((tag) => tag.label).join(" | ");
   const abuse = "abuse_monitoring_only";
   assert.equal(labels({ training: false, content_access: abuse, zero_data_retention: false }),
-    "No training | Read for abuse monitoring only | No zero data retention");
+    "No training | Read for abuse monitoring only | No full ZDR");
   assert.equal(labels({ training: false, content_access: abuse, zero_data_retention: true }),
-    "No training | Read for abuse monitoring only | Zero data retention");
+    "No training | Read for abuse monitoring only | Full ZDR");
   assert.equal(labels({ training: true, content_access: "provider", zero_data_retention: false }),
-    "Trains on prompts | Provider reads data | No zero data retention");
+    "Trains on prompts | Provider reads data | No full ZDR");
   assert.equal(labels({ training: null, content_access: null, zero_data_retention: false }),
-    "Training not confirmed | Access not confirmed | No zero data retention");
+    "Training not confirmed | Access not confirmed | No full ZDR");
   assert.equal(labels({ content_access: "anything", zero_data_retention: "yes" }),
-    "Training not confirmed | Access not confirmed | No zero data retention");
+    "Training not confirmed | Access not confirmed | No full ZDR");
   assert.equal(api.createDataPolicy(undefined), null);
   const list = api.createDataPolicy({ training: true });
   assert.equal(list.children[0].className, "data-policy-tag is-warn");

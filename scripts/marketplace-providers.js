@@ -129,8 +129,8 @@
         ? { label: "Provider reads data", note: "The model's provider may keep and read your prompts and outputs for its own purposes, such as improving its products.", warn: true }
         : { label: "Access not confirmed", note: "We have not confirmed what prompts and outputs may be read or used for on this route." };
     const retention = policy.zero_data_retention === true
-      ? { label: "Zero data retention", note: "Prompts and outputs are not stored after a live request. Batches and files you save are stored." }
-      : { label: "No zero data retention", note: "Prompts and outputs may be stored for a time by us or a provider." };
+      ? { label: "Full ZDR", note: "Prompts and outputs are not stored after a live request. Batches and files you save are stored." }
+      : { label: "No full ZDR", note: "Prompts and outputs may be stored for a time by us or a provider." };
     return [training, access, retention];
   }
 
