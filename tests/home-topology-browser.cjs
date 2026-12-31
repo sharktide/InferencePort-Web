@@ -67,8 +67,13 @@ async function homepage(page,name){
  await page.locator("#compute-storage").screenshot({path:path.join(screenshots,name+"-compute-storage.png")});
  await page.locator("#pricing").screenshot({path:path.join(screenshots,name+"-pricing.png")});
  if(material){
-  assert.equal(await page.locator(".lp-hero-product img").count(),1);
-  assert.ok(await page.locator(".lp-hero-product img").evaluate(img=>img.complete&&img.naturalWidth>100));
+  assert.ok(await hero.locator(".request-steps").isVisible());
+  await hero.locator('label[for="separate"]').click();
+  assert.ok(await hero.locator(".vendor-steps").isVisible());
+  assert.ok(await hero.locator(".request-steps").isHidden());
+  await hero.locator("#separate").press("ArrowLeft");
+  assert.ok(await hero.locator("#integrated").isChecked());
+  assert.ok(await hero.locator(".vendor-steps").isHidden());
  }
 }
 async function sparkboxes(page,name){

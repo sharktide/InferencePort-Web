@@ -25,12 +25,12 @@ test("homepage preserves unique semantic anchors and navbar destinations",()=>{
 });
 test("hero describes the platform and provides functional next steps",()=>{
  const hero=section('<section class="lp-hero"','id="customers"');
- assert.match(hero,/<h1 id="lp-title">AI models and<br \/><em>managed infrastructure\.<\/em><\/h1>/);
+ assert.match(hero,/<h1 id="lp-title">One stack for<br \/><em>your AI app\.<\/em><\/h1>/);
  assert.match(hero,/href="\/console"/);
  assert.match(hero,/data-demo-open/);
  assert.match(hero,/<dl class="lp-hero-metrics"/);
  for(const metric of ["data-home-model-count","1.2B","1k+","Model modalities"])assert.ok(hero.includes(metric),metric);
- assert.ok(material?hero.includes('class="lp-hero-product"'):hero.includes('class="lp-hero-signature"'));
+ assert.ok(material?hero.includes('class="request-map"'):hero.includes('class="lp-hero-signature"'));
  if(material){
   assert.match(hero,/class="material-storm"/);
   assert.match(hero,/href="#products"/);
