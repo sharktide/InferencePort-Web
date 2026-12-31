@@ -73,8 +73,10 @@ test("data handling tags say only what the catalog publishes", () => {
   const api = harness();
   const labels = (policy) => api.dataPolicyTags(policy).map((tag) => tag.label).join(" | ");
   assert.equal(labels({ training: false, zero_data_retention: false }), "No training | No zero data retention");
-  assert.equal(labels({ training: true, zero_data_retention: false }), "Trains on prompts | No zero data retention");
-  assert.equal(labels({ training: null, zero_data_retention: true }), "Training not confirmed | Zero data retention");
+  assert.equal(labels({ training: true, provider_reads_content: true, zero_data_retention: false }), "Trains on prompts | Provider reads data");
+  assert.equal(labels({ training: false, provider_reads_content: false, zero_data_retention: true }), "No training | ZDR: abuse monitoring only");
+  assert.equal(labels({ training: null, provider_reads_content: null, zero_data_retention: false }), "Training not confirmed | No zero data retention");
+  assert.equal(labels({ provider_reads_content: true, zero_data_retention: true }), "Training not confirmed | Provider reads data");
   assert.equal(labels({ zero_data_retention: "yes" }), "Training not confirmed | No zero data retention");
   assert.equal(api.createDataPolicy(undefined), null);
   const list = api.createDataPolicy({ training: true });
