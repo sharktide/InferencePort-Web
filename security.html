@@ -48,6 +48,24 @@
 @media(max-width:850px){.legal-page .legal-hero{padding:60px 24px 36px}.legal-page .legal-layout{display:block;padding-top:24px}.legal-page .legal-nav{position:static;max-height:none;display:flex;flex-wrap:wrap;gap:0 16px;margin-bottom:28px}.legal-page .legal-nav .nav-heading{width:100%}.legal-page .legal-nav a{border-top:0;border-bottom:1px solid var(--border-light)}.legal-page .legal-contacts{grid-template-columns:1fr}}
 @media(max-width:576px){.legal-page .legal-hero{padding:50px 20px 32px}.legal-page .legal-layout{padding:22px 20px 60px}.legal-page .intro{font-size:1rem}.legal-page h1{font-size:clamp(2.15rem,9vw,3rem)}}
 @media print {.legal-page .legal-nav,ip-navbar,ip-footer{display:none!important}.legal-page .legal-layout{display:block;padding:0}.legal-page .legal-section{break-inside:avoid}.legal-page a{color:var(--ink)}}
+.legal-page .sub-table { width:100%; border-collapse:collapse; margin:4px 0 18px; }
+.legal-page .sub-table th,.legal-page .sub-table td { padding:11px 16px 11px 0; border-bottom:1px solid var(--border); text-align:left; vertical-align:top; font-size:.85rem; line-height:1.6; font-weight:400; color:var(--text-body); overflow-wrap:break-word; }
+.legal-page .sub-table thead th { font-family:var(--mono); font-size:.64rem; font-weight:500; letter-spacing:.1em; text-transform:uppercase; color:var(--text-muted); }
+.legal-page .sub-table tbody th { width:24%; font-weight:700; color:var(--text); }
+.legal-page .sub-table td:nth-child(2) { width:38%; }
+.legal-page .sub-table code { white-space:nowrap; }
+.legal-page .sub-hosts { columns:3; column-gap:24px; list-style:none; padding:0; margin:4px 0 16px; }
+.legal-page .sub-hosts li { margin:0; padding:6px 0; border-bottom:1px solid var(--border-light); font-size:.85rem; line-height:1.5; break-inside:avoid; }
+@media(max-width:576px) {
+  .legal-page .sub-hosts { columns:2; column-gap:16px; }
+  .legal-page .sub-table,.legal-page .sub-table tbody,.legal-page .sub-table tr,.legal-page .sub-table tbody th,.legal-page .sub-table td { display:block; width:auto; }
+  .legal-page .sub-table thead { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+  .legal-page .sub-table tr { padding:11px 0; border-bottom:1px solid var(--border); }
+  .legal-page .sub-table tbody th,.legal-page .sub-table td { padding:0; border:0; }
+  .legal-page .sub-table td:nth-child(2) { width:auto; }
+  .legal-page .sub-table td::before { content:attr(data-label) ": "; color:var(--text-muted); }
+}
+@media print { .legal-page .sub-table tr { break-inside:avoid; page-break-inside:avoid; } }
 /* Document reading and navigation refinements. */
 .skip-to-content { position:fixed; z-index:1000; top:12px; left:12px; padding:10px 14px; transform:translateY(-160%); background:var(--surface); color:var(--text); border:2px solid var(--brand-ink); border-radius:var(--radius); }
 .skip-to-content:focus { transform:translateY(0); }
@@ -57,7 +75,7 @@
 .legal-page .legal-layout { grid-template-columns:230px minmax(0,74ch); justify-content:center; gap:36px; max-width:1240px; padding-top:32px; }
 .legal-page .legal-document { max-width:74ch; }
 .legal-page .legal-nav { top:24px; max-height:calc(100vh - 48px); }
-.legal-page .contents-links a:nth-child(4),.legal-page .contents-links a:nth-child(8),.legal-page .contents-links a:nth-child(12),.legal-page .contents-links a:nth-child(16) { margin-top:8px; padding-top:10px; border-top:1px solid var(--border); }
+.legal-page .contents-links a:nth-child(5),.legal-page .contents-links a:nth-child(9),.legal-page .contents-links a:nth-child(13),.legal-page .contents-links a:nth-child(17) { margin-top:8px; padding-top:10px; border-top:1px solid var(--border); }
 .legal-page .legal-nav a[aria-current="location"] { color:var(--brand-ink); font-weight:700; background:var(--bg-alt); }
 .legal-page .legal-section, .legal-page h3[id] { scroll-margin-top:96px; }
 .legal-page .return-to-contents { display:inline-block; margin-top:12px; font-size:.8rem; font-weight:600; }
@@ -71,7 +89,7 @@
   .legal-page .contents-disclosure[open] > summary::after { content:"−"; }
   .legal-page .contents-links { padding:0 18px 14px; }
   .legal-page .contents-links a { display:block; }
-  .legal-page .contents-links a:nth-child(4),.legal-page .contents-links a:nth-child(8),.legal-page .contents-links a:nth-child(12),.legal-page .contents-links a:nth-child(16) { margin-top:8px; padding-top:10px; border-top:1px solid var(--border); }
+  .legal-page .contents-links a:nth-child(5),.legal-page .contents-links a:nth-child(9),.legal-page .contents-links a:nth-child(13),.legal-page .contents-links a:nth-child(17) { margin-top:8px; padding-top:10px; border-top:1px solid var(--border); }
 }
 @media print {
   .skip-to-content,.legal-page .legal-nav { display:none!important; }
@@ -144,10 +162,11 @@ document.addEventListener('DOMContentLoaded', () => {
 <body class="material-site material-legal">
 <ip-navbar active="security"></ip-navbar>
 <div class="legal-page">
-<header class="legal-hero"><div class="hero-inner"><div class="hero-label">InferencePort LLC · Security &amp; Legal</div><h1>Security, Privacy<br />&amp; Terms of Service</h1><p class="intro">One authoritative policy covering our products, CLI, cloud and local AI services, data handling, subscriptions, refunds, liability, children's privacy, and educational records.</p><span class="updated">LAST UPDATED: DECEMBER 17, 2026</span></div></header>
+<header class="legal-hero"><div class="hero-inner"><div class="hero-label">InferencePort LLC · Security &amp; Legal</div><h1>Security, Privacy<br />&amp; Terms of Service</h1><p class="intro">One authoritative policy covering our products, CLI, cloud and local AI services, data handling, subscriptions, refunds, liability, children's privacy, and educational records.</p><span class="updated">LAST UPDATED: DECEMBER 30, 2026</span></div></header>
 <div class="legal-layout">
 <nav class="legal-nav" aria-label="On this page"><div class="nav-heading">On this page</div><a href="#security">Platform Security</a>
 <a href="#privacy">Privacy Policy</a>
+<a href="#subprocessors">Subprocessors</a>
 <a href="#education">For Schools</a>
 <a href="#coppa">COPPA / Minors</a>
 <a href="#ferpa">FERPA / Schools</a>
@@ -180,7 +199,7 @@ document.addEventListener('DOMContentLoaded', () => {
 <h3 id="privacy-purposes">Limited purpose, no sale and no model training</h3>
 <p><strong>INFERENCEPORT DOES NOT SELL, RENT, OR BROKER PERSONAL INFORMATION OR CUSTOMER AI PROMPTS, INPUTS, OR OUTPUTS. INFERENCEPORT DOES NOT USE CUSTOMER PROMPTS, INPUTS, OUTPUTS, OR SAVED CHATS TO TRAIN OR FINE-TUNE OUR OWN AI MODELS. WE DO NOT USE CUSTOMER AI CONTENT FOR TARGETED ADVERTISING.</strong> We process information to provide the requested Service, route inference requests, enable explicitly requested persistence, administer accounts and organizations, bill usage, prevent fraud and abuse, handle support, protect our infrastructure, and comply with law. We may use operational statistics and aggregated or de-identified measurements that do not reveal the substantive content of your prompts to maintain and improve platform performance.</p>
 <h3 id="privacy-providers">Cloud providers and subprocessors</h3>
-<p>Hosted requests may be sent to third-party model and infrastructure providers necessary to perform the requested task. The provider can depend on model choice and routing or fallback configuration. For example, services may integrate with Supabase (authentication and records), Stripe (payments), Hugging Face (models and Spaces), Azure or other hosting/storage services, Pollinations, Experiential, and other available inference vendors. Council MCP may involve multiple independently operated models, and managed agents may invoke user-configured MCP tools. We share only information reasonably necessary for the requested feature, account and billing operation, or lawful obligation.</p>
+<p>Hosted requests may be sent to third-party model and infrastructure providers necessary to perform the requested task. The provider can depend on model choice and routing or fallback configuration. For example, services may integrate with Supabase (authentication and records), Stripe (payments), Hugging Face (models and Spaces), Azure or other hosting/storage services, Pollinations, Experiential, and other available inference vendors. Council MCP may involve multiple independently operated models, and managed agents may invoke user-configured MCP tools. We share only information reasonably necessary for the requested feature, account and billing operation, or lawful obligation. See the <a href="#subprocessors">list of subprocessors</a>.</p>
 <h3 id="privacy-upstream">Best-Effort Upstream Privacy and Retention Exceptions</h3>
 <p><strong>INFERENCEPORT SEEKS TO USE UPSTREAM AI PROVIDERS AND CONFIGURATIONS THAT DO NOT PERSISTENTLY RETAIN CUSTOMER PROMPTS OR OUTPUTS, DO NOT USE THAT CONTENT FOR TRAINING, AND PROCESS ONLY WHAT IS NECESSARY TO FULFILL REQUESTS, TO THE EXTENT THESE PROTECTIONS ARE SUPPORTED AND AVAILABLE TO US.</strong> We endeavor to use zero-data-retention settings or contractual protections where offered. A provider must necessarily <em>receive</em> request data to run its cloud model; therefore, we cannot promise that upstream providers receive or process "no data whatsoever." The intended limitation is on <em>unnecessary retention, logging, model training and secondary use</em>.</p>
 <p><strong>ZERO-DATA RETENTION CANNOT BE GUARANTEED FOR EVERY PROVIDER, MODEL, REGION, OR ROUTE.</strong> Some vendors require safety or abuse-monitoring retention, do not offer zero retention, or allow it only under express approval. For example, <strong>Anthropic's Claude Fable 5.1</strong> generally requires <strong>30-day data retention</strong> under Anthropic's model-specific policies, except where Anthropic expressly authorizes a zero-data-retention arrangement for eligible customers. See <a href="https://platform.claude.com/docs/en/manage-claude/api-and-data-retention" target="_blank" rel="noopener noreferrer">Anthropic's published retention documentation</a>. This is an example of a provider-specific policy, not a representation that the model is always offered through InferencePort or that all models retain data for 30 days.</p>
@@ -196,6 +215,56 @@ document.addEventListener('DOMContentLoaded', () => {
 <p>To access, correct, request a copy of, or request deletion of personal information held by InferencePort, contact <a href="mailto:privacy@inferenceport.ai">privacy@inferenceport.ai</a>. We may verify identity, honor applicable statutory timelines, and retain records required by law or active disputes. Deleting a local app does not cancel subscriptions, revoke issued keys, or delete cloud account data; deleting a cloud account cannot automatically erase your device files, independent providers' records, or school-controlled records.</p>
 <h3 id="privacy-rights">Rights, legal bases and international processing</h3>
 <p>When applicable, we rely on contractual necessity to deliver purchased services, legitimate interests to secure and support them, legal obligations for billing and compliance, and consent for optional uses for which law requires it. Depending on jurisdiction, individuals may have rights to access, correction, deletion, portability, restriction, objection, consent withdrawal, or appeal; they may also complain to a competent supervisory authority. We will not unlawfully discriminate against anyone for exercising privacy rights. Organization-controlled data requests may need to be directed to the controlling organization. Cloud providers may process data across national borders; we use appropriate contractual or other mechanisms where required and do not promise domestic-only routing.</p></section>
+<section class="legal-section" id="subprocessors"><div class="legal-kicker">SUBPROCESSORS</div><h2>Subprocessors</h2>
+<p><strong>LAST UPDATED: DECEMBER 30, 2026.</strong> These outside companies may receive customer data when you use InferencePort's hosted services. A request reaches only the ones it needs, depending on the feature, the model you choose and fallback routing. Models you run locally can keep prompts on your device.</p>
+<p>"Request content" below means your prompt, any files, images, audio or video you send, and the model's output. Retention and training terms differ between providers; see <a href="#privacy-upstream">upstream privacy and retention</a>.</p>
+<h3 id="subprocessors-platform">Accounts, payments and platform</h3>
+<table class="sub-table" aria-label="Accounts, payments and platform providers"><thead><tr><th scope="col">Provider</th><th scope="col">Used for</th><th scope="col">Data it may receive</th></tr></thead><tbody>
+<tr><th scope="row">Supabase</th><td data-label="Used for">Sign-in and our main database (AWS <code>us-east-1</code>)</td><td data-label="Receives">Account and organization details, usage and billing records, and data that features save to your account</td></tr>
+<tr><th scope="row">Oracle Cloud Infrastructure</th><td data-label="Used for">Hosting for our main API</td><td data-label="Receives">Request content, account and usage details, and network data</td></tr>
+<tr><th scope="row">Stripe</th><td data-label="Used for">Payments and subscriptions</td><td data-label="Receives">Email address and billing and payment details</td></tr>
+<tr><th scope="row">Resend</th><td data-label="Used for">Organization email, such as invitations and notices</td><td data-label="Receives">Recipient address and message content</td></tr>
+<tr><th scope="row">Microsoft Azure</th><td data-label="Used for">File and media storage, caching, encryption keys, model hosting, code sandboxes and web search (Grounding with Bing) for agent models</td><td data-label="Receives">Request content, stored files and media, and usage identifiers</td></tr>
+<tr><th scope="row">Cloudflare</th><td data-label="Used for">Bot checks (Turnstile) and Workers that relay some requests</td><td data-label="Receives">Browser and network data, and request content on relayed routes</td></tr>
+<tr><th scope="row">Vercel</th><td data-label="Used for">Hosting for this website and the console</td><td data-label="Receives">IP address, browser data, and API calls forwarded through the site</td></tr>
+<tr><th scope="row">jsDelivr</th><td data-label="Used for">Files that some of our web pages load</td><td data-label="Receives">IP address and browser data</td></tr>
+<tr><th scope="row">GoatCounter</th><td data-label="Used for">Website analytics</td><td data-label="Receives">Page visits and browser data</td></tr>
+</tbody></table>
+<h3 id="subprocessors-models">AI models and computing</h3>
+<table class="sub-table" aria-label="AI model and computing providers"><thead><tr><th scope="col">Provider</th><th scope="col">Used for</th><th scope="col">Data it may receive</th></tr></thead><tbody>
+<tr><th scope="row">OpenRouter</th><td data-label="Used for">Text, image, video, audio and embedding models</td><td data-label="Receives">Request content</td></tr>
+<tr><th scope="row">Pollinations</th><td data-label="Used for">Text, image, video, audio, realtime voice and 3D models</td><td data-label="Receives">Request content</td></tr>
+<tr><th scope="row">Amazon Web Services</th><td data-label="Used for">Text models on Amazon Bedrock (<code>us-east-1</code>)</td><td data-label="Receives">Request content</td></tr>
+<tr><th scope="row">Google Cloud</th><td data-label="Used for">Model hosting, including Vertex AI, plus bot checks (reCAPTCHA Enterprise) and web fonts</td><td data-label="Receives">Request content for hosted models; browser and network data</td></tr>
+<tr><th scope="row">Hugging Face</th><td data-label="Used for">Model hosting and inference, plus hosting for part of our API and some web tools</td><td data-label="Receives">Request content</td></tr>
+<tr><th scope="row">Baseten</th><td data-label="Used for">Models reached through Microsoft Foundry and relay services</td><td data-label="Receives">Request content</td></tr>
+<tr><th scope="row">Experiential Labs</th><td data-label="Used for">Decision and text models</td><td data-label="Receives">Request content</td></tr>
+<tr><th scope="row">GPU.AI</th><td data-label="Used for">Image and video models</td><td data-label="Receives">Request content</td></tr>
+<tr><th scope="row">Runware</th><td data-label="Used for">3D and audio models</td><td data-label="Receives">Request content</td></tr>
+<tr><th scope="row">fal</th><td data-label="Used for">Video models offered through Microsoft Foundry</td><td data-label="Receives">Request content</td></tr>
+<tr><th scope="row">PiAPI</th><td data-label="Used for">Video models</td><td data-label="Receives">Request content</td></tr>
+<tr><th scope="row">Groq</th><td data-label="Used for">Text models</td><td data-label="Receives">Request content</td></tr>
+<tr><th scope="row">Cerebras</th><td data-label="Used for">Text models</td><td data-label="Receives">Request content</td></tr>
+<tr><th scope="row">Featherless AI</th><td data-label="Used for">Open text models, including ones you deploy</td><td data-label="Receives">Request content</td></tr>
+<tr><th scope="row">Inception Labs</th><td data-label="Used for">Text models</td><td data-label="Receives">Request content</td></tr>
+<tr><th scope="row">Akash ML</th><td data-label="Used for">Text models</td><td data-label="Receives">Request content</td></tr>
+<tr><th scope="row">TokenRouter</th><td data-label="Used for">Text models</td><td data-label="Receives">Request content</td></tr>
+<tr><th scope="row">Modal</th><td data-label="Used for">GPU computing for models we run, such as 3D generation</td><td data-label="Receives">Request content</td></tr>
+<tr><th scope="row">E2B</th><td data-label="Used for">Isolated environments for Sparkboxes</td><td data-label="Receives">Request content, which memory snapshots can keep while a Sparkbox is paused</td></tr>
+</tbody></table>
+<h3 id="subprocessors-hosts">Model hosts reached through other services</h3>
+<p>OpenRouter, Pollinations and Microsoft Foundry pass some requests on to another company that hosts the model. Which company depends on the model and routing. Any of these may receive request content, as may the providers above.</p>
+<ul class="sub-hosts"><li>Alibaba Cloud</li><li>Ambient</li><li>Anthropic</li><li>AssemblyAI</li><li>Baidu</li><li>Black Forest Labs</li><li>ByteDance</li><li>Chutes</li><li>Cloudflare</li><li>Cohere</li><li>CoreWeave</li><li>Crusoe</li><li>DeepInfra</li><li>DigitalOcean</li><li>ElevenLabs</li><li>Fireworks AI</li><li>Fish Audio</li><li>Friendli AI</li><li>HeyGen</li><li>Inference.net</li><li>Inworld</li><li>io.net</li><li>KT</li><li>Liquid AI</li><li>MagicPath</li><li>Meshy</li><li>Meta</li><li>Mistral AI</li><li>Moonshot AI</li><li>Nace.AI</li><li>NEAR AI</li><li>Nex AGI</li><li>Novita AI</li><li>OpenAI</li><li>OVHcloud</li><li>Particle</li><li>Perplexity</li><li>PrimaLabs</li><li>Prime Intellect</li><li>QuiverAI</li><li>Recraft</li><li>Replicate</li><li>Respan</li><li>Sandflow</li><li>ScaleDown</li><li>Sesame</li><li>Sourceful</li><li>Stability AI</li><li>Subquadratic</li><li>Tencent Cloud</li><li>Thinking Machines Lab</li><li>Together AI</li><li>TypeSafe AI</li><li>Upstage</li><li>Vast.ai</li><li>Venice</li><li>Vercel AI Gateway</li><li>xAI</li><li>Z.ai</li><li>Zyphra</li></ul>
+<p>These names come from our model catalog and <a href="https://pollinations.ai/subprocessors" target="_blank" rel="noopener noreferrer">Pollinations' provider list</a>. OpenRouter may also use a host that is not listed here.</p>
+<h3 id="subprocessors-shield">AI Shield reputation checks</h3>
+<p>AI Shield can check the signals you send it against these services. To skip them, set <code>config.features.external_lookups</code> to <code>false</code> in the request.</p>
+<table class="sub-table" aria-label="AI Shield reputation services"><thead><tr><th scope="col">Provider</th><th scope="col">Used for</th><th scope="col">Data it may receive</th></tr></thead><tbody>
+<tr><th scope="row">AbuseIPDB, IPQualityScore, IPinfo, StopForumSpam, VirusTotal</th><td data-label="Used for">IP address reputation</td><td data-label="Receives">The IP address</td></tr>
+<tr><th scope="row">EmailRep, AbstractAPI, Have I Been Pwned</th><td data-label="Used for">Email reputation and breach checks</td><td data-label="Receives">The email address</td></tr>
+<tr><th scope="row">Pwned Passwords</th><td data-label="Used for">Password breach checks</td><td data-label="Receives">The first five characters of the password's SHA-1 hash, never the password</td></tr>
+<tr><th scope="row">Domain registries (WHOIS)</th><td data-label="Used for">Domain age</td><td data-label="Receives">The domain name</td></tr>
+</tbody></table>
+<p>Services you connect yourself, such as MCP tools, webhooks or a single sign-on provider, are not listed. Neither are web searches the desktop app sends straight from your device to DuckDuckGo or a Hugging Face Space. Questions about a provider: <a href="mailto:privacy@inferenceport.ai">privacy@inferenceport.ai</a>.</p></section>
 <section class="legal-section" id="education"><div class="legal-kicker">EDUCATION &amp; CLASSROOM USE</div><h2>For Schools, Districts &amp; Educators</h2>
 <p><strong>InferencePort is designed to be useful to schools, districts, universities, educators and enterprise teams.</strong> Schools may offer appropriately supervised, administrator-approved experiences to students across grade levels, including younger students through approved institutional arrangements. Institutions can choose school-hosted local AI or our cloud models according to instructional needs, student privacy, IT security, accessibility and procurement requirements. Neither COPPA nor FERPA is intended as a blanket bar on lawful educational technology; each deployment must meet the requirements actually applicable to its data and users.</p>
 <h3 id="education-local">Option 1 — School-Hosted Ollama Using InferencePort Server</h3>
