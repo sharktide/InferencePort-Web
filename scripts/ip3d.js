@@ -180,6 +180,9 @@
     const scale = 1 / (sphere.radius || 1);
     holder.scale.setScalar(scale);
     holder.position.copy(sphere.center).multiplyScalar(-scale);
+    /* Half height and turning radius, so flat or tall models both fill the stage. */
+    const size = new lib.Box3().setFromObject(holder).getSize(new lib.Vector3());
+    holder.userData.extent = { half: size.y / 2, turn: Math.hypot(size.x, size.z) / 2 };
     return { holder, triangles: Math.round(triangles) };
   }
 
@@ -187,11 +190,12 @@
   function aim(azimuth, polar) {
     if (!three) return;
     const { camera, controls } = three;
-    const half = (camera.fov * Math.PI) / 360;
-    const narrow = Math.min(1, camera.aspect);
-    three.distance = 1.04 / (Math.sin(half) * narrow);
     const a = (azimuth * Math.PI) / 180;
     const p = (polar * Math.PI) / 180;
+    const slope = Math.tan((camera.fov * Math.PI) / 360);
+    const { half, turn } = three.model?.userData.extent || { half: 1, turn: 1 };
+    const height = half * Math.sin(p) + turn * Math.abs(Math.cos(p));
+    three.distance = 1.12 * Math.max(height / slope, turn / (slope * camera.aspect)) + turn * 0.6;
     controls.target.set(0, 0, 0);
     camera.position.set(Math.sin(p) * Math.sin(a), Math.cos(p), Math.sin(p) * Math.cos(a)).multiplyScalar(three.distance);
     controls.minDistance = 0.45;
@@ -266,7 +270,7 @@
     items.forEach((other) => other.setAttribute("aria-pressed", String(other === item)));
     byId("ip3d-prompt").textContent = item.dataset.prompt;
     byId("ip3d-made").textContent = item.dataset.made;
-    byId("ip3d-badge").hidden = !item.hasAttribute("data-placeholder");
+    byId("ip3d-full-file").textContent = item.dataset.full;
     /* The old model must not stay on screen under the new one's details. */
     if (three?.model) {
       three.scene.remove(three.model);

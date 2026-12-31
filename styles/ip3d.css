@@ -26,7 +26,6 @@
 .ip3d-stage canvas { display: block; width: 100%; height: 100%; cursor: grab; }
 .ip3d-stage canvas:active { cursor: grabbing; }
 .ip3d-stage canvas:focus-visible { outline: 2px solid var(--gold); outline-offset: -3px; }
-.ip3d-badge { position: absolute; top: 14px; left: 14px; max-width: calc(100% - 28px); margin: 0; padding: 7px 11px; border: 1px dashed var(--text-muted); border-radius: 4px; background: var(--surface); color: var(--ink); font-size: .78rem; font-weight: 600; }
 .ip3d-status { position: absolute; left: 16px; right: 16px; bottom: 18px; text-align: center; color: var(--text-muted); font-size: .84rem; pointer-events: none; }
 .ip3d-progress { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: var(--border); }
 .ip3d-progress span { display: block; width: 0; height: 100%; background: var(--gold); transition: width .2s; }
@@ -47,7 +46,9 @@
 .ip3d-viewer:fullscreen .ip3d-stage, .ip3d-viewer.is-expanded .ip3d-stage { flex: 1; height: auto; min-height: 0; }
 .ip3d-expanded-lock { overflow: hidden; }
 
-.ip3d-details { display: grid; grid-template-columns: minmax(0, 2.4fr) minmax(0, 1fr) minmax(0, 1fr); gap: 16px 30px; margin: 20px 0 0; }
+.ip3d-details { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px 30px; margin: 20px 0 0; }
+.ip3d-preview-note { margin: 14px 0 0; color: var(--text-muted); font-size: .82rem; }
+.ip3d-gallery:has(> button:only-child) { display: none; }
 .ip3d-details dt { color: var(--text-muted); font-size: .76rem; font-weight: 500; margin-bottom: 5px; }
 .ip3d-details dd { margin: 0; color: var(--ink); font-size: .94rem; line-height: 1.55; overflow-wrap: anywhere; }
 .ip3d-gallery { display: flex; gap: 0; margin-top: 26px; overflow-x: auto; border-top: 1px solid var(--border); }
@@ -108,7 +109,6 @@
   .ip3d-toolbar { justify-content: flex-start; padding: 8px; }
   .ip3d-toolbar button { padding: 0 9px; font-size: .8rem; }
   .ip3d-details { grid-template-columns: 1fr 1fr; }
-  .ip3d-detail-prompt { grid-column: 1 / -1; }
   .ip3d-table { font-size: .84rem; }
   .ip3d-table thead { font-size: .8rem; }
   .ip3d-table thead th { font-size: .9rem; }
