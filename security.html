@@ -54,7 +54,10 @@
 .legal-page .sub-table tbody th { width:24%; font-weight:700; color:var(--text); }
 .legal-page .sub-table td:nth-child(2) { width:38%; }
 .legal-page .sub-table code { white-space:nowrap; }
+.legal-page .sub-hosts { columns:3; column-gap:24px; list-style:none; padding:0; margin:4px 0 16px; }
+.legal-page .sub-hosts li { margin:0; padding:6px 0; border-bottom:1px solid var(--border-light); font-size:.85rem; line-height:1.5; break-inside:avoid; }
 @media(max-width:576px) {
+  .legal-page .sub-hosts { columns:2; column-gap:16px; }
   .legal-page .sub-table,.legal-page .sub-table tbody,.legal-page .sub-table tr,.legal-page .sub-table tbody th,.legal-page .sub-table td { display:block; width:auto; }
   .legal-page .sub-table thead { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
   .legal-page .sub-table tr { padding:11px 0; border-bottom:1px solid var(--border); }
@@ -218,12 +221,11 @@ document.addEventListener('DOMContentLoaded', () => {
 <h3 id="subprocessors-platform">Accounts, payments and platform</h3>
 <table class="sub-table" aria-label="Accounts, payments and platform providers"><thead><tr><th scope="col">Provider</th><th scope="col">Used for</th><th scope="col">Data it may receive</th></tr></thead><tbody>
 <tr><th scope="row">Supabase</th><td data-label="Used for">Sign-in and our main database (AWS <code>us-east-1</code>)</td><td data-label="Receives">Account and organization details, usage and billing records, and data that features save to your account</td></tr>
+<tr><th scope="row">Oracle Cloud Infrastructure</th><td data-label="Used for">Hosting for our main API</td><td data-label="Receives">Request content, account and usage details, and network data</td></tr>
 <tr><th scope="row">Stripe</th><td data-label="Used for">Payments and subscriptions</td><td data-label="Receives">Email address and billing and payment details</td></tr>
 <tr><th scope="row">Resend</th><td data-label="Used for">Organization email, such as invitations and notices</td><td data-label="Receives">Recipient address and message content</td></tr>
 <tr><th scope="row">Microsoft Azure</th><td data-label="Used for">File and media storage, caching, encryption keys, model hosting, code sandboxes and web search (Grounding with Bing) for agent models</td><td data-label="Receives">Request content, stored files and media, and usage identifiers</td></tr>
 <tr><th scope="row">Cloudflare</th><td data-label="Used for">Bot checks (Turnstile) and Workers that relay some requests</td><td data-label="Receives">Browser and network data, and request content on relayed routes</td></tr>
-<tr><th scope="row">Google</th><td data-label="Used for">Bot checks (reCAPTCHA Enterprise) and web fonts</td><td data-label="Receives">Browser and network data</td></tr>
-<tr><th scope="row">Hugging Face</th><td data-label="Used for">Hosting for part of our API, some models and some web tools</td><td data-label="Receives">Request content</td></tr>
 <tr><th scope="row">Vercel</th><td data-label="Used for">Hosting for this website and the console</td><td data-label="Receives">IP address, browser data, and API calls forwarded through the site</td></tr>
 <tr><th scope="row">jsDelivr</th><td data-label="Used for">Files that some of our web pages load</td><td data-label="Receives">IP address and browser data</td></tr>
 <tr><th scope="row">GoatCounter</th><td data-label="Used for">Website analytics</td><td data-label="Receives">Page visits and browser data</td></tr>
@@ -233,6 +235,9 @@ document.addEventListener('DOMContentLoaded', () => {
 <tr><th scope="row">OpenRouter</th><td data-label="Used for">Text, image, video, audio and embedding models</td><td data-label="Receives">Request content</td></tr>
 <tr><th scope="row">Pollinations</th><td data-label="Used for">Text, image, video, audio, realtime voice and 3D models</td><td data-label="Receives">Request content</td></tr>
 <tr><th scope="row">Amazon Web Services</th><td data-label="Used for">Text models on Amazon Bedrock (<code>us-east-1</code>)</td><td data-label="Receives">Request content</td></tr>
+<tr><th scope="row">Google Cloud</th><td data-label="Used for">Model hosting, including Vertex AI, plus bot checks (reCAPTCHA Enterprise) and web fonts</td><td data-label="Receives">Request content for hosted models; browser and network data</td></tr>
+<tr><th scope="row">Hugging Face</th><td data-label="Used for">Model hosting and inference, plus hosting for part of our API and some web tools</td><td data-label="Receives">Request content</td></tr>
+<tr><th scope="row">Baseten</th><td data-label="Used for">Models reached through Microsoft Foundry and relay services</td><td data-label="Receives">Request content</td></tr>
 <tr><th scope="row">Experiential Labs</th><td data-label="Used for">Decision and text models</td><td data-label="Receives">Request content</td></tr>
 <tr><th scope="row">GPU.AI</th><td data-label="Used for">Image and video models</td><td data-label="Receives">Request content</td></tr>
 <tr><th scope="row">Runware</th><td data-label="Used for">3D and audio models</td><td data-label="Receives">Request content</td></tr>
@@ -244,13 +249,13 @@ document.addEventListener('DOMContentLoaded', () => {
 <tr><th scope="row">Inception Labs</th><td data-label="Used for">Text models</td><td data-label="Receives">Request content</td></tr>
 <tr><th scope="row">Akash ML</th><td data-label="Used for">Text models</td><td data-label="Receives">Request content</td></tr>
 <tr><th scope="row">TokenRouter</th><td data-label="Used for">Text models</td><td data-label="Receives">Request content</td></tr>
-<tr><th scope="row">API Airforce</th><td data-label="Used for">Some text, image and video routes</td><td data-label="Receives">Request content</td></tr>
-<tr><th scope="row">API Navy</th><td data-label="Used for">Some older text model routes</td><td data-label="Receives">Request content</td></tr>
-<tr><th scope="row">AIKit</th><td data-label="Used for">An experimental text model</td><td data-label="Receives">Request content</td></tr>
 <tr><th scope="row">Modal</th><td data-label="Used for">GPU computing for models we run, such as 3D generation</td><td data-label="Receives">Request content</td></tr>
 <tr><th scope="row">E2B</th><td data-label="Used for">Isolated environments for Sparkboxes</td><td data-label="Receives">Request content, which memory snapshots can keep while a Sparkbox is paused</td></tr>
 </tbody></table>
-<p>Some of these, such as OpenRouter and Pollinations, are relay services: they pass a request on to a company that hosts the chosen model, such as OpenAI, Anthropic or Google.</p>
+<h3 id="subprocessors-hosts">Model hosts reached through other services</h3>
+<p>OpenRouter, Pollinations and Microsoft Foundry pass some requests on to another company that hosts the model. Which company depends on the model and routing. Any of these may receive request content, as may the providers above.</p>
+<ul class="sub-hosts"><li>Alibaba Cloud</li><li>Ambient</li><li>Anthropic</li><li>AssemblyAI</li><li>Baidu</li><li>Black Forest Labs</li><li>ByteDance</li><li>Chutes</li><li>Cloudflare</li><li>Cohere</li><li>CoreWeave</li><li>Crusoe</li><li>DeepInfra</li><li>DigitalOcean</li><li>ElevenLabs</li><li>Fireworks AI</li><li>Fish Audio</li><li>Friendli AI</li><li>HeyGen</li><li>Inference.net</li><li>Inworld</li><li>io.net</li><li>KT</li><li>Liquid AI</li><li>MagicPath</li><li>Meshy</li><li>Meta</li><li>Mistral AI</li><li>Moonshot AI</li><li>Nace.AI</li><li>NEAR AI</li><li>Nex AGI</li><li>Novita AI</li><li>OpenAI</li><li>OVHcloud</li><li>Particle</li><li>Perplexity</li><li>PrimaLabs</li><li>Prime Intellect</li><li>QuiverAI</li><li>Recraft</li><li>Replicate</li><li>Respan</li><li>Sandflow</li><li>ScaleDown</li><li>Sesame</li><li>Sourceful</li><li>Stability AI</li><li>Subquadratic</li><li>Tencent Cloud</li><li>Thinking Machines Lab</li><li>Together AI</li><li>TypeSafe AI</li><li>Upstage</li><li>Vast.ai</li><li>Venice</li><li>Vercel AI Gateway</li><li>xAI</li><li>Z.ai</li><li>Zyphra</li></ul>
+<p>These names come from our model catalog and <a href="https://pollinations.ai/subprocessors" target="_blank" rel="noopener noreferrer">Pollinations' provider list</a>. OpenRouter may also use a host that is not listed here.</p>
 <h3 id="subprocessors-shield">AI Shield reputation checks</h3>
 <p>AI Shield can check the signals you send it against these services. To skip them, set <code>config.features.external_lookups</code> to <code>false</code> in the request.</p>
 <table class="sub-table" aria-label="AI Shield reputation services"><thead><tr><th scope="col">Provider</th><th scope="col">Used for</th><th scope="col">Data it may receive</th></tr></thead><tbody>
