@@ -6,6 +6,7 @@ import styles from "./VideoStudio.module.css";
 import type { StudioProps } from "./types";
 import { slug, videoModels } from "./models";
 import { formatModelPrice } from "../../../lib/modelPricing";
+import { videoPercent, videoPhase } from "../../../lib/videoJob";
 import { apiJson, assertOk, bearer, dataUrlToBlob, downloadHref, fileToDataUrl, jsonHeaders, uid } from "./api";
 import { Advanced, Button, cx, Dropzone, EmptyStage, ErrorNote, Field, IconButton, ModelSelect, Segmented } from "./ui";
 
@@ -13,6 +14,7 @@ const DURATIONS = [4, 8, 12, 20, 30].map((s) => ({ value: s, label: `${s}s`, tit
 const RECENT_KEY = "playground-video-prompts-v1";
 const RECENT_MAX = 8;
 const POLL_MS = 3000;
+const MAX_POLL_FAILURES = 5;
 
 type JobStatus = "submitting" | "queued" | "in_progress" | "fetching" | "completed" | "failed" | "cancelled";
 const TERMINAL: JobStatus[] = ["completed", "failed", "cancelled"];
@@ -45,6 +47,8 @@ interface Job {
 
 interface Controller {
   ac: AbortController;
+  /** Status checks that failed in a row. */
+  failures?: number;
   timer?: ReturnType<typeof setTimeout>;
 }
 
@@ -204,7 +208,8 @@ function VideoWorkspace({ session, apiBase, models, initialModel }: StudioProps)
         failJob(id, "The video service returned an empty job status.");
         return;
       }
-      const status = String(data.status ?? "queued");
+      entry.failures = 0;
+      const status = videoPhase(data.status);
       if (status === "failed") {
         const msg = typeof data?.error === "string" ? data.error : data?.error?.message;
         failJob(id, msg || "Video generation failed.");
@@ -214,11 +219,16 @@ function VideoWorkspace({ session, apiBase, models, initialModel }: StudioProps)
         await fetchContent(id, jobId);
         return;
       }
-      const progress = typeof data?.progress === "number" ? Math.max(0, Math.min(100, data.progress)) : undefined;
-      update(id, { status: status === "in_progress" ? "in_progress" : "queued", progress });
+      update(id, { status, progress: videoPercent(data.progress) });
       entry.timer = setTimeout(() => void poll(id, jobId), POLL_MS);
     } catch (e) {
       if (signal.aborted || !ctrl.current.has(id)) return;
+      /* The job keeps running (and is paid for) while this tab has a network hiccup. */
+      entry.failures = (entry.failures ?? 0) + 1;
+      if (entry.failures < MAX_POLL_FAILURES) {
+        entry.timer = setTimeout(() => void poll(id, jobId), POLL_MS);
+        return;
+      }
       failJob(id, errText(e, "Could not reach the video service."));
     }
   };
