@@ -22,7 +22,7 @@
 .user { align-self: flex-end; background: var(--brand-dim); border-color: var(--brand-border); }
 .assistant { align-self: flex-start; }
 .partial { opacity: 0.75; }
-.role { font: 600 0.68rem var(--sans); letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+.role { font: 600 0.68rem var(--sans); color: var(--muted); }
 
 .compose { display: flex; gap: 0.5rem; align-items: center; }
 .compose input { flex: 1; min-width: 0; }

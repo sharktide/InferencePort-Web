@@ -3,7 +3,8 @@
 /* =====================================================================
    InferencePort AI Developer Console: design tokens (single source).
    Brand: site blue #4f7cff with gold #fbbf24 as the sparing secondary,
-   cool gray neutrals. Existing variable names are kept so every module
+   cool gray neutrals. Flat surfaces and hairlines: depth (shadow) is
+   only for things that float (menus, dialogs, drawers). Existing variable names are kept so every module
    keeps working; new tokens are added below them.
    ===================================================================== */
 :root {
@@ -18,10 +19,10 @@
   --accent-2: #fcd704;        /* brand gold (was console yellow #f5c400) */
   --accent-3: #4f7cff;        /* canonical brand blue */
   --danger: #be185d;          /* critical; true red fails colorblind separation next to amber */
-  --radius: 14px;
+  --radius: 8px;
   --mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   --sans: 'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --shadow: 0 2px 12px rgba(0,0,0,0.07), 0 1px 3px rgba(0,0,0,0.05);
+  --shadow: 0 0 0 0 transparent;
   --shadow-lg: 0 16px 48px -12px rgba(17, 24, 39, 0.18), 0 2px 6px rgba(17, 24, 39, 0.06);
 
   /* ---- New tokens ---- */
@@ -56,11 +57,11 @@
   --danger-solid-ink: #ffffff;
   --overlay: rgba(17, 24, 39, 0.45);
 
-  --r-0: 8px;                 /* chips */
-  --r-1: 10px;                /* buttons, inputs */
-  --r-2: 14px;                /* panels, media */
+  --r-0: 4px;                 /* chips */
+  --r-1: 6px;                 /* buttons, inputs */
+  --r-2: 8px;                 /* panels, media */
   --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
-  --ease-spring: cubic-bezier(0.34, 1.36, 0.64, 1);
+  --ease-spring: var(--ease-out);
   --d-fast: 160ms;
   --d-move: 280ms;
 
@@ -90,7 +91,7 @@
   --accent-2: #fcd704;
   --accent-3: #4a90ff;
   --danger: #e0527e;
-  --shadow: 0 2px 12px rgba(0,0,0,0.3), 0 1px 3px rgba(0,0,0,0.2);
+  --shadow: 0 0 0 0 transparent;
   --shadow-lg: 0 16px 48px -12px rgba(0, 0, 0, 0.6), 0 2px 6px rgba(0, 0, 0, 0.3);
 
   --text-2: #a7adb8;
@@ -126,10 +127,6 @@ body {
   line-height: 1.55;
   color: var(--text);
   background-color: var(--bg);
-  background-image:
-    radial-gradient(ellipse 70% 50% at 15% 10%, rgba(251, 191, 36, 0.18) 0%, transparent 55%),
-    radial-gradient(ellipse 50% 40% at 85% 90%, rgba(79, 124, 255, 0.12) 0%, transparent 55%),
-    radial-gradient(ellipse 40% 30% at 80% 5%, rgba(79, 124, 255, 0.07) 0%, transparent 40%);
   -webkit-font-smoothing: antialiased;
   min-height: 100vh;
 }
@@ -245,9 +242,9 @@ button {
   font-size: 0.875rem;
   font-weight: 600;
   border: none;
-  border-radius: 7px;
-  padding: 0.7rem 1.15rem;
-  min-height: 40px;
+  border-radius: var(--r-1);
+  padding: 0.55rem 0.9rem;
+  min-height: 36px;
   cursor: pointer;
   transition: background-color var(--d-fast), border-color var(--d-fast), color var(--d-fast), transform var(--d-move) var(--ease-spring);
   white-space: nowrap;
@@ -258,7 +255,7 @@ button {
   line-height: 1;
 }
 /* :where() keeps this at element specificity so CSS module button styles take precedence */
-button:active:not(:disabled) { transform: scale(0.97); }
+button:active:not(:disabled) { filter: brightness(0.96); }
 
 button:where(:not(.ghost):not(.text-btn):not(.danger-btn):not(.playground-tab):not(.console-nav-tab):not([data-auth]):not([data-pack])) {
   background: var(--primary);

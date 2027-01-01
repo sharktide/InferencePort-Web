@@ -72,7 +72,7 @@
   width: 100%;
   min-height: 60px;
   padding: 0.6rem 0.75rem;
-  border-radius: 12px;
+  border-radius: var(--r-2);
   justify-content: flex-start;
 }
 .sideText {
@@ -92,7 +92,7 @@
 .chip .trigger {
   min-height: 32px;
   padding: 0 0.7rem;
-  border-radius: 999px;
+  border-radius: var(--r-0);
   background: var(--surface-2);
   font-size: 0.8125rem;
 }
@@ -154,7 +154,7 @@
   font-size: 0.6875rem;
   font-weight: 600;
   padding: 0.1rem 0.45rem;
-  border-radius: 999px;
+  border-radius: var(--r-0);
   border: 1px solid var(--border-strong);
   background: var(--surface);
   color: var(--text-2);

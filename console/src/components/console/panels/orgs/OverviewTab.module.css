@@ -10,7 +10,7 @@
 .meterWarn { border-color: color-mix(in srgb, var(--warn) 55%, var(--border)); }
 .statLabel { color: var(--muted); font-size: 0.75rem; font-weight: 600; }
 .statValue { color: var(--text); font-size: 1.125rem; font-weight: 600; font-variant-numeric: tabular-nums; }
-.meterTrack { display: block; height: 7px; overflow: hidden; border: 1px solid var(--border); border-radius: 999px; background: var(--surface); }
+.meterTrack { display: block; height: 7px; overflow: hidden; border: 1px solid var(--border); border-radius: var(--r-0); background: var(--surface); }
 .meterFill { display: block; height: 100%; background: var(--brand); }
 .shortcuts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(190px, 100%), 1fr)); gap: 0.65rem; padding-top: 0.85rem; border-top: 1px solid var(--border); }
 .shortcutGroup { display: flex; align-items: center; align-content: flex-start; flex-wrap: wrap; gap: 0.35rem 0.65rem; min-width: 0; }

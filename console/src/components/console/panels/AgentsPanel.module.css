@@ -1,20 +1,20 @@
 /* Managed agents panel */
 
 .headerRow { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; flex-wrap: wrap; }
-.usernamePill { font-family: var(--mono); font-size: 0.8125rem; font-weight: 600; color: var(--accent); background: var(--brand-dim); border: 1px solid color-mix(in srgb, var(--brand) 45%, var(--border)); border-radius: 999px; padding: 0.3rem 0.75rem; white-space: nowrap; }
+.usernamePill { font-family: var(--mono); font-size: 0.8125rem; font-weight: 600; color: var(--accent); background: var(--brand-dim); border: 1px solid color-mix(in srgb, var(--brand) 45%, var(--border)); border-radius: var(--r-0); padding: 0.3rem 0.75rem; white-space: nowrap; }
 
 .usernameGate { display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap; margin-top: 1rem; }
 .usernameGate input { max-width: 260px; min-height: 38px; }
 
 .agentsTabs { display: flex; gap: 0.35rem; flex-wrap: wrap; margin: 1.25rem 0 1rem; }
-.agentsTab { border: 1px solid var(--border); background: var(--surface); color: var(--text-2); font-family: var(--sans); font-size: 0.8125rem; font-weight: 600; border-radius: 999px; padding: 0.35rem 0.9rem; cursor: pointer; min-height: 32px; }
+.agentsTab { border: 1px solid var(--border); background: var(--surface); color: var(--text-2); font-family: var(--sans); font-size: 0.8125rem; font-weight: 600; border-radius: var(--r-0); padding: 0.35rem 0.9rem; cursor: pointer; min-height: 32px; }
 .agentsTab.active { background: var(--surface-2); color: var(--text); border-color: var(--border-strong); }
 .agentsTab:hover:not(.active) { color: var(--text); }
 .createTab, .createTab.active { background: var(--primary); color: var(--primary-ink); border-color: var(--primary); border-radius: 7px; }
 .createTab:hover:not(.active) { background: var(--primary-hover); color: var(--primary-ink); }
 
 .agentList { display: grid; gap: 0.85rem; }
-.agentRow { background: var(--surface-2); border: 1.5px solid var(--border); border-radius: 12px; padding: 1rem 1.1rem; display: grid; gap: 0.6rem; min-width: 0; }
+.agentRow { background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--r-2); padding: 1rem 1.1rem; display: grid; gap: 0.6rem; min-width: 0; }
 .agentRowHead { display: flex; justify-content: space-between; gap: 0.75rem; align-items: flex-start; flex-wrap: wrap; }
 .agentRowTitle { min-width: 0; }
 .agentName { font-weight: 600; color: var(--text); }
@@ -64,7 +64,7 @@
 }
 
 .catalogGrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr)); gap: 0.85rem; }
-.catalogCard { background: var(--surface-2); border: 1.5px solid var(--border); border-radius: 12px; padding: 1rem 1.1rem; display: grid; gap: 0.55rem; min-width: 0; }
+.catalogCard { background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--r-2); padding: 1rem 1.1rem; display: grid; gap: 0.55rem; min-width: 0; }
 .catalogDesc { font-size: 0.85rem; color: var(--text-2); line-height: 1.45; }
 
 /* Invite accept/deny dialog */
@@ -72,7 +72,7 @@
 .inviteDialog { max-width: 460px; width: 100%; background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-2); box-shadow: var(--shadow-lg, 0 20px 40px rgba(15, 23, 42, 0.25)); padding: 1.75rem; display: grid; gap: 0.85rem; }
 .inviteDialogTitle { margin: 0; font-size: 1.15rem; font-weight: 600; color: var(--text); letter-spacing: -0.015em; }
 .inviteDialogBody { font-size: 0.9rem; line-height: 1.55; color: var(--text-2); }
-.inviteDialogMeta { display: grid; gap: 0.4rem; padding: 0.75rem 0.9rem; background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; font-size: 0.85rem; color: var(--text); }
+.inviteDialogMeta { display: grid; gap: 0.4rem; padding: 0.75rem 0.9rem; background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--r-2); font-size: 0.85rem; color: var(--text); }
 .inviteDialogMetaRow { display: flex; justify-content: space-between; gap: 1rem; }
 .inviteDialogMetaKey { color: var(--muted); font-weight: 600; font-size: 0.8rem; }
 .inviteDialogActions { display: flex; gap: 0.6rem; flex-wrap: wrap; margin-top: 0.35rem; }
@@ -90,7 +90,7 @@
 .memberRoleSelect { min-height: 34px; padding: 0 0.5rem; font-size: 0.8rem; }
 
 /* Settings toggle */
-.settingsRow { display: flex; align-items: flex-start; gap: 0.65rem; padding: 0.85rem 1rem; background: var(--surface-2); border: 1.5px solid var(--border); border-radius: 10px; margin-bottom: 1rem; }
+.settingsRow { display: flex; align-items: flex-start; gap: 0.65rem; padding: 0.85rem 1rem; background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--r-2); margin-bottom: 1rem; }
 .settingsRow input[type="checkbox"] { margin-top: 0.25rem; width: 16px; height: 16px; accent-color: var(--brand); flex-shrink: 0; }
 .settingsLabel { font-size: 0.9rem; font-weight: 600; color: var(--text); }
 .settingsHint { font-size: 0.8125rem; color: var(--muted); line-height: 1.45; margin-top: 0.2rem; }

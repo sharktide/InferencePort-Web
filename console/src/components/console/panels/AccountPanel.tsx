@@ -295,7 +295,6 @@ export default function AccountPanel({ config, session, supabase }: AccountPanel
   return (
     <div className={`${styles.panel} ${styles.active}`}>
       <section className={`${styles.card} ${accountStyles.userSection}`}>
-        <div className={styles.heading}>Account</div>
         <div className={accountStyles.signedInContent}>
           <div className={accountStyles.userBadge}>
             <div className={accountStyles.userAvatar}>{user.email?.[0]?.toUpperCase() || "?"}</div>

@@ -202,7 +202,7 @@ export default function ApiKeyPanel({ session, apiBase }: Props) {
   return (
     <div className={`${styles.panel} ${styles.active} ${styles.apiKeyPanel}`}>
       <section className={`${styles.card} ${styles.wide}`}>
-        <div className={styles.heading}>Lightning API keys</div>
+        <div className={styles.heading}>Create a Lightning API key</div>
         <div className={styles.apiKeyShell}>
           <div className={`${styles.apiKeyForm} ${styles.apiKeyCompactForm}`}>
             <p className={styles.apiKeyCreateDescription}>

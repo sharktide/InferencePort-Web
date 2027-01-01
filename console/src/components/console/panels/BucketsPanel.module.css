@@ -108,7 +108,7 @@
 .sectionHeading h2 { margin-bottom: 0.25rem; }
 .sectionHeading button { white-space: nowrap; }
 .helperText { color: var(--text-2); font-size: 0.875rem; line-height: 1.5; }
-.statusPill { display: inline-flex; align-items: center; background: var(--surface-2); border: 1px solid var(--border); color: var(--text); border-radius: 999px; padding: 0.25rem 0.7rem; font-size: 0.8125rem; font-weight: 600; white-space: nowrap; }
+.statusPill { display: inline-flex; align-items: center; background: var(--surface-2); border: 1px solid var(--border); color: var(--text); border-radius: var(--r-0); padding: 0.25rem 0.7rem; font-size: 0.8125rem; font-weight: 600; white-space: nowrap; }
 .actionCell { white-space: normal; }
 .actionCell button { white-space: nowrap; }
 .bucketTable th:nth-child(1) { width: 23%; }

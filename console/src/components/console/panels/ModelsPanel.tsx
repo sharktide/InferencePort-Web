@@ -190,7 +190,6 @@ export default function ModelsPanel({ session, apiBase, theme = "light" }: Props
   return (
     <div className={`${styles.panel} ${styles.active}`}>
       <section className={`${styles.card} ${styles.wide}`}>
-        <div className={styles.heading}>Models</div>
         <div className={styles.tabs} role="tablist" aria-label="Model API source">
           {(["p2g", "gen"] as const).map((value) => <button key={value} type="button" role="tab" aria-selected={source === value} className={`playground-tab ${styles.playgroundTab} ${source === value ? styles.active : ""}`} onClick={() => { if (value !== source) { setSource(value); if (value === "gen" && (priceSort === "asc" || priceSort === "desc")) setPriceSort("default"); setModality("all"); setSelected(null); } }}>{value === "p2g" ? "P2G API" : "Gen API"}</button>)}
         </div>

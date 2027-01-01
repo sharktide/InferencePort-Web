@@ -185,7 +185,7 @@
   position: absolute; top: 50%;
   width: 40px; height: 40px;
   display: grid; place-items: center;
-  border-radius: 999px;
+  border-radius: var(--r-0);
   color: var(--text);
   background: color-mix(in srgb, var(--surface) 90%, transparent);
   box-shadow: var(--shadow);

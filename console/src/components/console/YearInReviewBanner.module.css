@@ -4,7 +4,7 @@
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: stretch;
   gap: 1.5rem;
-  padding: 1.35rem 1.5rem;
+  padding: 0.9rem 1.1rem;
   border: 1px solid var(--border);
   border-radius: var(--r-2);
   background: var(--surface);
@@ -17,7 +17,6 @@
 .banner:hover {
   text-decoration: none;
   border-color: var(--border-strong);
-  box-shadow: var(--shadow-lg);
 }
 
 .banner:focus-visible {
@@ -190,3 +189,11 @@
 @media (prefers-reduced-motion: reduce) {
   .banner, .cta { transition: none; }
 }
+
+/* Compact notice: the recap page carries the cover art. */
+.art, .eyebrow { display: none; }
+.banner { grid-template-columns: minmax(0, 1fr); }
+.title { font-size: 1rem; letter-spacing: -0.01em; }
+.mark { background: none; color: inherit; padding: 0; }
+.cta { margin-top: 0.25rem; background: none; color: var(--accent); padding: 0; }
+.banner:hover .cta { background: none; text-decoration: underline; }

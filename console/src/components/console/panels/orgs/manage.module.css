@@ -33,11 +33,11 @@
 .bars { display: grid; gap: 0.55rem; }
 .barRow { display: grid; grid-template-columns: minmax(96px, 22%) minmax(0, 1fr) auto; gap: 0.6rem; align-items: center; font-size: 0.8125rem; }
 .barLabel { color: var(--text); overflow-wrap: anywhere; min-width: 0; }
-.barTrack { height: 10px; background: var(--surface-2); border-radius: 999px; overflow: hidden; border: 1px solid var(--border); }
-.barFill { height: 100%; background: var(--brand); border-radius: 999px; min-width: 2px; }
+.barTrack { height: 10px; background: var(--surface-2); border-radius: var(--r-0); overflow: hidden; border: 1px solid var(--border); }
+.barFill { height: 100%; background: var(--brand); border-radius: var(--r-0); min-width: 2px; }
 .barValue { color: var(--text-2); font-variant-numeric: tabular-nums; white-space: nowrap; }
 
-.chip { display: inline-flex; align-items: center; gap: 0.3rem; font-size: 0.72rem; font-weight: 600; padding: 0.18rem 0.5rem; border-radius: 999px; border: 1px solid var(--border); color: var(--text-2); background: var(--surface); white-space: nowrap; }
+.chip { display: inline-flex; align-items: center; gap: 0.3rem; font-size: 0.72rem; font-weight: 600; padding: 0.18rem 0.5rem; border-radius: var(--r-0); border: 1px solid var(--border); color: var(--text-2); background: var(--surface); white-space: nowrap; }
 .chipWarn { color: var(--warn); border-color: color-mix(in srgb, var(--warn) 45%, var(--border)); }
 .chipCrit { color: var(--crit); border-color: color-mix(in srgb, var(--crit) 45%, var(--border)); }
 .chipOk { color: var(--success); border-color: color-mix(in srgb, var(--success) 45%, var(--border)); }

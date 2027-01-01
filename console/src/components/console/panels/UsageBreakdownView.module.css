@@ -14,8 +14,8 @@
 .chartHead strong { color: var(--text); }
 .barRow { display: grid; grid-template-columns: minmax(110px, 30%) minmax(0, 1fr) minmax(60px, auto); gap: 0.65rem; align-items: center; font-size: 0.8rem; }
 .barLabel { overflow-wrap: anywhere; color: var(--text); min-width: 0; }
-.barTrack { display: block; width: 100%; padding: 0; cursor: pointer; height: 11px; border-radius: 999px; overflow: hidden; background: var(--surface-2); border: 1px solid var(--border); }
-.barFill { display: block; height: 100%; background: var(--brand); border-radius: 999px; }
+.barTrack { display: block; width: 100%; padding: 0; cursor: pointer; height: 11px; border-radius: var(--r-0); overflow: hidden; background: var(--surface-2); border: 1px solid var(--border); }
+.barFill { display: block; height: 100%; background: var(--brand); border-radius: var(--r-0); }
 .barAmount { color: var(--text-2); font-variant-numeric: tabular-nums; text-align: right; }
 .tableWrap { overflow-x: auto; max-width: 100%; border: 1px solid var(--border); border-radius: var(--r-1); }
 .table { width: 100%; border-collapse: collapse; min-width: 480px; text-align: left; font-size: 0.82rem; }

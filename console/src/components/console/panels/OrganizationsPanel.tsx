@@ -189,7 +189,6 @@ export default function OrganizationsPanel({ session }: Props) {
   return (
     <div className={`${styles.panel} ${styles.active} ${local.landing}`}>
       <section className={`${styles.card} ${styles.wide} ${local.section}`}>
-        <div className={styles.heading}>Organizations</div>
         <p className={`${styles.muted} ${styles.tiny} ${local.intro}`}>
           Share agents, API keys and wallet credits with your team. Choose an organization to work in it: the playground,
           models and agents then bill to that organization.

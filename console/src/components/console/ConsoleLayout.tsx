@@ -5,6 +5,7 @@ import { createClient, Session, SupabaseClient } from "@supabase/supabase-js";
 import { useRouter } from "next/navigation";
 import { consoleTabFromPath, consoleTabHref, normalizeConsoleTab } from "../../lib/consoleTabs";
 import TopBar from "./TopBar";
+import PageHeader from "./PageHeader";
 import Sidebar from "./Sidebar";
 import { ORGS_CHANGED_EVENT, OrgProvider, useOrgContext } from "./OrgContext";
 import OrgWorkspace, { isOrgSection, orgSectionAllowed, SPENDING_ROLES } from "./OrgWorkspace";
@@ -441,6 +442,7 @@ function ConsoleFrame({
           unclaimedRewards={unclaimedRewards}
         />
         <main className={`${styles.consoleContent}${activeTab === "overview" ? ` ${styles.overviewContent}` : ""}`}>
+          {session && workspaceReady && <PageHeader tab={activeTab} />}
           {/* Rewards stays mounted after the first visit so switching tabs does not refetch or reset progress.
               Keep it outside the keyed workspace frame; session changes still clear its user-scoped state. */}
           <PersistentRewardsPanel

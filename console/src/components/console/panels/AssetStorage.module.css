@@ -45,7 +45,7 @@
 .footer button:disabled { opacity: .5; cursor: not-allowed; }
 .error, .form p.error { color: var(--danger); font-size: .83rem; overflow-wrap: anywhere; }
 .loadError { display: grid; gap: .7rem; justify-items: start; }
-.pageTitle { margin: 0 0 .35rem; font-size: 1.35rem; font-weight: 650; }
+.pageTitle { margin: 0 0 .35rem; font-size: 1.5rem; font-weight: 600; letter-spacing: -0.02em; }
 .settingsPage { display: grid; gap: 1.8rem; max-width: 940px; min-width: 0; }
 .pageIntro p { margin: 0; color: var(--text-2); font-size: .9rem; line-height: 1.5; }
 .settingsSection { display: grid; gap: 0; min-width: 0; }
