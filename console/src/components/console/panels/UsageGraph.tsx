@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, useCallback, useMemo, useRef } from "react";
+import { errorMessage } from "../playground/api";
 import s from "./UsageGraph.module.css";
 import { usageEventCount } from "../../../lib/usageAnalytics";
 
@@ -77,7 +78,7 @@ export default function UsageGraph({ session, apiBase }: Props) {
   const fj = async (path: string, opts: RequestInit = {}) => {
     const r = await fetch(`${apiBase}${path}`, opts);
     const d = await r.json().catch(() => ({}));
-    if (!r.ok) throw new Error(d.detail || d.error || `HTTP ${r.status}`);
+    if (!r.ok) throw new Error(errorMessage(d, `HTTP ${r.status}`));
     return d;
   };
 
