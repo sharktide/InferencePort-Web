@@ -15,14 +15,26 @@ function messageText(value: unknown): string | null {
   return trimmed ? trimmed.slice(0, 500) : null;
 }
 
+/** "messages[0].content" from a validation error's `loc`, without the leading "body" or "query". */
+function fieldName(loc: unknown): string {
+  if (!Array.isArray(loc)) return "";
+  const path = ["body", "query", "path", "header"].includes(String(loc[0])) ? loc.slice(1) : loc;
+  return path
+    .filter((part) => typeof part === "string" || typeof part === "number")
+    .map((part, index) => (typeof part === "number" ? `[${part}]` : index ? `.${part}` : part))
+    .join("");
+}
+
 /** Join the human messages of a list-shaped error body (FastAPI validation errors use `msg`). */
 function listText(items: unknown[]): string | null {
   const parts = items
     .map((item) => {
       if (typeof item === "string") return messageText(item);
       if (item && typeof item === "object") {
-        const record = item as { msg?: unknown; message?: unknown; detail?: unknown };
-        return messageText(record.msg ?? record.message ?? record.detail);
+        const record = item as { msg?: unknown; message?: unknown; detail?: unknown; loc?: unknown };
+        const text = messageText(record.msg ?? record.message ?? record.detail);
+        const field = fieldName(record.loc);
+        return text && field ? `${field}: ${text}` : text;
       }
       return null;
     })
