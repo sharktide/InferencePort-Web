@@ -278,7 +278,10 @@ export default function ApiKeyPanel({ session, apiBase }: Props) {
               <p className={`${styles.muted} ${styles.tiny}`}>Copy this secret now. It is only shown once.</p>
               <pre className={styles.apiKeySecret}>{reveal.raw}</pre>
               <div className={styles.row}>
-                <button onClick={async () => { await navigator.clipboard.writeText(reveal.raw); setStatus(`Copied "${reveal.name}".`); }} style={{ flex: 1 }}>Copy key</button>
+                <button onClick={async () => {
+                  try { await navigator.clipboard.writeText(reveal.raw); setStatus(`Copied "${reveal.name}".`); }
+                  catch { setStatus("Your browser blocked copying. Select the key above and copy it yourself before you dismiss it."); }
+                }} style={{ flex: 1 }}>Copy key</button>
                 <button className="ghost" onClick={() => setReveal(null)} style={{ flex: 1 }}>Dismiss</button>
               </div>
             </div>

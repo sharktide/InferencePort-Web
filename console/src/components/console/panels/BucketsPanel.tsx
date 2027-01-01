@@ -64,6 +64,8 @@ export default function BucketsPanel({ apiBase, session }: { apiBase: string; se
   const [entries, setEntries] = useState<Entry[]>([]);
   const [credentials, setCredentials] = useState<Credential[]>([]);
   const [secret, setSecret] = useState<Record<string, string> | null>(null);
+  /* Shown in full only when the browser blocks copying: a password field cannot be copied by hand. */
+  const [revealSecret, setRevealSecret] = useState(false);
   const [prefix, setPrefix] = useState("");
   const [bucketContinuation, setBucketContinuation] = useState<string | null>(null);
   const [credentialContinuation, setCredentialContinuation] = useState<string | null>(null);
@@ -210,6 +212,7 @@ export default function BucketsPanel({ apiBase, session }: { apiBase: string; se
       return;
     }
     credentialAttempt.current = null;
+    setRevealSecret(false);
     setSecret(value);
     try { await refresh(); } catch { setMessage("Credential issued. Copy its secret now; refresh the credential list when the connection recovers."); }
   }
@@ -401,8 +404,12 @@ export default function BucketsPanel({ apiBase, session }: { apiBase: string; se
       })}>Issue {credentialBucketId ? "bucket credential" : "workspace credential"}</button>
       {secret && <div className={ui.secret} role="status"><p>Copy this secret now. It will not be shown again.</p>
         <label>Access key ID <input readOnly value={secret.access_key_id} /></label>
-        <label>Secret access key <input readOnly type="password" value={secret.secret_access_key} /></label>
-        <button onClick={() => void navigator.clipboard.writeText(secret.secret_access_key)}>Copy secret</button>{" "}<button onClick={() => setSecret(null)}>Dismiss secret</button>
+        <label>Secret access key <input readOnly type={revealSecret ? "text" : "password"} value={secret.secret_access_key} /></label>
+        <button onClick={() => void act(async () => {
+          try { await navigator.clipboard.writeText(secret.secret_access_key); }
+          catch { setRevealSecret(true); throw new Error("Your browser blocked copying. Copy the secret from the field above."); }
+          setMessage("Secret copied.");
+        })}>Copy secret</button>{" "}<button onClick={() => setSecret(null)}>Dismiss secret</button>
       </div>}
       {credentialAttempt.current && !busy && <button onClick={() => void act(async () => {
         const attempt = credentialAttempt.current;

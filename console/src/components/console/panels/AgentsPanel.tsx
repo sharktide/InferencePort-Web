@@ -622,8 +622,12 @@ export default function AgentsPanel({ session, apiBase }: Props) {
   };
 
   const copy = async (text: string, label: string) => {
-    await navigator.clipboard.writeText(text);
-    setStatus(`Copied ${label}.`);
+    try {
+      await navigator.clipboard.writeText(text);
+      setStatus(`Copied ${label}.`);
+    } catch {
+      setStatus(`Your browser blocked copying the ${label}. Copy it by hand: ${text}`);
+    }
   };
 
   const owned = agents.filter((a) => a.is_owner || (a.capabilities || []).includes("edit") || (a.capabilities || []).includes("invite"));
