@@ -1,0 +1,539 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+<base href="/">
+	<meta charset="UTF-8" />
+	<meta name="viewport" content="width=device-width, initial-scale=1" />
+	<title>InferencePort AI Marketplace</title>
+	<link rel="icon" type="image/x-icon" href="img/favicon.ico" />
+	<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+	<link
+		href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap"
+		rel="stylesheet" />
+	<link rel="stylesheet" href="styles/shared.css" />
+	<script src="scripts/theme.js"></script>
+	<script src="components/ip-navbar.js"></script>
+	<style>
+		.hero-section {
+			background: linear-gradient(180deg, rgba(79, 124, 255, 0.04) 0%, transparent 100%);
+			padding: 72px 0;
+		}
+
+		#search-models {
+			background: var(--surface);
+			border: 1px solid var(--border);
+			color: var(--text-body);
+			border-radius: 9px;
+			padding: 11px 16px;
+			font-size: 0.9rem;
+		}
+
+		#available-models .model-value { overflow-wrap: anywhere; }
+		#model-count { min-height: 1.3em; }
+		.filter-tab:focus-visible, .pagination-btn:focus-visible {
+			outline: 2px solid var(--brand);
+			outline-offset: 2px;
+		}
+		@media (max-width: 575.98px) {
+			.models-grid { grid-template-columns: minmax(0, 1fr); }
+			.model-card-top { flex-wrap: wrap; }
+			.model-card-content { padding: 1rem; }
+		}
+
+		#search-models:focus {
+			border-color: var(--brand-border);
+			box-shadow: 0 0 0 3px rgba(79, 124, 255, 0.15);
+			outline: none;
+		}
+
+		#search-models::placeholder {
+			color: var(--muted);
+		}
+
+		.filter-tabs {
+			display: flex;
+			gap: 6px;
+			flex-wrap: wrap;
+			justify-content: center;
+			margin-bottom: 1.5rem;
+		}
+
+		.filter-tab {
+			background: var(--surface);
+			border: 1px solid var(--border);
+			color: var(--muted);
+			padding: 7px 18px;
+			border-radius: 999px;
+			font-size: 0.82rem;
+			font-weight: 600;
+			cursor: pointer;
+			transition: all 0.15s;
+			text-transform: uppercase;
+			letter-spacing: 0.03em;
+		}
+
+		.filter-tab:hover {
+			border-color: var(--brand-border);
+			color: var(--text);
+		}
+
+		.filter-tab[data-filter="decision"].active {
+			background: rgba(101, 163, 13, 0.12);
+			border-color: rgba(101, 163, 13, 0.35);
+			color: #4d7c0f;
+		}
+
+		.filter-tab.active {
+			background: var(--brand-dim);
+			border-color: var(--brand-border);
+			color: var(--brand);
+		}
+
+		.price-controls {
+			display: flex;
+			flex-wrap: wrap;
+			justify-content: center;
+			gap: 12px;
+			margin-bottom: 8px;
+		}
+		.price-controls label {
+			display: flex;
+			flex-direction: column;
+			gap: 5px;
+			text-align: left;
+			font-size: 0.8rem;
+			font-weight: 600;
+			color: var(--muted);
+			min-width: min(210px, 100%);
+		}
+		.price-controls select {
+			background: var(--surface);
+			border: 1px solid var(--border);
+			color: var(--text);
+			border-radius: 9px;
+			padding: 10px 12px;
+			font-size: 0.875rem;
+			width: 100%;
+		}
+		.price-controls select:disabled { opacity: 0.55; cursor: not-allowed; }
+		.price-controls select:focus-visible {
+			outline: 2px solid var(--brand);
+			outline-offset: 2px;
+		}
+		.price-hint {
+			font-size: 0.76rem;
+			color: var(--muted);
+			text-align: center;
+			margin: 0 0 1.5rem;
+			line-height: 1.5;
+		}
+
+</style>
+	<link rel="stylesheet" href="styles/marketplace-cards.css">
+  <link rel="stylesheet" href="/styles/material.css" />
+</head>
+
+<body class="material-site material-marketplace">
+	<ip-navbar active="marketplace"></ip-navbar>
+
+	<section class="hero-section material-catalog-hero">
+		<div class="container material-hero-grid">
+      <div class="material-hero-copy">
+			<h1 class="display-4 fw-bold">
+				Model catalog
+			</h1>
+			<p class="lead mt-3">
+				Browse all available AI models across text, image, video, audio, 3D, embeddings, decisions and realtime.
+			</p>
+		  </div>
+      <figure class="material-plate"><img src="/img/motion/model-api.webp" width="720" height="539" alt="Illustration of a model inference chip connected to specialized processing modules" decoding="async" fetchpriority="high" /></figure>
+      </div>
+	</section>
+
+	<section class="py-5">
+		<div class="container">
+			<label class="visually-hidden" for="search-models">Search models by name, ID, or description</label>
+			<input type="search" id="search-models" class="form-control mb-3" placeholder="Search models by name or ID…" />
+			<div class="filter-tabs" id="filter-tabs">
+				<button class="filter-tab active" type="button" data-filter="all" aria-pressed="true">All</button>
+				<button class="filter-tab" type="button" data-filter="text" aria-pressed="false">Text</button>
+				<button class="filter-tab" type="button" data-filter="image" aria-pressed="false">Image</button>
+				<button class="filter-tab" type="button" data-filter="video" aria-pressed="false">Video</button>
+				<button class="filter-tab" type="button" data-filter="audio" aria-pressed="false">Audio</button>
+				<button class="filter-tab" type="button" data-filter="3d" aria-pressed="false">3D</button>
+				<button class="filter-tab" type="button" data-filter="embedding" aria-pressed="false">Embeddings</button>
+				<button class="filter-tab" type="button" data-filter="realtime" aria-pressed="false">Realtime</button>
+				<button class="filter-tab" type="button" data-filter="decision" aria-pressed="false">Decisions</button>
+				<button class="filter-tab" type="button" data-filter="local" aria-pressed="false">Local</button>
+			</div>
+			<p><a href="decision.html">Decision API guide and examples</a></p>
+			<div class="price-controls">
+				<label for="price-range">Starting price
+					<select id="price-range">
+						<option value="all">All prices</option>
+						<option value="zero">$0 rate</option>
+						<option value="lt1">Under $1</option>
+						<option value="1to5">$1–$5</option>
+						<option value="5to20">$5–$20</option>
+						<option value="gte20">$20+</option>
+					</select>
+				</label>
+				<label for="price-sort">Sort by
+					<select id="price-sort">
+						<option value="featured" selected>Featured</option>
+						<option value="featured-only">Featured only</option>
+						<option value="default">Default order</option>
+						<option value="asc">Price: low to high</option>
+						<option value="desc">Price: high to low</option>
+					</select>
+				</label>
+			</div>
+			<p class="price-hint">Price options use each cloud model’s lowest published list rate. Units vary by model (for example, per million tokens, generation, or second); unpriced and local models sort last and are excluded from price ranges.</p>
+			<div class="text-center my-4" id="loading-spinner" role="status" aria-live="polite">
+				<div class="spinner-border" style="color: var(--brand)" role="status">
+					<span class="visually-hidden">Loading…</span>
+				</div>
+			</div>
+			<div class="section-count" id="model-count" role="status" aria-live="polite"></div>
+			<div class="models-grid" id="available-models"></div>
+			<div class="no-results" id="no-results" style="display: none;">No models match these filters. <button type="button" id="clear-filters" class="btn btn-link">Clear filters</button></div>
+			<div class="pagination" id="pagination"></div>
+			<!-- model-directory --><!-- /model-directory -->
+		</div>
+	</section>
+
+	<ip-footer></ip-footer>
+
+	<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+	<script src="components/ip-footer.js"></script>
+	<script src="scripts/animations.js"></script>
+	<style>.hero-section,ip-navbar,ip-footer,.price-hint{display:none!important}</style>
+<script>
+const realFetch = window.fetch.bind(window);
+const examples = [{"type": "text", "input_modalities": ["text"], "output_modalities": ["text"], "pricing": {"prompt": "0.000001", "completion": "0.000002"}, "id": "example-zdr", "name": "Example: self-hosted", "data_policy": {"training": false, "content_access": "abuse_monitoring_only", "zero_data_retention": true}, "providers": [{"domain": "azure.com", "name": "Microsoft Azure"}]}, {"type": "text", "input_modalities": ["text"], "output_modalities": ["text"], "pricing": {"prompt": "0.000001", "completion": "0.000002"}, "id": "example-abuse", "name": "Example: cloud host", "data_policy": {"training": false, "content_access": "abuse_monitoring_only", "zero_data_retention": false}, "providers": [{"domain": "azure.com", "name": "Microsoft Azure"}]}, {"type": "text", "input_modalities": ["text"], "output_modalities": ["text"], "pricing": {"prompt": "0.000001", "completion": "0.000002"}, "id": "example-contributor", "name": "Example: contributor", "data_policy": {"training": true, "content_access": "provider", "zero_data_retention": false}, "providers": [{"domain": "azure.com", "name": "Microsoft Azure"}]}, {"type": "text", "input_modalities": ["text"], "output_modalities": ["text"], "pricing": {"prompt": "0.000001", "completion": "0.000002"}, "id": "example-unknown", "name": "Example: unconfirmed", "data_policy": {"training": false, "content_access": null, "zero_data_retention": false}, "providers": [{"domain": "azure.com", "name": "Microsoft Azure"}]}];
+window.fetch = (url, options) => {
+  const path = String(url);
+  const json = (body) => Promise.resolve(new Response(JSON.stringify(body), { headers: { "Content-Type": "application/json" } }));
+  if (path.endsWith("/v1/models")) return json({ data: examples });
+  if (path.endsWith("/models")) return json([]);
+  if (path.endsWith("/models/index.json")) return json({});
+  return realFetch(url, options);
+};
+</script>
+<script src="scripts/marketplace-providers.js"></script>
+	<script src="scripts/marketplace-cards.js"></script>
+	<script>
+		const urlParams = new URLSearchParams(window.location.search);
+		let API_BASE = "https://us-east-2.api.inferenceport.ai";
+		if (urlParams.get('staging') == "true") {
+			API_BASE = "https://staging-api.inferenceport.ai";
+		}
+		let cloudModels = [];
+		let localModels = [];
+		let config = null;
+		const requestedModality = (urlParams.get("modality") || "").toLowerCase();
+		const permittedModalities = new Set(["text", "image", "video", "audio", "3d", "embedding", "realtime", "decision", "local"]);
+		let activeFilter = permittedModalities.has(requestedModality) ? requestedModality : "all";
+		let priceRange = "all";
+		let priceSort = "featured";
+		const MODELS_PER_PAGE = 24;
+		let currentPage = 1;
+		let filteredModels = [];
+		let catalogHasFailure = false;
+
+		function isTextModel(m) {
+			const i = Array.isArray(m?.input_modalities) ? m.input_modalities : [];
+			const o = Array.isArray(m?.output_modalities) ? m.output_modalities : [];
+			// Realtime models also take and give text but are not chat models.
+			return m?.type !== "embedding" && m?.type !== "realtime" && m?.type !== "decision" && i.includes("text") && o.includes("text");
+		}
+
+		function matchesPriceRange(price) {
+			if (priceRange === "all") return true;
+			if (price === null) return false;
+			if (priceRange === "zero") return price === 0;
+			if (priceRange === "lt1") return price > 0 && price < 1;
+			if (priceRange === "1to5") return price >= 1 && price < 5;
+			if (priceRange === "5to20") return price >= 5 && price < 20;
+			if (priceRange === "gte20") return price >= 20;
+			return true;
+		}
+
+		async function loadModels() {
+			const spinner = document.getElementById("loading-spinner");
+			spinner.style.display = "block";
+			const failures = [];
+			const [remoteResult, localResult] = await Promise.allSettled([
+				fetch(`${API_BASE}/v1/models`).then(async (res) => {
+					if (!res.ok) throw new Error(`Cloud catalog returned ${res.status}`);
+					const data = await res.json();
+					if (!Array.isArray(data?.data)) throw new Error("Cloud catalog response was invalid");
+					return data.data;
+				}),
+				fetch(`${API_BASE}/models`).then(async (res) => {
+					if (!res.ok) throw new Error(`Local catalog returned ${res.status}`);
+					const data = await res.json();
+					if (!Array.isArray(data)) throw new Error("Local catalog response was invalid");
+					return data;
+				})
+			]);
+			if (remoteResult.status === "fulfilled") {
+				const seen = new Set();
+				cloudModels = remoteResult.value.filter((m) => {
+					if (m.is_ready === false) return false;
+					const k = slug(m) || m.name;
+					if (!k || seen.has(k)) return false;
+					seen.add(k);
+					return true;
+				});
+			} else failures.push(remoteResult.reason);
+			if (localResult.status === "fulfilled") localModels = localResult.value;
+			else failures.push(localResult.reason);
+			spinner.style.display = "none";
+			catalogHasFailure = failures.length > 0;
+			if (failures.length) {
+				console.error("Some model catalogs could not be loaded:", failures);
+			}
+		}
+
+		function scrollToHashModel() {
+			const hash = window.location.hash;
+			if (!hash) return;
+			const modelId = hash.substring(1);
+			const target = document.getElementById(modelId);
+			if (target) {
+				setTimeout(() => {
+					target.scrollIntoView({ behavior: "smooth", block: "center" });
+					target.classList.add("glow-animate");
+					setTimeout(() => target.classList.remove("glow-animate"), 4500);
+				}, 150);
+			}
+		}
+
+		function renderLocalCard(m) {
+			const card = document.createElement("div");
+			card.className = "model-card";
+			card.id = m.name;
+			const normalizedId = m.name.toLowerCase().replace(/\//g, "_");
+			const imgUrl = `https://huggingface.co/buckets/inferenceport-ai/model-info/resolve/compressed/${encodeURIComponent(normalizedId)}.local.webp?download=true`;
+
+			const sizesHtml = (m.sizes || []).map(s => `<span class="size-chip">${escapeHtml(s)}</span>`).join("");
+			const tagsHtml = (m.tags || []).map(t => `<span class="model-pill ${tagPillClass(t)}">${escapeHtml(t)}</span>`).join(" ");
+			const deeplink = "inferenceport-ai:///marketplace/ollama#" + encodeURIComponent(m.name);
+
+			card.innerHTML = `
+					<img class="model-card-image" src="${escapeHtml(imgUrl)}" alt="${escapeHtml(m.name)}" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';" />
+					<div class="model-card-image-placeholder" style="display:none;">${escapeHtml(m.name)}</div>
+					<div class="model-card-content">
+						<div class="model-card-top">
+							<span class="model-card-name">${escapeHtml(m.name)}</span>
+							<span class="model-pill pill-local">LOCAL</span>
+						</div>
+						<p style="font-size:0.78rem;color:var(--muted);margin:0;line-height:1.4;">${escapeHtml(m.description || "")}</p>
+						${sizesHtml ? `<div class="model-sizes">${sizesHtml}</div>` : ""}
+						${tagsHtml ? `<div style="display:flex;gap:4px;flex-wrap:wrap;">${tagsHtml}</div>` : ""}
+						<div class="model-stats">
+							${m.pulls ? `<span>Pulls: ${escapeHtml(m.pulls)}</span>` : ""}
+							${m.updated ? `<span>Updated: ${escapeHtml(m.updated)}</span>` : ""}
+						</div>
+						<div style="display:flex;gap:6px;margin-top:auto;">
+							${m.link ? `<a href="${escapeHtml(m.link)}" target="_blank" rel="noopener" class="btn-card-action btn-more-info" style="flex:1;">More Info</a>` : ""}
+							<a href="${deeplink}" class="btn-card-action btn-open-app" style="flex:1;">Open in App</a>
+						</div>
+					</div>
+				`;
+
+			return card;
+		}
+
+		function renderAll(filter = "") {
+			const container = document.getElementById("available-models");
+			const countEl = document.getElementById("model-count");
+			const noResults = document.getElementById("no-results");
+			const paginationEl = document.getElementById("pagination");
+			container.innerHTML = "";
+			paginationEl.innerHTML = "";
+
+			const showCloud = activeFilter !== "local";
+			const showLocal = activeFilter === "all" || activeFilter === "local";
+
+			let allModels = [];
+
+			if (showCloud) {
+				const filteredCloud = cloudModels.filter((m) => {
+					const query = filter.toLowerCase();
+					const matchesSearch = !query || [m.name, m.id, m.upstream_id, m.openrouter?.slug, Array.isArray(m.service_tiers) ? m.service_tiers.join(" ") : ""].some((v) => String(v || "").toLowerCase().includes(query));
+					const type = modelType(m);
+					const matchesType = activeFilter === "all" || type === activeFilter || (activeFilter === "3d" && type === "3D");
+					return matchesSearch && matchesType;
+				});
+				filteredCloud.forEach(m => allModels.push({ type: "cloud", data: m }));
+			}
+
+			if (showLocal) {
+				const filteredLocal = localModels.filter((m) => {
+					return !filter || (m.name || "").toLowerCase().includes(filter.toLowerCase()) || (m.description || "").toLowerCase().includes(filter.toLowerCase());
+				});
+				filteredLocal.forEach(m => allModels.push({ type: "local", data: m }));
+			}
+
+			// Filter and sort before pagination, so results and counts reflect the full catalog.
+			if (priceRange !== "all") {
+				allModels = allModels.filter(({ type, data }) => type === "cloud" && matchesPriceRange(modelStartingPrice(data)));
+			}
+			if (priceSort === "featured-only") {
+				allModels = allModels.filter(({ type, data }) => type === "cloud" && data.featured === true);
+			}
+			if (priceSort === "featured" || priceSort === "featured-only") {
+				allModels.sort((a, b) => {
+					const rank = ({ type, data }) => type === "cloud" && data.featured === true && Number.isFinite(data.featured_rank) ? data.featured_rank : Number.MAX_SAFE_INTEGER;
+					return rank(a) - rank(b);
+				});
+			} else if (priceSort !== "default") {
+				allModels.sort((a, b) => {
+					const priceA = a.type === "cloud" ? modelStartingPrice(a.data) : null;
+					const priceB = b.type === "cloud" ? modelStartingPrice(b.data) : null;
+					if (priceA === null) return priceB === null ? 0 : 1;
+					if (priceB === null) return -1;
+					return priceSort === "asc" ? priceA - priceB : priceB - priceA;
+				});
+			}
+			const total = allModels.length;
+			const totalPages = Math.ceil(total / MODELS_PER_PAGE);
+
+			if (currentPage > totalPages) currentPage = totalPages;
+			if (currentPage < 1) currentPage = 1;
+
+			const startIdx = (currentPage - 1) * MODELS_PER_PAGE;
+			const endIdx = startIdx + MODELS_PER_PAGE;
+			const pageModels = allModels.slice(startIdx, endIdx);
+
+			pageModels.forEach(m => {
+				const card = m.type === "cloud" ? renderCloudCard(m.data) : renderLocalCard(m.data);
+				container.appendChild(card);
+			});
+
+			if (total === 0) {
+				noResults.style.display = "block";
+				countEl.textContent = "";
+			} else {
+				noResults.style.display = "none";
+				countEl.textContent = `${total} model${total !== 1 ? "s" : ""} available`;
+			}
+			if (catalogHasFailure) {
+				countEl.innerHTML = `${total ? `${total} model${total !== 1 ? "s" : ""} available · ` : ""}Some catalog data could not be loaded. <button type="button" id="retry-load" class="btn btn-link p-0">Retry</button>`;
+				document.getElementById("retry-load").addEventListener("click", async () => {
+					countEl.textContent = "Retrying catalog…";
+					await loadModels();
+					renderAll(document.getElementById("search-models").value);
+				});
+			}
+
+			if (totalPages > 1) {
+				const startNum = startIdx + 1;
+				const endNum = Math.min(endIdx, total);
+
+				paginationEl.innerHTML = `
+						<button class="pagination-btn" id="page-prev" ${currentPage <= 1 ? "disabled" : ""}>&larr; Previous</button>
+						<span class="pagination-info">${startNum}–${endNum} of ${total}</span>
+						<button class="pagination-btn" id="page-next" ${currentPage >= totalPages ? "disabled" : ""}>Next &rarr;</button>
+					`;
+
+				document.getElementById("page-prev").addEventListener("click", () => {
+					currentPage--;
+					renderAll(document.getElementById("search-models").value);
+					container.scrollIntoView({ behavior: "smooth", block: "start" });
+				});
+
+				document.getElementById("page-next").addEventListener("click", () => {
+					currentPage++;
+					renderAll(document.getElementById("search-models").value);
+					container.scrollIntoView({ behavior: "smooth", block: "start" });
+				});
+			}
+		}
+
+		document.getElementById("search-models").addEventListener("input", (e) => {
+			currentPage = 1;
+			renderAll(e.target.value);
+		});
+
+		document.getElementById("price-range").addEventListener("change", (e) => {
+			priceRange = e.target.value;
+			currentPage = 1;
+			renderAll(document.getElementById("search-models").value);
+		});
+		document.getElementById("price-sort").addEventListener("change", (e) => {
+			priceSort = e.target.value;
+			currentPage = 1;
+			renderAll(document.getElementById("search-models").value);
+		});
+
+		document.getElementById("filter-tabs").addEventListener("click", (e) => {
+			const tab = e.target.closest(".filter-tab");
+			if (!tab) return;
+			document.querySelectorAll(".filter-tab").forEach((t) => { t.classList.remove("active"); t.setAttribute("aria-pressed", "false"); });
+			tab.classList.add("active");
+			tab.setAttribute("aria-pressed", "true");
+			activeFilter = tab.dataset.filter;
+			// Keep category URLs shareable and preserve other query parameters.
+			const nextUrl = new URL(window.location.href);
+			if (activeFilter === "all") nextUrl.searchParams.delete("modality");
+			else nextUrl.searchParams.set("modality", activeFilter);
+			window.history.replaceState(null, "", nextUrl);
+			const onlyLocal = activeFilter === "local";
+			if (onlyLocal) {
+				priceRange = "all";
+				priceSort = "featured";
+				document.getElementById("price-range").value = "all";
+				document.getElementById("price-sort").value = "featured";
+			}
+			document.getElementById("price-range").disabled = onlyLocal;
+			document.getElementById("price-sort").disabled = onlyLocal;
+			currentPage = 1;
+			renderAll(document.getElementById("search-models").value);
+		});
+
+		document.getElementById("clear-filters").addEventListener("click", () => {
+			document.getElementById("search-models").value = "";
+			priceRange = "all";
+			priceSort = "featured";
+			document.getElementById("price-range").value = "all";
+			document.getElementById("price-sort").value = "featured";
+			const allTab = document.querySelector('.filter-tab[data-filter="all"]');
+			document.querySelectorAll(".filter-tab").forEach((t) => { t.classList.toggle("active", t === allTab); t.setAttribute("aria-pressed", String(t === allTab)); });
+			activeFilter = "all";
+			document.getElementById("price-range").disabled = false;
+			document.getElementById("price-sort").disabled = false;
+			const nextUrl = new URL(window.location.href);
+			nextUrl.searchParams.delete("modality");
+			window.history.replaceState(null, "", nextUrl);
+			currentPage = 1;
+			renderAll();
+		});
+
+		document.addEventListener("DOMContentLoaded", async () => {
+			// Homepage modality links open the matching catalog category.
+			// Ignore unknown query values rather than activating an invalid filter.
+			const selected = [...document.querySelectorAll(".filter-tab")]
+				.find(tab => tab.dataset.filter === activeFilter);
+			if (selected) {
+				document.querySelectorAll(".filter-tab").forEach(tab => { tab.classList.toggle("active", tab === selected); tab.setAttribute("aria-pressed", String(tab === selected)); });
+			}
+			const onlyLocal = activeFilter === "local";
+			document.getElementById("price-range").disabled = onlyLocal;
+			document.getElementById("price-sort").disabled = onlyLocal;
+			const pages = fetch("/models/index.json")
+				.then((res) => (res.ok ? res.json() : {}))
+				.then(setModelPages)
+				.catch(() => {});
+			await Promise.all([loadModels(), pages]);
+			renderAll();
+			scrollToHashModel();
+		});
+	</script>
+	<script src="scripts/hero-canvas.js"></script>
+</body>
+
+</html>
