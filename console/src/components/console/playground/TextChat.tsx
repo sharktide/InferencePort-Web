@@ -12,6 +12,7 @@ import { fileToDataUrl, uid } from "./api";
 import { CutOffError, requestCompletion } from "./chatStream";
 import { accepts, slug, textModels } from "./models";
 import { supportsBatch } from "../../../lib/batchWorkspace";
+import { parseBlocks, type Block } from "../../../lib/chatMarkdown";
 import BatchActions from "./BatchActions";
 import { Advanced, Button, ErrorNote, Field, IconButton, ModelSelect, Range, Segmented, cx } from "./ui";
 import { useModal } from "../../Modal";
@@ -46,14 +47,6 @@ interface Cfg {
   maxTokens: number | null;
   stream: boolean;
 }
-
-type Block =
-  | { t: "p"; text: string }
-  | { t: "h"; level: number; text: string }
-  | { t: "code"; lang: string; code: string }
-  | { t: "quote"; blocks: Block[] }
-  | { t: "list"; ordered: boolean; items: string[] }
-  | { t: "hr" };
 
 /* ---------- Constants ---------- */
 
@@ -131,87 +124,6 @@ function buildPayload(cfg: Cfg, history: ChatMsg[]): Record<string, unknown> {
 
 /* ---------- Markdown (hand-written, builds React nodes only) ---------- */
 
-const RE_FENCE = /^\s{0,3}(`{3,})\s*([^`\s]*)[^`]*$/;
-const RE_CLOSE = /^\s{0,3}`{3,}\s*$/;
-const RE_HEAD = /^\s{0,3}(#{1,6})\s+(.+?)\s*#*\s*$/;
-const RE_HR = /^\s{0,3}([-*_])(?:\s*\1){2,}\s*$/;
-const RE_QUOTE = /^\s{0,3}>\s?(.*)$/;
-const RE_UL = /^\s{0,3}[-*+]\s+(.*)$/;
-const RE_OL = /^\s{0,3}\d{1,9}[.)]\s+(.*)$/;
-
-function startsBlock(line: string): boolean {
-  return RE_FENCE.test(line) || RE_HEAD.test(line) || RE_HR.test(line) || RE_QUOTE.test(line) || RE_UL.test(line) || RE_OL.test(line);
-}
-
-function parseBlocks(src: string): Block[] {
-  const lines = src.replace(/\r\n?/g, "\n").split("\n");
-  const out: Block[] = [];
-  let i = 0;
-  while (i < lines.length) {
-    const line = lines[i];
-    if (!line.trim()) {
-      i++;
-      continue;
-    }
-    const fence = RE_FENCE.exec(line);
-    if (fence) {
-      // An unterminated fence (common while streaming) runs to the end of the input.
-      const body: string[] = [];
-      i++;
-      while (i < lines.length && !RE_CLOSE.test(lines[i])) {
-        body.push(lines[i]);
-        i++;
-      }
-      i++;
-      out.push({ t: "code", lang: fence[2], code: body.join("\n") });
-      continue;
-    }
-    const head = RE_HEAD.exec(line);
-    if (head) {
-      out.push({ t: "h", level: head[1].length, text: head[2] });
-      i++;
-      continue;
-    }
-    if (RE_HR.test(line)) {
-      out.push({ t: "hr" });
-      i++;
-      continue;
-    }
-    if (RE_QUOTE.test(line)) {
-      const inner: string[] = [];
-      while (i < lines.length) {
-        const m = RE_QUOTE.exec(lines[i]);
-        if (!m) break;
-        inner.push(m[1]);
-        i++;
-      }
-      out.push({ t: "quote", blocks: parseBlocks(inner.join("\n")) });
-      continue;
-    }
-    if (RE_UL.test(line) || RE_OL.test(line)) {
-      const ordered = RE_OL.test(line);
-      const re = ordered ? RE_OL : RE_UL;
-      const items: string[] = [];
-      while (i < lines.length) {
-        const m = re.exec(lines[i]);
-        if (!m) break;
-        items.push(m[1]);
-        i++;
-      }
-      out.push({ t: "list", ordered, items });
-      continue;
-    }
-    const para: string[] = [line];
-    i++;
-    while (i < lines.length && lines[i].trim() && !startsBlock(lines[i])) {
-      para.push(lines[i]);
-      i++;
-    }
-    out.push({ t: "p", text: para.join("\n") });
-  }
-  return out;
-}
-
 const INLINE_SRC =
   "`([^`\\n]+)`" +
   "|\\[([^\\]\\n]+)\\]\\((https?:\\/\\/[^\\s)]+)\\)" +
@@ -254,6 +166,12 @@ function renderLines(text: string, key: string): ReactNode[] {
   );
 }
 
+/* A short item stays on one line; an item with more blocks (code, nested list) renders them all. */
+function renderItem(blocks: Block[], key: string): ReactNode[] {
+  const [first, ...rest] = blocks;
+  return first?.t === "p" ? [...renderLines(first.text, key), ...renderBlocks(rest, key)] : renderBlocks(blocks, key);
+}
+
 function renderBlocks(blocks: Block[], key: string): ReactNode[] {
   return blocks.map((b, i) => {
     const k = `${key}-${i}`;
@@ -269,8 +187,8 @@ function renderBlocks(blocks: Block[], key: string): ReactNode[] {
       case "quote":
         return <blockquote key={k}>{renderBlocks(b.blocks, k)}</blockquote>;
       case "list": {
-        const items = b.items.map((it, j) => <li key={j}>{inline(it, `${k}-${j}`)}</li>);
-        return b.ordered ? <ol key={k}>{items}</ol> : <ul key={k}>{items}</ul>;
+        const items = b.items.map((it, j) => <li key={j}>{renderItem(it, `${k}-${j}`)}</li>);
+        return b.ordered ? <ol key={k} start={b.start}>{items}</ol> : <ul key={k}>{items}</ul>;
       }
       case "hr":
         return <hr key={k} />;
