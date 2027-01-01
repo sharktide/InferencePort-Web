@@ -217,3 +217,13 @@ test("assertOk bounds plain text and reads nested messages", async () => {
     (error) => error.message === "upstream down",
   );
 });
+
+test("validation messages name the field", async () => {
+  const say = async (loc, message) => {
+    fetchImpl = async () => textual(JSON.stringify({ detail: [{ loc, msg: "Field required" }] }), 422);
+    await assert.rejects(apiJson({ apiBase: "https://api.test" }, "/v1/text"), (error) => error.message === message);
+  };
+  await say(["body", "messages", 0, "content"], "messages[0].content: Field required");
+  await say(["query", "limit"], "limit: Field required");
+  for (const loc of [undefined, null, "body", ["body"], [], [{}]]) await say(loc, "Field required");
+});
