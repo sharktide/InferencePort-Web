@@ -364,10 +364,14 @@ details[open] > .shieldConfigSummary::before { transform: rotate(45deg); }
 .modelProviderDomain { color: var(--muted); font-size: .72rem; line-height: 1.25; overflow-wrap: anywhere; }
 .modelProviderExternal { color: var(--muted); flex: 0 0 auto; }
 .modelProviderSrOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-.dataPolicyList { display: flex; flex-wrap: wrap; gap: .3rem; list-style: none; margin: 0; padding: 0; }
-.dataPolicyTag, .dataPolicyWarn { margin: 0; padding: .18rem .5rem; border: 1px solid var(--border); border-radius: var(--r-1); color: var(--muted); font-size: .72rem; font-weight: 600; cursor: help; }
-.dataPolicyWarn { color: #b45309; border-color: rgba(217, 119, 6, .4); }
-[data-theme="dark"] .dataPolicyWarn { color: #fbbf24; }
+.dataPolicy { display: flex; align-items: center; gap: .45rem; margin: 0; font-size: .82rem; font-weight: 500; }
+.dataPolicyShield { flex-shrink: 0; color: var(--muted); }
+.dataPolicy_ok .dataPolicyShield, .dataPolicy_zdr .dataPolicyShield { color: #047857; }
+.dataPolicy_warn .dataPolicyShield { color: #b45309; }
+.dataPolicy_unknown .dataPolicyShield { color: var(--muted); }
+[data-theme="dark"] .dataPolicy_ok .dataPolicyShield, [data-theme="dark"] .dataPolicy_zdr .dataPolicyShield { color: #34d399; }
+[data-theme="dark"] .dataPolicy_warn .dataPolicyShield { color: #fbbf24; }
+.dataPolicyNote { margin: .35rem 0 0; color: var(--muted); font-size: .72rem; line-height: 1.5; }
 
 .modelFilterRow { display: flex; align-items: flex-start; flex-wrap: wrap; gap: .65rem; margin-bottom: 1.25rem; }
 .modelFilterRow .tabs { margin-bottom: 0; }

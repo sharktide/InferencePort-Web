@@ -33,29 +33,34 @@ export function providerLogoUrl(domain: string, theme: "light" | "dark"): string
   return `https://cdn.brandfetch.io/${encodeURIComponent(domain)}?c=1idhv9JFxNDhJr50XTx${theme === "dark" ? "&theme=dark" : ""}`;
 }
 
-export interface DataPolicyTag {
+export type DataPolicyTone = "zdr" | "ok" | "warn" | "unknown";
+
+export interface DataPolicyBadge {
+  tone: DataPolicyTone;
   label: string;
   note: string;
-  warn?: boolean;
 }
 
 // Keep the wording in sync with scripts/marketplace-providers.js.
-// Empty until the catalog publishes data_policy for a model.
-export function dataPolicyTags(value: unknown): DataPolicyTag[] {
-  if (!value || typeof value !== "object") return [];
+// Null until the catalog publishes data_policy for a model.
+export function dataPolicyBadge(value: unknown): DataPolicyBadge | null {
+  if (!value || typeof value !== "object") return null;
   const policy = value as { training?: unknown; content_access?: unknown; zero_data_retention?: unknown };
-  const training: DataPolicyTag = policy.training === true
-    ? { label: "Trains on prompts", note: "Prompts and outputs may be used to train or improve models.", warn: true }
+  const training = policy.training === true
+    ? { label: "Trains on prompts", note: "Prompts and outputs may be used to train or improve models." }
     : policy.training === false
       ? { label: "No training", note: "Prompts and outputs are not used to train models." }
       : { label: "Training not confirmed", note: "We have not confirmed whether prompts are used for training." };
-  const access: DataPolicyTag = policy.content_access === "abuse_monitoring_only"
-    ? { label: "Read for abuse monitoring only", note: "Prompts and outputs are read only to monitor for abuse." }
-    : policy.content_access === "provider"
-      ? { label: "Provider reads data", note: "The model's provider may keep and read your prompts and outputs for its own purposes, such as improving its products.", warn: true }
-      : { label: "Access not confirmed", note: "We have not confirmed what prompts and outputs may be read or used for on this route." };
-  const retention: DataPolicyTag = policy.zero_data_retention === true
-    ? { label: "Full ZDR", note: "Prompts and outputs are not stored after a live request. Batches and files you save are stored." }
-    : { label: "No full ZDR", note: "Prompts and outputs may be stored for a time by us or a provider." };
-  return [training, access, retention];
+  const abuseOnly = policy.content_access === "abuse_monitoring_only";
+  const retention: DataPolicyBadge = policy.content_access === "provider"
+    ? { tone: "warn", label: "Provider may keep data", note: "The model's provider may keep and use your prompts and outputs for its own purposes, such as improving its products." }
+    : abuseOnly && policy.zero_data_retention === true
+      ? { tone: "zdr", label: "Full ZDR", note: "Prompts and outputs are not stored after a live request. Batches and files you save are stored." }
+      : abuseOnly
+        ? { tone: "ok", label: "Abuse monitoring only", note: "Prompts and outputs may be stored for a time and are only used for abuse monitoring." }
+        : { tone: "unknown", label: "Data use not confirmed", note: "We have not confirmed how long prompts and outputs are kept or what they are used for." };
+  // A green shield needs both halves confirmed.
+  const tone: DataPolicyTone = policy.training === true ? "warn"
+    : retention.tone !== "warn" && policy.training !== false ? "unknown" : retention.tone;
+  return { tone, label: `${training.label} \u00b7 ${retention.label}`, note: `${training.note} ${retention.note}` };
 }

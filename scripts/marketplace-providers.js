@@ -114,40 +114,76 @@
     return details;
   }
 
+  const SHIELD = "M12 3 4.5 6v5.6c0 4.6 3.1 8.2 7.5 9.4 4.4-1.2 7.5-4.8 7.5-9.4V6z";
+  const CHECK = "m8.7 11.8 2.3 2.3 4.4-4.5";
+  // Filled shield: full ZDR. Outlined check: abuse monitoring only. Exclamation: provider
+  // may keep or train on data. Question mark: not confirmed.
+  const SHIELDS = {
+    zdr: [{ d: SHIELD, fill: "currentColor" }, { d: CHECK, check: true }],
+    ok: [{ d: SHIELD }, { d: CHECK }],
+    warn: [{ d: SHIELD }, { d: "M12 8v4.6M12 16h.01" }],
+    unknown: [{ d: SHIELD }, { d: "M10 9.7a2 2 0 1 1 2.8 1.9c-.5.3-.8.6-.8 1.2M12 16.2h.01" }],
+  };
+
   // Keep the wording in sync with console/src/lib/modelProviders.ts.
   // Shows nothing until the catalog publishes data_policy for a model.
-  function dataPolicyTags(policy) {
-    if (!policy || typeof policy !== "object") return [];
+  function dataPolicyBadge(policy) {
+    if (!policy || typeof policy !== "object") return null;
     const training = policy.training === true
-      ? { label: "Trains on prompts", note: "Prompts and outputs may be used to train or improve models.", warn: true }
+      ? { label: "Trains on prompts", note: "Prompts and outputs may be used to train or improve models." }
       : policy.training === false
         ? { label: "No training", note: "Prompts and outputs are not used to train models." }
         : { label: "Training not confirmed", note: "We have not confirmed whether prompts are used for training." };
-    const access = policy.content_access === "abuse_monitoring_only"
-      ? { label: "Read for abuse monitoring only", note: "Prompts and outputs are read only to monitor for abuse." }
-      : policy.content_access === "provider"
-        ? { label: "Provider reads data", note: "The model's provider may keep and read your prompts and outputs for its own purposes, such as improving its products.", warn: true }
-        : { label: "Access not confirmed", note: "We have not confirmed what prompts and outputs may be read or used for on this route." };
-    const retention = policy.zero_data_retention === true
-      ? { label: "Full ZDR", note: "Prompts and outputs are not stored after a live request. Batches and files you save are stored." }
-      : { label: "No full ZDR", note: "Prompts and outputs may be stored for a time by us or a provider." };
-    return [training, access, retention];
+    const abuseOnly = policy.content_access === "abuse_monitoring_only";
+    const retention = policy.content_access === "provider"
+      ? { tone: "warn", label: "Provider may keep data", note: "The model's provider may keep and use your prompts and outputs for its own purposes, such as improving its products." }
+      : abuseOnly && policy.zero_data_retention === true
+        ? { tone: "zdr", label: "Full ZDR", note: "Prompts and outputs are not stored after a live request. Batches and files you save are stored." }
+        : abuseOnly
+          ? { tone: "ok", label: "Abuse monitoring only", note: "Prompts and outputs may be stored for a time and are only used for abuse monitoring." }
+          : { tone: "unknown", label: "Data use not confirmed", note: "We have not confirmed how long prompts and outputs are kept or what they are used for." };
+    // A green shield needs both halves confirmed.
+    const tone = policy.training === true ? "warn"
+      : retention.tone !== "warn" && policy.training !== false ? "unknown" : retention.tone;
+    return {
+      tone,
+      label: training.label + " \u00b7 " + retention.label,
+      note: training.note + " " + retention.note,
+      paths: SHIELDS[tone].map((path) => ({
+        d: path.d,
+        fill: path.fill || "none",
+        stroke: path.check && tone === "zdr" ? "var(--surface, #fff)" : "currentColor",
+      })),
+    };
+  }
+
+  function shield(badge) {
+    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    svg.setAttribute("viewBox", "0 0 24 24");
+    svg.setAttribute("class", "data-policy-shield");
+    svg.setAttribute("focusable", "false");
+    svg.setAttribute("aria-hidden", "true");
+    for (const attrs of badge.paths) {
+      const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+      for (const [key, value] of Object.entries(attrs)) path.setAttribute(key, value);
+      path.setAttribute("stroke-width", "1.8");
+      path.setAttribute("stroke-linecap", "round");
+      path.setAttribute("stroke-linejoin", "round");
+      svg.append(path);
+    }
+    return svg;
   }
 
   function createDataPolicy(policy) {
-    const tags = dataPolicyTags(policy);
-    if (!tags.length) return null;
-    const list = element("ul", "data-policy");
-    list.setAttribute("aria-label", "Data handling");
-    for (const tag of tags) {
-      const item = element("li", tag.warn ? "data-policy-tag is-warn" : "data-policy-tag", tag.label);
-      item.title = tag.note;
-      list.append(item);
-    }
-    return list;
+    const badge = dataPolicyBadge(policy);
+    if (!badge) return null;
+    const line = element("p", "data-policy is-" + badge.tone);
+    line.title = badge.note;
+    line.append(shield(badge), element("span", "data-policy-label", badge.label));
+    return line;
   }
 
-  window.InferencePortMarketplaceProviders = { normalizeProviders, createProviderDisclosure, dataPolicyTags, createDataPolicy };
+  window.InferencePortMarketplaceProviders = { normalizeProviders, createProviderDisclosure, dataPolicyBadge, createDataPolicy };
 })();
 
 /* Service tier pills use one color per tier and explain the tier on hover. */

@@ -165,9 +165,12 @@ module.exports = function createRenderer(lib) {
       rows.push(row(model.providers.length === 1 ? "Provider" : "Providers", model.providers.map((p) =>
         `<a class="mp-provider" href="${esc(p.website)}" rel="noopener noreferrer" target="_blank">${logo(p.domain, p.name)}${esc(p.name)}</a>`).join("")));
     }
-    if (model.dataPolicy.length) {
-      rows.push(row("Data handling", model.dataPolicy.map((tag) => `<span class="mp-policy${tag.warn ? " is-warn" : ""}">${esc(tag.label)}</span>`).join(" · "),
-        `<div class="mp-fact-note"><small>${esc(model.dataPolicy.map((tag) => tag.note).join(" "))}</small></div>`));
+    if (model.dataPolicy) {
+      const { tone, label, note, paths } = model.dataPolicy;
+      const shield = `<svg class="data-policy-shield" viewBox="0 0 24 24" aria-hidden="true" focusable="false">${paths.map((p) =>
+        `<path d="${p.d}" fill="${p.fill}" stroke="${p.stroke}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>`).join("")}</svg>`;
+      rows.push(row("Data handling", `<span class="mp-policy is-${tone}">${shield}<span>${esc(label)}</span></span>`,
+        `<div class="mp-fact-note"><small>${esc(note)}</small></div>`));
     }
     return rows.length ? `<dl class="mp-facts">${rows.join("")}</dl>` : "";
   }

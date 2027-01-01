@@ -80,8 +80,12 @@
 .mp-mod .mp-icon { color: var(--material-accent); }
 .mp-provider { color: var(--ink); }
 .mp-provider:hover { text-decoration: underline; }
-.mp-policy.is-warn { color: #b45309; }
-[data-theme="dark"] .mp-policy.is-warn { color: #fbbf24; }
+.mp-policy { display: inline-flex; align-items: center; gap: 8px; }
+.mp-policy .data-policy-shield { width: 18px; height: 18px; flex: none; color: var(--text-muted); }
+.mp-policy.is-ok .data-policy-shield, .mp-policy.is-zdr .data-policy-shield { color: #047857; }
+.mp-policy.is-warn .data-policy-shield { color: #b45309; }
+[data-theme="dark"] .mp-policy.is-ok .data-policy-shield, [data-theme="dark"] .mp-policy.is-zdr .data-policy-shield { color: #34d399; }
+[data-theme="dark"] .mp-policy.is-warn .data-policy-shield { color: #fbbf24; }
 .mp-meter { height: 5px; margin: 0 0 10px; border-radius: 9px; background: var(--border); overflow: hidden; }
 .mp-meter i { display: block; height: 100%; background: var(--gold); border-radius: 9px; }
 

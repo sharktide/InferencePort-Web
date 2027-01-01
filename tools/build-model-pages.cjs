@@ -132,7 +132,7 @@ function identify(model) {
 }
 
 function prepare(catalog) {
-  const { normalizeProviders, dataPolicyTags } = loadProviderFilter();
+  const { normalizeProviders, dataPolicyBadge } = loadProviderFilter();
   const seen = new Set();
   const models = [];
   for (const raw of catalog) {
@@ -151,7 +151,7 @@ function prepare(catalog) {
       publisherName: PUBLISHER_NAMES[ids.publisher] || titleCase(ids.publisher),
       description: publicDescription(raw),
       providers: normalizeProviders(raw.providers),
-      dataPolicy: dataPolicyTags(raw.data_policy),
+      dataPolicy: dataPolicyBadge(raw.data_policy),
     });
   }
   const names = new Map();
