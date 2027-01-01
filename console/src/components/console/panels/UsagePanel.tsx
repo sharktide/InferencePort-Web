@@ -5,9 +5,9 @@ import styles from "./Panel.module.css";
 import PersonalUsageDashboard from "./PersonalUsageDashboard";
 import { creditsLabel } from "./UsageBreakdownView";
 import { fractionalCreditsLabel } from "../../../lib/usageAnalytics";
+import { formatMeter, meterPercent, type Meter } from "../../../lib/planMeters";
 
 interface Props { session: { access_token?: string } | null; apiBase: string }
-interface Meter { used?: number; limit?: number; remaining?: number }
 interface LedgerEntry {
   id?: string;
   entry_type?: string;
@@ -27,14 +27,6 @@ const meterList: { label: string; key: string }[] = [
   { label: "AI Shield · Daily", key: "aiShieldDaily" },
   { label: "Server token checks · Daily", key: "verifyTokenWithEmailDaily" },
 ];
-function formatMeter(meter?: Meter) {
-  if (!meter || !Number.isFinite(meter.limit) || !Number.isFinite(meter.used)) return "No plan meter reported";
-  return String(meter.used) + " / " + String(meter.limit) + " (" + String(meter.remaining ?? Math.max(0, (meter.limit || 0) - (meter.used || 0))) + " remaining)";
-}
-function meterPercent(meter?: Meter) {
-  return meter && typeof meter.used === "number" && typeof meter.limit === "number" && meter.limit > 0
-    ? Math.max(0, Math.min(100, meter.used / meter.limit * 100)) : null;
-}
 function formatDate(value?: string) {
   const t = Date.parse(value || "");
   return Number.isFinite(t) ? new Date(t).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" }) : "Unknown date";
