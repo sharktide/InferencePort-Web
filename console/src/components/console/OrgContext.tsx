@@ -74,6 +74,8 @@ export function OrgProvider({ session, apiBase, children }: { session: any; apiB
   const [orgs, setOrgs] = useState<OrgSummary[] | null>(null);
   const [orgsToken, setOrgsToken] = useState<string | undefined>();
   const [selection, setSelection] = useState(() => {
+    // OAuth credit approvals always use the personal account without changing the saved workspace.
+    if (typeof window !== "undefined" && window.location.pathname.endsWith("/authorized-apps/") && new URLSearchParams(window.location.search).has("client_id")) return { slug: null, explicit: false };
     const shared = typeof window === "undefined" ? null : readSharedWorkspace();
     return { slug: shared ?? readStored(userId), explicit: shared !== null };
   });

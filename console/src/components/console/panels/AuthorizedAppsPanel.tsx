@@ -4,6 +4,7 @@ import Icon from "../../Icon";
 import { useState, useEffect, useCallback } from "react";
 import styles from "./Panel.module.css";
 import panelStyles from "./AuthorizedAppsPanel.module.css";
+import OAuthApps from "./OAuthApps";
 
 interface Props { session: any; config: any; apiBase: string; supabase: any; }
 
@@ -39,7 +40,7 @@ const OAUTH_SCOPE_LABELS: Record<string, string> = {
   "gen:subscription": "Gen (Subscription) API Deduction",
 };
 
-const BILLING_SCOPES = ["p2g:deduct", "gen:subscription"];
+
 
 function humanizeScope(scope: string) {
   return OAUTH_SCOPE_LABELS[scope] || scope;
@@ -53,6 +54,7 @@ function formatDateTime(value: string | null) {
 }
 
 export default function AuthorizedAppsPanel({ session, config, apiBase, supabase }: Props) {
+  const [grantRevision, refreshGrants] = useState(0);
   const [grants, setGrants] = useState<any[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -116,6 +118,7 @@ export default function AuthorizedAppsPanel({ session, config, apiBase, supabase
         if (!grant.clientId) throw new Error("Missing client ID for this grant.");
         await supabase.rpc("revoke_oauth_grant", { p_client_id: grant.clientId });
       }
+      refreshGrants(x => x + 1);
       setGrants((prev) => prev.filter((g) =>
         !((grant.clientId && g.clientId === grant.clientId) || (grant.grantId && g.grantId === grant.grantId))
       ));
@@ -139,6 +142,8 @@ export default function AuthorizedAppsPanel({ session, config, apiBase, supabase
   return (
     <div className={`${styles.panel} ${styles.active} ${panelStyles.panel}`}>
       <section className={`${styles.card} ${styles.wide}`}>
+        <OAuthApps key={session.user.id + ":" + grantRevision} token={session.access_token} email={session.user.email} apiBase={apiBase} />
+        <h3>Sign-in permissions</h3>
         <div className={styles.oauthWarning}><span className={styles.oauthWarningIcon} aria-hidden="true"><Icon name="warning" /></span><p>Applications with access to your account can act according to the permissions you&apos;ve granted. Revoke access for apps you no longer trust.</p></div>
         <div className={styles.oauthToolbar}><input type="search" placeholder="Search authorized applications..." aria-label="Search authorized applications" value={search} onChange={(e) => setSearch(e.target.value)} style={{ maxWidth: 340 }} /></div>
 
@@ -164,7 +169,6 @@ export default function AuthorizedAppsPanel({ session, config, apiBase, supabase
               </div>
               <div className={styles.oauthScopeList}>
                 {grant.scopes.length > 0 ? grant.scopes.map((s: string, i: number) => <span key={i} className={styles.oauthScopeChip}>{humanizeScope(s)}</span>) : <span className={`${styles.muted} ${styles.tiny}`}>No scopes reported</span>}
-                {BILLING_SCOPES.filter((s) => !grant.scopes.includes(s)).map((s) => <span key={s} className={styles.oauthScopeChip}>{humanizeScope(s)}</span>)}
               </div>
               <div className={styles.oauthGrantFooter}>
                 <details className="oauth-advanced-details">

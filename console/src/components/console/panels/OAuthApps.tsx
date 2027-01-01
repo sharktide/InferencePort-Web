@@ -1,0 +1,478 @@
+"use client";
+import { useCallback, useState, useEffect } from "react";
+import ui from "./OAuthApps.module.css";
+
+const rights: Record<string, string> = {
+	chat: "Send chat completions",
+	embeddings: "Create embeddings",
+	images: "Generate images",
+	speech: "Synthesize speech",
+	transcription: "Transcribe audio",
+};
+type App = {
+	client_id: string;
+	name: string;
+	redirects: string[];
+	scopes: string[];
+	confidential: boolean;
+};
+type Grant = Pick<App, "client_id" | "name" | "scopes"> & {
+	budget: number;
+	expires_at: string;
+	redirect_uri: string;
+	last_used_at: string | null;
+};
+type Dashboard = { apps: App[]; grants: Grant[] };
+type Preview = { name: string; scopes: string[]; revision: string };
+const empty: App = {
+	client_id: "",
+	name: "",
+	redirects: [""],
+	scopes: [],
+	confidential: false,
+};
+const fields = [
+	"response_type",
+	"client_id",
+	"redirect_uri",
+	"state",
+	"scope",
+	"code_challenge",
+	"code_challenge_method",
+];
+
+function requestParams() {
+	const params = new URLSearchParams(window.location.search);
+	if (!params.has("client_id")) return null;
+	if (
+		window.self !== window.top ||
+		fields.some((k) => params.getAll(k).length !== 1)
+	)
+		throw Error("Open a complete authorization link in a new window.");
+	return Object.fromEntries(fields.map((k) => [k, params.get(k)!]));
+}
+export default function OAuthApps({
+	token,
+	email,
+	apiBase,
+}: {
+	token: string;
+	email: string;
+	apiBase: string;
+}) {
+	const [data, setData] = useState<Dashboard>();
+	const [pending, setPending] = useState<{
+		request: Record<string, string>;
+		preview: Preview;
+	}>();
+	const [budget, setBudget] = useState("1");
+	const [error, setError] = useState("");
+	const [busy, setBusy] = useState(false);
+	const [draft, setDraft] = useState<App>();
+	const [secret, setSecret] = useState("");
+	const [revision, reload] = useState(0);
+	const call = useCallback(
+		async (path: string, method = "GET", body?: unknown) => {
+			const response = await fetch(apiBase + "/v1/oauth/" + path, {
+				method,
+				cache: "no-store",
+				headers: {
+					Authorization: "Bearer " + token,
+					"Content-Type": "application/json",
+				},
+				body: body ? JSON.stringify(body) : undefined,
+			});
+			const result = await response.json().catch(() => null);
+			if (!response.ok || !result)
+				throw Error(
+					typeof result?.detail === "string"
+						? result.detail
+						: "Unable to complete this OAuth request. Check the details and retry.",
+				);
+			return result;
+		},
+		[apiBase, token],
+	);
+	useEffect(() => {
+		let live = true;
+		setError("");
+		(async () => {
+			const request = requestParams();
+			if (request) {
+				const preview = await call("preview", "POST", request);
+				if (live) setPending({ request, preview });
+			} else {
+				const result = await call("apps");
+				if (live) setData(result);
+			}
+		})().catch((e) => {
+			if (live) setError(e.message);
+		});
+		return () => {
+			live = false;
+		};
+	}, [call, revision]);
+	async function run(action: () => Promise<void>) {
+		if (busy) return;
+		setBusy(true);
+		setError("");
+		try {
+			await action();
+		} catch (e) {
+			setError(e instanceof Error ? e.message : "Request failed");
+		} finally {
+			setBusy(false);
+		}
+	}
+	const warning = error && (
+		<p role="alert" className={ui.warning}>
+			{error}{" "}
+			<button className="ghost" onClick={() => reload((x) => x + 1)}>
+				Retry
+			</button>
+		</p>
+	);
+	function decide(approve: boolean) {
+		if (!pending) return;
+		const { request, preview } = pending;
+		void run(async () => {
+			const result = await call("authorize", "POST", {
+				...request,
+				revision: preview.revision,
+				approve,
+				budget: approve ? budget : 1,
+			});
+			window.location.assign(result.redirect);
+		});
+	}
+	if (pending) {
+		const { request, preview } = pending;
+		return (
+			<section className={ui.box}>
+				<h2>Allow {preview.name} to spend your credits?</h2>
+				<p>
+					Signed in as <strong>{email}</strong>. This third-party app
+					will receive access at <code>{request.redirect_uri}</code>.
+					Check the address before continuing.
+				</p>
+				<ul>
+					{preview.scopes.map((scope) => (
+						<li key={scope}>{rights[scope]}</li>
+					))}
+				</ul>
+				<form
+					onSubmit={(e) => {
+						e.preventDefault();
+						decide(true);
+					}}
+				>
+					<label>
+						Monthly credit limit
+						<input
+							type="number"
+							required
+							min="0.0001"
+							max="10000"
+							step="0.0001"
+							value={budget}
+							onChange={(e) => setBudget(e.target.value)}
+						/>
+					</label>
+					<p>
+						Requests use your personal balance, including any
+						enabled auto top-up. Access lasts 30 days. The budget
+						resets on the first of each month (UTC). Reconnecting
+						replaces the previous grant and starts a fresh budget.
+					</p>
+					<p>
+						Continue with the same account on the Supabase consent
+						screen. Revoke access here anytime.
+					</p>
+					{warning}
+					<div className={ui.actions}>
+						<button
+							type="button"
+							disabled={busy}
+							className="ghost"
+							onClick={() => decide(false)}
+						>
+							Deny
+						</button>
+						<button disabled={busy} className={ui.primary}>
+							Continue to authorization
+						</button>
+					</div>
+				</form>
+			</section>
+		);
+	}
+	function remove(kind: "grants" | "apps", item: Grant | App) {
+		if (
+			!confirm(
+				kind === "apps"
+					? "Delete " +
+							item.name +
+							" and revoke access for every user?"
+					: "Stop " + item.name + " from spending your credits?",
+			)
+		)
+			return;
+		void run(async () => {
+			await call(kind + "/" + item.client_id, "DELETE");
+			setSecret("");
+			setDraft(undefined);
+			reload((x) => x + 1);
+		});
+	}
+	function save() {
+		if (!draft) return;
+		const { client_id, ...values } = draft;
+		if (
+			client_id &&
+			!confirm(
+				"Saving revokes every existing grant and replaces any client secret. Continue?",
+			)
+		)
+			return;
+		void run(async () => {
+			const result = await call(
+				client_id ? "apps/" + client_id : "apps",
+				client_id ? "PUT" : "POST",
+				{
+					...values,
+					redirects: values.redirects
+						.map((x) => x.trim())
+						.filter(Boolean),
+				},
+			);
+			setSecret(result.client_secret || "");
+			setDraft(undefined);
+			reload((x) => x + 1);
+		});
+	}
+	return (
+		<section className={ui.box}>
+			<h3>Credit permissions</h3>
+			{warning}
+			{!data && !error && <p>Loading applications…</p>}
+			{data && (
+				<>
+					{!data.grants.length && (
+						<p>No apps have permission to spend your credits.</p>
+					)}
+					{data.grants.map((g) => (
+						<div key={g.client_id} className={ui.row}>
+							<div>
+								<strong>{g.name}</strong>
+								<p>{g.redirect_uri}</p>
+								<p>
+									{g.scopes.join(", ")} · {g.budget}{" "}
+									credits/month · Expires{" "}
+									{new Date(
+										g.expires_at,
+									).toLocaleDateString()}
+								</p>
+								<small>
+									Last used{" "}
+									{g.last_used_at
+										? new Date(
+												g.last_used_at,
+											).toLocaleString()
+										: "never"}
+								</small>
+							</div>
+							<button
+								className="ghost"
+								disabled={busy}
+								onClick={() => remove("grants", g)}
+							>
+								Revoke spending
+							</button>
+						</div>
+					))}
+					<div className={ui.row}>
+						<div>
+							<h3>OAuth applications</h3>
+							<p>
+								Let users authorize requests against their own
+								InferencePort balance.
+							</p>
+						</div>
+						{!draft && (
+							<button
+								className={ui.primary}
+								disabled={busy}
+								onClick={() => {
+									setDraft(empty);
+									setSecret("");
+								}}
+							>
+								Register app
+							</button>
+						)}
+					</div>
+					{secret && (
+						<div role="status" className={ui.notice}>
+							<strong>
+								Save this client secret now. It won’t appear
+								again.
+							</strong>
+							<code>{secret}</code>
+							<button
+								className="ghost"
+								onClick={() => setSecret("")}
+							>
+								Dismiss
+							</button>
+						</div>
+					)}
+					{draft && (
+						<form
+							onSubmit={(e) => {
+								e.preventDefault();
+								save();
+							}}
+						>
+							<h4>
+								{draft.client_id
+									? "Edit application"
+									: "Register application"}
+							</h4>
+							<label>
+								Application name
+								<input
+									required
+									maxLength={48}
+									value={draft.name}
+									onChange={(e) =>
+										setDraft({
+											...draft,
+											name: e.target.value,
+										})
+									}
+								/>
+							</label>
+							<label>
+								Callback URLs
+								<textarea
+									required
+									rows={3}
+									placeholder="https://example.com/oauth/callback"
+									value={draft.redirects.join("\n")}
+									onChange={(e) =>
+										setDraft({
+											...draft,
+											redirects:
+												e.target.value.split("\n"),
+										})
+									}
+								/>
+							</label>
+							<small>
+								One exact HTTPS URL per line, up to 10. Include
+								a path. HTTP is allowed for localhost and
+								127.0.0.1.
+							</small>
+							<fieldset>
+								<legend>Allowed permissions</legend>
+								{Object.entries(rights).map(([id, label]) => (
+									<label key={id} className={ui.check}>
+										<input
+											type="checkbox"
+											checked={draft.scopes.includes(id)}
+											onChange={(e) =>
+												setDraft({
+													...draft,
+													scopes: e.target.checked
+														? [...draft.scopes, id]
+														: draft.scopes.filter(
+																(s) => s !== id,
+															),
+												})
+											}
+										/>
+										{label} <code>{id}</code>
+									</label>
+								))}
+							</fieldset>
+							<label className={ui.check}>
+								<input
+									type="checkbox"
+									checked={draft.confidential}
+									onChange={(e) =>
+										setDraft({
+											...draft,
+											confidential: e.target.checked,
+										})
+									}
+								/>
+								Require a client secret for a server-side app
+							</label>
+							<p>
+								All apps use PKCE. Browser and mobile apps
+								should leave this unchecked.
+							</p>
+							{draft.client_id && (
+								<p>
+									Saving disconnects all users and rotates the
+									secret for confidential apps.
+								</p>
+							)}
+							<div className={ui.actions}>
+								<button
+									type="button"
+									disabled={busy}
+									className="ghost"
+									onClick={() => setDraft(undefined)}
+								>
+									Cancel
+								</button>
+								<button
+									className={ui.primary}
+									disabled={busy || !draft.scopes.length}
+								>
+									{draft.client_id
+										? "Save and revoke grants"
+										: "Register application"}
+								</button>
+							</div>
+						</form>
+					)}
+					{data.apps.map((a) => (
+						<div key={a.client_id} className={ui.row}>
+							<div>
+								<strong>{a.name}</strong> ·{" "}
+								{a.confidential ? "Confidential" : "Public"}
+								<code>Client ID · {a.client_id}</code>
+								<p>{a.scopes.join(", ")}</p>
+								{a.redirects.map((url) => (
+									<code key={url}>{url}</code>
+								))}
+							</div>
+							<div className={ui.actions}>
+								<button
+									disabled={busy}
+									className="ghost"
+									onClick={() => {
+										setSecret("");
+										setDraft(a);
+									}}
+								>
+									Edit
+									{a.confidential ? " / rotate secret" : ""}
+								</button>
+								<button
+									disabled={busy}
+									className="ghost"
+									onClick={() => remove("apps", a)}
+								>
+									Delete
+								</button>
+							</div>
+						</div>
+					))}
+				</>
+			)}
+		</section>
+	);
+}

@@ -13,7 +13,7 @@ import ui from "./AssetStorage.module.css";
 
 const personalLinks: { title: string; description: string; tab: string; icon: IconName }[] = [
   { title: "Account", description: "Profile, sign-in and account security.", tab: "account", icon: "user-circle" },
-  { title: "Connected apps", description: "Manage authorized integrations.", tab: "authorized-apps", icon: "plugs-connected" },
+  { title: "Connected apps", description: "Register OAuth apps and manage sign-in and credit permissions.", tab: "authorized-apps", icon: "plugs-connected" },
 ];
 const orgLinks: typeof personalLinks = [
   { title: "Policies", description: "Model access, key restrictions and member limits.", tab: "org-policies", icon: "shield-check" },

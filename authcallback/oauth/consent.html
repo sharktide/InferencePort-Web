@@ -1152,19 +1152,20 @@
       }
 
       let domain = client.domain || "";
-      if (!domain && details?.redirect_url) {
+      const callbackUri = details?.redirect_uri || details?.redirect_url;
+      if (!domain && callbackUri) {
         try {
-          domain = new URL(details.redirect_url).hostname;
+          domain = new URL(callbackUri).hostname;
         } catch {
-          domain = details.redirect_url;
+          domain = callbackUri;
         }
       }
       appDomainEl.textContent = domain;
       connectDomainEl.hidden = !domain;
       trustDomainEl.textContent = domain || "this application";
 
-      if (details?.redirect_url) {
-        redirectUriEl.textContent = details.redirect_url;
+      if (callbackUri) {
+        redirectUriEl.textContent = callbackUri;
         redirectUriEl.closest(".redirect-uri-display").style.display = "";
       } else {
         redirectUriEl.closest(".redirect-uri-display").style.display = "none";
@@ -1173,7 +1174,10 @@
       const requestedScopes = (details?.scope || "").split(/\s+/).filter(Boolean);
       scopeList.innerHTML = "";
 
-      const ALWAYS_SHOW_SCOPES = ["p2g:deduct", "gen:subscription"];
+      // Managed clients return to Lightning. Their credit permissions were
+      // selected in the console. Keep legacy billing warnings for direct clients.
+      const ALWAYS_SHOW_SCOPES = callbackUri === "https://api.inferenceport.ai/v1/oauth/callback"
+        ? [] : ["p2g:deduct", "gen:subscription"];
       const scopeSet = new Set(requestedScopes);
 
       function appendScope(scope, unknown = false) {
