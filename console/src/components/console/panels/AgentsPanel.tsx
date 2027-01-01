@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, useCallback } from "react";
+import { errorMessage } from "../playground/api";
 import styles from "./Panel.module.css";
 import agentStyles from "./AgentsPanel.module.css";
 import ContextChip from "../ContextChip";
@@ -222,10 +223,7 @@ export default function AgentsPanel({ session, apiBase }: Props) {
   const fj = async (path: string, opts: RequestInit = {}) => {
     const r = await fetch(`${apiBase}${path}`, opts);
     const d = await r.json().catch(() => ({}));
-    if (!r.ok) {
-      const errMsg = d.detail || (typeof d.error === "object" ? d.error?.message : d.error) || `HTTP ${r.status}`;
-      throw new Error(typeof errMsg === "string" ? errMsg : JSON.stringify(errMsg));
-    }
+    if (!r.ok) throw new Error(errorMessage(d, `HTTP ${r.status}`));
     return d;
   };
 

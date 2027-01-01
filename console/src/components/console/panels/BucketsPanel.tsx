@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useOrgContext } from "../OrgContext";
+import { errorMessage } from "../playground/api";
 import styles from "./Panel.module.css";
 import ui from "./BucketsPanel.module.css";
 import BucketConnection from "./BucketConnection";
@@ -102,7 +103,7 @@ export default function BucketsPanel({ apiBase, session }: { apiBase: string; se
     if (!response.ok) {
       const body = await response.text();
       let detail = "";
-      try { detail = JSON.parse(body).detail; } catch { detail = xmlValue(body, "Message"); }
+      try { detail = errorMessage(JSON.parse(body), ""); } catch { detail = xmlValue(body, "Message"); }
       throw Object.assign(new Error(detail || `Request failed (HTTP ${response.status}).`), { status: response.status });
     }
     if (raw) return response;

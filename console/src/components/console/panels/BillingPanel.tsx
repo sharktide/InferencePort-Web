@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, useCallback, useRef } from "react";
+import { errorMessage } from "../playground/api";
 import styles from "./Panel.module.css";
 import billingStyles from "./BillingPanel.module.css";
 import { useModal } from "../../Modal";
@@ -49,7 +50,7 @@ export default function BillingPanel({ config, session, apiBase }: BillingPanelP
   const visiblePacks = showAllPacks ? packs : defaultPacks;
 
   const authH = () => ({ "Content-Type": "application/json", Authorization: `Bearer ${session?.access_token}` });
-  const fj = async (path: string, opts: RequestInit = {}) => { const r = await fetch(`${apiBase}${path}`, opts); const d = await r.json().catch(() => ({})); if (!r.ok) throw new Error(d.detail || d.error || `HTTP ${r.status}`); return d; };
+  const fj = async (path: string, opts: RequestInit = {}) => { const r = await fetch(`${apiBase}${path}`, opts); const d = await r.json().catch(() => ({})); if (!r.ok) throw new Error(errorMessage(d, `HTTP ${r.status}`)); return d; };
 
   const loadBillingData = useCallback(async () => {
     if (!session?.access_token) return;
