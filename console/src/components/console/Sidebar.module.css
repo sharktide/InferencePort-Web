@@ -3,7 +3,7 @@
   top: 60px;
   display: flex;
   flex-direction: column;
-  gap: 1.7rem;
+  gap: 1.1rem;
   padding: 1.25rem 0.75rem 1rem;
   background: var(--bg);
   border-right: 1px solid var(--border);
@@ -45,13 +45,13 @@
 .consoleNavTab {
   position: relative;
   width: 100%;
-  min-height: 38px;
+  min-height: 32px;
   justify-content: flex-start;
   gap: 0.65rem;
   background: transparent;
   color: var(--text-2);
   border: 0;
-  padding: 0.5rem 0.7rem;
+  padding: 0.35rem 0.7rem;
   border-radius: var(--r-0);
   font-size: 0.875rem;
   font-weight: 500;

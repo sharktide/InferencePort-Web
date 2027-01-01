@@ -32,8 +32,7 @@ export default function TopBar({
         <div>
           <h1 id="app-name">
             <span className={styles.brandEmphasis}>{appName}</span>{" "}
-            <span className={styles.brandDesktop}>Developer Console</span>
-            <span className={styles.brandMobile}>Console</span>
+            <span className={styles.product}>Console</span>
           </h1>
         </div>
       </div>

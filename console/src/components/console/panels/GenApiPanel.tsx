@@ -27,7 +27,6 @@ export default function GenApiPanel({ session }: Props) {
   return (
     <div className={`${styles.panel} ${styles.active}`}>
       <section className={`${styles.card} ${styles.wide}`}>
-        <h2 className={styles.heading}>Generation API</h2>
         <div className={styles.apiDocContent}>
           <p>Use the <strong>Gen API</strong> when requests should draw from your subscription quota. Its endpoints use the <code>/gen</code> prefix and follow subscription tier limits.</p>
           <h3>Authentication</h3>

@@ -47,7 +47,7 @@
   gap: 0.5rem;
   padding: 0.65rem 0.75rem;
   background: transparent !important;
-  border: 1.5px solid var(--border);
+  border: 1px solid var(--border);
   border-radius: var(--r-2);
   color: var(--text) !important;
   font-family: var(--sans);
@@ -90,8 +90,6 @@
   font-size: 0.72rem;
   font-weight: 500;
   color: var(--muted);
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
 }
 
 .authForm {
@@ -115,7 +113,7 @@
   width: 100%;
   padding: 0.7rem 0.9rem;
   background: transparent;
-  border: 1.5px solid var(--border);
+  border: 1px solid var(--border);
   border-radius: var(--r-2);
   font-family: var(--sans);
   font-size: 0.88rem;
@@ -244,7 +242,7 @@
   gap: 1rem;
   padding: 1.25rem;
   background: var(--surface-2);
-  border: 1.5px solid var(--border);
+  border: 1px solid var(--border);
   border-radius: var(--r-2);
 }
 
@@ -309,7 +307,7 @@
 
 .balanceCard {
   background: var(--surface-2);
-  border: 1.5px solid var(--border);
+  border: 1px solid var(--border);
   border-radius: var(--r-2);
   padding: 1.75rem;
 }
@@ -317,8 +315,6 @@
 .balanceLabel {
   font-size: 0.72rem;
   font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
   color: var(--muted);
   margin-bottom: 0.5rem;
 }
@@ -346,7 +342,7 @@
 
 .statItem {
   background: var(--surface-2);
-  border: 1.5px solid var(--border);
+  border: 1px solid var(--border);
   border-radius: var(--r-2);
   padding: 1.25rem;
 }
@@ -355,8 +351,6 @@
   display: block;
   font-size: 0.72rem;
   font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.07em;
   color: var(--muted);
   margin-bottom: 0.5rem;
 }
@@ -378,8 +372,6 @@
 .noticeLevel {
   font-size: 0.7rem;
   font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
   color: var(--accent);
   display: block;
   margin-bottom: 0.4rem;
@@ -401,7 +393,7 @@
 
 .packCard {
   background: var(--surface-2);
-  border: 1.5px solid var(--border);
+  border: 1px solid var(--border);
   border-radius: var(--r-2);
   padding: 1.5rem;
   display: flex;
@@ -472,7 +464,7 @@
 
 .infoItem {
   background: var(--surface-2);
-  border: 1.5px solid var(--border);
+  border: 1px solid var(--border);
   border-radius: var(--r-2);
   padding: 1rem 1.25rem;
   display: flex;
@@ -483,8 +475,6 @@
 .infoLabel {
   font-size: 0.7rem;
   font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
   color: var(--muted);
 }
 
@@ -515,7 +505,7 @@
   font-size: 0.72rem;
   font-weight: 600;
   padding: 0.25rem 0.6rem;
-  border-radius: 999px;
+  border-radius: var(--r-0);
   width: fit-content;
 }
 
@@ -541,7 +531,7 @@
   width: 100%;
   padding: 0.7rem 0.9rem;
   background: transparent;
-  border: 1.5px solid var(--border);
+  border: 1px solid var(--border);
   border-radius: var(--r-2);
   font-family: var(--sans);
   font-size: 0.88rem;
@@ -574,7 +564,7 @@
   align-items: flex-start;
   gap: 0.75rem;
   background: var(--surface-2);
-  border: 1.5px solid var(--border);
+  border: 1px solid var(--border);
   border-radius: var(--r-2);
   padding: 1rem 1.25rem;
 }
@@ -652,7 +642,7 @@
   gap: 1rem;
   padding: 1rem 1.25rem;
   background: var(--surface-2);
-  border: 1.5px solid var(--border);
+  border: 1px solid var(--border);
   border-radius: var(--r-2);
 }
 
@@ -661,7 +651,7 @@
   height: 40px;
   border-radius: var(--r-2);
   background: var(--surface);
-  border: 1.5px solid var(--border);
+  border: 1px solid var(--border);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -774,8 +764,8 @@
 .primaryBtn, .packBtn { background: #fcd704 !important; color: #171717 !important; border-radius: 6px; }
 .userBadge { background: var(--surface); border-width: 1px; }
 .userAvatar { background: #fcd704; color: #171717; }
-.infoItem { background: var(--surface); border-width: 1px; }
-.infoLabel, .dangerZoneLabel { letter-spacing: .04em; }
+.infoItem { background: none; border: 0; border-top: 1px solid var(--border); border-radius: 0; padding: 0.75rem 0; }
+.infoLabel, .dangerZoneLabel { }
 .providerNote, .linkedItem { background: var(--surface); border-width: 1px; }
 .linkedStatus { color: var(--success-ink, #166534); }
 .notice { background: var(--surface-2); border-color: var(--border); }

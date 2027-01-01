@@ -234,7 +234,7 @@
 .errorState button { min-height: 34px; padding: 0 .8rem; border: 1px solid var(--border); border-radius: var(--r-0); background: var(--surface); color: var(--text); cursor: pointer; }
 .statCard, .modelCard, .tableHeader, .tableRow, .emptyState, .timeFilter { border-radius: var(--r-1); }
 .timeFilter { margin-bottom: 1rem; }
-.sectionLabel { color: var(--text-2); font-size: .76rem; text-transform: uppercase; letter-spacing: .06em; }
+.sectionLabel { color: var(--text-2); font-size: .76rem; }
 .sectionLabel::before { display: none; }
 
 @keyframes fadeSlideIn {

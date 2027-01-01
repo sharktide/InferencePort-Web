@@ -197,12 +197,12 @@ export default function BillingPanel({ config, session, apiBase }: BillingPanelP
               <div className={billingStyles.balanceUnit}>credits</div>
               <div style={{ display: "flex", gap: "1.5rem", marginTop: "0.75rem", paddingTop: "0.75rem", borderTop: "1px solid var(--border)" }}>
                 <div>
-                  <div style={{ fontSize: "0.7rem", textTransform: "uppercase", letterSpacing: "0.06em", color: "var(--muted)", marginBottom: "0.2rem" }}>Paid Credits</div>
-                  <div style={{ fontFamily: "var(--mono)", fontSize: "1.1rem", fontWeight: 600, color: "#22c55e" }}>{Number(wallet.paid_credits || 0).toFixed(4)}</div>
+                  <div style={{ fontSize: "0.75rem", color: "var(--muted)", marginBottom: "0.2rem" }}>Paid credits</div>
+                  <div style={{ fontFamily: "var(--mono)", fontSize: "1.1rem", fontWeight: 600, color: "var(--text)" }}>{Number(wallet.paid_credits || 0).toFixed(4)}</div>
                 </div>
                 <div>
-                  <div style={{ fontSize: "0.7rem", textTransform: "uppercase", letterSpacing: "0.06em", color: "var(--muted)", marginBottom: "0.2rem" }}>Promotional Credits</div>
-                  <div style={{ fontFamily: "var(--mono)", fontSize: "1.1rem", fontWeight: 600, color: "#a78bfa" }}>{Number(wallet.promotional_credits || 0).toFixed(4)}</div>
+                  <div style={{ fontSize: "0.75rem", color: "var(--muted)", marginBottom: "0.2rem" }}>Promotional credits</div>
+                  <div style={{ fontFamily: "var(--mono)", fontSize: "1.1rem", fontWeight: 600, color: "var(--text)" }}>{Number(wallet.promotional_credits || 0).toFixed(4)}</div>
                 </div>
               </div>
             </div>
@@ -223,11 +223,11 @@ export default function BillingPanel({ config, session, apiBase }: BillingPanelP
             <div style={{ marginTop: "1rem", padding: "0.9rem 1rem", border: "1px solid var(--border)", borderRadius: "10px", background: "var(--surface-2)" }}>
               <div style={{ display: "flex", flexWrap: "wrap", gap: "1.5rem", marginBottom: "0.45rem" }}>
                 <div>
-                  <div style={{ fontSize: "0.7rem", textTransform: "uppercase", letterSpacing: "0.06em", color: "var(--muted)", marginBottom: "0.2rem" }}>Usage charges (excl. rounding)</div>
+                  <div style={{ fontSize: "0.75rem", color: "var(--muted)", marginBottom: "0.2rem" }}>Usage charges (excl. rounding)</div>
                   <div style={{ fontFamily: "var(--mono)", fontSize: "1.1rem", fontWeight: 600 }}>{usageCredits.toFixed(4)}</div>
                 </div>
                 <div>
-                  <div style={{ fontSize: "0.7rem", textTransform: "uppercase", letterSpacing: "0.06em", color: "var(--muted)", marginBottom: "0.2rem" }}>Rounding adjustments</div>
+                  <div style={{ fontSize: "0.75rem", color: "var(--muted)", marginBottom: "0.2rem" }}>Rounding adjustments</div>
                   <div style={{ fontFamily: "var(--mono)", fontSize: "1.1rem", fontWeight: 600 }}>{roundingCredits.toFixed(4)}</div>
                 </div>
               </div>
@@ -240,7 +240,7 @@ export default function BillingPanel({ config, session, apiBase }: BillingPanelP
           : billingError ? null : <div className={styles.lockedOverlay}>Sign in to view your credit balance.</div>}
       </section>
 
-      <AutoTopUp key={session.user.id} token={session.access_token} apiBase={apiBase} />
+      <AutoTopUp key={`auto-topup:${session.user.id}`} token={session.access_token} apiBase={apiBase} />
       {creditSub && <SubscriptionCard state={creditSub} busy={subBusy} onAction={subscriptionAction} onKeepCurrent={changePack} />}
       {buyPack && creditSub && (
         <BuyDialog

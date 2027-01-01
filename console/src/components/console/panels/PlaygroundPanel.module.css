@@ -16,9 +16,9 @@
 .titleBlock { min-width: 0; }
 .title {
   display: flex; align-items: center; gap: 0.55rem;
-  font-size: 1.4rem; font-weight: 650; letter-spacing: -0.025em; color: var(--text);
+  font-size: 1.5rem; font-weight: 600; letter-spacing: -0.02em; color: var(--text);
 }
-.titleIcon { color: var(--gold); width: 1.15em; height: 1.15em; }
+.titleIcon { display: none; }
 .sub { margin-top: 0.25rem; font-size: 0.875rem; color: var(--muted); }
 .sourceWrap { width: 310px; max-width: 100%; display: grid; gap: 0.3rem; }
 .sourceLabel { font-size: 0.7rem; font-weight: 600; color: var(--muted); }
@@ -28,7 +28,7 @@
   display: flex;
   align-items: center;
   gap: 0.25rem;
-  padding: 0.15rem 0 0.7rem;
+  padding: 0;
   border-bottom: 1px solid var(--border);
   overflow-x: auto;
   scrollbar-width: none;
@@ -37,7 +37,7 @@
 .modeBtn {
   position: relative;
   display: inline-flex; align-items: center; gap: 0.5rem;
-  min-height: 38px; padding: 0 0.8rem;
+  min-height: 40px; padding: 0 0.75rem;
   border: 1px solid transparent; border-radius: var(--r-0);
   background: transparent; color: var(--text-2);
   font: 600 0.875rem var(--sans);
@@ -49,12 +49,11 @@
 .modeBtn:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
 .modeBtn:disabled { opacity: 0.5; cursor: not-allowed; }
 .modeActive {
-  background: var(--primary);
-  color: var(--primary-ink);
-  border-color: color-mix(in srgb, var(--accent-2) 72%, var(--border));
+  color: var(--text);
+  border-radius: 0;
+  box-shadow: inset 0 -2px 0 var(--primary);
 }
 .modeIcon { width: 1.15em; height: 1.15em; transition: transform var(--d-move) var(--ease-spring); }
-.modeActive .modeIcon { transform: scale(1.12); }
 .lockTag {
   font: 700 0.62rem var(--sans); letter-spacing: 0.04em;
   padding: 1px 5px; border-radius: var(--r-0);

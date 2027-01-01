@@ -18,7 +18,7 @@
 .infoStrip div { min-width: 0; display: grid; gap: .4rem; }
 .infoStrip strong { font-size: .875rem; }
 .infoStrip p { font-size: .875rem; }
-.status { display: inline-flex; gap: .4rem; align-items: center; max-width: 100%; font-size: .8125rem; line-height: 1.4; border: 1px solid var(--border); border-radius: 999px; padding: .25rem .65rem; background: var(--surface-2); white-space: normal; }
+.status { display: inline-flex; gap: .4rem; align-items: center; max-width: 100%; font-size: .8125rem; line-height: 1.4; border: 1px solid var(--border); border-radius: var(--r-0); padding: .25rem .65rem; background: var(--surface-2); white-space: normal; }
 .status i { height: 7px; width: 7px; flex: 0 0 7px; border-radius: 50%; background: var(--warn, #d3a820); }
 .status[data-phase="ready"] i,.status[data-phase="running"] i { background: #20a269; }
 .status[data-phase="failed"] i { background: var(--danger, #dc4444); }
@@ -43,7 +43,7 @@
 .wizard .runtimeCard:hover,.wizard .runtimeCard:focus-visible { border-color: var(--brand); background: var(--surface); outline: 2px solid var(--focus); outline-offset: 2px; }
 .runtimeTop { display: flex; justify-content: space-between; align-items: flex-start; gap: .6rem; flex-wrap: wrap; }
 .runtimeMark { display: grid; place-items: center; width: 44px; height: 44px; flex-shrink: 0; border: 1px solid var(--border); background: var(--surface); border-radius: var(--r-1); font-size: 1.1rem; font-weight: 700; }
-.format { border: 1px solid var(--border); border-radius: 999px; font-size: .75rem; padding: .15rem .5rem; color: var(--text-2); }
+.format { border: 1px solid var(--border); border-radius: var(--r-0); font-size: .75rem; padding: .15rem .5rem; color: var(--text-2); }
 .runtimeTitle { font-size: 1.1rem; font-weight: 650; line-height: 1.35; }
 .runtimeDescription { color: var(--text-2); font-size: .875rem; line-height: 1.5; }
 .runtimeFoot { display: flex; justify-content: space-between; align-items: center; gap: .75rem; padding-top: .65rem; border-top: 1px solid var(--border); color: var(--text-2); font-size: .75rem; }

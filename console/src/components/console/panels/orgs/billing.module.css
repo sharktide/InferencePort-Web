@@ -146,7 +146,7 @@
 .narrowField { max-width: 220px; }
 
 /* Progress bar for spend against a limit */
-.progress { display: block; height: 8px; background: var(--surface-2); border: 1px solid var(--border); border-radius: 999px; overflow: hidden; }
+.progress { display: block; height: 8px; background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--r-0); overflow: hidden; }
 .progressFill { display: block; height: 100%; background: var(--accent); }
 .progressWarn { background: var(--warn); }
 
@@ -187,7 +187,7 @@
   gap: 0.35rem;
   font-size: 0.8125rem;
   padding: 0.22rem 0.35rem 0.22rem 0.6rem;
-  border-radius: 999px;
+  border-radius: var(--r-0);
   border: 1px solid var(--border-strong);
   background: var(--surface);
   color: var(--text);
@@ -292,7 +292,7 @@
 .meters { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 0.75rem; }
 .meter { background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--r-1); padding: 0.85rem 1rem; display: grid; gap: 0.35rem; min-width: 0; }
 .meterWarn { border-color: color-mix(in srgb, var(--warn) 55%, var(--border)); }
-.meterTrack { display: block; height: 6px; border-radius: 999px; background: var(--surface); border: 1px solid var(--border); overflow: hidden; }
+.meterTrack { display: block; height: 6px; border-radius: var(--r-0); background: var(--surface); border: 1px solid var(--border); overflow: hidden; }
 .meterFill { display: block; height: 100%; background: var(--accent); }
 .capList { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0; padding: 0; list-style: none; }
 

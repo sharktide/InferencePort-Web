@@ -39,11 +39,11 @@ function WorkspaceSettings({ call, canManage, canManageAliases, organization }: 
     return () => { current = false; };
   }, [call, retry, canManage]);
   return <div className={ui.settingsPage}>
-    <div className={ui.pageIntro}><p>Manage defaults and preferences for {organization ? "this organization" : "your personal workspace"}.</p></div>
+    {organization && <div className={ui.pageIntro}><p>Manage defaults and preferences for this organization.</p></div>}
     {(canManage || canManageAliases) && <section className={ui.settingsSection} aria-labelledby="generation-settings">
       <h3 id="generation-settings">Generation</h3>
       {canManage && <div className={ui.settingRow}>
-        <div className={ui.settingIcon}><Icon name="cube" size={22}/></div>
+        <div className={ui.settingIcon}><Icon name="database" size={22}/></div>
         <div className={ui.settingCopy}><strong>Asset storage</strong><p>Automatically store generated images, video, audio and 3D assets in Buckets. Individual API keys can inherit or override this policy.</p>
           {policy && <span className={ui.policyState}><span data-enabled={policy.enabled}/>{policy.enabled ? "Enabled" : "Disabled"}</span>}
           {error && <p className={ui.error} role="alert">{error}</p>}
@@ -51,7 +51,7 @@ function WorkspaceSettings({ call, canManage, canManageAliases, organization }: 
         {policy ? <button type="button" className="ghost" onClick={() => setOpen(true)}>Configure</button> : error ? <button type="button" className="ghost" onClick={() => setRetry(x => x + 1)}>Retry</button> : <LoadingState label="Loading" compact/>}
       </div>}
       {canManageAliases && <div className={ui.settingRow}>
-        <div className={ui.settingIcon}><Icon name="cube" size={22}/></div>
+        <div className={ui.settingIcon}><Icon name="stack" size={22}/></div>
         <div className={ui.settingCopy}><strong>Model aliases</strong><p>Use stable model IDs and change their targets globally without updating your applications.</p></div>
         <button type="button" className="ghost" onClick={() => setAliasesOpen(true)}>Configure</button>
       </div>}
@@ -76,7 +76,6 @@ function WorkspaceSettings({ call, canManage, canManageAliases, organization }: 
 export default function SettingsPanel({ session, apiBase }: { session: any; apiBase: string }) {
   const call = useAssetCall(apiBase, session?.access_token);
   return <div className={`${styles.panel} ${styles.active}`}><section className={`${styles.card} ${styles.wide}`}>
-    <h1 className={ui.pageTitle}>Settings</h1>
     <WorkspaceSettings key={session?.user?.id ?? "personal"} call={call} canManage={!!session?.access_token} canManageAliases={!!session?.access_token} organization={false}/>
   </section></div>;
 }

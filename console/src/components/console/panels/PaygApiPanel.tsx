@@ -25,7 +25,6 @@ export default function PaygApiPanel({ session }: Props) {
   return (
     <div className={`${styles.panel} ${styles.active}`}>
       <section className={`${styles.card} ${styles.wide}`}>
-        <h2 className={styles.heading}>Pay as you go API</h2>
         <div className={styles.apiDocContent}>
           <p>The P2G API uses the OpenAI compatible <code>/v1</code> routes and charges your credit balance for supported requests. Model pricing and billing units vary by modality; check the model catalog before running production workloads.</p>
           <h3>Authentication</h3>

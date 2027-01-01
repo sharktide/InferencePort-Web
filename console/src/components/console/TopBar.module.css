@@ -8,9 +8,7 @@
   gap: 1rem;
   padding: 0 1.5rem 0 1.25rem;
   height: 60px;
-  background: color-mix(in srgb, var(--bg) 88%, transparent);
-  backdrop-filter: saturate(140%) blur(14px);
-  -webkit-backdrop-filter: saturate(140%) blur(14px);
+  background: var(--bg);
   border-bottom: 1px solid var(--border);
 }
 
@@ -51,8 +49,7 @@
   font-weight: 600;
 }
 
-.brandDesktop { display: inline; }
-.brandMobile { display: none; }
+.product { font-weight: 400; color: var(--muted); }
 
 .topActions {
   display: flex;
@@ -136,19 +133,16 @@
   }
 
   .brandEmphasis {
-    display: none !important;
-  }
-
-  .brandDesktop {
-    display: none !important;
-  }
-
-  .brandMobile {
-    display: inline !important;
+    display: none;
   }
 
   .brand p {
     display: none !important;
+  }
+
+  .product {
+    font-weight: 600;
+    color: var(--text);
   }
 
   .topbar {
