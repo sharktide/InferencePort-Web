@@ -351,6 +351,12 @@
 		.provider-link:hover { background: var(--surface-2); color: var(--text); text-decoration: none; }
 		.provider-link .provider-logo { width: 27px; height: 27px; }
 		.provider-name { display: flex; align-items: center; gap: .25rem; flex-wrap: wrap; min-width: 0; flex: 1; overflow-wrap: anywhere; font-size: .76rem; font-weight: 500; }
+		.data-policy { display: flex; align-items: center; gap: .45rem; margin: 0; font-size: .74rem; font-weight: 500; line-height: 1.35; color: var(--muted); cursor: help; }
+		.data-policy-shield { width: 17px; height: 17px; flex-shrink: 0; }
+		.data-policy.is-ok .data-policy-shield, .data-policy.is-zdr .data-policy-shield { color: #047857; }
+		.data-policy.is-warn .data-policy-shield { color: #b45309; }
+		[data-theme="dark"] .data-policy.is-ok .data-policy-shield, [data-theme="dark"] .data-policy.is-zdr .data-policy-shield { color: #34d399; }
+		[data-theme="dark"] .data-policy.is-warn .data-policy-shield { color: #fbbf24; }
 		@media (prefers-reduced-motion: reduce) {
 			.provider-disclosure[open] .provider-disclosure-body { animation: none; }
 			.provider-chevron { transition: none; }

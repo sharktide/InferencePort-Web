@@ -102,7 +102,7 @@ function loadProviderFilter() {
   const window = {};
   const document = { readyState: "loading", addEventListener() {}, documentElement: { getAttribute: () => "light" } };
   vm.runInNewContext(source, { window, document });
-  return window.InferencePortMarketplaceProviders.normalizeProviders;
+  return window.InferencePortMarketplaceProviders;
 }
 
 // ---------------------------------------------------------------- catalog
@@ -132,7 +132,7 @@ function identify(model) {
 }
 
 function prepare(catalog) {
-  const normalizeProviders = loadProviderFilter();
+  const { normalizeProviders, dataPolicyBadge } = loadProviderFilter();
   const seen = new Set();
   const models = [];
   for (const raw of catalog) {
@@ -151,6 +151,7 @@ function prepare(catalog) {
       publisherName: PUBLISHER_NAMES[ids.publisher] || titleCase(ids.publisher),
       description: publicDescription(raw),
       providers: normalizeProviders(raw.providers),
+      dataPolicy: dataPolicyBadge(raw.data_policy),
     });
   }
   const names = new Map();

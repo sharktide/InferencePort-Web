@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import styles from "./Panel.module.css";
 import tierStyles from "./ServiceTiers.module.css";
 import Icon from "../../Icon";
-import ModelProviders from "./ModelProviders";
+import ModelProviders, { ModelDataPolicy } from "./ModelProviders";
 import { navigateConsole } from "../ContextSwitcher";
 import { useOptionalOrgContext } from "../OrgContext";
 import { formatModelPrice, formatPricing, modelType, modelStartingPrice, matchesModelPriceRange, compareModelPrice, formatDiscountedPrice } from "../../../lib/modelPricing";
@@ -259,6 +259,7 @@ export default function ModelsPanel({ session, apiBase, theme = "light" }: Props
             <div className={styles.modelMeta}><span className={styles.modelKey}>Modalities</span><span className={styles.modelValue}>{Array.isArray(selected.input_modalities) && selected.input_modalities.length ? selected.input_modalities.map((v: string) => v.toUpperCase()).join(" / ") : "Configured model"}</span></div>
             <div className={styles.modelMeta}><span className={styles.modelKey}>Output</span><span className={styles.modelValue}>{Array.isArray(selected.output_modalities) && selected.output_modalities.length ? selected.output_modalities.map((v: string) => v.toUpperCase()).join(" / ") : "Not specified"}</span></div>
             {tier === STANDARD_TIER && <ModelProviders providers={selected.providers} theme={theme} />}
+            {tier === STANDARD_TIER && <ModelDataPolicy policy={selected.data_policy} />}
             <div className={styles.row}><button type="button" onClick={() => launchPlayground(source, detailMode, detailSelector)} disabled={!session || !detailSelector}>Try in Playground</button></div>
           </div>
         </section>

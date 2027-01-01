@@ -68,3 +68,27 @@ test("cloud cards insert disclosure immediately before Open console, local cards
   assert.match(cardCss, /\.provider-logo \{ width: 23px; height: 23px;/);
   assert.match(cardCss, /prefers-reduced-motion: reduce/);
 });
+
+test("data handling badge says only what the catalog publishes", () => {
+  const api = harness();
+  const badge = (policy) => { const { tone, label } = api.dataPolicyBadge(policy); return `${tone}: ${label}`; };
+  const abuse = "abuse_monitoring_only";
+  assert.equal(badge({ training: false, content_access: abuse, zero_data_retention: false }),
+    "ok: No training \u00b7 Abuse monitoring only");
+  assert.equal(badge({ training: false, content_access: abuse, zero_data_retention: true }),
+    "zdr: No training \u00b7 Full ZDR");
+  assert.equal(badge({ training: true, content_access: "provider", zero_data_retention: false }),
+    "warn: Trains on prompts \u00b7 Provider may keep data");
+  assert.equal(badge({ training: false, content_access: null, zero_data_retention: false }),
+    "unknown: No training \u00b7 Data use not confirmed");
+  assert.equal(badge({ training: null, content_access: abuse, zero_data_retention: false }),
+    "unknown: Training not confirmed \u00b7 Abuse monitoring only");
+  assert.equal(badge({ content_access: "anything", zero_data_retention: "yes" }),
+    "unknown: Training not confirmed \u00b7 Data use not confirmed");
+  assert.equal(api.createDataPolicy(undefined), null);
+  const line = api.createDataPolicy({ training: true });
+  assert.equal(line.className, "data-policy is-warn");
+  assert.match(line.title, /may be used to train/);
+  assert.doesNotMatch(line.title, /\bread/i);
+  assert.match(cards, /createDataPolicy\(m\.data_policy\)/);
+});

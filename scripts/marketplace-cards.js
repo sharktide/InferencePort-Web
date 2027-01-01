@@ -331,6 +331,8 @@
 
 			const disclosure = window.InferencePortMarketplaceProviders.createProviderDisclosure(m.providers);
 			if (disclosure) card.querySelector(".btn-console").before(disclosure);
+			const dataPolicy = window.InferencePortMarketplaceProviders.createDataPolicy(m.data_policy);
+			if (dataPolicy) card.querySelector(".btn-console").before(dataPolicy);
 			return card;
 		}
 
