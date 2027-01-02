@@ -88,7 +88,7 @@ export default function SecuritySso({ api, org, onChanged, verifiedDomains }: Pr
     }
     if (enforced && !sso?.enforced) {
       const ok = await modal.confirm(
-        "Verified-domain members will have to sign in with SSO. The server only accepts this when your current session uses SSO.",
+        "Every member will have to sign in with SSO. Organization API keys keep working. The server only accepts this when your current session uses SSO.",
         "Require SSO for all members?",
       );
       if (!ok) return;
@@ -238,7 +238,7 @@ Enforcing SSO from a non-SSO session can lock members out if the identity provid
               Require SSO for all members
               <small>
                 {org.entitlements.enforce_sso
-                  ? "Members from verified domains must sign in with SSO. The server refuses this unless you are signed in with SSO, so you cannot lock yourself out."
+                  ? "Every member must sign in with SSO. Organization API keys keep working. The server refuses this unless you are signed in with SSO, so you cannot lock yourself out."
                   : "Available on the Team plan."}
               </small>
             </span>

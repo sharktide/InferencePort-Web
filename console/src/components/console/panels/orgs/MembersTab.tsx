@@ -34,6 +34,7 @@ const SOURCE_LABELS: Record<OrgMember["source"], string> = {
   creator: "Creator",
   invite: "Invited",
   sso_jit: "SSO",
+  scim: "SCIM",
   admin: "Added by staff",
 };
 
