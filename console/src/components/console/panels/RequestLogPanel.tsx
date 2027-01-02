@@ -51,7 +51,10 @@ export default function RequestLogPanel({ session, apiBase }: { session: Session
     if (errorsOnly) query.set("errors", "true");
     if (beforeId !== null) query.set("before_id", String(beforeId));
     try {
-      const res = await fetch(`${apiBase}${path}?${query}`, { headers: { Authorization: `Bearer ${token}` } });
+      const res = await fetch(`${apiBase}${path}?${query}`, {
+        headers: { Authorization: `Bearer ${token}` },
+        signal: AbortSignal.timeout(30_000),
+      });
       const body = await res.json().catch(() => null);
       if (!res.ok) {
         // Older APIs have no such route.
@@ -59,12 +62,15 @@ export default function RequestLogPanel({ session, apiBase }: { session: Session
         throw new Error(typeof body?.detail === "string" ? body.detail : `Request failed (${res.status})`);
       }
       if (id !== latest.current) return;
+      if (!body) throw new Error("The request log could not be loaded. Try Refresh.");
       const page = body as RequestPage;
       setRows((prev) => (beforeId === null ? page.requests : [...prev, ...page.requests]));
       setNext(page.next_before_id);
       setDays(page.retention_days);
     } catch (e) {
-      if (id === latest.current) setError(e instanceof Error ? e.message : String(e));
+      if (id !== latest.current) return;
+      const timedOut = e instanceof Error && e.name === "TimeoutError";
+      setError(timedOut ? "The request log took too long to load. Try Refresh." : e instanceof Error ? e.message : String(e));
     } finally {
       if (id === latest.current) setLoading(false);
     }
