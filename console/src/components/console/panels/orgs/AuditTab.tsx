@@ -8,10 +8,10 @@ import type { AuditEvent, AuditPage, OrgApi, OrgDetail } from "@/lib/orgs";
 
 interface Props { api: OrgApi; org: OrgDetail; onChanged: () => void }
 
-interface Filters { action: string; actor: string; since: string }
+interface Filters { action: string; actor: string; since: string; until: string }
 
 const PAGE_SIZE = 50;
-const EMPTY: Filters = { action: "", actor: "", since: "" };
+const EMPTY: Filters = { action: "", actor: "", since: "", until: "" };
 const ACTION_GROUPS: { prefix: string; label: string }[] = [
   { prefix: "org.", label: "Organization" },
   { prefix: "member.", label: "Members" },
@@ -60,6 +60,7 @@ export default function AuditTab({ api, org }: Props) {
         action: f.action || undefined,
         actor: f.actor.trim() || undefined,
         since: f.since || undefined,
+        until: f.until || undefined,
       });
       if (id !== reqId.current) return;
       setPage(res);
@@ -88,6 +89,7 @@ export default function AuditTab({ api, org }: Props) {
         action: applied.action || undefined,
         actor: applied.actor.trim() || undefined,
         since: applied.since || undefined,
+        until: applied.until || undefined,
       });
       if (id !== reqId.current) return;
       setPage(res);
@@ -111,7 +113,13 @@ export default function AuditTab({ api, org }: Props) {
     setExporting(format);
     setExportError(null);
     try {
-      const body = await api.auditExport(org.slug, format);
+      // Export what the table shows: the filters last applied, not unsaved edits in the form.
+      const body = await api.auditExport(org.slug, format, {
+        action: applied.action || undefined,
+        actor: applied.actor.trim() || undefined,
+        since: applied.since || undefined,
+        until: applied.until || undefined,
+      });
       const type = format === "csv" ? "text/csv" : "application/json";
       const url = URL.createObjectURL(new Blob([body], { type }));
       const a = document.createElement("a");
@@ -163,6 +171,7 @@ export default function AuditTab({ api, org }: Props) {
           {upgradeable
             ? <>Showing last {retention} days. Upgrade for longer retention.</>
             : <>Showing last {retention} days.</>}
+          {exportAllowed && <> Exports use the applied filters and hold up to 50,000 events.</>}
         </div>
 
         {exportError && <div className={`${s.callout} ${s.calloutDanger}`} role="alert" style={{ marginTop: "0.75rem" }}>{exportError}</div>}
@@ -188,6 +197,10 @@ export default function AuditTab({ api, org }: Props) {
           <label className={s.field}>
             Since
             <input type="date" value={draft.since} onChange={(e) => setDraft({ ...draft, since: e.target.value })} />
+          </label>
+          <label className={s.field}>
+            Until
+            <input type="date" value={draft.until} min={draft.since || undefined} onChange={(e) => setDraft({ ...draft, until: e.target.value })} />
           </label>
           <div className={s.actions} style={{ alignSelf: "end" }}>
             <button type="submit" disabled={loading}>Apply filters</button>

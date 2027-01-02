@@ -147,7 +147,13 @@ export interface OrgInvitation {
 export interface OrgInvitationCreated { invitation: OrgInvitation; invite_url: string; email_sent: boolean }
 export interface OrgInvitationPreview { org_name: string; org_slug: string; email: string; role: string; expires_at: string }
 
-export interface OrgTeam { id: string; slug: string; name: string; description: string | null; member_count: number; created_at: string }
+export interface OrgTeam {
+  id: string; slug: string; name: string; description: string | null; member_count: number; created_at: string;
+  /** Absent on older API versions. */
+  monthly_credit_limit?: number | null;
+  /** Month-to-date spend; only sent for budgeted teams to roles that can read everyone's usage. */
+  month_spend?: number;
+}
 export interface OrgTeamMember { user_id: string; email: string | null; username: string | null; role: "maintainer" | "member" }
 
 export const API_KEY_SCOPES = ["generation", "shield", "buckets", "sparkboxes", "mcp", "management"] as const;
@@ -373,7 +379,7 @@ export function createOrgApi(apiBase: string, getToken: () => string | undefined
 
     teams: (slug: string) => call<{ teams: OrgTeam[] }>("GET", `${o(slug)}/teams`),
     createTeam: (slug: string, b: { slug: string; name: string; description?: string }) => call<{ team: OrgTeam }>("POST", `${o(slug)}/teams`, b),
-    updateTeam: (slug: string, id: string, b: { name?: string; description?: string }) => call<{ team: OrgTeam }>("PATCH", `${o(slug)}/teams/${id}`, b),
+    updateTeam: (slug: string, id: string, b: { name?: string; description?: string; monthly_credit_limit?: number | null }) => call<{ team: OrgTeam }>("PATCH", `${o(slug)}/teams/${id}`, b),
     deleteTeam: (slug: string, id: string) => call<{ success: true }>("DELETE", `${o(slug)}/teams/${id}`),
     teamMembers: (slug: string, id: string) => call<{ members: OrgTeamMember[] }>("GET", `${o(slug)}/teams/${id}/members`),
     setTeamMember: (slug: string, id: string, userId: string, role: "maintainer" | "member") => call<{ success: true }>("PUT", `${o(slug)}/teams/${id}/members/${userId}`, { role }),
@@ -414,9 +420,10 @@ export function createOrgApi(apiBase: string, getToken: () => string | undefined
     setNotifications: (slug: string, b: Partial<Omit<NotificationSettings, "email_configured">>) => call<{ notifications: NotificationSettings }>("PUT", `${o(slug)}/notifications`, b),
     sendTestEmail: (slug: string) => call<{ success: boolean; sent_to: string }>("POST", `${o(slug)}/notifications/test`, {}),
 
-    audit: (slug: string, q: { limit?: number; before_id?: number; action?: string; actor?: string; since?: string } = {}) =>
+    audit: (slug: string, q: { limit?: number; before_id?: number; action?: string; actor?: string; since?: string; until?: string } = {}) =>
       call<AuditPage>("GET", `${o(slug)}/audit${qs(q)}`),
-    auditExport: (slug: string, format: "csv" | "json") => call<string>("GET", `${o(slug)}/audit/export?format=${format}`, undefined, true),
+    auditExport: (slug: string, format: "csv" | "json", q: { action?: string; actor?: string; since?: string; until?: string } = {}) =>
+      call<string>("GET", `${o(slug)}/audit/export${qs({ format, ...q })}`, undefined, true),
     setAuditWebhook: (slug: string, b: { url: string; secret?: string } | null) => call<{ success: true }>("PUT", `${o(slug)}/audit/webhook`, b ?? { url: "" }),
 
     domains: (slug: string) => call<{ domains: OrgDomain[] }>("GET", `${o(slug)}/domains`),
