@@ -5,7 +5,9 @@ import styles from "./Panel.module.css";
 import accountStyles from "./AccountPanel.module.css";
 import { useModal } from "../../Modal";
 import { createOrgApi } from "../../../lib/orgs";
-import { deleteAccount } from "../../../lib/accountDeletion";
+import {
+  deleteAccount, deleteAccountWithApi, deletionBlocker, deletionWarning, previewDeletion,
+} from "../../../lib/accountDeletion";
 
 type AuthMode = "signin" | "signup" | "forgot";
 const FALLBACK_API_BASE = "https://us-east-2.api.inferenceport.ai";
@@ -109,21 +111,36 @@ export default function AccountPanel({ config, session, supabase }: AccountPanel
 
   const handleDelete = async () => {
     if (!supabase || !session?.user) return;
-    if (!await modal.confirm("Delete your account permanently?")) return;
     try {
-      let credentials: { email: string; password: string } | undefined;
-      if (session.user.app_metadata?.provider === "email") {
-        const password = await modal.prompt("Confirm your password:");
-        if (!password) return;
-        credentials = { email: session.user.email, password };
+      const apiBase = staging ? STAGING_API_BASE : String(config?.dashboard?.apiBaseUrl || FALLBACK_API_BASE).replace(/\/$/, "");
+      const request = { apiBase, accessToken: session.access_token as string };
+      const plan = await previewDeletion(request);
+      if (plan) {
+        const blocker = deletionBlocker(plan);
+        if (blocker) return void await modal.alert(blocker);
+        if (!await modal.confirm(deletionWarning(plan), "Delete account")) return;
+        let password: string | undefined;
+        if (plan.password_required) {
+          password = (await modal.prompt("Confirm your password:")) || undefined;
+          if (!password) return;
+        }
+        await deleteAccountWithApi({ ...request, password });
+      } else {
+        if (!await modal.confirm("Delete your account permanently?")) return;
+        let credentials: { email: string; password: string } | undefined;
+        if (session.user.app_metadata?.provider === "email") {
+          const password = await modal.prompt("Confirm your password:");
+          if (!password) return;
+          credentials = { email: session.user.email, password };
+        }
+        await deleteAccount({
+          verifyEndpoint: config.supabase.deletePasswordVerifyEndpoint,
+          deleteEndpoint: config.supabase.deleteAccountEndpoint,
+          hostname: window.location.hostname,
+          accessToken: session.access_token,
+          credentials,
+        });
       }
-      await deleteAccount({
-        verifyEndpoint: config.supabase.deletePasswordVerifyEndpoint,
-        deleteEndpoint: config.supabase.deleteAccountEndpoint,
-        hostname: window.location.hostname,
-        accessToken: session.access_token,
-        credentials,
-      });
       await supabase.auth.signOut(); await modal.alert("Account deleted.");
     } catch (err: any) { await modal.alert(err.message); }
   };
