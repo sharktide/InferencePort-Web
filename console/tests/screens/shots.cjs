@@ -30,7 +30,9 @@ function inspect() {
   }
   for (const el of main.querySelectorAll("h1, h2, h3, button, label, dt, dd, th, td, a, span, strong, p")) {
     if (!visible(el) || getComputedStyle(el).display === "inline") continue;
-    if (el.closest("[style*='overflow'], pre, code")) continue;
+    let scrolls = false;
+    for (let up = el.parentElement; up && up !== main; up = up.parentElement) if (/auto|scroll|hidden/.test(getComputedStyle(up).overflowX)) { scrolls = true; break; }
+    if (scrolls || el.closest("pre, code")) continue;
     if (el.scrollWidth - el.clientWidth > 2) problems.push(`spills ${name(el)} ${el.scrollWidth - el.clientWidth}px`);
     const r = el.getBoundingClientRect();
     if (r.right > innerWidth + 2) problems.push(`off screen ${name(el)}`);
