@@ -386,10 +386,10 @@ details[open] > .shieldConfigSummary::before { transform: rotate(45deg); }
 
 /* Wide screens: the section title sits in its own left column. */
 @media (min-width: 1240px) {
-  .flat > .card:has(> .heading:first-child) { display: grid; grid-template-columns: 190px minmax(0, 1fr); column-gap: 3rem; align-content: start; }
-  .flat > .card:has(> .heading:first-child) > * { grid-column: 2; min-width: 0; }
-  .flat > .card:has(> .heading:first-child) > .heading:first-child { grid-column: 1; grid-row: 1 / span 24; align-self: start; flex-direction: column; align-items: flex-start; margin-bottom: 0; }
-  .flat > .card:has(> .heading:first-child) > .subheading { margin-top: 1.75rem; }
+  .flat > .card:has(> .heading:first-child):not(:has(> .ledger)) { display: grid; grid-template-columns: 190px minmax(0, 1fr); column-gap: 3rem; align-content: start; }
+  .flat > .card:has(> .heading:first-child):not(:has(> .ledger)) > * { grid-column: 2; min-width: 0; }
+  .flat > .card:has(> .heading:first-child):not(:has(> .ledger)) > .heading:first-child { grid-column: 1; grid-row: 1 / span 24; align-self: start; flex-direction: column; align-items: flex-start; margin-bottom: 0; }
+  .flat > .card:has(> .heading:first-child):not(:has(> .ledger)) > .subheading { margin-top: 1.75rem; }
 }
 @media (max-width: 640px) {
   .flat > .card { padding: 1.5rem 0; }
