@@ -50,7 +50,6 @@ export default function AuditTab({ api, org }: Props) {
 
   const runQuery = useCallback(async (f: Filters) => {
     const id = ++reqId.current;
-    setApplied(f);
     setLoading(true);
     setError(null);
     setLoadingMore(false);
@@ -63,6 +62,8 @@ export default function AuditTab({ api, org }: Props) {
         until: f.until || undefined,
       });
       if (id !== reqId.current) return;
+      // Only now: export and "Load more" must describe the rows on screen.
+      setApplied(f);
       setPage(res);
       setEvents(res.events);
       setExpanded(new Set());

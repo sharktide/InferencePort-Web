@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState, type FormEvent, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import styles from "../Panel.module.css";
 import shared from "./orgs.module.css";
 import manage from "./manage.module.css";
@@ -37,13 +37,17 @@ export default function TeamsTab({ api, org, onChanged, userId }: OwnTabProps) {
   const [busy, setBusy] = useState(false);
   const [form, setForm] = useState({ slug: "", name: "", description: "" });
 
+  // A slower, older read must not overwrite a newer one (e.g. right after a budget change).
+  const loadId = useRef(0);
   const load = useCallback(async () => {
+    const id = ++loadId.current;
     try {
       const { teams: list } = await api.teams(org.slug);
+      if (id !== loadId.current) return;
       setTeams(list);
       setLoadError(null);
     } catch (e) {
-      setLoadError(errorText(e));
+      if (id === loadId.current) setLoadError(errorText(e));
     }
   }, [api, org.slug]);
 
