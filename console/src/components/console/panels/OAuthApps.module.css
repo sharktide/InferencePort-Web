@@ -88,3 +88,12 @@
 .box .warning {
 	color: var(--danger);
 }
+.box .danger {
+	border: 2px solid var(--danger);
+	border-radius: var(--radius);
+	padding: 0.75rem;
+}
+.danger legend,
+.danger strong {
+	color: var(--danger);
+}

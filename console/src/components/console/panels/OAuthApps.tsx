@@ -17,7 +17,32 @@ const rights: Record<string, string> = {
 	"buckets:read": "Read files in your storage buckets",
 	"buckets:write": "Read, upload, change and delete files in your buckets",
 	sparkboxes: "See and run your Sparkboxes",
+	realtime: "Run realtime voice and audio sessions",
+	batches: "Run batches, and read or delete your batch files",
+	agents: "Create, edit, delete and run your private agents and their tools",
+	deployments: "Deploy models and manage deployments (billed monthly)",
 };
+/* The one permission that reaches account settings. Kept out of the normal list. */
+const MANAGEMENT = "management";
+const MANAGEMENT_PHRASE = "ALLOW MANAGEMENT";
+const managementLabel =
+	"Manage your account: revoke API keys, read billing history and request logs, claim rewards, change model aliases and agent sharing, and create, change or delete Sparkboxes and buckets";
+const label = (scope: string) =>
+	scope === MANAGEMENT ? managementLabel : rights[scope] || scope;
+/* Three separate prompts stand between anyone and this permission. */
+function confirmManagement(app: string) {
+	return (
+		confirm(
+			`DANGER (1 of 3): ${app} would be able to manage your account. Only continue if you fully trust whoever runs it.`,
+		) &&
+		confirm(
+			"DANGER (2 of 3): It could permanently delete your buckets, files and Sparkboxes and revoke your API keys. Your credit limit does not stop this, and revoking the app does not undo it. Continue?",
+		) &&
+		prompt(
+			`DANGER (3 of 3): Type ${MANAGEMENT_PHRASE} to allow it.`,
+		)?.trim() === MANAGEMENT_PHRASE
+	);
+}
 type App = {
 	client_id: string;
 	name: string;
@@ -195,14 +220,22 @@ export default function OAuthApps({
 		</p>
 	);
 	function decide(approve: boolean) {
-		if (!pending) return;
+		if (!pending || busy) return;
 		const { request, preview } = pending;
+		const managed = approve && preview.scopes.includes(MANAGEMENT);
+		if (managed && !confirmManagement(preview.name)) {
+			setError(
+				"Nothing was approved. Management needs all three confirmations, or choose Deny.",
+			);
+			return;
+		}
 		void run(async () => {
 			const result = await call("authorize", "POST", {
 				...request,
 				revision: preview.revision,
 				approve,
 				budget: approve ? budget : 1,
+				...(managed && { confirm_management: MANAGEMENT_PHRASE }),
 			});
 			window.location.assign(result.redirect);
 		});
@@ -219,9 +252,26 @@ export default function OAuthApps({
 				</p>
 				<ul>
 					{preview.scopes.map((scope) => (
-						<li key={scope}>{rights[scope]}</li>
+						<li
+							key={scope}
+							className={
+								scope === MANAGEMENT ? ui.warning : undefined
+							}
+						>
+							{label(scope)}
+						</li>
 					))}
 				</ul>
+				{preview.scopes.includes(MANAGEMENT) && (
+					<div role="note" className={ui.danger}>
+						<strong>Extremely dangerous permission</strong>
+						<p>
+							This app is asking to manage your account, not just
+							spend credits. It can delete data and revoke keys,
+							and the credit limit below does not restrict that.
+						</p>
+					</div>
+				)}
 				<form
 					onSubmit={(e) => {
 						e.preventDefault();
@@ -246,6 +296,13 @@ export default function OAuthApps({
 						resets on the first of each month (UTC). Reconnecting
 						replaces the previous grant and starts a fresh budget.
 					</p>
+					{preview.scopes.includes("deployments") && (
+						<p>
+							Deployments this app starts keep billing every month
+							until you cancel them, even after you revoke its
+							access.
+						</p>
+					)}
 					{preview.scopes.includes("buckets:write") && (
 						<p>
 							Files this app stores are billed until you delete
@@ -312,6 +369,10 @@ export default function OAuthApps({
 		const body = {
 			...values,
 			redirects: values.redirects.map((x) => x.trim()).filter(Boolean),
+			/* Ticking the box took the three prompts, now or when it was saved. */
+			...(values.scopes.includes(MANAGEMENT) && {
+				confirm_management: MANAGEMENT_PHRASE,
+			}),
 		};
 		void run(async () => {
 			// Don't overwrite a change made in another tab since Edit was opened.
@@ -383,6 +444,11 @@ export default function OAuthApps({
 							<div>
 								<strong>{g.name}</strong>
 								<p>{g.redirect_uri}</p>
+								{g.scopes.includes(MANAGEMENT) && (
+									<p className={ui.warning}>
+										Can manage your account
+									</p>
+								)}
 								<p>
 									{g.scopes.join(", ")} · {g.budget}{" "}
 									credits/month · Expires{" "}
@@ -512,6 +578,42 @@ export default function OAuthApps({
 										{label} <code>{id}</code>
 									</label>
 								))}
+							</fieldset>
+							<fieldset className={ui.danger}>
+								<legend>Extremely dangerous</legend>
+								<label className={ui.check}>
+									<input
+										type="checkbox"
+										checked={draft.scopes.includes(
+											MANAGEMENT,
+										)}
+										onChange={(e) => {
+											const on = e.target.checked;
+											if (
+												on &&
+												!confirmManagement(
+													draft.name.trim() ||
+														"This app",
+												)
+											)
+												return;
+											const others = draft.scopes.filter(
+												(s) => s !== MANAGEMENT,
+											);
+											setDraft({
+												...draft,
+												scopes: on
+													? [...others, MANAGEMENT]
+													: others,
+											});
+										}}
+									/>
+									{managementLabel} <code>{MANAGEMENT}</code>
+								</label>
+								<p>
+									Almost no app needs this. Everyone who
+									authorizes it must pass three confirmations.
+								</p>
 							</fieldset>
 							<label className={ui.check}>
 								<input

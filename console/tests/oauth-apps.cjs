@@ -32,6 +32,8 @@ const assert = require("node:assert/strict");
 		const grants = [];
 		const posts = [];
 		let decision;
+		/* What the consent preview asks for. */
+		let scopes = ["chat"];
 		/* Set to make the next write or decision fail. */
 		let fail;
 		let puts = 0;
@@ -80,7 +82,7 @@ const assert = require("node:assert/strict");
 					json: {
 						name: "Example",
 						revision: "one",
-						scopes: ["chat"],
+						scopes,
 					},
 				});
 			decision = req.postDataJSON();
@@ -101,7 +103,17 @@ const assert = require("node:assert/strict");
 				else await p.addScriptTag({ content: file.text });
 			}
 		}
-		p.on("dialog", (dialog) => dialog.accept());
+		/* Answers for the next dialogs; anything after them is accepted. */
+		const answers = [];
+		const dialogs = [];
+		p.on("dialog", (dialog) => {
+			dialogs.push(dialog.type());
+			const yes = answers.length ? answers.shift() : true;
+			if (!yes) return dialog.dismiss();
+			return dialog.accept(
+				dialog.type() === "prompt" ? "ALLOW MANAGEMENT" : "",
+			);
+		});
 		await open();
 		await p.getByText("Register app", { exact: true }).click();
 		await p.getByLabel("Application name").fill("Example");
@@ -152,6 +164,42 @@ const assert = require("node:assert/strict");
 		await p.getByRole("button", { name: "Save and revoke grants" }).click();
 		await p.getByText(/nothing was saved/).waitFor();
 		assert.equal(puts, 0);
+		/* Management stays off unless all three prompts are passed. */
+		await open();
+		await p.getByText("Register app", { exact: true }).click();
+		await p.getByLabel("Application name").fill("Manager");
+		await p.getByLabel("Callback URLs").fill("https://example.test/cb");
+		const box = p.getByLabel(/^Manage your account/);
+		for (const refused of [[false], [true, false], [true, true, false]]) {
+			answers.push(...refused);
+			await box.click();
+			assert.equal(await box.isChecked(), false);
+		}
+		dialogs.length = 0;
+		await box.click();
+		assert.equal(await box.isChecked(), true);
+		assert.deepEqual(dialogs, ["confirm", "confirm", "prompt"]);
+		await p.getByRole("button", { name: "Register application" }).click();
+		await p.getByLabel("Application name").waitFor({ state: "detached" });
+		assert.deepEqual(apps.at(-1).scopes, ["management"]);
+		assert.equal(apps.at(-1).confirm_management, "ALLOW MANAGEMENT");
+
+		/* Consent asks again, and approves nothing if a prompt is refused. */
+		scopes = ["chat", "management"];
+		await open(
+			"?client_id=sample&scope=chat%20management&state=aaaaaaaaaaaaaaaa&redirect_uri=https://example.test/cb&code_challenge_method=S256&response_type=code&code_challenge=" +
+				"a".repeat(43),
+		);
+		answers.push(true, false);
+		await p.getByText("Continue to authorization").click();
+		await p.getByText(/Nothing was approved/).waitFor();
+		assert.equal(posts.filter((x) => x.startsWith("authorize")).length, 0);
+		await p.getByText("Continue to authorization").click();
+		await p.waitForURL("https://issuer.test/authorize");
+		assert.equal(decision.confirm_management, "ALLOW MANAGEMENT");
+		scopes = ["chat"];
+		posts.length = 0;
+
 		await open(
 			"?client_id=sample&scope=chat&state=aaaaaaaaaaaaaaaa&redirect_uri=https://example.test/cb&code_challenge_method=S256&response_type=code&code_challenge=" +
 				"a".repeat(43),
@@ -172,6 +220,7 @@ const assert = require("node:assert/strict");
 		assert.equal(decision.budget, "4.25");
 		assert.equal(decision.approve, true);
 		assert.equal(decision.revision, "one");
+		assert.equal(decision.confirm_management, undefined);
 		console.log("OAuth registration and consent passed");
 	} finally {
 		await browser.close();
