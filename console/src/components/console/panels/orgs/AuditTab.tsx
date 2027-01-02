@@ -199,10 +199,12 @@ export default function AuditTab({ api, org }: Props) {
             Since
             <input type="date" value={draft.since} onChange={(e) => setDraft({ ...draft, since: e.target.value })} />
           </label>
-          <label className={s.field}>
-            Until
-            <input type="date" value={draft.until} min={draft.since || undefined} onChange={(e) => setDraft({ ...draft, until: e.target.value })} />
-          </label>
+          {page?.until !== undefined && (
+            <label className={s.field}>
+              Until
+              <input type="date" value={draft.until} min={draft.since || undefined} onChange={(e) => setDraft({ ...draft, until: e.target.value })} />
+            </label>
+          )}
           <div className={s.actions} style={{ alignSelf: "end" }}>
             <button type="submit" disabled={loading}>Apply filters</button>
             <button type="button" className="ghost" disabled={loading} onClick={() => { setDraft(EMPTY); void runQuery(EMPTY); }}>Reset</button>

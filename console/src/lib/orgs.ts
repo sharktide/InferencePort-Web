@@ -233,7 +233,11 @@ export interface AuditEvent {
   target_type: string | null; target_id: string | null; metadata: Record<string, any>;
   ip: string | null; user_agent: string | null; created_at: string;
 }
-export interface AuditPage { events: AuditEvent[]; next_before_id: number | null; retention_days: number }
+export interface AuditPage {
+  events: AuditEvent[]; next_before_id: number | null; retention_days: number;
+  /** Present only when the API applies the `until` filter. */
+  until?: string | null;
+}
 
 export interface OrgDomain { id: string; domain: string; verified_at: string | null; txt_name: string; txt_value: string }
 export interface OrgSso {

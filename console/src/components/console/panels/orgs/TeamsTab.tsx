@@ -180,8 +180,8 @@ export default function TeamsTab({ api, org, onChanged, userId }: OwnTabProps) {
                     open={open}
                     busy={busy}
                     canManage={canManage}
-                    // A downgraded plan can still clear an existing budget.
-                    onBudget={canBudget && (ent.member_budgets || t.monthly_credit_limit != null) ? () => editBudget(t) : undefined}
+                    // Older APIs omit the field and would ignore the change. A downgraded plan can still clear a budget.
+                    onBudget={canBudget && t.monthly_credit_limit !== undefined && (ent.member_budgets || t.monthly_credit_limit !== null) ? () => editBudget(t) : undefined}
                     onToggle={() => setExpanded(open ? null : t.id)}
                     onDelete={() => remove(t)}
                   >
@@ -273,7 +273,7 @@ function TeamRow({
         <td data-label="Members">{team.member_count}</td>
         <td data-label="Monthly budget">
           {team.monthly_credit_limit == null
-            ? <span className={styles.muted}>No budget</span>
+            ? <span className={styles.muted}>{team.monthly_credit_limit === undefined ? "Not available yet" : "No budget"}</span>
             : <>{team.month_spend != null && `${fmtCredits(team.month_spend)} of `}{fmtCredits(team.monthly_credit_limit)} credits</>}
         </td>
         <td data-label="Created">{formatDate(team.created_at)}</td>
