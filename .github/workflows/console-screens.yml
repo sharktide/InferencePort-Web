@@ -1,0 +1,31 @@
+name: Console screenshots (temporary)
+
+on:
+  push:
+    branches: [claude/project-thread-nc7kdf]
+
+permissions:
+  contents: read
+
+jobs:
+  screens:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: console
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: console/package-lock.json
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: node tests/screens/shots.cjs screens-out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: console-screens
+          path: console/screens-out
+          retention-days: 3
