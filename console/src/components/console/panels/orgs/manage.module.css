@@ -25,10 +25,10 @@
 .segment[aria-pressed="true"] { background: var(--surface); color: var(--text); box-shadow: 0 0 0 1px var(--border); }
 .segment:disabled { opacity: 0.5; cursor: not-allowed; }
 
-.statGrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 0.75rem; }
-.stat { display: grid; gap: 0.2rem; padding: 0.85rem 1rem; border: 1px solid var(--border); border-radius: var(--r-1); background: var(--surface); min-width: 0; }
+.statGrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 1rem 2rem; }
+.stat { background: none; border: 0; border-top: 1px solid var(--border); border-radius: 0; padding: 0.8rem 0 0; display: grid; gap: 0.25rem; min-width: 0; align-content: start; }
 .statLabel { font-size: 0.75rem; color: var(--muted); font-weight: 600; }
-.statValue { font-size: 1.15rem; font-weight: 600; color: var(--text); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.statValue { font-size: 1.5rem; font-weight: 600; letter-spacing: -0.02em; color: var(--text); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 
 .bars { display: grid; gap: 0.55rem; }
 .barRow { display: grid; grid-template-columns: minmax(96px, 22%) minmax(0, 1fr) auto; gap: 0.6rem; align-items: center; font-size: 0.8125rem; }
@@ -57,7 +57,7 @@
 .policyTitle { font-size: 0.9rem; font-weight: 600; color: var(--text); }
 .checkRow { display: inline-flex; align-items: center; gap: 0.5rem; font-size: 0.9rem; color: var(--text); }
 .checkRow input { width: 16px; height: 16px; accent-color: var(--brand); }
-.precedence { padding: 0.85rem 1rem; border: 1px solid var(--border); border-radius: var(--r-1); background: var(--surface-2); font-size: 0.875rem; line-height: 1.55; color: var(--text-2); }
+.precedence { padding: 0.1rem 0 0.1rem 1rem; border-left: 2px solid var(--border-strong); max-width: 80ch; font-size: 0.875rem; line-height: 1.55; color: var(--text-2); }
 .precedence strong { color: var(--text); }
 
 .scroll { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }

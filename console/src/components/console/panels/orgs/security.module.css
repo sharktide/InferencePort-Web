@@ -1,7 +1,7 @@
 /* Organization billing, audit and security tabs. Layout and status only: buttons, inputs and
    labels come from globals.css; section heads and figures come from Panel.module.css. */
 
-.tab { display: grid; gap: 1.25rem; min-width: 0; }
+.tab { display: grid; min-width: 0; }
 .sectionTitle { margin: 0 0 1.1rem; }
 .sectionIntro { margin: -0.4rem 0 1rem; font-size: 0.875rem; color: var(--muted); line-height: 1.5; max-width: 70ch; }
 
@@ -49,9 +49,9 @@
 .total strong { font-weight: 600; }
 
 /* Data tables: wide enough to stay readable, stacked into labelled cards on phones */
-.tableWrap { overflow-x: auto; border: 1px solid var(--border); border-radius: var(--r-1); background: var(--surface); -webkit-overflow-scrolling: touch; }
+.tableWrap { overflow-x: auto; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); -webkit-overflow-scrolling: touch; }
 .table { width: 100%; border-collapse: collapse; font-size: 0.875rem; min-width: 760px; }
-.table th { text-align: left; font-weight: 600; font-size: 0.8125rem; color: var(--text-2); background: var(--surface-2); padding: 0.6rem 0.8rem; border-bottom: 1px solid var(--border); white-space: nowrap; }
+.table th { text-align: left; font-weight: 600; font-size: 0.75rem; color: var(--muted); padding: 0.7rem 0.8rem; border-bottom: 1px solid var(--border); white-space: nowrap; }
 .table td { padding: 0.65rem 0.8rem; border-bottom: 1px solid var(--border); vertical-align: top; color: var(--text); overflow-wrap: anywhere; }
 .table tr:last-child td { border-bottom: none; }
 .table tbody tr:hover td { background: var(--surface-2); }
@@ -74,8 +74,8 @@
 .copyRow button { flex: none; min-height: 36px; }
 
 /* Lists of rows (domains, sso details) */
-.itemList { display: grid; gap: 0.6rem; }
-.item { display: flex; gap: 0.75rem; justify-content: space-between; align-items: center; flex-wrap: wrap; padding: 0.8rem 1rem; border: 1px solid var(--border); border-radius: var(--r-1); background: var(--surface); min-width: 0; }
+.itemList { display: grid; }
+.item { display: flex; gap: 0.75rem; justify-content: space-between; align-items: center; flex-wrap: wrap; padding: 0.9rem 0; border: 0; border-bottom: 1px solid var(--border); min-width: 0; }
 .itemMain { min-width: 0; flex: 1 1 200px; display: grid; gap: 0.2rem; }
 .itemTitle { font-weight: 600; color: var(--text); overflow-wrap: anywhere; }
 .itemActions { display: flex; gap: 0.5rem; flex-wrap: wrap; }
@@ -136,4 +136,23 @@
   .copyRow button { width: 100%; }
   .formRow > * { flex: 1 1 100%; }
   .formRow > .actions { width: 100%; }
+}
+
+/* Hairline sections instead of boxed cards */
+.tab > section { background: none; border: 0; border-top: 1px solid var(--border); border-radius: 0; padding: 2rem 0; min-width: 0; box-shadow: none; }
+.tab > section:first-of-type { border-top: 0; padding-top: 0.5rem; }
+.tab > div { margin-bottom: 1rem; }
+.table th:first-child, .table td:first-child { padding-left: 0; }
+.table th:last-child, .table td:last-child { padding-right: 0; }
+@media (max-width: 960px) {
+  .table tr { padding: 0.9rem 0; }
+}
+
+/* Wide screens: title in a left column, content beside it. Table sections keep the full width. */
+@media (min-width: 1240px) {
+  .tab > section:not([aria-labelledby="audit-log"]) { display: grid; grid-template-columns: 190px minmax(0, 1fr); column-gap: 3rem; row-gap: 0; align-content: start; }
+  .tab > section:not([aria-labelledby="audit-log"]) > * { grid-column: 2; min-width: 0; }
+  .tab > section:not([aria-labelledby="audit-log"]) > * + * { margin-top: 0.9rem; }
+  .tab > section:not([aria-labelledby="audit-log"]) > :nth-child(2) { margin-top: 0; }
+  .tab > section:not([aria-labelledby="audit-log"]) > :first-child { grid-column: 1; grid-row: 1 / span 24; align-self: start; flex-direction: column; align-items: flex-start; margin-bottom: 0; }
 }
