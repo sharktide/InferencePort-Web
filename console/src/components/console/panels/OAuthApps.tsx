@@ -58,7 +58,20 @@ type Grant = Pick<App, "client_id" | "name" | "scopes"> & {
 	last_used_at: string | null;
 };
 type Dashboard = { apps: App[]; grants: Grant[] };
-type Preview = { name: string; scopes: string[]; revision: string };
+type Preview = {
+	name: string;
+	scopes: string[];
+	revision: string;
+	/* Missing on an API that cannot yet grant less than was asked. */
+	max_days?: number;
+};
+const durations = [
+	[1, "1 day"],
+	[7, "7 days"],
+	[30, "30 days"],
+	[90, "90 days"],
+	[365, "1 year"],
+] as const;
 /* "unsure": no usable reply, so the server may or may not have made the change. */
 const lost = (message: string) =>
 	Object.assign(Error(message), { unsure: true });
@@ -111,6 +124,9 @@ export default function OAuthApps({
 		preview: Preview;
 	}>();
 	const [budget, setBudget] = useState("1");
+	const [days, setDays] = useState(30);
+	/* What the account owner is allowing, out of what the app asked for. */
+	const [granted, setGranted] = useState<string[]>([]);
 	const [error, setError] = useState("");
 	const [busy, setBusy] = useState(false);
 	const [draft, setDraft] = useState<App>();
@@ -160,7 +176,15 @@ export default function OAuthApps({
 			const request = requestParams();
 			if (request) {
 				const preview = await call("preview", "POST", request);
-				if (live) setPending({ request, preview });
+				if (live) {
+					setPending({ request, preview });
+					/* Management starts off: it is only granted by choosing it. */
+					setGranted(
+						preview.scopes.filter(
+							(s: string) => s !== MANAGEMENT,
+						),
+					);
+				}
 			} else {
 				const result = await call("apps");
 				if (live) {
@@ -222,19 +246,14 @@ export default function OAuthApps({
 	function decide(approve: boolean) {
 		if (!pending || busy) return;
 		const { request, preview } = pending;
-		const managed = approve && preview.scopes.includes(MANAGEMENT);
-		if (managed && !confirmManagement(preview.name)) {
-			setError(
-				"Nothing was approved. Management needs all three confirmations, or choose Deny.",
-			);
-			return;
-		}
+		const managed = approve && granted.includes(MANAGEMENT);
 		void run(async () => {
 			const result = await call("authorize", "POST", {
 				...request,
 				revision: preview.revision,
 				approve,
 				budget: approve ? budget : 1,
+				...(approve && { scopes: granted, days }),
 				...(managed && { confirm_management: MANAGEMENT_PHRASE }),
 			});
 			window.location.assign(result.redirect);
@@ -242,6 +261,14 @@ export default function OAuthApps({
 	}
 	if (pending) {
 		const { request, preview } = pending;
+		const adjustable = !!preview.max_days;
+		const grant = (scope: string, on: boolean) => {
+			setError("");
+			setGranted((current) => [
+				...current.filter((s) => s !== scope),
+				...(on ? [scope] : []),
+			]);
+		};
 		return (
 			<section className={ui.box}>
 				<h2>Allow {preview.name} to spend your credits?</h2>
@@ -250,34 +277,55 @@ export default function OAuthApps({
 					will receive access at <code>{request.redirect_uri}</code>.
 					Check the address before continuing.
 				</p>
-				<ul>
-					{preview.scopes.map((scope) => (
-						<li
-							key={scope}
-							className={
-								scope === MANAGEMENT ? ui.warning : undefined
-							}
-						>
-							{label(scope)}
-						</li>
-					))}
-				</ul>
-				{preview.scopes.includes(MANAGEMENT) && (
-					<div role="note" className={ui.danger}>
-						<strong>Extremely dangerous permission</strong>
-						<p>
-							This app is asking to manage your account, not just
-							spend credits. It can delete data and revoke keys,
-							and the credit limit below does not restrict that.
-						</p>
-					</div>
-				)}
 				<form
 					onSubmit={(e) => {
 						e.preventDefault();
 						decide(true);
 					}}
 				>
+					<fieldset>
+						<legend>Permissions to allow</legend>
+						{preview.scopes
+							.filter((scope) => scope !== MANAGEMENT)
+							.map((scope) => (
+								<label key={scope} className={ui.check}>
+									<input
+										type="checkbox"
+										checked={granted.includes(scope)}
+										onChange={(e) =>
+											grant(scope, e.target.checked)
+										}
+									/>
+									{label(scope)}
+								</label>
+							))}
+					</fieldset>
+					{preview.scopes.includes(MANAGEMENT) && (
+						<fieldset className={ui.danger}>
+							<legend>Extremely dangerous</legend>
+							<label className={ui.check}>
+								<input
+									type="checkbox"
+									checked={granted.includes(MANAGEMENT)}
+									onChange={(e) => {
+										const on = e.target.checked;
+										if (
+											on &&
+											!confirmManagement(preview.name)
+										)
+											return;
+										grant(MANAGEMENT, on);
+									}}
+								/>
+								{managementLabel}
+							</label>
+							<p>
+								Off unless you turn it on. It can delete data
+								and revoke keys, and the credit limit does not
+								restrict that.
+							</p>
+						</fieldset>
+					)}
 					<label>
 						Monthly credit limit
 						<input
@@ -290,20 +338,32 @@ export default function OAuthApps({
 							onChange={(e) => setBudget(e.target.value)}
 						/>
 					</label>
+					<label>
+						Access expires after
+						<select
+							value={days}
+							onChange={(e) => setDays(Number(e.target.value))}
+						>
+							{durations.map(([value, text]) => (
+								<option key={value} value={value}>
+									{text}
+								</option>
+							))}
+						</select>
+					</label>
 					<p>
 						Requests use your personal balance, including any
-						enabled auto top-up. Access lasts 30 days. The budget
-						resets on the first of each month (UTC). Reconnecting
+						enabled auto top-up. The budget resets on the first of each month (UTC). Reconnecting
 						replaces the previous grant and starts a fresh budget.
 					</p>
-					{preview.scopes.includes("deployments") && (
+					{granted.includes("deployments") && (
 						<p>
 							Deployments this app starts keep billing every month
 							until you cancel them, even after you revoke its
 							access.
 						</p>
 					)}
-					{preview.scopes.includes("buckets:write") && (
+					{granted.includes("buckets:write") && (
 						<p>
 							Files this app stores are billed until you delete
 							them, even after you revoke its access.
@@ -313,6 +373,13 @@ export default function OAuthApps({
 						Continue with the same account on the Supabase consent
 						screen. Revoke access here anytime.
 					</p>
+					{!adjustable && (
+						<p role="note" className={ui.warning}>
+							The API needs an update before permissions and
+							expiry can be chosen, so this app cannot be approved
+							yet.
+						</p>
+					)}
 					{warning}
 					<div className={ui.actions}>
 						<button
@@ -323,7 +390,10 @@ export default function OAuthApps({
 						>
 							Deny
 						</button>
-						<button disabled={busy} className={ui.primary}>
+						<button
+							disabled={busy || !adjustable || !granted.length}
+							className={ui.primary}
+						>
 							Continue to authorization
 						</button>
 					</div>
@@ -369,10 +439,6 @@ export default function OAuthApps({
 		const body = {
 			...values,
 			redirects: values.redirects.map((x) => x.trim()).filter(Boolean),
-			/* Ticking the box took the three prompts, now or when it was saved. */
-			...(values.scopes.includes(MANAGEMENT) && {
-				confirm_management: MANAGEMENT_PHRASE,
-			}),
 		};
 		void run(async () => {
 			// Don't overwrite a change made in another tab since Edit was opened.
@@ -510,6 +576,18 @@ export default function OAuthApps({
 							</button>
 						</div>
 					)}
+					{!!data.apps.length && (
+						<small>
+							To authorize, send people to{" "}
+							<code>
+								{window.location.origin +
+									window.location.pathname}
+							</code>{" "}
+							with client_id, response_type=code, redirect_uri,
+							state, scope, code_challenge and
+							code_challenge_method=S256.
+						</small>
+					)}
 					{draft && (
 						<form
 							onSubmit={(e) => {
@@ -589,14 +667,6 @@ export default function OAuthApps({
 										)}
 										onChange={(e) => {
 											const on = e.target.checked;
-											if (
-												on &&
-												!confirmManagement(
-													draft.name.trim() ||
-														"This app",
-												)
-											)
-												return;
 											const others = draft.scopes.filter(
 												(s) => s !== MANAGEMENT,
 											);
@@ -611,8 +681,9 @@ export default function OAuthApps({
 									{managementLabel} <code>{MANAGEMENT}</code>
 								</label>
 								<p>
-									Almost no app needs this. Everyone who
-									authorizes it must pass three confirmations.
+									Almost no app needs this. Ticking it only lets
+									the app ask. Each person authorizing it chooses,
+									and must pass three confirmations.
 								</p>
 							</fieldset>
 							<label className={ui.check}>

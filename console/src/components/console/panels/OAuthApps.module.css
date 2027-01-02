@@ -55,6 +55,7 @@
 	font-weight: 500;
 }
 .box input:not([type="checkbox"]),
+.box select,
 .box textarea {
 	display: block;
 	width: 100%;

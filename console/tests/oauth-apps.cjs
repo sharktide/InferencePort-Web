@@ -34,6 +34,8 @@ const assert = require("node:assert/strict");
 		let decision;
 		/* What the consent preview asks for. */
 		let scopes = ["chat"];
+		/* Undefined stands for an API that cannot grant less than was asked. */
+		let maxDays = 365;
 		/* Set to make the next write or decision fail. */
 		let fail;
 		let puts = 0;
@@ -83,6 +85,7 @@ const assert = require("node:assert/strict");
 						name: "Example",
 						revision: "one",
 						scopes,
+						max_days: maxDays,
 					},
 				});
 			decision = req.postDataJSON();
@@ -164,12 +167,28 @@ const assert = require("node:assert/strict");
 		await p.getByRole("button", { name: "Save and revoke grants" }).click();
 		await p.getByText(/nothing was saved/).waitFor();
 		assert.equal(puts, 0);
-		/* Management stays off unless all three prompts are passed. */
+		/* Registering an app with management asks for nothing extra. */
 		await open();
 		await p.getByText("Register app", { exact: true }).click();
 		await p.getByLabel("Application name").fill("Manager");
 		await p.getByLabel("Callback URLs").fill("https://example.test/cb");
+		dialogs.length = 0;
+		await p.getByLabel(/^Manage your account/).check();
+		await p.getByRole("button", { name: "Register application" }).click();
+		await p.getByLabel("Application name").waitFor({ state: "detached" });
+		assert.deepEqual(apps.at(-1).scopes, ["management"]);
+		assert.equal(apps.at(-1).confirm_management, undefined);
+		assert.deepEqual(dialogs, []);
+
+		/* The person authorizing turns management on, through three prompts. */
+		const consent = (scope) =>
+			`?client_id=sample&scope=${scope}&state=aaaaaaaaaaaaaaaa&redirect_uri=https://example.test/cb&code_challenge_method=S256&response_type=code&code_challenge=` +
+			"a".repeat(43);
+		scopes = ["chat", "speech", "management"];
+		await open(consent("chat%20speech%20management"));
 		const box = p.getByLabel(/^Manage your account/);
+		await box.waitFor();
+		assert.equal(await box.isChecked(), false);
 		for (const refused of [[false], [true, false], [true, true, false]]) {
 			answers.push(...refused);
 			await box.click();
@@ -179,24 +198,39 @@ const assert = require("node:assert/strict");
 		await box.click();
 		assert.equal(await box.isChecked(), true);
 		assert.deepEqual(dialogs, ["confirm", "confirm", "prompt"]);
-		await p.getByRole("button", { name: "Register application" }).click();
-		await p.getByLabel("Application name").waitFor({ state: "detached" });
-		assert.deepEqual(apps.at(-1).scopes, ["management"]);
-		assert.equal(apps.at(-1).confirm_management, "ALLOW MANAGEMENT");
-
-		/* Consent asks again, and approves nothing if a prompt is refused. */
-		scopes = ["chat", "management"];
-		await open(
-			"?client_id=sample&scope=chat%20management&state=aaaaaaaaaaaaaaaa&redirect_uri=https://example.test/cb&code_challenge_method=S256&response_type=code&code_challenge=" +
-				"a".repeat(43),
-		);
-		answers.push(true, false);
-		await p.getByText("Continue to authorization").click();
-		await p.getByText(/Nothing was approved/).waitFor();
-		assert.equal(posts.filter((x) => x.startsWith("authorize")).length, 0);
 		await p.getByText("Continue to authorization").click();
 		await p.waitForURL("https://issuer.test/authorize");
 		assert.equal(decision.confirm_management, "ALLOW MANAGEMENT");
+		assert.deepEqual(decision.scopes.sort(), [
+			"chat",
+			"management",
+			"speech",
+		]);
+		assert.equal(decision.days, 30);
+
+		/* Fewer permissions and a shorter time than the app asked for. */
+		await open(consent("chat%20speech%20management"));
+		await p.getByLabel("Send chat completions").uncheck();
+		await p.getByLabel("Access expires after").selectOption("7");
+		await p.getByText("Continue to authorization").click();
+		await p.waitForURL("https://issuer.test/authorize");
+		assert.deepEqual(decision.scopes, ["speech"]);
+		assert.equal(decision.days, 7);
+		assert.equal(decision.confirm_management, undefined);
+
+		/* Nothing ticked, or an API that would ignore the choice: no approval. */
+		const approve = p.getByRole("button", {
+			name: "Continue to authorization",
+		});
+		await open(consent("chat%20speech%20management"));
+		await p.getByLabel("Send chat completions").uncheck();
+		await p.getByLabel("Synthesize speech").uncheck();
+		assert.equal(await approve.isDisabled(), true);
+		maxDays = undefined;
+		await open(consent("chat%20speech%20management"));
+		await p.getByText(/needs an update/).waitFor();
+		assert.equal(await approve.isDisabled(), true);
+		maxDays = 365;
 		scopes = ["chat"];
 		posts.length = 0;
 
