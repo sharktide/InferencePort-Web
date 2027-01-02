@@ -905,7 +905,7 @@ export default function AgentsPanel({ session, apiBase }: Props) {
   };
 
   return (
-    <div className={`${styles.panel} ${styles.active}`}>
+    <div className={`${styles.panel} ${styles.active} ${styles.flat}`}>
       {inviteDialogNode}
       <section className={`${styles.card} ${styles.wide}`}>
         <div className={agentStyles.headerRow}>

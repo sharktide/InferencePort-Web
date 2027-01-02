@@ -297,7 +297,7 @@ export default function BucketsPanel({ apiBase, session }: { apiBase: string; se
 
   if (!workspaceReady) return <section className={styles.card}><h1>Buckets</h1>{workspaceError ? <><p role="alert">{workspaceError}</p><button type="button" className="ghost" onClick={() => void refreshOrgs()}>Retry workspace</button><button type="button" className="ghost" onClick={() => setActiveSlug(null)}>Use personal workspace</button></> : <LoadingState label="Loading workspace"/>}</section>;
   if (!workspace || workspace.selection !== contextKey) return <section className={styles.card}><h1>Buckets</h1>{message ? <><p role="alert">{message}</p><button type="button" className="ghost" onClick={() => void act(refresh)}>Retry</button></> : <LoadingState label="Loading workspace"/>}</section>;
-  return <div className={`${styles.panel} ${styles.active} ${ui.panel}`}>
+  return <div className={`${styles.panel} ${styles.active} ${styles.flat} ${ui.panel}`}>
     <section className={`${styles.card} ${styles.wide}`}>
       <div className={ui.header}><div className={ui.intro}>
       <h1 className={styles.heading}>Buckets</h1>
