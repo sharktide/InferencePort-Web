@@ -55,7 +55,7 @@ export default function RequestLogPanel({ session, apiBase }: { session: Session
       const body = await res.json().catch(() => null);
       if (!res.ok) {
         // Older APIs have no such route.
-        if (res.status === 404 && !activeSlug) throw new Error("The request log is not available yet.");
+        if (res.status === 404 && (!activeSlug || body?.detail === "Not Found")) throw new Error("The request log is not available yet.");
         throw new Error(typeof body?.detail === "string" ? body.detail : `Request failed (${res.status})`);
       }
       if (id !== latest.current) return;
