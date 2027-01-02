@@ -8,7 +8,6 @@ const page = readFileSync(
 	join(__dirname, "../../authcallback/oauth/consent.html"),
 	"utf8",
 );
-const CONSOLE_CALLBACK = "https://api.inferenceport.ai/v1/oauth/callback";
 const supabase = `
 export const createClient = () => ({ auth: {
 	getSession: async () => ({ data: { session: { access_token: "session", user: { email: "test@example.com" } } }, error: null }),
@@ -29,7 +28,6 @@ export const createClient = () => ({ auth: {
 			viewport: { width: 390, height: 845 },
 		});
 		p.setDefaultTimeout(5000);
-		let redirect = "https://app.example/cb";
 		/* What the API answers when asked about this app. */
 		let reply;
 		let events = [];
@@ -50,7 +48,7 @@ export const createClient = () => ({ auth: {
 				return route.fulfill({
 					json: {
 						authorization_id: "a",
-						redirect_uri: redirect,
+						redirect_uri: "https://app.example/cb",
 						client: { id: "client-1", name: "Example" },
 						scope: "openid",
 					},
@@ -174,13 +172,15 @@ export const createClient = () => ({ auth: {
 			assert.deepEqual(events, ["approved"]);
 		}
 
-		/* Apps using the console's flow chose there already. */
-		redirect = CONSOLE_CALLBACK;
-		reply = asks;
+		/* An app that did not register for management is not offered it. */
+		reply = { json: { required: true, scopes: ["chat"], max_days: 365 } };
 		await open();
+		await p.getByLabel("Send chat completions").waitFor();
+		assert.equal(await management.count(), 0);
+		assert.equal(await p.getByText("Extremely dangerous").isVisible(), false);
 		await approve.click();
 		await done();
-		assert.deepEqual(events, ["approved"]);
+		assert.deepEqual(saved.scopes, ["chat"]);
 		console.log("OAuth approval screen passed");
 	} finally {
 		await browser.close();

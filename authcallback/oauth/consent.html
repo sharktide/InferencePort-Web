@@ -1122,7 +1122,6 @@
       }
     };
 
-    const CONSOLE_CALLBACK = "https://api.inferenceport.ai/v1/oauth/callback";
     /* Ids must match SCOPE_ROUTES in the API. */
     const CHOICES = {
       chat: "Send chat completions",
@@ -1177,8 +1176,7 @@
       const section = document.getElementById("choice-section");
       section.hidden = true;
       const client = details?.client?.id || details?.client?.client_id;
-      const callback = details?.redirect_uri || details?.redirect_url;
-      if (!client || callback === CONSOLE_CALLBACK) return null;
+      if (!client) return null;
 
       const url = `${apibase}/v1/oauth/consent/${encodeURIComponent(client)}`;
       const headers = { Authorization: "Bearer " + token, "Content-Type": "application/json" };
@@ -1192,12 +1190,18 @@
       const appName = details.client.name || "This app";
       const list = document.getElementById("choice-list");
       list.replaceChildren(...result.scopes.filter((s) => s !== MANAGEMENT).map(choiceItem));
-      const management = choiceItem(MANAGEMENT);
-      const managementBox = management.querySelector("input");
-      managementBox.addEventListener("change", () => {
-        if (managementBox.checked && !confirmManagement(appName)) managementBox.checked = false;
-      });
-      document.getElementById("choice-management").replaceChildren(management);
+      // An app is only offered what it registered for.
+      const management = document.getElementById("choice-management");
+      management.replaceChildren();
+      management.parentElement.hidden = !result.scopes.includes(MANAGEMENT);
+      if (result.scopes.includes(MANAGEMENT)) {
+        const item = choiceItem(MANAGEMENT);
+        const box = item.querySelector("input");
+        box.addEventListener("change", () => {
+          if (box.checked && !confirmManagement(appName)) box.checked = false;
+        });
+        management.append(item);
+      }
       section.hidden = false;
       // The choices below replace the blanket billing warnings.
       document.querySelectorAll('[data-scope="p2g:deduct"], [data-scope="gen:subscription"]').forEach((el) => el.remove());
@@ -1356,10 +1360,7 @@
       const requestedScopes = (details?.scope || "").split(/\s+/).filter(Boolean);
       scopeList.innerHTML = "";
 
-      // Managed clients return to Lightning. Their credit permissions were
-      // selected in the console. Keep legacy billing warnings for direct clients.
-      const ALWAYS_SHOW_SCOPES = callbackUri === CONSOLE_CALLBACK
-        ? [] : ["p2g:deduct", "gen:subscription"];
+      const ALWAYS_SHOW_SCOPES = ["p2g:deduct", "gen:subscription"];
       const scopeSet = new Set(requestedScopes);
 
       function appendScope(scope, unknown = false) {

@@ -11,7 +11,9 @@ const assert = require("node:assert/strict");
 			contents: `
  import {createRoot} from "react-dom/client";
  import OAuthApps from "./src/components/console/panels/OAuthApps";
- createRoot(document.querySelector("main")).render(<OAuthApps token="session" email="test@example.com" apiBase="https://example.test"/>);
+ window.disconnected = [];
+ createRoot(document.querySelector("main")).render(<OAuthApps token="session" apiBase="https://example.test" authUrl="https://issuer.test"
+  onLegacy={(ids) => { window.legacy = ids; }} onDisconnect={async (id) => { window.disconnected.push(id); }}/>);
  `,
 		},
 		bundle: true,
@@ -30,13 +32,7 @@ const assert = require("node:assert/strict");
 		p.setDefaultTimeout(5000);
 		const apps = [];
 		const grants = [];
-		const posts = [];
-		let decision;
-		/* What the consent preview asks for. */
-		let scopes = ["chat"];
-		/* Undefined stands for an API that cannot grant less than was asked. */
-		let maxDays = 365;
-		/* Set to make the next write or decision fail. */
+		/* Set to make the next write fail. */
 		let fail;
 		let puts = 0;
 		await p.route("**/*", async (route) => {
@@ -64,70 +60,44 @@ const assert = require("node:assert/strict");
 						client_id: id,
 						revision: "first",
 					});
-					posts.push(id);
 					/* Created, but the reply never arrives. */
 					if (fail === "lost") {
 						fail = undefined;
 						return route.abort();
 					}
-					return route.fulfill({
-						json: {
-							client_id: id,
-							client_secret: "one-time-value",
-						},
-					});
+					return route.fulfill({ json: { client_id: id } });
 				}
-				return route.fulfill({ json: { apps, grants } });
-			}
-			if (url.pathname.endsWith("/preview"))
 				return route.fulfill({
-					json: {
-						name: "Example",
-						revision: "one",
-						scopes,
-						max_days: maxDays,
-					},
+					json: { apps, grants, legacy: ["old-app"] },
 				});
-			decision = req.postDataJSON();
-			posts.push("authorize:" + decision.approve);
-			if (fail === "decide") {
-				fail = undefined;
-				return route.fulfill({ status: 500, json: { detail: "Nope" } });
 			}
-			return route.fulfill({
-				json: { redirect: "https://issuer.test/authorize" },
-			});
+			return route.fulfill({ status: 404, json: { detail: "Not Found" } });
 		});
-		async function open(search = "") {
-			await p.goto("https://example.test/authorized-apps/" + search);
+		async function open() {
+			await p.goto("https://example.test/authorized-apps/");
 			for (const file of bundle.outputFiles) {
 				if (file.path.endsWith(".css"))
 					await p.addStyleTag({ content: file.text });
 				else await p.addScriptTag({ content: file.text });
 			}
 		}
-		/* Answers for the next dialogs; anything after them is accepted. */
-		const answers = [];
 		const dialogs = [];
 		p.on("dialog", (dialog) => {
 			dialogs.push(dialog.type());
-			const yes = answers.length ? answers.shift() : true;
-			if (!yes) return dialog.dismiss();
-			return dialog.accept(
-				dialog.type() === "prompt" ? "ALLOW MANAGEMENT" : "",
-			);
+			return dialog.accept();
 		});
 		await open();
 		await p.getByText("Register app", { exact: true }).click();
 		await p.getByLabel("Application name").fill("Example");
 		await p.getByLabel("Callback URLs").fill("https://example.test/cb");
 		await p.getByLabel("Send chat completions").check();
-		await p.getByLabel(/Require a client secret/).check();
+		/* Apps use PKCE with Supabase: there is no client secret to ask for. */
+		assert.equal(await p.getByText(/client secret for/).count(), 0);
 		await p.getByRole("button", { name: "Register application" }).click();
-		await p.getByText("one-time-value").waitFor();
+		await p.getByText("https://issuer.test/auth/v1/oauth/authorize").waitFor();
+		await p.getByText("https://issuer.test/auth/v1/oauth/token").waitFor();
 		assert.deepEqual(apps[0].scopes, ["chat"]);
-		await p.getByText("Dismiss").click();
-		assert.equal(await p.getByText("one-time-value").count(), 0);
+		assert.deepEqual(await p.evaluate(() => window.legacy), ["old-app"]);
 
 		/* A lost reply is reported, and the app is not registered twice. */
 		await p.getByText("Register app", { exact: true }).click();
@@ -140,7 +110,7 @@ const assert = require("node:assert/strict");
 		assert.equal(await p.getByLabel("Application name").count(), 0);
 		assert.equal(apps.length, 2);
 
-		/* Revoking a grant keeps an unsaved draft. */
+		/* Disconnecting ends the sign-in too, and keeps an unsaved draft. */
 		grants.push({
 			client_id: "other",
 			name: "Other",
@@ -153,8 +123,9 @@ const assert = require("node:assert/strict");
 		await open();
 		await p.getByText("Register app", { exact: true }).click();
 		await p.getByLabel("Application name").fill("Unsaved");
-		await p.getByRole("button", { name: "Revoke spending" }).click();
+		await p.getByRole("button", { name: "Disconnect" }).click();
 		await p.getByText("No apps have permission").waitFor();
+		assert.deepEqual(await p.evaluate(() => window.disconnected), ["other"]);
 		assert.equal(
 			await p.getByLabel("Application name").inputValue(),
 			"Unsaved",
@@ -164,7 +135,7 @@ const assert = require("node:assert/strict");
 		await open();
 		await p.getByRole("button", { name: /^Edit/ }).first().click();
 		apps[0].revision = "changed-elsewhere";
-		await p.getByRole("button", { name: "Save and revoke grants" }).click();
+		await p.getByRole("button", { name: "Save changes" }).click();
 		await p.getByText(/nothing was saved/).waitFor();
 		assert.equal(puts, 0);
 		/* Registering an app with management asks for nothing extra. */
@@ -180,82 +151,7 @@ const assert = require("node:assert/strict");
 		assert.equal(apps.at(-1).confirm_management, undefined);
 		assert.deepEqual(dialogs, []);
 
-		/* The person authorizing turns management on, through three prompts. */
-		const consent = (scope) =>
-			`?client_id=sample&scope=${scope}&state=aaaaaaaaaaaaaaaa&redirect_uri=https://example.test/cb&code_challenge_method=S256&response_type=code&code_challenge=` +
-			"a".repeat(43);
-		scopes = ["chat", "speech", "management"];
-		await open(consent("chat%20speech%20management"));
-		const box = p.getByLabel(/^Manage your account/);
-		await box.waitFor();
-		assert.equal(await box.isChecked(), false);
-		for (const refused of [[false], [true, false], [true, true, false]]) {
-			answers.push(...refused);
-			await box.click();
-			assert.equal(await box.isChecked(), false);
-		}
-		dialogs.length = 0;
-		await box.click();
-		assert.equal(await box.isChecked(), true);
-		assert.deepEqual(dialogs, ["confirm", "confirm", "prompt"]);
-		await p.getByText("Continue to authorization").click();
-		await p.waitForURL("https://issuer.test/authorize");
-		assert.equal(decision.confirm_management, "ALLOW MANAGEMENT");
-		assert.deepEqual(decision.scopes.sort(), [
-			"chat",
-			"management",
-			"speech",
-		]);
-		assert.equal(decision.days, 30);
-
-		/* Fewer permissions and a shorter time than the app asked for. */
-		await open(consent("chat%20speech%20management"));
-		await p.getByLabel("Send chat completions").uncheck();
-		await p.getByLabel("Access expires after").selectOption("7");
-		await p.getByText("Continue to authorization").click();
-		await p.waitForURL("https://issuer.test/authorize");
-		assert.deepEqual(decision.scopes, ["speech"]);
-		assert.equal(decision.days, 7);
-		assert.equal(decision.confirm_management, undefined);
-
-		/* Nothing ticked, or an API that would ignore the choice: no approval. */
-		const approve = p.getByRole("button", {
-			name: "Continue to authorization",
-		});
-		await open(consent("chat%20speech%20management"));
-		await p.getByLabel("Send chat completions").uncheck();
-		await p.getByLabel("Synthesize speech").uncheck();
-		assert.equal(await approve.isDisabled(), true);
-		maxDays = undefined;
-		await open(consent("chat%20speech%20management"));
-		await p.getByText(/needs an update/).waitFor();
-		assert.equal(await approve.isDisabled(), true);
-		maxDays = 365;
-		scopes = ["chat"];
-		posts.length = 0;
-
-		await open(
-			"?client_id=sample&scope=chat&state=aaaaaaaaaaaaaaaa&redirect_uri=https://example.test/cb&code_challenge_method=S256&response_type=code&code_challenge=" +
-				"a".repeat(43),
-		);
-		/* Retry after a failed denial reloads. It must not approve. */
-		fail = "decide";
-		await p.getByRole("button", { name: "Deny" }).click();
-		await p.getByRole("button", { name: "Retry" }).click();
-		await p.getByRole("alert").waitFor({ state: "detached" });
-		await p.waitForTimeout(250);
-		assert.deepEqual(
-			posts.filter((x) => x.startsWith("authorize")),
-			["authorize:false"],
-		);
-		await p.getByLabel("Monthly credit limit").fill("4.25");
-		await p.getByText("Continue to authorization").click();
-		await p.waitForURL("https://issuer.test/authorize");
-		assert.equal(decision.budget, "4.25");
-		assert.equal(decision.approve, true);
-		assert.equal(decision.revision, "one");
-		assert.equal(decision.confirm_management, undefined);
-		console.log("OAuth registration and consent passed");
+		console.log("OAuth app registration passed");
 	} finally {
 		await browser.close();
 	}

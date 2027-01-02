@@ -26,31 +26,13 @@ const rights: Record<string, string> = {
 };
 /* The one permission that reaches account settings. Kept out of the normal list. */
 const MANAGEMENT = "management";
-const MANAGEMENT_PHRASE = "ALLOW MANAGEMENT";
 const managementLabel =
 	"Manage your account: revoke API keys, read billing history and request logs, claim rewards, change model aliases and agent sharing, and create, change or delete Sparkboxes and buckets";
-const label = (scope: string) =>
-	scope === MANAGEMENT ? managementLabel : rights[scope] || scope;
-/* Three separate prompts stand between anyone and this permission. */
-function confirmManagement(app: string) {
-	return (
-		confirm(
-			`DANGER (1 of 3): ${app} would be able to manage your account. Only continue if you fully trust whoever runs it.`,
-		) &&
-		confirm(
-			"DANGER (2 of 3): It could permanently delete your buckets, files and Sparkboxes and revoke your API keys. Your credit limit does not stop this, and revoking the app does not undo it. Continue?",
-		) &&
-		prompt(
-			`DANGER (3 of 3): Type ${MANAGEMENT_PHRASE} to allow it.`,
-		)?.trim() === MANAGEMENT_PHRASE
-	);
-}
 type App = {
 	client_id: string;
 	name: string;
 	redirects: string[];
 	scopes: string[];
-	confidential: boolean;
 	revision?: string;
 };
 type Grant = Pick<App, "client_id" | "name" | "scopes"> & {
@@ -59,21 +41,8 @@ type Grant = Pick<App, "client_id" | "name" | "scopes"> & {
 	redirect_uri: string;
 	last_used_at: string | null;
 };
-type Dashboard = { apps: App[]; grants: Grant[] };
-type Preview = {
-	name: string;
-	scopes: string[];
-	revision: string;
-	/* Missing on an API that cannot yet grant less than was asked. */
-	max_days?: number;
-};
-const durations = [
-	[1, "1 day"],
-	[7, "7 days"],
-	[30, "30 days"],
-	[90, "90 days"],
-	[365, "1 year"],
-] as const;
+/* "legacy": sign-ins approved before limits existed. Missing on an older API. */
+type Dashboard = { apps: App[]; grants: Grant[]; legacy?: string[] };
 /* "unsure": no usable reply, so the server may or may not have made the change. */
 const lost = (message: string) =>
 	Object.assign(Error(message), { unsure: true });
@@ -83,59 +52,33 @@ const empty: App = {
 	name: "",
 	redirects: [""],
 	scopes: [],
-	confidential: false,
 };
-const fields = [
-	"response_type",
-	"client_id",
-	"redirect_uri",
-	"state",
-	"scope",
-	"code_challenge",
-	"code_challenge_method",
-];
-
-function requestParams() {
-	const params = new URLSearchParams(window.location.search);
-	if (!params.has("client_id")) return null;
-	if (
-		window.self !== window.top ||
-		fields.some((k) => params.getAll(k).length !== 1)
-	)
-		throw Error("Open a complete authorization link in a new window.");
-	return Object.fromEntries(fields.map((k) => [k, params.get(k)!]));
-}
 export default function OAuthApps({
 	token,
-	email,
 	apiBase,
+	authUrl,
 	refresh = 0,
 	onClients,
+	onLegacy,
+	onDisconnect,
 }: {
 	token: string;
-	email: string;
 	apiBase: string;
-	/* Bump to reload the lists without losing a draft or a one-time secret. */
+	/* The Supabase project, whose OAuth endpoints apps use. */
+	authUrl?: string;
+	/* Bump to reload the lists without losing a draft. */
 	refresh?: number;
 	/* Client ids whose credit permissions are managed here. */
 	onClients?: (ids: string[]) => void;
+	/* Client ids that still have access without any limits. */
+	onLegacy?: (ids: string[]) => void;
+	/* Ends the app's sign-in, so connecting again asks for limits again. */
+	onDisconnect?: (clientId: string) => Promise<void>;
 }) {
 	const [data, setData] = useState<Dashboard>();
-	const [pending, setPending] = useState<{
-		request: Record<string, string>;
-		preview: Preview;
-	}>();
-	const [budget, setBudget] = useState("1");
-	const [days, setDays] = useState(30);
-	/* What the account owner is allowing, out of what the app asked for. */
-	const [granted, setGranted] = useState<string[]>([]);
 	const [error, setError] = useState("");
 	const [busy, setBusy] = useState(false);
 	const [draft, setDraft] = useState<App>();
-	const [secret, setSecret] = useState<{
-		client_id: string;
-		value: string;
-	}>();
 	const [revision, reload] = useState(0);
 	/* The lists on screen may be out of date: block changes until reloaded. */
 	const [stale, setStale] = useState(false);
@@ -175,24 +118,10 @@ export default function OAuthApps({
 		let live = true;
 		setError("");
 		(async () => {
-			const request = requestParams();
-			if (request) {
-				const preview = await call("preview", "POST", request);
-				if (live) {
-					setPending({ request, preview });
-					/* Management starts off: it is only granted by choosing it. */
-					setGranted(
-						preview.scopes.filter(
-							(s: string) => s !== MANAGEMENT,
-						),
-					);
-				}
-			} else {
-				const result = await call("apps");
-				if (live) {
-					setData(result);
-					setStale(false);
-				}
+			const result = await call("apps");
+			if (live) {
+				setData(result);
+				setStale(false);
 			}
 		})().catch((e) => {
 			if (live) setError(e.message);
@@ -202,9 +131,10 @@ export default function OAuthApps({
 		};
 	}, [call, revision, refresh]);
 	useEffect(() => {
-		if (data)
-			onClients?.([...data.apps, ...data.grants].map((x) => x.client_id));
-	}, [data, onClients]);
+		if (!data) return;
+		onClients?.([...data.apps, ...data.grants].map((x) => x.client_id));
+		onLegacy?.(data.legacy || []);
+	}, [data, onClients, onLegacy]);
 	async function sync() {
 		setStale(true);
 		const latest: Dashboard = await call("apps");
@@ -245,164 +175,6 @@ export default function OAuthApps({
 			</button>
 		</p>
 	);
-	function decide(approve: boolean) {
-		if (!pending || busy) return;
-		const { request, preview } = pending;
-		const managed = approve && granted.includes(MANAGEMENT);
-		void run(async () => {
-			const result = await call("authorize", "POST", {
-				...request,
-				revision: preview.revision,
-				approve,
-				budget: approve ? budget : 1,
-				...(approve && { scopes: granted, days }),
-				...(managed && { confirm_management: MANAGEMENT_PHRASE }),
-			});
-			window.location.assign(result.redirect);
-		});
-	}
-	if (pending) {
-		const { request, preview } = pending;
-		const adjustable = !!preview.max_days;
-		const grant = (scope: string, on: boolean) => {
-			setError("");
-			setGranted((current) => [
-				...current.filter((s) => s !== scope),
-				...(on ? [scope] : []),
-			]);
-		};
-		return (
-			<section className={ui.box}>
-				<h2>Allow {preview.name} to spend your credits?</h2>
-				<p>
-					Signed in as <strong>{email}</strong>. This third-party app
-					will receive access at <code>{request.redirect_uri}</code>.
-					Check the address before continuing.
-				</p>
-				<form
-					onSubmit={(e) => {
-						e.preventDefault();
-						decide(true);
-					}}
-				>
-					<fieldset>
-						<legend>Permissions to allow</legend>
-						{preview.scopes
-							.filter((scope) => scope !== MANAGEMENT)
-							.map((scope) => (
-								<label key={scope} className={ui.check}>
-									<input
-										type="checkbox"
-										checked={granted.includes(scope)}
-										onChange={(e) =>
-											grant(scope, e.target.checked)
-										}
-									/>
-									{label(scope)}
-								</label>
-							))}
-					</fieldset>
-					{preview.scopes.includes(MANAGEMENT) && (
-						<fieldset className={ui.danger}>
-							<legend>Extremely dangerous</legend>
-							<label className={ui.check}>
-								<input
-									type="checkbox"
-									checked={granted.includes(MANAGEMENT)}
-									onChange={(e) => {
-										const on = e.target.checked;
-										if (
-											on &&
-											!confirmManagement(preview.name)
-										)
-											return;
-										grant(MANAGEMENT, on);
-									}}
-								/>
-								{managementLabel}
-							</label>
-							<p>
-								Off unless you turn it on. It can delete data
-								and revoke keys, and the credit limit does not
-								restrict that.
-							</p>
-						</fieldset>
-					)}
-					<label>
-						Monthly credit limit
-						<input
-							type="number"
-							required
-							min="0.0001"
-							max="10000"
-							step="0.0001"
-							value={budget}
-							onChange={(e) => setBudget(e.target.value)}
-						/>
-					</label>
-					<label>
-						Access expires after
-						<select
-							value={days}
-							onChange={(e) => setDays(Number(e.target.value))}
-						>
-							{durations.map(([value, text]) => (
-								<option key={value} value={value}>
-									{text}
-								</option>
-							))}
-						</select>
-					</label>
-					<p>
-						Requests use your personal balance, including any
-						enabled auto top-up. The budget resets on the first of each month (UTC). Reconnecting
-						replaces the previous grant and starts a fresh budget.
-					</p>
-					{granted.includes("deployments") && (
-						<p>
-							Deployments this app starts keep billing every month
-							until you cancel them, even after you revoke its
-							access.
-						</p>
-					)}
-					{granted.includes("buckets:write") && (
-						<p>
-							Files this app stores are billed until you delete
-							them, even after you revoke its access.
-						</p>
-					)}
-					<p>
-						Continue with the same account on the Supabase consent
-						screen. Revoke access here anytime.
-					</p>
-					{!adjustable && (
-						<p role="note" className={ui.warning}>
-							The API needs an update before permissions and
-							expiry can be chosen, so this app cannot be approved
-							yet.
-						</p>
-					)}
-					{warning}
-					<div className={ui.actions}>
-						<button
-							type="button"
-							disabled={busy}
-							className="ghost"
-							onClick={() => decide(false)}
-						>
-							Deny
-						</button>
-						<button
-							disabled={busy || !adjustable || !granted.length}
-							className={ui.primary}
-						>
-							Continue to authorization
-						</button>
-					</div>
-				</form>
-			</section>
-		);
-	}
 	function remove(kind: "grants" | "apps", item: Grant | App) {
 		if (
 			!confirm(
@@ -410,17 +182,22 @@ export default function OAuthApps({
 					? "Delete " +
 							item.name +
 							" and revoke access for every user?"
-					: "Stop " + item.name + " from spending your credits?",
+					: "Disconnect " +
+							item.name +
+							"? It loses access until you connect it again.",
 			)
 		)
 			return;
 		void run(async () => {
 			await call(kind + "/" + item.client_id, "DELETE");
-			// Deleting an app closes its own form and secret, nothing else.
+			if (kind === "grants")
+				await onDisconnect?.(item.client_id).catch(() => {
+					throw Error(
+						"Its access is off, but the sign-in is still listed below. Revoke it there before connecting again.",
+					);
+				});
+			// Deleting an app closes its own form, nothing else.
 			if (kind === "apps") {
-				setSecret((s) =>
-					s?.client_id === item.client_id ? undefined : s,
-				);
 				setDraft((d) =>
 					d?.client_id === item.client_id ? undefined : d,
 				);
@@ -431,13 +208,6 @@ export default function OAuthApps({
 	function save() {
 		if (!draft) return;
 		const { client_id, ...values } = draft;
-		if (
-			client_id &&
-			!confirm(
-				"Saving revokes every existing grant and replaces any client secret. Continue?",
-			)
-		)
-			return;
 		const body = {
 			...values,
 			redirects: values.redirects.map((x) => x.trim()).filter(Boolean),
@@ -454,9 +224,8 @@ export default function OAuthApps({
 					);
 			}
 			const known = new Set(data?.apps.map((a) => a.client_id));
-			let result;
 			try {
-				result = await call(
+				await call(
 					client_id ? "apps/" + client_id : "apps",
 					client_id ? "PUT" : "POST",
 					body,
@@ -478,21 +247,8 @@ export default function OAuthApps({
 				);
 				if (!saved) throw Error((e as Error).message);
 				setDraft(undefined);
-				throw Error(
-					`${saved.name} was saved, but the reply was lost.` +
-						(saved.confidential
-							? " Choose Edit / rotate secret to get a new client secret."
-							: ""),
-				);
+				throw Error(`${saved.name} was saved, but the reply was lost.`);
 			}
-			setSecret(
-				result.client_secret
-					? {
-							client_id: result.client_id,
-							value: result.client_secret,
-						}
-					: undefined,
-			);
 			setDraft(undefined);
 			await syncAfterSave();
 		});
@@ -538,7 +294,7 @@ export default function OAuthApps({
 								disabled={locked}
 								onClick={() => remove("grants", g)}
 							>
-								Revoke spending
+								Disconnect
 							</button>
 						</div>
 					))}
@@ -554,41 +310,24 @@ export default function OAuthApps({
 							<button
 								className={ui.primary}
 								disabled={locked}
-								onClick={() => {
-									setDraft(empty);
-									setSecret(undefined);
-								}}
+								onClick={() => setDraft(empty)}
 							>
 								Register app
 							</button>
 						)}
 					</div>
-					{secret && (
-						<div role="status" className={ui.notice}>
-							<strong>
-								Save this client secret now. It won’t appear
-								again.
-							</strong>
-							<code>{secret.value}</code>
-							<button
-								className="ghost"
-								onClick={() => setSecret(undefined)}
-							>
-								Dismiss
-							</button>
-						</div>
-					)}
-					{!!data.apps.length && (
-						<small>
-							To authorize, send people to{" "}
+					{!!data.apps.length && authUrl && (
+						<div>
+							<small>
+								Apps sign people in with any OAuth library,
+								using PKCE (S256) and no client secret. People
+								choose what to allow on the approval screen.
+							</small>
 							<code>
-								{window.location.origin +
-									window.location.pathname}
-							</code>{" "}
-							with client_id, response_type=code, redirect_uri,
-							state, scope, code_challenge and
-							code_challenge_method=S256.
-						</small>
+								Authorize · {authUrl}/auth/v1/oauth/authorize
+							</code>
+							<code>Token · {authUrl}/auth/v1/oauth/token</code>
+						</div>
 					)}
 					{draft && (
 						<form
@@ -688,27 +427,11 @@ export default function OAuthApps({
 									and must pass three confirmations.
 								</p>
 							</fieldset>
-							<label className={ui.check}>
-								<input
-									type="checkbox"
-									checked={draft.confidential}
-									onChange={(e) =>
-										setDraft({
-											...draft,
-											confidential: e.target.checked,
-										})
-									}
-								/>
-								Require a client secret for a server-side app
-							</label>
-							<p>
-								All apps use PKCE. Browser and mobile apps
-								should leave this unchecked.
-							</p>
 							{draft.client_id && (
 								<p>
-									Saving disconnects all users and rotates the
-									secret for confidential apps.
+									People keep their approval when you save.
+									Permissions you remove stop working for them
+									right away.
 								</p>
 							)}
 							<div className={ui.actions}>
@@ -725,7 +448,7 @@ export default function OAuthApps({
 									disabled={locked || !draft.scopes.length}
 								>
 									{draft.client_id
-										? "Save and revoke grants"
+										? "Save changes"
 										: "Register application"}
 								</button>
 							</div>
@@ -734,8 +457,7 @@ export default function OAuthApps({
 					{data.apps.map((a) => (
 						<div key={a.client_id} className={ui.row}>
 							<div>
-								<strong>{a.name}</strong> ·{" "}
-								{a.confidential ? "Confidential" : "Public"}
+								<strong>{a.name}</strong>
 								<code>Client ID · {a.client_id}</code>
 								<p>{a.scopes.join(", ")}</p>
 								{a.redirects.map((url) => (
@@ -746,13 +468,9 @@ export default function OAuthApps({
 								<button
 									disabled={locked}
 									className="ghost"
-									onClick={() => {
-										setSecret(undefined);
-										setDraft(a);
-									}}
+									onClick={() => setDraft(a)}
 								>
 									Edit
-									{a.confidential ? " / rotate secret" : ""}
 								</button>
 								<button
 									disabled={locked}

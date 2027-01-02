@@ -7,7 +7,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { createOrgApi, ORG_HEADER, type OrgApi, type OrgSummary } from "../../lib/orgs";
 import { isOrgBilled } from "../../lib/orgBilling";
-import { consoleTabFromPath } from "../../lib/consoleTabs";
 
 const STORAGE_KEY = "console-org";
 const WORKSPACE_PARAM = "workspace";
@@ -73,8 +72,6 @@ export function OrgProvider({ session, apiBase, children }: { session: any; apiB
   const [orgs, setOrgs] = useState<OrgSummary[] | null>(null);
   const [orgsToken, setOrgsToken] = useState<string | undefined>();
   const [selection, setSelection] = useState(() => {
-    // OAuth credit approvals always use the personal account without changing the saved workspace.
-    if (typeof window !== "undefined" && consoleTabFromPath(window.location.pathname) === "authorized-apps" && new URLSearchParams(window.location.search).has("client_id")) return { slug: null, explicit: false };
     const shared = typeof window === "undefined" ? null : readSharedWorkspace();
     return { slug: shared ?? readStored(userId), explicit: shared !== null };
   });
