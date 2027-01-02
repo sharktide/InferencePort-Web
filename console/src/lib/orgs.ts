@@ -27,6 +27,7 @@ export interface Entitlements {
   invite_domain_restriction: boolean;
   sso_saml: boolean;
   enforce_sso: boolean;
+  scim?: boolean;
   ip_allowlist: boolean;
   key_ip_allowlist: boolean;
   spend_limits: boolean;
@@ -120,7 +121,7 @@ export interface OrgMember {
   email: string | null;
   username: string | null;
   role: OrgRole;
-  source: "creator" | "invite" | "sso_jit" | "admin";
+  source: "creator" | "invite" | "sso_jit" | "admin" | "scim";
   created_at: string;
   team_ids: string[];
   monthly_credit_limit: number | null;
@@ -241,6 +242,13 @@ export interface OrgSso {
   supabase_provider_id: string | null;
   sp: { acs_url: string; entity_id: string; metadata_url: string; sign_in_hint: string };
 }
+export interface OrgScim {
+  enabled_for_plan: boolean;
+  sso_configured: boolean;
+  base_path: string;
+  token: { prefix: string; created_at: string; last_used_at: string | null } | null;
+  users: { total: number; active: number };
+}
 export interface SsoDiscovery { sso: boolean; provider_id?: string; domain?: string; org_name?: string }
 
 
@@ -338,6 +346,7 @@ export function createOrgApi(apiBase: string, getToken: () => string | undefined
     return s ? `?${s}` : "";
   };
   return {
+    apiBase,
     assetStorageCall: async (slug: string, path: string, init: RequestInit = {}) => {
       const token = getToken();
       const headers = new Headers(init.headers);
@@ -427,6 +436,9 @@ export function createOrgApi(apiBase: string, getToken: () => string | undefined
     sso: (slug: string) => call<{ sso: OrgSso }>("GET", `${o(slug)}/sso`),
     saveSso: (slug: string, b: { idp_metadata_url?: string; idp_metadata_xml?: string; enforced?: boolean; jit_provisioning?: boolean; jit_default_role?: "admin" | "billing_manager" | "auditor" | "member"; force?: boolean }) => call<{ sso: OrgSso }>("PUT", `${o(slug)}/sso`, b),
     removeSso: (slug: string) => call<{ success: true }>("DELETE", `${o(slug)}/sso`),
+    scim: (slug: string) => call<{ scim: OrgScim }>("GET", `${o(slug)}/scim`),
+    createScimToken: (slug: string) => call<{ token: string; scim: OrgScim }>("POST", `${o(slug)}/scim/token`, {}),
+    removeScimToken: (slug: string) => call<{ success: true }>("DELETE", `${o(slug)}/scim/token`),
     ssoDiscover: (email: string) => call<SsoDiscovery>("POST", "/sso/discover", { email }),
     ssoJit: () => call<{ joined: OrgSummary[] }>("POST", "/sso/jit", {}),
   };
