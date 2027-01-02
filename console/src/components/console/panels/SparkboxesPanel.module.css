@@ -115,7 +115,7 @@
 
 
 /* A single calm workspace, with deployment metadata on a second line. */
-.root .pageHeader { background: transparent; border: 0; box-shadow: none; padding: 0; gap: 1.5rem; }
+.root .pageHeader { gap: 1.5rem; }
 .pageHeader h1 { font-size: 1.65rem; letter-spacing: -.025em; }
 .root .navigation { padding-bottom: 0; gap: 1.5rem; }
 .root .navigation button { border: 0; border-radius: 0; background: transparent; padding: .65rem 0; color: var(--text-2); }
@@ -128,8 +128,8 @@
 .homeStats strong { font-size: 1.65rem; font-weight: 600; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 .toolbar label { display: grid; gap: .5rem; }
 .toolbar label:last-child { flex: 0 1 190px; }
-.deploymentList { display: grid; gap: 1rem; min-width: 0; }
-.deploymentRow { display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: center; gap: 1.25rem; border: 1px solid var(--border); border-radius: var(--radius); padding: 1.5rem; min-width: 0; }
+.deploymentList { display: grid; min-width: 0; }
+.deploymentRow { display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: center; gap: 1.25rem; border-top: 1px solid var(--border); padding: 1.5rem 0; min-width: 0; }
 .deploymentIdentity { display: flex; gap: 1rem; align-items: center; min-width: 0; }
 .deploymentIdentity > div { display: grid; gap: .35rem; min-width: 0; }
 .deploymentIdentity p { font-size: .875rem; }
@@ -192,7 +192,7 @@
   .homeStats { grid-template-columns: 1fr; gap: 1rem; }
   .homeStats > div + div { padding: 0; border: 0; }
   .homeStats > div { grid-template-columns: minmax(0,1fr) auto; align-items: center; }
-  .deploymentRow { padding: 1rem; gap: 1rem; }
+  .deploymentRow { padding: 1rem 0; gap: 1rem; }
   .deploymentIcon { display: none; }
   .deploymentMeta { grid-column: 1 / -1; }
   .deploymentRow > button { grid-column: 1 / -1; justify-self: start; }
@@ -260,8 +260,8 @@
 
 /* Match the Featherless workspace: sibling surfaces with a purpose, not one
    surface containing every feature. Use the shared segmented navigation. */
-.root .pageHeader { background: var(--surface); border: 1px solid var(--border); box-shadow: var(--shadow); padding: 1.75rem 2rem; gap: 1rem; }
-.root .navigationCard { padding-block: 1rem; }
+.root .pageHeader { gap: 1rem; }
+.root > section.navigationCard { border-top: 0; padding: 0; }
 .root .workspaceTabs { margin: 0; }
 .root .workspaceTabs button { border: 0; min-height: 36px; background: transparent; color: var(--text-2); }
 .root .workspaceTabs button[aria-selected="true"] { color: var(--text); background: var(--surface); }
@@ -270,16 +270,12 @@
 .workspaceCard .workspaceGuide { padding: 0; border: 0; }
 .workspaceCard > .help { padding: 0; border: 0; }
 .workspaceCard .emptyDeployment { padding: .75rem 0; }
-.deploymentRow { background: var(--surface-2); }
-.deploymentRow .deploymentIcon { background: var(--surface); }
 .detailSections { display: grid; gap: 1.5rem; min-width: 0; }
 .detailSections > section { grid-column: auto; min-width: 0; }
 .detailSections .modelReference { border: 0; padding: 0; }
 .detailSections .facts { border: 0; padding: 0; }
 .detailSections .danger { border: 0; padding: 0; }
 @media(max-width:700px) {
-  .root .pageHeader { padding: 1.25rem; }
-  .root .navigationCard { padding: .85rem 1.25rem; }
   .root .workspaceCard { gap: 1.25rem; }
   .detailSections { gap: 1.25rem; }
 }
@@ -387,3 +383,7 @@
 .libraryGrid > div { display: grid; gap: .4rem; min-width: 0; }
 .libraryGrid label { overflow-wrap: anywhere; }
 @media(max-width:700px) { .libraryGrid { grid-template-columns: minmax(0,1fr); } }
+
+/* Hairline style for the sections inside the tabs, matching the other console pages. */
+.root [role="tabpanel"] > section { background: none; border: 0; border-top: 1px solid var(--border); border-radius: 0; box-shadow: none; padding: 2rem 0; }
+@media (max-width: 700px) { .root [role="tabpanel"] > section { padding: 1.5rem 0; } }

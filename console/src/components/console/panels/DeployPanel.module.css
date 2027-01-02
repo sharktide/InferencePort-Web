@@ -398,3 +398,8 @@
   .confirmActions { flex-direction: column-reverse; }
   .confirmActions > button { width: 100%; }
 }
+
+/* Hairline style: deployments and models are ruled rows; alerts keep their outline. */
+.deploymentCard, .modelCard { border-width: 1px 0 0; border-radius: 0; background: none; padding: 1.25rem 0; }
+section.errorCard.errorCard, section.successCard.successCard { border: 1px solid; border-radius: var(--r-1); padding: 0.85rem 1rem; }
+section.tabsSection.tabsSection { padding: 1rem 0 0; }

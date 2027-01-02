@@ -313,7 +313,7 @@ function WorkspacePanel({token,apiBase,workspace,userId}:{token:string;apiBase:s
   const alert=error&&<div role="alert" className={styles.error}>{error}</div>;
   const resolvedRuntime=runtime==="auto"&&report?.compatible?report.manifest.runtime:runtime;
   const chosen=resolvedRuntime==="auto"?{name:"Automatic"}:runtimeDisplay(resolvedRuntime);
-  return <div className={`${panel.panel} ${panel.active} ${ui.panel} ${styles.root}`}>
+  return <div className={`${panel.panel} ${panel.active} ${panel.flat} ${ui.panel} ${styles.root}`}>
     <section className={`${panel.card} ${panel.wide} ${styles.pageHeader}`}>
       <div className={ui.header}><div className={ui.intro}><h1 className={panel.heading}><ProductLogo className={styles.headerLogo}/>Sparkboxes</h1><p>Serverless CPU inference · {workspace?.name||"Personal"} workspace</p><p>Deploy public open-weight models with dedicated endpoints that wake on request and scale to zero after the keep-alive window.</p></div><button type="button" onClick={()=>setRefresh(n=>n+1)}>Refresh</button></div>
       <div className={styles.headerGuide}><div><span>Deployment lifecycle</span><div className={styles.lifecycleLine}><strong>Build</strong><span aria-hidden="true">→</span><strong>Serve</strong><span aria-hidden="true">→</span><strong>Hibernate</strong></div></div><div><span>Compute pricing</span><p><strong>$0</strong> while hibernated{startingRate!==null?<> · from <strong>{money(startingRate)}/h</strong> active</>:""} <button type="button" className={ui.link} onClick={()=>setSection("pricing")}>View pricing</button></p></div></div>
