@@ -283,7 +283,7 @@ export default function DeployPanel({ session, apiBase, config, theme = "light" 
   }
 
   return (
-    <div className={`${styles.panel} ${styles.active}`}>
+    <div className={`${styles.panel} ${styles.active} ${styles.flat}`}>
       <section className={`${styles.card} ${styles.wide}`}>
         <div className={styles.heading}>{org ? `${org.name} · Featherless Deployments` : "Featherless On-Demand Deployments"}</div>
         <p className={styles.muted}>
@@ -319,7 +319,7 @@ export default function DeployPanel({ session, apiBase, config, theme = "light" 
         </section>
       )}
 
-      <section className={`${styles.card} ${styles.wide}`}>
+      <section className={`${styles.card} ${styles.wide} ${deployStyles.tabsSection}`}>
         <div className={styles.tabs}>
           <button
             className={`${styles.playgroundTab} ${tab === "active" ? styles.active : ""}`}

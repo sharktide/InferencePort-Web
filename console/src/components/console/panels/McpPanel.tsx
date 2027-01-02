@@ -153,7 +153,7 @@ export default function McpPanel({ session, apiBase }: Props) {
   const toggle = (active: boolean) => `${styles.playgroundTab} ${active ? styles.active : ""}`;
 
   return (
-    <div className={`${styles.panel} ${styles.active} ${councilStyles.councilPanel}`}>
+    <div className={`${styles.panel} ${styles.active} ${styles.flat} ${councilStyles.councilPanel}`}>
       <section className={`${styles.card} ${styles.wide}`}>
         <div className={styles.heading}>Council MCP server</div>
         <p className={styles.muted}>
