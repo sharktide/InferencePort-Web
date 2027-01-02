@@ -144,6 +144,8 @@
 .tab > div { margin-bottom: 1rem; }
 .table th:first-child, .table td:first-child { padding-left: 0; }
 .table th:last-child, .table td:last-child { padding-right: 0; }
+/* The expanded details row is shaded, so it keeps its side padding */
+.table td.detailCell { padding: 0.65rem 0.8rem; }
 @media (max-width: 960px) {
   .table tr { padding: 0.9rem 0; }
 }
