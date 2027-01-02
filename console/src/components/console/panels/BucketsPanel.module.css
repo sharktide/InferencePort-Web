@@ -224,15 +224,14 @@
 @media (max-width: 700px) { .dialog.compactDialog { width: 100%; } .dialogFooter { padding: 0.8rem 1rem max(0.8rem, env(safe-area-inset-bottom)); } }
 
 /* Hairline style: sections split by lines, tables and rates ruled instead of boxed. */
-.panel > section:first-child { padding-bottom: 0; }
-.panel .tabPanel > section { background: none; border: 0; border-top: 1px solid var(--border); border-radius: 0; box-shadow: none; padding: 2rem 0; }
-.panel .tabPanel > section:first-child { border-top: 0; padding-top: 1.5rem; }
-.tableScroll { border-width: 1px 0; border-radius: 0; }
-.tableScroll th { background: none; }
-.tableScroll th:first-child, .tableScroll td:first-child { padding-left: 0; }
-.tableScroll th:last-child, .tableScroll td:last-child { padding-right: 0; }
-.dialogBody .tableScroll th:first-child, .dialogBody .tableScroll td:first-child { padding-left: 0.75rem; }
-.dialogBody .tableScroll th:last-child, .dialogBody .tableScroll td:last-child { padding-right: 0.75rem; }
+/* .ruled is set only by the Buckets page: Sparkboxes shares .panel, .tabPanel and .tableScroll. */
+.ruled > section:first-child { padding-bottom: 0; }
+.ruled .tabPanel > section { background: none; border: 0; border-top: 1px solid var(--border); border-radius: 0; box-shadow: none; padding: 2rem 0; }
+.ruled .tabPanel > section:first-child { border-top: 0; padding-top: 1.5rem; }
+:where(.ruled) .tableScroll { border-width: 1px 0; border-radius: 0; }
+:where(.ruled) .tableScroll th { background: none; }
+:where(.ruled) .tableScroll th:first-child, :where(.ruled) .tableScroll td:first-child { padding-left: 0; }
+:where(.ruled) .tableScroll th:last-child, :where(.ruled) .tableScroll td:last-child { padding-right: 0; }
 .fileToolbar { border-width: 1px 0; background: none; padding: 1rem 0; }
 .credentials { gap: 0; }
 .credentials li { padding: 1rem 0; border-width: 1px 0 0; border-radius: 0; }
@@ -244,14 +243,14 @@
 .priceCard .priceEffective { padding: 0.5rem 0 1rem; }
 
 @media (min-width: 1240px) {
-  .panel .tabPanel > section:has(> h2:first-child) { display: grid; grid-template-columns: 190px minmax(0, 1fr); column-gap: 3rem; align-content: start; }
-  .panel .tabPanel > section:has(> h2:first-child) > * { grid-column: 2; min-width: 0; }
-  .panel .tabPanel > section:has(> h2:first-child) > h2:first-child { grid-column: 1; grid-row: 1 / span 24; align-self: start; }
+  .ruled .tabPanel > section:has(> h2:first-child) { display: grid; grid-template-columns: 190px minmax(0, 1fr); column-gap: 3rem; align-content: start; }
+  .ruled .tabPanel > section:has(> h2:first-child) > * { grid-column: 2; min-width: 0; }
+  .ruled .tabPanel > section:has(> h2:first-child) > h2:first-child { grid-column: 1; grid-row: 1 / span 24; align-self: start; }
 }
 @media (max-width: 700px) {
-  .panel > section:first-child { padding: 0.5rem 0 0; }
-  .panel .tabPanel > section { padding: 1.5rem 0; }
+  .ruled > section:first-child { padding: 0.5rem 0 0; }
+  .ruled .tabPanel > section { padding: 1.5rem 0; }
   .fileToolbar { padding: 0.8rem 0; }
-  .tableScroll td:first-child, .tableScroll th:first-child { padding-left: 0; }
+  :where(.ruled) .tableScroll td:first-child, :where(.ruled) .tableScroll th:first-child { padding-left: 0; }
   .bucketTable td:first-child, .objectTable td:first-child { padding-left: 0; }
 }
