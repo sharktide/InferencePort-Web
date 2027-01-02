@@ -14,6 +14,8 @@ const rights: Record<string, string> = {
 	audio: "Make music, dub and change audio",
 	decisions: "Use decision models",
 	shield: "Run AI Shield checks",
+	mcp: "Use the Council of LLMs over MCP (also needs chat)",
+	gen: "Use your Gen API subscription",
 	"buckets:read": "Read files in your storage buckets",
 	"buckets:write": "Read, upload, change and delete files in your buckets",
 	sparkboxes: "See and run your Sparkboxes",

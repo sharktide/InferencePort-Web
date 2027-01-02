@@ -4,11 +4,13 @@ on:
   pull_request:
     paths:
       - "console/**"
+      - "authcallback/oauth/**"
       - ".github/workflows/console-typecheck.yml"
   push:
     branches: [main]
     paths:
       - "console/**"
+      - "authcallback/oauth/**"
       - ".github/workflows/console-typecheck.yml"
 
 jobs:
@@ -46,3 +48,4 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - run: npm run test:org-invite
       - run: node tests/oauth-apps.cjs
+      - run: node tests/oauth-consent.cjs

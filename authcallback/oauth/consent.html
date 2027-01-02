@@ -781,6 +781,58 @@
         grid-template-columns: 1fr;
       }
     }
+
+    /* ── WHAT THE USER ALLOWS ─────────────────────────── */
+    .choice-list {
+      display: grid;
+      gap: 0.35rem;
+      margin-bottom: 1rem;
+    }
+
+    .choice-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.6rem;
+      font-size: 0.83rem;
+      line-height: 1.45;
+      color: var(--text);
+    }
+
+    .choice-item input {
+      width: 1rem;
+      height: 1rem;
+      flex-shrink: 0;
+      margin-top: 0.1rem;
+      padding: 0;
+    }
+
+    .choice-danger {
+      margin-bottom: 1rem;
+      padding: 0.75rem 0.85rem;
+      border: 2px solid var(--danger);
+      border-radius: 11px;
+    }
+
+    .choice-danger strong {
+      display: block;
+      margin-bottom: 0.4rem;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--danger);
+    }
+
+    .choice-field {
+      margin-bottom: 0.75rem;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .choice-note {
+      font-size: 0.76rem;
+      line-height: 1.5;
+      color: var(--muted);
+    }
   </style>
 </head>
 <body>
@@ -984,6 +1036,31 @@
           <div class="scope-list" id="scope-list"></div>
         </div>
 
+        <div id="choice-section" hidden>
+          <div class="section-label"><span>Choose what it may do</span></div>
+          <div class="choice-list" id="choice-list"></div>
+          <div class="choice-danger">
+            <strong>Extremely dangerous</strong>
+            <div id="choice-management"></div>
+            <p class="choice-note">Off unless you turn it on. It can delete data and revoke keys, and the credit limit does not restrict that.</p>
+          </div>
+          <label class="choice-field">
+            Monthly credit limit
+            <input id="choice-budget" type="number" min="0.0001" max="10000" step="0.0001" value="1" />
+          </label>
+          <label class="choice-field">
+            Access expires after
+            <select id="choice-days">
+              <option value="1">1 day</option>
+              <option value="7">7 days</option>
+              <option value="30" selected>30 days</option>
+              <option value="90">90 days</option>
+              <option value="365">1 year</option>
+            </select>
+          </label>
+          <p class="choice-note">Requests use your personal balance, including any enabled auto top-up. The limit resets on the first of each month (UTC). Deployments and stored files keep billing until you delete them.</p>
+        </div>
+
         <div class="redirect-uri-display" style="display:none;">
           <span class="redirect-uri-label">Redirects to</span>
           <span class="redirect-uri-value" id="redirect-uri"></span>
@@ -1044,6 +1121,111 @@
         description: "Use your Generation API subscription quota for requests"
       }
     };
+
+    const CONSOLE_CALLBACK = "https://api.inferenceport.ai/v1/oauth/callback";
+    /* Ids must match SCOPE_ROUTES in the API. */
+    const CHOICES = {
+      chat: "Send chat completions",
+      embeddings: "Create embeddings",
+      images: "Generate and edit images",
+      video: "Generate and edit videos",
+      "3d": "Generate 3D models",
+      speech: "Synthesize speech",
+      transcription: "Transcribe audio",
+      audio: "Make music, dub and change audio",
+      decisions: "Use decision models",
+      shield: "Run AI Shield checks",
+      mcp: "Use the Council of LLMs over MCP (also needs chat)",
+      gen: "Use your Gen API subscription",
+      "buckets:read": "Read files in your storage buckets",
+      "buckets:write": "Read, upload, change and delete files in your buckets",
+      sparkboxes: "See and run your Sparkboxes",
+      realtime: "Run realtime voice and audio sessions",
+      batches: "Run batches, and read or delete your batch files",
+      agents: "Create, edit, delete and run your private agents and their tools",
+      deployments: "Deploy models and manage deployments (billed monthly)",
+      management:
+        "Manage your account: revoke API keys, read billing history and request logs, claim rewards, change model aliases and agent sharing, and create, change or delete Sparkboxes and buckets",
+    };
+    const MANAGEMENT = "management";
+    const MANAGEMENT_PHRASE = "ALLOW MANAGEMENT";
+
+    /* Three separate prompts stand between anyone and this permission. */
+    function confirmManagement(app) {
+      return (
+        confirm(`DANGER (1 of 3): ${app} would be able to manage your account. Only continue if you fully trust whoever runs it.`) &&
+        confirm("DANGER (2 of 3): It could permanently delete your buckets, files and Sparkboxes and revoke your API keys. Your credit limit does not stop this, and revoking the app does not undo it. Continue?") &&
+        prompt(`DANGER (3 of 3): Type ${MANAGEMENT_PHRASE} to allow it.`)?.trim() === MANAGEMENT_PHRASE
+      );
+    }
+
+    function choiceItem(scope) {
+      const item = document.createElement("label");
+      item.className = "choice-item";
+      const box = document.createElement("input");
+      box.type = "checkbox";
+      box.value = scope;
+      box.checked = scope !== MANAGEMENT;
+      const text = document.createElement("span");
+      text.textContent = CHOICES[scope] || scope;
+      item.append(box, text);
+      return item;
+    }
+
+    /* Returns how to save the choice, or null when this app takes none. */
+    async function prepareChoices({ apibase, token, details }) {
+      const section = document.getElementById("choice-section");
+      section.hidden = true;
+      const client = details?.client?.id || details?.client?.client_id;
+      const callback = details?.redirect_uri || details?.redirect_url;
+      if (!client || callback === CONSOLE_CALLBACK) return null;
+
+      const url = `${apibase}/v1/oauth/consent/${encodeURIComponent(client)}`;
+      const headers = { Authorization: "Bearer " + token, "Content-Type": "application/json" };
+      const response = await fetch(url, { headers, cache: "no-store" });
+      const result = await response.json().catch(() => null);
+      // An API that does not ask about limits yet has no such route.
+      if (response.status === 404 && result?.detail === "Not Found") return null;
+      if (!response.ok || !result) throw new Error("Could not load your choices for this app. Reload the page to retry.");
+      if (!result.required) return null;
+
+      const appName = details.client.name || "This app";
+      const list = document.getElementById("choice-list");
+      list.replaceChildren(...result.scopes.filter((s) => s !== MANAGEMENT).map(choiceItem));
+      const management = choiceItem(MANAGEMENT);
+      const managementBox = management.querySelector("input");
+      managementBox.addEventListener("change", () => {
+        if (managementBox.checked && !confirmManagement(appName)) managementBox.checked = false;
+      });
+      document.getElementById("choice-management").replaceChildren(management);
+      section.hidden = false;
+      // The choices below replace the blanket billing warnings.
+      document.querySelectorAll('[data-scope="p2g:deduct"], [data-scope="gen:subscription"]').forEach((el) => el.remove());
+      const remaining = scopeList.children.length;
+      scopeCountEl.textContent = String(remaining);
+      scopeList.closest(".scope-section").style.display = remaining ? "" : "none";
+
+      return async () => {
+        const scopes = [...section.querySelectorAll("input[type=checkbox]:checked")].map((box) => box.value);
+        const budget = document.getElementById("choice-budget");
+        if (!scopes.length) throw new Error("Allow at least one thing, or choose Deny.");
+        if (!budget.reportValidity() || !budget.value) throw new Error("Enter a monthly credit limit.");
+        const saved = await fetch(url, {
+          method: "PUT",
+          headers,
+          body: JSON.stringify({
+            scopes,
+            budget: budget.value,
+            days: Number(document.getElementById("choice-days").value),
+            ...(scopes.includes(MANAGEMENT) && { confirm_management: MANAGEMENT_PHRASE }),
+          }),
+        });
+        if (!saved.ok) {
+          const error = await saved.json().catch(() => null);
+          throw new Error(typeof error?.detail === "string" ? error.detail : "Could not save your choices. Nothing was approved.");
+        }
+      };
+    }
 
     const loadingView = document.getElementById("loading-view");
     const errorView = document.getElementById("error-view");
@@ -1176,7 +1358,7 @@
 
       // Managed clients return to Lightning. Their credit permissions were
       // selected in the console. Keep legacy billing warnings for direct clients.
-      const ALWAYS_SHOW_SCOPES = callbackUri === "https://api.inferenceport.ai/v1/oauth/callback"
+      const ALWAYS_SHOW_SCOPES = callbackUri === CONSOLE_CALLBACK
         ? [] : ["p2g:deduct", "gen:subscription"];
       const scopeSet = new Set(requestedScopes);
 
@@ -1184,6 +1366,7 @@
         const info = SCOPE_MAP[scope];
         const item = document.createElement("div");
         item.className = "scope-item";
+        item.dataset.scope = scope;
 
         const icon = document.createElement("div");
         icon.className = `scope-icon ${info?.icon || "identity"}`;
@@ -1315,6 +1498,7 @@
         });
       }
       let consentLoaded = false;
+      let saveChoices = null;
 
       // Helper: attempt to load authorization details + user, show consent, wire buttons.
       async function loadConsent() {
@@ -1364,6 +1548,12 @@
                   }
 
                   showConsent({ user: authUser, details });
+                  // Approve stays off until we know what this app takes.
+                  saveChoices = null;
+                  setButtonsBusy(true);
+                  denyBtn.disabled = false;
+                  saveChoices = await prepareChoices({ apibase, token: session.access_token, details });
+                  setButtonsBusy(false);
               } catch (e) {
                   consentLoaded = false;
                   showError(
@@ -1386,6 +1576,7 @@
         allowBtn.onclick = async () => {
           setButtonsBusy(true);
           try {
+            if (saveChoices) await saveChoices();
             const { data, error } = await supabase.auth.oauth.approveAuthorization(authorizationId);
             if (error) throw error;
             if (!data?.redirect_url) throw new Error("No redirect URL returned");
