@@ -18,6 +18,7 @@ import BillingPanel from "./panels/BillingPanel";
 import ModelsPanel from "./panels/ModelsPanel";
 import ApiKeyPanel from "./panels/ApiKeyPanel";
 import UsagePanel from "./panels/UsagePanel";
+import RequestLogPanel from "./panels/RequestLogPanel";
 import GenApiPanel from "./panels/GenApiPanel";
 import PaygApiPanel from "./panels/PaygApiPanel";
 import ShieldPanel from "./panels/ShieldPanel";
@@ -428,6 +429,7 @@ function ConsoleFrame({
       organizations: <OrganizationsPanel session={session} />,
       "api-key": <ApiKeyPanel session={session} apiBase={apiBase} />,
       usage: <UsagePanel session={session} apiBase={apiBase} />,
+      requests: <RequestLogPanel key={`${activeOrg?.id ?? "personal"}:${session?.user?.id ?? "signed-out"}`} session={session} apiBase={apiBase} />,
       "gen-api": <GenApiPanel session={session} config={config} apiBase={apiBase} />,
       mcp: <McpPanel session={session} config={config} apiBase={apiBase} />,
       "payg-api": <PaygApiPanel session={session} config={config} apiBase={apiBase} theme={theme} />,

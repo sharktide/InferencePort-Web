@@ -5,6 +5,7 @@ const PAGES: Record<string, { title: string; description: string }> = {
   models: { title: "Models", description: "Browse available models and their rates." },
   "api-key": { title: "API keys", description: "Keys for your applications, servers and integrations." },
   usage: { title: "Usage", description: "Wallet charges and generation plan limits." },
+  requests: { title: "Request log", description: "What ran, what failed and what it cost." },
   billing: { title: "Billing", description: "Credits, subscriptions and the wallet ledger." },
   deploy: { title: "Deployments", description: "On-demand Featherless models." },
   settings: { title: "Settings", description: "Workspace defaults and preferences." },
