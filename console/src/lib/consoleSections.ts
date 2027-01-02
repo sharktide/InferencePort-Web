@@ -18,6 +18,7 @@ export const PERSONAL_ITEMS = {
   rewards: { label: "Rewards", icon: "gift" },
   "api-key": { label: "API keys", icon: "key" },
   usage: { label: "Usage", icon: "chart-bar" },
+  requests: { label: "Request log", icon: "list" },
   "gen-api": { label: "Generation API", icon: "book-open" },
   "payg-api": { label: "Pay-as-you-go API", icon: "coins" },
   mcp: { label: "Council", icon: "link" },

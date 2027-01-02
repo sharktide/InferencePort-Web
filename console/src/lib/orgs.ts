@@ -27,6 +27,7 @@ export interface Entitlements {
   invite_domain_restriction: boolean;
   sso_saml: boolean;
   enforce_sso: boolean;
+  scim?: boolean;
   ip_allowlist: boolean;
   key_ip_allowlist: boolean;
   spend_limits: boolean;
@@ -120,7 +121,7 @@ export interface OrgMember {
   email: string | null;
   username: string | null;
   role: OrgRole;
-  source: "creator" | "invite" | "sso_jit" | "admin";
+  source: "creator" | "invite" | "sso_jit" | "admin" | "scim";
   created_at: string;
   team_ids: string[];
   monthly_credit_limit: number | null;
@@ -147,7 +148,13 @@ export interface OrgInvitation {
 export interface OrgInvitationCreated { invitation: OrgInvitation; invite_url: string; email_sent: boolean }
 export interface OrgInvitationPreview { org_name: string; org_slug: string; email: string; role: string; expires_at: string }
 
-export interface OrgTeam { id: string; slug: string; name: string; description: string | null; member_count: number; created_at: string }
+export interface OrgTeam {
+  id: string; slug: string; name: string; description: string | null; member_count: number; created_at: string;
+  /** Absent on older API versions. */
+  monthly_credit_limit?: number | null;
+  /** Month-to-date spend; only sent for budgeted teams to roles that can read everyone's usage. */
+  month_spend?: number;
+}
 export interface OrgTeamMember { user_id: string; email: string | null; username: string | null; role: "maintainer" | "member" }
 
 export const API_KEY_SCOPES = ["generation", "shield", "buckets", "sparkboxes", "mcp", "management"] as const;
@@ -227,7 +234,11 @@ export interface AuditEvent {
   target_type: string | null; target_id: string | null; metadata: Record<string, any>;
   ip: string | null; user_agent: string | null; created_at: string;
 }
-export interface AuditPage { events: AuditEvent[]; next_before_id: number | null; retention_days: number }
+export interface AuditPage {
+  events: AuditEvent[]; next_before_id: number | null; retention_days: number;
+  /** Present only when the API applies the `until` filter. */
+  until?: string | null;
+}
 
 export interface OrgDomain { id: string; domain: string; verified_at: string | null; txt_name: string; txt_value: string }
 export interface OrgSso {
@@ -240,6 +251,13 @@ export interface OrgSso {
   idp_entity_id: string | null;
   supabase_provider_id: string | null;
   sp: { acs_url: string; entity_id: string; metadata_url: string; sign_in_hint: string };
+}
+export interface OrgScim {
+  enabled_for_plan: boolean;
+  sso_configured: boolean;
+  base_path: string;
+  token: { prefix: string; created_at: string; last_used_at: string | null } | null;
+  users: { total: number; active: number };
 }
 export interface SsoDiscovery { sso: boolean; provider_id?: string; domain?: string; org_name?: string }
 
@@ -338,6 +356,7 @@ export function createOrgApi(apiBase: string, getToken: () => string | undefined
     return s ? `?${s}` : "";
   };
   return {
+    apiBase,
     assetStorageCall: async (slug: string, path: string, init: RequestInit = {}) => {
       const token = getToken();
       const headers = new Headers(init.headers);
@@ -373,7 +392,7 @@ export function createOrgApi(apiBase: string, getToken: () => string | undefined
 
     teams: (slug: string) => call<{ teams: OrgTeam[] }>("GET", `${o(slug)}/teams`),
     createTeam: (slug: string, b: { slug: string; name: string; description?: string }) => call<{ team: OrgTeam }>("POST", `${o(slug)}/teams`, b),
-    updateTeam: (slug: string, id: string, b: { name?: string; description?: string }) => call<{ team: OrgTeam }>("PATCH", `${o(slug)}/teams/${id}`, b),
+    updateTeam: (slug: string, id: string, b: { name?: string; description?: string; monthly_credit_limit?: number | null }) => call<{ team: OrgTeam }>("PATCH", `${o(slug)}/teams/${id}`, b),
     deleteTeam: (slug: string, id: string) => call<{ success: true }>("DELETE", `${o(slug)}/teams/${id}`),
     teamMembers: (slug: string, id: string) => call<{ members: OrgTeamMember[] }>("GET", `${o(slug)}/teams/${id}/members`),
     setTeamMember: (slug: string, id: string, userId: string, role: "maintainer" | "member") => call<{ success: true }>("PUT", `${o(slug)}/teams/${id}/members/${userId}`, { role }),
@@ -414,9 +433,10 @@ export function createOrgApi(apiBase: string, getToken: () => string | undefined
     setNotifications: (slug: string, b: Partial<Omit<NotificationSettings, "email_configured">>) => call<{ notifications: NotificationSettings }>("PUT", `${o(slug)}/notifications`, b),
     sendTestEmail: (slug: string) => call<{ success: boolean; sent_to: string }>("POST", `${o(slug)}/notifications/test`, {}),
 
-    audit: (slug: string, q: { limit?: number; before_id?: number; action?: string; actor?: string; since?: string } = {}) =>
+    audit: (slug: string, q: { limit?: number; before_id?: number; action?: string; actor?: string; since?: string; until?: string } = {}) =>
       call<AuditPage>("GET", `${o(slug)}/audit${qs(q)}`),
-    auditExport: (slug: string, format: "csv" | "json") => call<string>("GET", `${o(slug)}/audit/export?format=${format}`, undefined, true),
+    auditExport: (slug: string, format: "csv" | "json", q: { action?: string; actor?: string; since?: string; until?: string } = {}) =>
+      call<string>("GET", `${o(slug)}/audit/export${qs({ format, ...q })}`, undefined, true),
     setAuditWebhook: (slug: string, b: { url: string; secret?: string } | null) => call<{ success: true }>("PUT", `${o(slug)}/audit/webhook`, b ?? { url: "" }),
 
     domains: (slug: string) => call<{ domains: OrgDomain[] }>("GET", `${o(slug)}/domains`),
@@ -427,6 +447,9 @@ export function createOrgApi(apiBase: string, getToken: () => string | undefined
     sso: (slug: string) => call<{ sso: OrgSso }>("GET", `${o(slug)}/sso`),
     saveSso: (slug: string, b: { idp_metadata_url?: string; idp_metadata_xml?: string; enforced?: boolean; jit_provisioning?: boolean; jit_default_role?: "admin" | "billing_manager" | "auditor" | "member"; force?: boolean }) => call<{ sso: OrgSso }>("PUT", `${o(slug)}/sso`, b),
     removeSso: (slug: string) => call<{ success: true }>("DELETE", `${o(slug)}/sso`),
+    scim: (slug: string) => call<{ scim: OrgScim }>("GET", `${o(slug)}/scim`),
+    createScimToken: (slug: string) => call<{ token: string; scim: OrgScim }>("POST", `${o(slug)}/scim/token`, {}),
+    removeScimToken: (slug: string) => call<{ success: true }>("DELETE", `${o(slug)}/scim/token`),
     ssoDiscover: (email: string) => call<SsoDiscovery>("POST", "/sso/discover", { email }),
     ssoJit: () => call<{ joined: OrgSummary[] }>("POST", "/sso/jit", {}),
   };

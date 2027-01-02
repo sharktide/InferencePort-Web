@@ -26,15 +26,8 @@ jobs:
           cache-dependency-path: console/package-lock.json
       - run: npm ci
       - run: npx tsc --noEmit
-      - run: npm run test:usage
-      - run: npm run test:year
-      - run: npm run test:pricing
-      - run: node --test tests/assetStorageSettings.test.cjs
-      - run: node --test tests/modelProviders.test.cjs
-      - run: node --test tests/serviceTiers.test.cjs
-      - run: node --test tests/chatStream.test.cjs
-      - run: node --test tests/creditSubscription.test.cjs
-      - run: node --test tests/accountDeletion.test.cjs
+      - name: All unit tests
+        run: node --test tests/*.test.cjs
 
   invite-dialog:
     runs-on: ubuntu-latest

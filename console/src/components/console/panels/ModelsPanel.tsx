@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { errorMessage } from "../playground/api";
 import styles from "./Panel.module.css";
 import tierStyles from "./ServiceTiers.module.css";
 import Icon from "../../Icon";
@@ -112,7 +113,7 @@ export default function ModelsPanel({ session, apiBase, theme = "light" }: Props
       const endpoint = source === "p2g" ? "/v1/models" : "/gen/models";
       const response = await fetch(apiBase + endpoint, { headers, signal: controller.signal });
       const body = await response.json().catch(() => ({}));
-      if (!response.ok) throw new Error(body?.detail || body?.error || "Unable to load models (" + response.status + ")");
+      if (!response.ok) throw new Error(errorMessage(body, "Unable to load models (" + response.status + ")"));
       const data = Array.isArray(body) ? body : Array.isArray(body?.data) ? body.data : [];
       if (controller.signal.aborted) return;
       setCatalogOwner(owner);

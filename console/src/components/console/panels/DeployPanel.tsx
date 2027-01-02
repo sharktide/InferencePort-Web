@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, useCallback, useRef } from "react";
+import { errorMessage } from "../playground/api";
 import styles from "./Panel.module.css";
 import deployStyles from "./DeployPanel.module.css";
 import { useModal } from "../../Modal";
@@ -91,10 +92,7 @@ export default function DeployPanel({ session, apiBase, config, theme = "light" 
   const fj = async (path: string, opts: RequestInit = {}) => {
     const r = await fetch(`${apiBase}${path}`, opts);
     const d = await r.json().catch(() => ({}));
-    if (!r.ok) {
-      const errMsg = d.detail || (typeof d.error === "object" ? d.error?.message : d.error) || `HTTP ${r.status}`;
-      throw new Error(errMsg);
-    }
+    if (!r.ok) throw new Error(errorMessage(d, `HTTP ${r.status}`));
     return d;
   };
 
@@ -285,7 +283,7 @@ export default function DeployPanel({ session, apiBase, config, theme = "light" 
   }
 
   return (
-    <div className={`${styles.panel} ${styles.active}`}>
+    <div className={`${styles.panel} ${styles.active} ${styles.flat}`}>
       <section className={`${styles.card} ${styles.wide}`}>
         <div className={styles.heading}>{org ? `${org.name} · Featherless Deployments` : "Featherless On-Demand Deployments"}</div>
         <p className={styles.muted}>
@@ -321,7 +319,7 @@ export default function DeployPanel({ session, apiBase, config, theme = "light" 
         </section>
       )}
 
-      <section className={`${styles.card} ${styles.wide}`}>
+      <section className={`${styles.card} ${styles.wide} ${deployStyles.tabsSection}`}>
         <div className={styles.tabs}>
           <button
             className={`${styles.playgroundTab} ${tab === "active" ? styles.active : ""}`}

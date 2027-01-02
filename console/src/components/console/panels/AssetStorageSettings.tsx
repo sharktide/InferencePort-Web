@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useState, useRef, useCallback } from "react";
+import { errorMessage } from "../playground/api";
 import AssetStorageEditor, { defaultAssetPolicy, type AssetPolicy } from "./AssetStorageEditor";
 import ui from "./AssetStorage.module.css";
 import BucketDialog from "./BucketDialog";
@@ -111,7 +112,7 @@ export function useAssetCall(apiBase: string, token?: string, org?: string): Ass
     if (org && path.startsWith("/v1/buckets")) headers.set("X-InferencePort-Org", org);
     const response = await fetch(apiBase.replace(/\/$/, "") + path, { ...init, headers, cache: "no-store", signal: AbortSignal.timeout(30000) });
     const data = await response.json().catch(() => ({}));
-    if (!response.ok) throw new Error(data.detail || "Request failed (HTTP " + response.status + ").");
+    if (!response.ok) throw new Error(errorMessage(data, "Request failed (HTTP " + response.status + ")."));
     return data;
   }, [apiBase, token, org]);
 }

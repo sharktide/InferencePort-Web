@@ -1,6 +1,6 @@
 /* Invoices & receipts and billing details (V3). Cards, stats and form primitives come from billing.module.css; tables, badges and callouts from orgs.module.css. */
 
-.stack { display: grid; gap: 1rem; min-width: 0; }
+.stack { display: grid; min-width: 0; }
 
 .toolbar { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: flex-end; justify-content: space-between; }
 .toolbarGroup { display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: flex-end; min-width: 0; }
@@ -150,3 +150,5 @@
   .disclosureSummary { align-items: flex-start; }
   .disclosureSummary > :last-child { max-width: 55%; }
 }
+.stack > section:first-of-type { border-top: 0; padding-top: 0.5rem; }
+.stack > div { margin-bottom: 1rem; }

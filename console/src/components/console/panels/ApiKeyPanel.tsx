@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, useCallback, useRef } from "react";
+import { errorMessage } from "../playground/api";
 import styles from "./Panel.module.css";
 import AssetStorageSettings, { useAssetCall } from "./AssetStorageSettings";
 import { useModal } from "../../Modal";
@@ -34,7 +35,7 @@ export default function ApiKeyPanel({ session, apiBase }: Props) {
   const [editing, setEditing] = useState<{ id: string; name: string; draft: LimitsDraft } | null>(null);
 
   const authH = () => ({ "Content-Type": "application/json", Authorization: `Bearer ${session?.access_token}` });
-  const fj = async (path: string, opts: RequestInit = {}) => { const r = await fetch(`${apiBase}${path}`, opts); const d = await r.json().catch(() => ({})); if (!r.ok) throw new Error(d.detail || d.error || `HTTP ${r.status}`); return d; };
+  const fj = async (path: string, opts: RequestInit = {}) => { const r = await fetch(`${apiBase}${path}`, opts); const d = await r.json().catch(() => ({})); if (!r.ok) throw new Error(errorMessage(d, `HTTP ${r.status}`)); return d; };
   const fmt = (v: string | null) => { if (!v) return "Never"; const d = new Date(v); return Number.isNaN(d.getTime()) ? v : d.toLocaleString(); };
 
   const refresh = useCallback(async () => {
@@ -200,7 +201,7 @@ export default function ApiKeyPanel({ session, apiBase }: Props) {
   if (!session) return <div className={`${styles.panel} ${styles.active} ${styles.apiKeyPanel}`}><div className={`${styles.lockedOverlay} ${styles.panelLock}`}>Sign in to create and manage Lightning API keys.</div></div>;
 
   return (
-    <div className={`${styles.panel} ${styles.active} ${styles.apiKeyPanel}`}>
+    <div className={`${styles.panel} ${styles.active} ${styles.apiKeyPanel} ${styles.flat}`}>
       <section className={`${styles.card} ${styles.wide}`}>
         <div className={styles.heading}>Create a Lightning API key</div>
         <div className={styles.apiKeyShell}>
@@ -278,7 +279,10 @@ export default function ApiKeyPanel({ session, apiBase }: Props) {
               <p className={`${styles.muted} ${styles.tiny}`}>Copy this secret now. It is only shown once.</p>
               <pre className={styles.apiKeySecret}>{reveal.raw}</pre>
               <div className={styles.row}>
-                <button onClick={async () => { await navigator.clipboard.writeText(reveal.raw); setStatus(`Copied "${reveal.name}".`); }} style={{ flex: 1 }}>Copy key</button>
+                <button onClick={async () => {
+                  try { await navigator.clipboard.writeText(reveal.raw); setStatus(`Copied "${reveal.name}".`); }
+                  catch { setStatus("Your browser blocked copying. Select the key above and copy it yourself before you dismiss it."); }
+                }} style={{ flex: 1 }}>Copy key</button>
                 <button className="ghost" onClick={() => setReveal(null)} style={{ flex: 1 }}>Dismiss</button>
               </div>
             </div>

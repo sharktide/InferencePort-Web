@@ -14,7 +14,7 @@ function loadTs(file) {
   return moduleScope.exports;
 }
 
-const { accountFunctionUrl, deleteAccount } = loadTs(path.join(__dirname, "../src/lib/accountDeletion.ts"));
+const { accountFunctionUrl, deleteAccount, previewDeletion, deletionBlocker, deletionWarning, deleteAccountWithApi } = loadTs(path.join(__dirname, "../src/lib/accountDeletion.ts"));
 const base = "https://dpixehhdbtzsbckfektd.supabase.co/functions/v1/";
 const request = {
   verifyEndpoint: base + "verify_password",
@@ -77,4 +77,44 @@ test("a wrong password stops before anything is deleted", async () => {
 test("shows the server's reason when the delete fails", async () => {
   const { impl } = fakeFetch({ status: 500, body: { error: "Nope" } });
   await assert.rejects(deleteAccount({ ...request, fetchImpl: impl }), { message: "Nope" });
+});
+
+const plan = {
+  password_required: false,
+  organizations_to_transfer: [],
+  organizations_to_delete: [{ name: "Solo", credits: 2 }],
+  organizations_to_leave: [{ name: "Team" }],
+  credits: 1.5,
+  storage: { buckets: 1, objects: 3 },
+  sparkboxes: 1,
+  api_keys: 2,
+};
+const answer = (status, body) => async () => ({ ok: status < 300, status, json: async () => body });
+const api = { apiBase: "https://api.test", accessToken: "token" };
+
+test("an API without account deletion falls back", async () => {
+  for (const status of [404, 503]) {
+    assert.equal(await previewDeletion({ ...api, fetchImpl: answer(status, {}) }), null);
+  }
+  await assert.rejects(previewDeletion({ ...api, fetchImpl: answer(401, { detail: "Sign in again" }) }), { message: "Sign in again" });
+});
+
+test("the warning lists everything that goes", () => {
+  const text = deletionWarning(plan);
+  for (const part of ["Solo", "Team", "1 bucket with 3 files", "Sparkboxes deleted: 1", "API keys revoked: 2", "3.50"]) {
+    assert.ok(text.includes(part), part);
+  }
+  assert.equal(deletionBlocker(plan), null);
+  assert.match(deletionBlocker({ ...plan, organizations_to_transfer: [{ name: "Team" }] }), /Transfer ownership.*Team/);
+});
+
+test("deleting sends the confirmations and surfaces the API's reason", async () => {
+  let sent;
+  await deleteAccountWithApi({ ...api, password: "pw", fetchImpl: async (url, init) => { sent = { url, init }; return { ok: true }; } });
+  assert.equal(sent.url, "https://api.test/v1/account/delete");
+  assert.deepEqual(JSON.parse(sent.init.body), { delete_data: true, forfeit_credits: true, password: "pw" });
+  await assert.rejects(
+    deleteAccountWithApi({ ...api, fetchImpl: answer(409, { detail: "Still shutting down" }) }),
+    { message: "Still shutting down" },
+  );
 });

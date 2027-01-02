@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState, type FormEvent, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import styles from "../Panel.module.css";
 import shared from "./orgs.module.css";
 import manage from "./manage.module.css";
@@ -8,6 +8,7 @@ import { useModal } from "../../../Modal";
 import type { OrgApi, OrgDetail, OrgMember, OrgTeam } from "../../../../lib/orgs";
 import { Callout, Locked, errorText, formatDate } from "./shared";
 import TeamMembers from "./TeamMembers";
+import { fmtCredits } from "./LimitsEditor";
 
 interface OwnTabProps {
   api: OrgApi;
@@ -25,6 +26,7 @@ export default function TeamsTab({ api, org, onChanged, userId }: OwnTabProps) {
   const ent = org.entitlements;
   const locked = ent.max_teams === 0;
   const canManage = org.caps.includes("teams.manage");
+  const canBudget = canManage && org.caps.includes("members.limits");
   const atLimit = ent.max_teams !== null && org.counts.teams >= ent.max_teams;
 
   const [teams, setTeams] = useState<OrgTeam[] | null>(null);
@@ -35,13 +37,17 @@ export default function TeamsTab({ api, org, onChanged, userId }: OwnTabProps) {
   const [busy, setBusy] = useState(false);
   const [form, setForm] = useState({ slug: "", name: "", description: "" });
 
+  // A slower, older read must not overwrite a newer one (e.g. right after a budget change).
+  const loadId = useRef(0);
   const load = useCallback(async () => {
+    const id = ++loadId.current;
     try {
       const { teams: list } = await api.teams(org.slug);
+      if (id !== loadId.current) return;
       setTeams(list);
       setLoadError(null);
     } catch (e) {
-      setLoadError(errorText(e));
+      if (id === loadId.current) setLoadError(errorText(e));
     }
   }, [api, org.slug]);
 
@@ -109,6 +115,31 @@ export default function TeamsTab({ api, org, onChanged, userId }: OwnTabProps) {
     }
   };
 
+  const editBudget = async (t: OrgTeam) => {
+    const answer = await modal.prompt(
+      `Monthly credit budget for ${t.name}. Leave empty for no budget.`,
+      t.monthly_credit_limit != null ? String(t.monthly_credit_limit) : "",
+      "Team budget",
+    );
+    if (answer === null) return;
+    const text = answer.trim();
+    const limit = text === "" ? null : Number(text);
+    if (limit !== null && (!Number.isFinite(limit) || limit < 0 || limit > 1_000_000_000)) {
+      return setNotice({ tone: "error", text: "Enter a budget between 0 and 1,000,000,000 credits, or leave it empty." });
+    }
+    setBusy(true);
+    setNotice(null);
+    try {
+      await api.updateTeam(org.slug, t.id, { monthly_credit_limit: limit });
+      setNotice({ tone: "ok", text: limit === null ? `Removed the budget for ${t.name}.` : `Set the budget for ${t.name}.` });
+      await load();
+    } catch (err) {
+      setNotice({ tone: "error", text: errorText(err) });
+    } finally {
+      setBusy(false);
+    }
+  };
+
   return (
     <div className={styles.stack}>
       <div className={shared.sectionHead}>
@@ -134,6 +165,7 @@ export default function TeamsTab({ api, org, onChanged, userId }: OwnTabProps) {
               <tr>
                 <th scope="col">Team</th>
                 <th scope="col">Members</th>
+                <th scope="col">Monthly budget</th>
                 <th scope="col">Created</th>
                 <th scope="col"><span className={shared.srOnly}>Actions</span></th>
               </tr>
@@ -142,7 +174,17 @@ export default function TeamsTab({ api, org, onChanged, userId }: OwnTabProps) {
               {teams.map((t) => {
                 const open = expanded === t.id;
                 return (
-                  <TeamRow key={t.id} team={t} open={open} busy={busy} canManage={canManage} onToggle={() => setExpanded(open ? null : t.id)} onDelete={() => remove(t)}>
+                  <TeamRow
+                    key={t.id}
+                    team={t}
+                    open={open}
+                    busy={busy}
+                    canManage={canManage}
+                    // Older APIs omit the field and would ignore the change. A downgraded plan can still clear a budget.
+                    onBudget={canBudget && t.monthly_credit_limit !== undefined && (ent.member_budgets || t.monthly_credit_limit !== null) ? () => editBudget(t) : undefined}
+                    onToggle={() => setExpanded(open ? null : t.id)}
+                    onDelete={() => remove(t)}
+                  >
                     <TeamMembers
                       api={api}
                       slug={org.slug}
@@ -206,6 +248,7 @@ function TeamRow({
   open,
   busy,
   canManage,
+  onBudget,
   onToggle,
   onDelete,
   children,
@@ -214,6 +257,7 @@ function TeamRow({
   open: boolean;
   busy: boolean;
   canManage: boolean;
+  onBudget?: () => void;
   onToggle: () => void;
   onDelete: () => void;
   children: ReactNode;
@@ -227,12 +271,22 @@ function TeamRow({
           {team.description && <div className={`${styles.muted} ${styles.tiny}`}>{team.description}</div>}
         </td>
         <td data-label="Members">{team.member_count}</td>
+        <td data-label="Monthly budget">
+          {team.monthly_credit_limit == null
+            ? <span className={styles.muted}>{team.monthly_credit_limit === undefined ? "Not available yet" : "No budget"}</span>
+            : <>{team.month_spend != null && `${fmtCredits(team.month_spend)} of `}{fmtCredits(team.monthly_credit_limit)} credits</>}
+        </td>
         <td data-label="Created">{formatDate(team.created_at)}</td>
         <td className="actions">
           <div className={manage.rowActions}>
             <button type="button" className="ghost" aria-expanded={open} onClick={onToggle}>
               {open ? "Hide members" : "Members"}
             </button>
+            {onBudget && (
+              <button type="button" className="ghost" disabled={busy} aria-label={`Set budget for team ${team.name}`} onClick={onBudget}>
+                Budget
+              </button>
+            )}
             {canManage && (
               <button type="button" className={shared.danger} disabled={busy} aria-label={`Delete team ${team.name}`} onClick={onDelete}>
                 Delete
@@ -243,7 +297,7 @@ function TeamRow({
       </tr>
       {open && (
         <tr>
-          <td colSpan={4} style={{ background: "var(--surface-2)" }}>{children}</td>
+          <td colSpan={5} style={{ background: "var(--surface-2)" }}>{children}</td>
         </tr>
       )}
     </>

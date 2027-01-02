@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, useCallback } from "react";
+import { errorMessage } from "../playground/api";
 import styles from "./Panel.module.css";
 import agentStyles from "./AgentsPanel.module.css";
 import ContextChip from "../ContextChip";
@@ -222,10 +223,7 @@ export default function AgentsPanel({ session, apiBase }: Props) {
   const fj = async (path: string, opts: RequestInit = {}) => {
     const r = await fetch(`${apiBase}${path}`, opts);
     const d = await r.json().catch(() => ({}));
-    if (!r.ok) {
-      const errMsg = d.detail || (typeof d.error === "object" ? d.error?.message : d.error) || `HTTP ${r.status}`;
-      throw new Error(typeof errMsg === "string" ? errMsg : JSON.stringify(errMsg));
-    }
+    if (!r.ok) throw new Error(errorMessage(d, `HTTP ${r.status}`));
     return d;
   };
 
@@ -622,8 +620,12 @@ export default function AgentsPanel({ session, apiBase }: Props) {
   };
 
   const copy = async (text: string, label: string) => {
-    await navigator.clipboard.writeText(text);
-    setStatus(`Copied ${label}.`);
+    try {
+      await navigator.clipboard.writeText(text);
+      setStatus(`Copied ${label}.`);
+    } catch {
+      setStatus(`Your browser blocked copying the ${label}. Copy it by hand: ${text}`);
+    }
   };
 
   const owned = agents.filter((a) => a.is_owner || (a.capabilities || []).includes("edit") || (a.capabilities || []).includes("invite"));
@@ -903,7 +905,7 @@ export default function AgentsPanel({ session, apiBase }: Props) {
   };
 
   return (
-    <div className={`${styles.panel} ${styles.active}`}>
+    <div className={`${styles.panel} ${styles.active} ${styles.flat}`}>
       {inviteDialogNode}
       <section className={`${styles.card} ${styles.wide}`}>
         <div className={agentStyles.headerRow}>

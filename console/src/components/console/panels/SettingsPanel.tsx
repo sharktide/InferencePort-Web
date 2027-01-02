@@ -75,7 +75,7 @@ function WorkspaceSettings({ call, canManage, canManageAliases, organization }: 
 
 export default function SettingsPanel({ session, apiBase }: { session: any; apiBase: string }) {
   const call = useAssetCall(apiBase, session?.access_token);
-  return <div className={`${styles.panel} ${styles.active}`}><section className={`${styles.card} ${styles.wide}`}>
+  return <div className={`${styles.panel} ${styles.active} ${styles.flat}`}><section className={`${styles.card} ${styles.wide}`}>
     <WorkspaceSettings key={session?.user?.id ?? "personal"} call={call} canManage={!!session?.access_token} canManageAliases={!!session?.access_token} organization={false}/>
   </section></div>;
 }

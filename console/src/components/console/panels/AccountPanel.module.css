@@ -774,3 +774,10 @@
 .notificationsSection { order: 1; }
 .dangerSection { order: 2; }
 .deleteBtn, .dangerBtn { border-width: 1px; border-radius: 6px; }
+
+/* Hairline style */
+.userBadge { padding: 0; background: none; border: 0; border-radius: 0; }
+.userAvatar { background: var(--surface-2); border: 1px solid var(--border); color: var(--text); }
+.infoItem { padding: 0.8rem 0 0; background: none; border: 0; border-top: 1px solid var(--border); border-radius: 0; }
+.providerNote { padding: 0.1rem 0 0.1rem 1rem; background: none; border: 0; border-left: 2px solid var(--border-strong); border-radius: 0; }
+.linkedItem { padding: 0.8rem 0; background: none; border: 0; border-top: 1px solid var(--border); border-radius: 0; }

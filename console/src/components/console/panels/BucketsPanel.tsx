@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useOrgContext } from "../OrgContext";
+import { errorMessage } from "../playground/api";
 import styles from "./Panel.module.css";
 import ui from "./BucketsPanel.module.css";
 import BucketConnection from "./BucketConnection";
@@ -64,6 +65,8 @@ export default function BucketsPanel({ apiBase, session }: { apiBase: string; se
   const [entries, setEntries] = useState<Entry[]>([]);
   const [credentials, setCredentials] = useState<Credential[]>([]);
   const [secret, setSecret] = useState<Record<string, string> | null>(null);
+  /* Shown in full only when the browser blocks copying: a password field cannot be copied by hand. */
+  const [revealSecret, setRevealSecret] = useState(false);
   const [prefix, setPrefix] = useState("");
   const [bucketContinuation, setBucketContinuation] = useState<string | null>(null);
   const [credentialContinuation, setCredentialContinuation] = useState<string | null>(null);
@@ -102,7 +105,7 @@ export default function BucketsPanel({ apiBase, session }: { apiBase: string; se
     if (!response.ok) {
       const body = await response.text();
       let detail = "";
-      try { detail = JSON.parse(body).detail; } catch { detail = xmlValue(body, "Message"); }
+      try { detail = errorMessage(JSON.parse(body), ""); } catch { detail = xmlValue(body, "Message"); }
       throw Object.assign(new Error(detail || `Request failed (HTTP ${response.status}).`), { status: response.status });
     }
     if (raw) return response;
@@ -210,6 +213,7 @@ export default function BucketsPanel({ apiBase, session }: { apiBase: string; se
       return;
     }
     credentialAttempt.current = null;
+    setRevealSecret(false);
     setSecret(value);
     try { await refresh(); } catch { setMessage("Credential issued. Copy its secret now; refresh the credential list when the connection recovers."); }
   }
@@ -291,9 +295,9 @@ export default function BucketsPanel({ apiBase, session }: { apiBase: string; se
     anchor.click(); setTimeout(() => URL.revokeObjectURL(url), 30000);
   }
 
-  if (!workspaceReady) return <section className={styles.card}><h1>Buckets</h1>{workspaceError ? <><p role="alert">{workspaceError}</p><button type="button" className="ghost" onClick={() => void refreshOrgs()}>Retry workspace</button><button type="button" className="ghost" onClick={() => setActiveSlug(null)}>Use personal workspace</button></> : <LoadingState label="Loading workspace"/>}</section>;
-  if (!workspace || workspace.selection !== contextKey) return <section className={styles.card}><h1>Buckets</h1>{message ? <><p role="alert">{message}</p><button type="button" className="ghost" onClick={() => void act(refresh)}>Retry</button></> : <LoadingState label="Loading workspace"/>}</section>;
-  return <div className={`${styles.panel} ${styles.active} ${ui.panel}`}>
+  if (!workspaceReady) return <div className={`${styles.panel} ${styles.active} ${styles.flat} ${ui.panel} ${ui.ruled}`}><section className={`${styles.card} ${styles.wide}`}><h1>Buckets</h1>{workspaceError ? <><p role="alert">{workspaceError}</p><button type="button" className="ghost" onClick={() => void refreshOrgs()}>Retry workspace</button><button type="button" className="ghost" onClick={() => setActiveSlug(null)}>Use personal workspace</button></> : <LoadingState label="Loading workspace"/>}</section></div>;
+  if (!workspace || workspace.selection !== contextKey) return <div className={`${styles.panel} ${styles.active} ${styles.flat} ${ui.panel} ${ui.ruled}`}><section className={`${styles.card} ${styles.wide}`}><h1>Buckets</h1>{message ? <><p role="alert">{message}</p><button type="button" className="ghost" onClick={() => void act(refresh)}>Retry</button></> : <LoadingState label="Loading workspace"/>}</section></div>;
+  return <div className={`${styles.panel} ${styles.active} ${styles.flat} ${ui.panel} ${ui.ruled}`}>
     <section className={`${styles.card} ${styles.wide}`}>
       <div className={ui.header}><div className={ui.intro}>
       <h1 className={styles.heading}>Buckets</h1>
@@ -401,8 +405,12 @@ export default function BucketsPanel({ apiBase, session }: { apiBase: string; se
       })}>Issue {credentialBucketId ? "bucket credential" : "workspace credential"}</button>
       {secret && <div className={ui.secret} role="status"><p>Copy this secret now. It will not be shown again.</p>
         <label>Access key ID <input readOnly value={secret.access_key_id} /></label>
-        <label>Secret access key <input readOnly type="password" value={secret.secret_access_key} /></label>
-        <button onClick={() => void navigator.clipboard.writeText(secret.secret_access_key)}>Copy secret</button>{" "}<button onClick={() => setSecret(null)}>Dismiss secret</button>
+        <label>Secret access key <input readOnly type={revealSecret ? "text" : "password"} value={secret.secret_access_key} /></label>
+        <button onClick={() => void act(async () => {
+          try { await navigator.clipboard.writeText(secret.secret_access_key); }
+          catch { setRevealSecret(true); throw new Error("Your browser blocked copying. Copy the secret from the field above."); }
+          setMessage("Secret copied.");
+        })}>Copy secret</button>{" "}<button onClick={() => setSecret(null)}>Dismiss secret</button>
       </div>}
       {credentialAttempt.current && !busy && <button onClick={() => void act(async () => {
         const attempt = credentialAttempt.current;

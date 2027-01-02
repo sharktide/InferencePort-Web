@@ -18,6 +18,7 @@ import BillingPanel from "./panels/BillingPanel";
 import ModelsPanel from "./panels/ModelsPanel";
 import ApiKeyPanel from "./panels/ApiKeyPanel";
 import UsagePanel from "./panels/UsagePanel";
+import RequestLogPanel from "./panels/RequestLogPanel";
 import GenApiPanel from "./panels/GenApiPanel";
 import PaygApiPanel from "./panels/PaygApiPanel";
 import ShieldPanel from "./panels/ShieldPanel";
@@ -209,6 +210,30 @@ export default function ConsoleLayout() {
             : FALLBACK_API_BASE;
         setApiBase(base);
 
+        /* SSO sign-in: let the server add the user to their organization (idempotent, never blocks sign-in).
+           Runs for the restored session too: the SIGNED_IN event after the identity provider's redirect can fire
+           before anyone is listening. */
+        let ssoJoinedFor: string | null = null;
+        const joinSsoOrgs = (s: Session | null) => {
+          if (!s) { ssoJoinedFor = null; return; } /* signing in again asks again */
+          if (!String(s.user?.app_metadata?.provider ?? "").startsWith("sso") || ssoJoinedFor === s.user.id) return;
+          const userId = s.user.id;
+          ssoJoinedFor = userId;
+          const attempt = (tries: number) => {
+            fetch(`${base}/v1/orgs/sso/jit`, { method: "POST", signal: AbortSignal.timeout(30_000), headers: { Authorization: `Bearer ${s.access_token}`, "Content-Type": "application/json" }, body: "{}" })
+              .then((r) => {
+                if (r.ok) window.dispatchEvent(new Event(ORGS_CHANGED_EVENT));
+                else if (r.status >= 500 || r.status === 429) throw new Error("retry");
+              })
+              .catch(() => {
+                if (cancelled || ssoJoinedFor !== userId) return;
+                if (tries > 1) window.setTimeout(() => attempt(tries - 1), 4_000);
+                else ssoJoinedFor = null;
+              });
+          };
+          attempt(3);
+        };
+
         const url = cfg?.supabase?.url;
         const key = cfg?.supabase?.publishableKey;
         if (url && key) {
@@ -216,6 +241,7 @@ export default function ConsoleLayout() {
           setSupabase(client);
           const { data: { session: s } } = await client.auth.getSession();
           if (!cancelled) {
+            joinSsoOrgs(s);
             setSession(s);
             setInitialized(true);
             if (s) {
@@ -227,12 +253,7 @@ export default function ConsoleLayout() {
           client.auth.onAuthStateChange(async (_event, s) => {
             if (cancelled) return;
             setSession(s);
-            /* First SSO sign-in: let the server add the user to their organization (idempotent, never blocks sign-in) */
-            if (_event === "SIGNED_IN" && s && String(s.user?.app_metadata?.provider ?? "").startsWith("sso")) {
-              fetch(`${base}/v1/orgs/sso/jit`, { method: "POST", headers: { Authorization: `Bearer ${s.access_token}`, "Content-Type": "application/json" }, body: "{}" })
-                .then(() => window.dispatchEvent(new Event(ORGS_CHANGED_EVENT)))
-                .catch(() => {});
-            }
+            joinSsoOrgs(s);
             if (s) {
               /* Token refreshes and repeated SIGNED_IN events (e.g. returning to the browser tab) must not reset the tab */
               if (!hadSession.current && !hasExplicitLanding()) replaceTab("overview");
@@ -408,6 +429,7 @@ function ConsoleFrame({
       organizations: <OrganizationsPanel session={session} />,
       "api-key": <ApiKeyPanel session={session} apiBase={apiBase} />,
       usage: <UsagePanel session={session} apiBase={apiBase} />,
+      requests: <RequestLogPanel key={`${activeOrg?.id ?? "personal"}:${session?.user?.id ?? "signed-out"}`} session={session} apiBase={apiBase} />,
       "gen-api": <GenApiPanel session={session} config={config} apiBase={apiBase} />,
       mcp: <McpPanel session={session} config={config} apiBase={apiBase} />,
       "payg-api": <PaygApiPanel session={session} config={config} apiBase={apiBase} theme={theme} />,

@@ -224,10 +224,9 @@
 			return lowestListedPrice(p.request, ...tokens);
 		}
 
-		function escapeHtml(str) {
-			const d = document.createElement("div");
-			d.textContent = str;
-			return d.innerHTML;
+		// Also used inside attributes, so quotes must be escaped too.
+		function escapeHtml(value) {
+			return String(value ?? "").replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]);
 		}
 
 		function isDarkMode() {
@@ -290,12 +289,12 @@
 				<img class="model-card-image" src="${escapeHtml(imgUrl)}" alt="${escapeHtml(displayName)}" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';" />
 				<div class="model-card-image-placeholder" style="display:none;">${escapeHtml(displayName)}</div>
 				<div class="model-card-content">
-					${m.publisher_url ? `<div class="publisher-row"><img class="publisher-logo" src="${escapeHtml(publisherLogoUrl(m.publisher_url))}" alt="" loading="lazy" onerror="this.style.display='none'" onclick="window.location.href='https://${escapeHtml(m.publisher_url)}'" target="_blank" /></div>` : ""}
+					${m.publisher_url ? `<div class="publisher-row"><img class="publisher-logo" src="${escapeHtml(publisherLogoUrl(m.publisher_url))}" alt="" loading="lazy" onerror="this.style.display='none'" /></div>` : ""}
 					<div class="model-card-top">
 						<span class="model-card-name">${escapeHtml(displayName)}</span>
 						<div>
 							<span class="model-pill pill-p2g">PAY-TO-GO</span>
-							<span class="model-pill ${pillClass(type)}">${(m.type || type).toUpperCase()}</span>
+							<span class="model-pill ${pillClass(type)}">${escapeHtml(String(m.type || type).toUpperCase())}</span>
 						</div>
 					</div>
 						<div class="model-meta">
@@ -312,6 +311,12 @@
 					${serviceTierNames(m).map((tier) => `<span class="tier-pill">${escapeHtml(tierLabel(tier))}</span>`).join("")}
 				</div>
 				`;
+
+			// Only a plain host name becomes a link.
+			const publisherLogo = card.querySelector(".publisher-logo");
+			if (publisherLogo && /^[a-z0-9.-]+$/i.test(m.publisher_url)) {
+				publisherLogo.addEventListener("click", () => { window.location.href = `https://${m.publisher_url}`; });
+			}
 
 			if (typeof m.description === "string" && m.description.trim()) {
 				const description = document.createElement("p");

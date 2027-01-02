@@ -5,6 +5,7 @@ import panel from "../Panel.module.css";
 import s from "./security.module.css";
 import { useModal } from "../../../Modal";
 import type { OrgApi, OrgDetail, OrgDomain } from "@/lib/orgs";
+import SecurityScim from "./SecurityScim";
 import SecuritySso from "./SecuritySso";
 import {
   CopyField, DOMAIN_RE, ErrorNote, LockedNote, ReadOnlyNote, errMsg,
@@ -41,6 +42,7 @@ export default function SecurityTab({ api, org, onChanged }: Props) {
     <div className={s.tab}>
       <DomainsCard api={api} org={org} onChanged={onChanged} domains={domains} error={domainsError} reload={loadDomains} />
       <SecuritySso api={api} org={org} onChanged={onChanged} verifiedDomains={verifiedDomains} />
+      <SecurityScim key={org.slug} api={api} org={org} />
       <IpAllowlistCard api={api} org={org} onChanged={onChanged} canSecurity={canSecurity} />
       <WebhookCard api={api} org={org} onChanged={onChanged} canSecurity={canSecurity} />
       <InviteRestrictionsCard api={api} org={org} onChanged={onChanged} canSecurity={canSecurity} />
