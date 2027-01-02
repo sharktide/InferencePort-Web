@@ -89,7 +89,7 @@ function inspect() {
       await page.goto(`${origin}/console/${address}/`);
       await page.waitForTimeout(1500);
       if (press) {
-        await page.locator("button", { hasText: press }).first().click({ timeout: 5000 }).catch(() => report.push(`${tab} ${label}: could not press ${press}`));
+        await page.locator("button:visible", { hasText: press }).first().click({ timeout: 5000 }).catch(() => report.push(`${tab} ${label}: could not press ${press}`));
         await page.waitForTimeout(800);
       }
       if (theme === "light") {
