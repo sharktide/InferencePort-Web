@@ -1,13 +1,13 @@
 /* Organizations landing page (personal mode): org list, plans row and create form. Shared styles live in orgs/orgs.module.css. */
 
-.landing { display: grid; gap: 1rem; align-content: start; }
+.landing { display: grid; align-content: start; }
 .section { display: grid; gap: 0.75rem; padding: 1rem; border-radius: 8px; }
 .intro { margin: 0 0 0.25rem; max-width: 76ch; line-height: 1.55; }
 
-.orgList { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.6rem; }
-.orgButton { width: 100%; min-height: 60px; display: flex; justify-content: space-between; align-items: center; gap: 1rem; text-align: left; padding: 0.85rem 0.95rem; background: var(--surface-2); color: var(--text); border: 1px solid var(--border); border-radius: 8px; cursor: pointer; font-family: var(--sans); transition: border-color var(--d-fast), background var(--d-fast); }
-.orgButton:hover { border-color: var(--border-strong); }
-.orgButton[aria-current="true"] { border-color: var(--brand-border, var(--border-strong)); background: var(--surface); }
+.orgList { list-style: none; margin: 0; padding: 0; display: grid; }
+.orgButton { width: 100%; min-height: 60px; display: flex; justify-content: space-between; align-items: center; gap: 1rem; text-align: left; padding: 0.85rem 0; background: none; color: var(--text); border: 0; border-top: 1px solid var(--border); border-radius: 0; cursor: pointer; font-family: var(--sans); }
+.orgButton:hover { background: var(--surface-2); }
+.orgButton[aria-current="true"] { border-top-color: var(--text); }
 .orgButton:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
 .orgMain { min-width: 0; display: grid; gap: 0.3rem; }
 .orgName { font-weight: 600; color: var(--text); overflow-wrap: anywhere; }
