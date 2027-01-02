@@ -26,24 +26,24 @@ export default function SecurityScim({ api, org }: { api: OrgApi; org: OrgDetail
   useEffect(() => {
     if (!load) return;
     let cancelled = false;
-    setToken(null);
     api.scim(org.slug)
-      .then((r) => { if (!cancelled) setScim(r.scim); })
+      .then((r) => { if (!cancelled) { setScim(r.scim); setError(null); } })
       .catch((e: unknown) => { if (!cancelled) setError(errMsg(e)); });
     return () => { cancelled = true; };
-  }, [api, org.slug, load]);
+    // `org` is reloaded after SSO or domain changes, which decide whether a token can be created.
+  }, [api, org, load]);
 
   if (allowed === undefined || !canManage) return null;
 
   const create = async () => {
+    setBusy(true); // before asking, so a second click cannot queue another replacement
     if (scim?.token) {
       const ok = await modal.confirm(
         "The current token stops working at once. Your identity provider needs the new one to keep syncing.",
         "Replace the SCIM token?",
       );
-      if (!ok) return;
+      if (!ok) { setBusy(false); return; }
     }
-    setBusy(true);
     setError(null);
     try {
       const r = await api.createScimToken(org.slug);
@@ -67,6 +67,7 @@ export default function SecurityScim({ api, org }: { api: OrgApi; org: OrgDetail
     try {
       await api.removeScimToken(org.slug);
       setToken(null);
+      setScim((current) => (current ? { ...current, token: null } : current));
       setScim((await api.scim(org.slug)).scim);
     } catch (e) {
       setError(errMsg(e));

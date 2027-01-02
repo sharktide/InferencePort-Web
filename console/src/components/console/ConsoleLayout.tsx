@@ -214,11 +214,23 @@ export default function ConsoleLayout() {
            before anyone is listening. */
         let ssoJoinedFor: string | null = null;
         const joinSsoOrgs = (s: Session | null) => {
-          if (!s || !String(s.user?.app_metadata?.provider ?? "").startsWith("sso") || ssoJoinedFor === s.user.id) return;
-          ssoJoinedFor = s.user.id;
-          fetch(`${base}/v1/orgs/sso/jit`, { method: "POST", headers: { Authorization: `Bearer ${s.access_token}`, "Content-Type": "application/json" }, body: "{}" })
-            .then((r) => { if (r.ok) window.dispatchEvent(new Event(ORGS_CHANGED_EVENT)); else ssoJoinedFor = null; })
-            .catch(() => { ssoJoinedFor = null; });
+          if (!s) { ssoJoinedFor = null; return; } /* signing in again asks again */
+          if (!String(s.user?.app_metadata?.provider ?? "").startsWith("sso") || ssoJoinedFor === s.user.id) return;
+          const userId = s.user.id;
+          ssoJoinedFor = userId;
+          const attempt = (tries: number) => {
+            fetch(`${base}/v1/orgs/sso/jit`, { method: "POST", signal: AbortSignal.timeout(30_000), headers: { Authorization: `Bearer ${s.access_token}`, "Content-Type": "application/json" }, body: "{}" })
+              .then((r) => {
+                if (r.ok) window.dispatchEvent(new Event(ORGS_CHANGED_EVENT));
+                else if (r.status >= 500 || r.status === 429) throw new Error("retry");
+              })
+              .catch(() => {
+                if (cancelled || ssoJoinedFor !== userId) return;
+                if (tries > 1) window.setTimeout(() => attempt(tries - 1), 4_000);
+                else ssoJoinedFor = null;
+              });
+          };
+          attempt(3);
         };
 
         const url = cfg?.supabase?.url;

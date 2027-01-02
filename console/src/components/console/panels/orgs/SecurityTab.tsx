@@ -42,7 +42,7 @@ export default function SecurityTab({ api, org, onChanged }: Props) {
     <div className={s.tab}>
       <DomainsCard api={api} org={org} onChanged={onChanged} domains={domains} error={domainsError} reload={loadDomains} />
       <SecuritySso api={api} org={org} onChanged={onChanged} verifiedDomains={verifiedDomains} />
-      <SecurityScim api={api} org={org} />
+      <SecurityScim key={org.slug} api={api} org={org} />
       <IpAllowlistCard api={api} org={org} onChanged={onChanged} canSecurity={canSecurity} />
       <WebhookCard api={api} org={org} onChanged={onChanged} canSecurity={canSecurity} />
       <InviteRestrictionsCard api={api} org={org} onChanged={onChanged} canSecurity={canSecurity} />
