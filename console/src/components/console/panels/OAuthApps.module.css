@@ -1,0 +1,100 @@
+.box {
+	padding: 0 0 1.5rem;
+	border-bottom: 1px solid var(--border);
+	margin-bottom: 1.5rem;
+	overflow-wrap: anywhere;
+}
+.box h3,
+.box h4 {
+	margin: 0;
+}
+.box p,
+.box small {
+	color: var(--text-2);
+	line-height: 1.55;
+	margin: 0.4rem 0;
+}
+.box code {
+	display: block;
+	font: 0.82rem/1.65 var(--mono);
+	color: var(--text-2);
+}
+.row,
+.actions,
+.check {
+	display: flex;
+	gap: 0.7rem;
+	align-items: center;
+	flex-wrap: wrap;
+}
+.row {
+	justify-content: space-between;
+	padding: 1.2rem 0;
+	border-top: 1px solid var(--border);
+	margin-top: 1rem;
+}
+.row > div {
+	min-width: 0;
+}
+.box form,
+.notice {
+	background: var(--surface-2);
+	border-radius: var(--radius);
+	padding: 1.2rem;
+	display: grid;
+	gap: 0.85rem;
+}
+.box fieldset {
+	border: 1px solid var(--border);
+	border-radius: var(--radius);
+	padding: 0.75rem;
+	min-width: 0;
+}
+.box label {
+	font-size: 0.9rem;
+	font-weight: 500;
+}
+.box input:not([type="checkbox"]),
+.box select,
+.box textarea {
+	display: block;
+	width: 100%;
+	margin-top: 0.35rem;
+	padding: 0.65rem;
+	background: var(--surface);
+	color: var(--text);
+	border: 1px solid var(--border-strong);
+	border-radius: 6px;
+}
+.box .check {
+	margin: 0.45rem 0;
+}
+.check input {
+	width: 1rem;
+	height: 1rem;
+	accent-color: var(--accent);
+}
+.box .primary {
+	background: var(--accent);
+	color: var(--accent-ink);
+	border: 0;
+	padding: 0.65rem 1rem;
+	border-radius: var(--radius);
+	cursor: pointer;
+}
+.box button:disabled {
+	opacity: 0.55;
+	cursor: default;
+}
+.box .warning {
+	color: var(--danger);
+}
+.box .danger {
+	border: 2px solid var(--danger);
+	border-radius: var(--radius);
+	padding: 0.75rem;
+}
+.danger legend,
+.danger strong {
+	color: var(--danger);
+}

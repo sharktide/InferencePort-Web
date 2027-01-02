@@ -4,6 +4,7 @@ import Icon from "../../Icon";
 import { useState, useEffect, useCallback } from "react";
 import styles from "./Panel.module.css";
 import panelStyles from "./AuthorizedAppsPanel.module.css";
+import OAuthApps from "./OAuthApps";
 
 interface Props { session: any; config: any; apiBase: string; supabase: any; }
 
@@ -39,6 +40,8 @@ const OAUTH_SCOPE_LABELS: Record<string, string> = {
   "gen:subscription": "Gen (Subscription) API Deduction",
 };
 
+/* Direct (legacy) sign-in clients can bill the account although Supabase does not report it.
+   Apps with credit permissions above never receive that access. */
 const BILLING_SCOPES = ["p2g:deduct", "gen:subscription"];
 
 function humanizeScope(scope: string) {
@@ -53,6 +56,15 @@ function formatDateTime(value: string | null) {
 }
 
 export default function AuthorizedAppsPanel({ session, config, apiBase, supabase }: Props) {
+  const [grantRevision, refreshGrants] = useState(0);
+  /* Only ever added to, so revoking a spending grant doesn't bring the inferred chips back. */
+  const [managed, setManaged] = useState<ReadonlySet<string>>(new Set());
+  const addManaged = useCallback((ids: string[]) => {
+    setManaged((prev) => ids.every((id) => prev.has(id)) ? prev : new Set([...prev, ...ids]));
+  }, []);
+  /* Approved before limits existed. The API says which. */
+  const [legacy, setLegacy] = useState<ReadonlySet<string>>(new Set());
+  const showLegacy = useCallback((ids: string[]) => setLegacy(new Set(ids)), []);
   const [grants, setGrants] = useState<any[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -90,8 +102,7 @@ export default function AuthorizedAppsPanel({ session, config, apiBase, supabase
 
   useEffect(() => { load(); }, [load]);
 
-  const revokeGrant = async (grant: any) => {
-    try {
+  const endSignIn = async (grant: any) => {
       if (!usingRpcFallback && supabase?.auth?.oauth?.revokeGrant) {
         const attempts = [
           () => supabase.auth.oauth.revokeGrant({ clientId: grant.clientId }),
@@ -114,11 +125,24 @@ export default function AuthorizedAppsPanel({ session, config, apiBase, supabase
         if (!succeeded) throw lastError || new Error("Could not revoke access");
       } else {
         if (!grant.clientId) throw new Error("Missing client ID for this grant.");
-        await supabase.rpc("revoke_oauth_grant", { p_client_id: grant.clientId });
+        const { error: err } = await supabase.rpc("revoke_oauth_grant", { p_client_id: grant.clientId });
+        if (err) throw err;
       }
       setGrants((prev) => prev.filter((g) =>
         !((grant.clientId && g.clientId === grant.clientId) || (grant.grantId && g.grantId === grant.grantId))
       ));
+  };
+
+  /* Disconnecting above also ends the app's sign-in, if it has one. */
+  const disconnect = async (clientId: string) => {
+    const grant = grants.find((g) => g.clientId === clientId);
+    if (grant) await endSignIn(grant);
+  };
+
+  const revokeGrant = async (grant: any) => {
+    try {
+      await endSignIn(grant);
+      refreshGrants(x => x + 1);
     } catch (e: any) {
       alert(e?.message || "Could not revoke access. Please try again.");
     }
@@ -139,6 +163,8 @@ export default function AuthorizedAppsPanel({ session, config, apiBase, supabase
   return (
     <div className={`${styles.panel} ${styles.active} ${panelStyles.panel}`}>
       <section className={`${styles.card} ${styles.wide}`}>
+        <OAuthApps key={session.user.id} token={session.access_token} apiBase={apiBase} authUrl={config?.supabase?.url} refresh={grantRevision} onClients={addManaged} onLegacy={showLegacy} onDisconnect={disconnect} />
+        <h3>Sign-in permissions</h3>
         <div className={styles.oauthWarning}><span className={styles.oauthWarningIcon} aria-hidden="true"><Icon name="warning" /></span><p>Applications with access to your account can act according to the permissions you&apos;ve granted. Revoke access for apps you no longer trust.</p></div>
         <div className={styles.oauthToolbar}><input type="search" placeholder="Search authorized applications..." aria-label="Search authorized applications" value={search} onChange={(e) => setSearch(e.target.value)} style={{ maxWidth: 340 }} /></div>
 
@@ -149,7 +175,7 @@ export default function AuthorizedAppsPanel({ session, config, apiBase, supabase
         <div className={styles.oauthGrantsList}>
           {!loading && !error && grants.length > 0 && filtered.length === 0 && <p className={`${styles.muted} ${styles.tiny}`}>No applications match &quot;{search}&quot;.</p>}
           {filtered.map((grant) => (
-            <div key={grant.clientId || grant.grantId} className={styles.oauthGrantCard}>
+            <div key={grant.clientId || grant.grantId} className={legacy.has(grant.clientId) ? `${styles.oauthGrantCard} ${panelStyles.legacy}` : styles.oauthGrantCard}>
               <div className={styles.oauthGrantHead}>
                 {grant.iconUrl ? (
                   <img className={styles.oauthGrantIcon} src={grant.iconUrl} alt="" onError={(e) => { (e.target as HTMLImageElement).style.display = "none"; }} />
@@ -158,13 +184,15 @@ export default function AuthorizedAppsPanel({ session, config, apiBase, supabase
                 )}
                 <div className={styles.oauthGrantInfo}>
                   <div className={styles.oauthGrantName}>{grant.name}</div>
+                  {legacy.has(grant.clientId) && <span className={panelStyles.deprecated}>Deprecated sign-in</span>}
                   {grant.domain && <div className={styles.oauthGrantDomain}>{grant.domain}</div>}
                   <div className={styles.oauthGrantDate}>Authorized {formatDateTime(grant.createdAt)}</div>
                 </div>
               </div>
+              {legacy.has(grant.clientId) && <p className={`${styles.muted} ${styles.tiny}`}>Approved before limits existed: it has your account with no credit limit or expiry, apart from account management. Revoke it, then connect the app again to set limits.</p>}
               <div className={styles.oauthScopeList}>
                 {grant.scopes.length > 0 ? grant.scopes.map((s: string, i: number) => <span key={i} className={styles.oauthScopeChip}>{humanizeScope(s)}</span>) : <span className={`${styles.muted} ${styles.tiny}`}>No scopes reported</span>}
-                {BILLING_SCOPES.filter((s) => !grant.scopes.includes(s)).map((s) => <span key={s} className={styles.oauthScopeChip}>{humanizeScope(s)}</span>)}
+                {!managed.has(grant.clientId) && BILLING_SCOPES.filter((s) => !grant.scopes.includes(s)).map((s) => <span key={s} className={styles.oauthScopeChip}>{humanizeScope(s)}</span>)}
               </div>
               <div className={styles.oauthGrantFooter}>
                 <details className="oauth-advanced-details">

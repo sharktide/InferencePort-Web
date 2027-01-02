@@ -6,3 +6,5 @@
 .panel :global(.oauthErrorCard) { border-radius: 8px; box-shadow: none; }
 .panel :global(.oauthStateBlock) { border-radius: 8px; }
 .panel :global(.oauthGrantFooter) { padding-top: .8rem; border-top: 1px solid var(--border); }
+.panel :global(.oauthGrantCard).legacy { border: 1px dashed var(--gold-border); background: var(--gold-dim); }
+.deprecated { display: inline-block; margin: .2rem 0; padding: .1rem .45rem; border: 1px solid var(--gold-border); border-radius: 6px; font-size: .72rem; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: var(--gold-ink); }
