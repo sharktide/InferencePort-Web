@@ -201,7 +201,7 @@ export default function ApiKeyPanel({ session, apiBase }: Props) {
   if (!session) return <div className={`${styles.panel} ${styles.active} ${styles.apiKeyPanel}`}><div className={`${styles.lockedOverlay} ${styles.panelLock}`}>Sign in to create and manage Lightning API keys.</div></div>;
 
   return (
-    <div className={`${styles.panel} ${styles.active} ${styles.apiKeyPanel}`}>
+    <div className={`${styles.panel} ${styles.active} ${styles.apiKeyPanel} ${styles.flat}`}>
       <section className={`${styles.card} ${styles.wide}`}>
         <div className={styles.heading}>Create a Lightning API key</div>
         <div className={styles.apiKeyShell}>

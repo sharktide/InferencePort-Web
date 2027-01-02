@@ -6,13 +6,14 @@
 .actions { display:flex; flex-wrap:wrap; gap:.65rem; align-items:center; }
 .dashboard { display:grid; gap:1rem; grid-template-columns:minmax(0,1fr); align-items:stretch; }
 .dashboard > * { min-width:0; }
-.summary { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); border:1px solid var(--border); background:var(--surface); border-radius:var(--r-2); min-width:0; }
-.summary > div { display:grid; gap:.45rem; padding:1.15rem 1.3rem; min-width:0; align-content:center; }
+.summary { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); border-block:1px solid var(--border); min-width:0; }
+.summary > div { display:grid; gap:.45rem; padding:1.15rem 1.3rem 1.15rem 0; min-width:0; align-content:center; }
+.summary > div + div { padding-left:1.3rem; }
 .summary > div + div { border-left:1px solid var(--border); }
 .summary span { font-size:.83rem; color:var(--text-2); }
 .summary strong { font-family:var(--mono); font-size:1.6rem; letter-spacing:-.05em; color:var(--text); overflow-wrap:anywhere; }
 .summary button { justify-self:start; margin-top:.25rem; }
-.summary > p { padding:1.25rem; color:var(--muted); }
+.summary > p { padding:1.25rem 0; color:var(--muted); }
 .summary > [role="alert"],.summary > [role="status"] { grid-column:1/-1; }
 .groups { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:1rem; }
 .group { min-width:0; padding-top:.75rem; border-top:1px solid var(--border-strong); }
@@ -26,13 +27,14 @@
 @container (min-width: 960px) {
   .dashboard:has(> :nth-child(2)) { grid-template-columns:minmax(0,1.7fr) minmax(0,1fr); }
   .dashboard:has(> :nth-child(2)) .summary { grid-template-columns:minmax(0,1fr); }
-  .dashboard:has(> :nth-child(2)) .summary > div + div { border-left:0; border-top:1px solid var(--border); }
+  .dashboard:has(> :nth-child(2)) .summary > div + div { border-left:0; border-top:1px solid var(--border); padding-left:0; }
+  .dashboard:has(> :nth-child(2)) .summary > div { padding-right:0; }
   .groups { grid-template-columns:repeat(4,minmax(0,1fr)); }
 }
 @container (max-width: 520px) {
   .header { display:flex; align-items:flex-end; justify-content:space-between; flex-wrap:wrap; gap:1rem; padding-bottom:1rem; border-bottom:1px solid var(--border); }
   .groups,.summary { grid-template-columns:minmax(0,1fr); }
-  .summary > div + div { border-left:0; border-top:1px solid var(--border); }
+  .summary > div + div { border-left:0; border-top:1px solid var(--border); padding-left:0; }
   .actions { width:100%; }
   .actions button { flex:1; }
 }

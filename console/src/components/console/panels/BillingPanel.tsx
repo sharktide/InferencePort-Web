@@ -184,7 +184,7 @@ export default function BillingPanel({ config, session, apiBase }: BillingPanelP
   }
 
   return (
-    <div className={`${styles.panel} ${styles.active}`}>
+    <div className={`${styles.panel} ${styles.active} ${styles.flat}`}>
       <TrialCreditNotice key={session.user.id} session={session} apiBase={apiBase} className={billingStyles.trialNotice} onClaimed={loadBillingData} />
       <section className={`${styles.card} ${styles.wide}`}>
         <div className={styles.heading}>Pay-as-you-go wallet</div>
@@ -221,7 +221,7 @@ export default function BillingPanel({ config, session, apiBase }: BillingPanelP
                 <strong className={billingStyles.statValue}>{lastPurchase ? fmt(lastPurchase.created_at) : "None"}</strong>
               </div>
             </div>
-            <div style={{ marginTop: "1rem", padding: "0.9rem 1rem", border: "1px solid var(--border)", borderRadius: "10px", background: "var(--surface-2)" }}>
+            <div className={billingStyles.usageNote}>
               <div style={{ display: "flex", flexWrap: "wrap", gap: "1.5rem", marginBottom: "0.45rem" }}>
                 <div>
                   <div style={{ fontSize: "0.75rem", color: "var(--muted)", marginBottom: "0.2rem" }}>Usage charges (excl. rounding)</div>

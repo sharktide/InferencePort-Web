@@ -310,7 +310,7 @@ export default function AccountPanel({ config, session, supabase }: AccountPanel
   const lastSignIn = user.last_sign_in_at;
 
   return (
-    <div className={`${styles.panel} ${styles.active}`}>
+    <div className={`${styles.panel} ${styles.active} ${styles.flat}`}>
       <section className={`${styles.card} ${accountStyles.userSection}`}>
         <div className={accountStyles.signedInContent}>
           <div className={accountStyles.userBadge}>

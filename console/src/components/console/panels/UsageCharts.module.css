@@ -93,3 +93,7 @@
 .metric { border-radius: var(--r-0); }
 .panelTitle p { line-height: 1.4; }
 .empty { border-radius: var(--r-1); }
+
+/* Hairline style */
+.panels { gap: 2rem; }
+.panel { padding: 1rem 0 0; border: 0; border-top: 1px solid var(--border); border-radius: 0; background: none; }

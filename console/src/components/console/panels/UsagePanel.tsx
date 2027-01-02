@@ -75,7 +75,7 @@ export default function UsagePanel({ session, apiBase }: Props) {
   if (!session || !token) return <div className={styles.panel + " " + styles.active}><div className={styles.lockedOverlay + " " + styles.panelLock}>Sign in to view your usage.</div></div>;
 
   return (
-    <div className={styles.panel + " " + styles.active}>
+    <div className={styles.panel + " " + styles.active + " " + styles.flat}>
       <section className={styles.card + " " + styles.wide}>
         <PersonalUsageDashboard session={session} apiBase={apiBase} />
       </section>

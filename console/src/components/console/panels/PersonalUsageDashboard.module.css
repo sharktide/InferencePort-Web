@@ -34,3 +34,15 @@
 .note { border-radius: 0 var(--r-0) var(--r-0) 0; }
 .segmented { max-width: 100%; flex-wrap: wrap; }
 .tableWrap { border-radius: var(--r-1); }
+
+/* Hairline style */
+.controls { padding: 0; border: 0; border-radius: 0; background: none; }
+.summary { gap: 1rem 2rem; }
+.summary > div { padding: 0.8rem 0 0; border: 0; border-top: 1px solid var(--border); border-radius: 0; background: none; }
+.summary strong { font-size: 1.5rem; letter-spacing: -0.02em; }
+.summary strong.modelName { font-size: 0.86rem; letter-spacing: 0; }
+.note { background: none; border-radius: 0; padding: 0.1rem 0 0.1rem 1rem; max-width: 80ch; }
+.tableWrap { border-width: 1px 0; border-radius: 0; }
+.table thead { background: none; }
+.table th:first-child, .table td:first-child { padding-left: 0; }
+.table th:last-child, .table td:last-child { padding-right: 0; }

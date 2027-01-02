@@ -187,7 +187,7 @@ export default function OrganizationsPanel({ session }: Props) {
   }
 
   return (
-    <div className={`${styles.panel} ${styles.active} ${local.landing}`}>
+    <div className={`${styles.panel} ${styles.active} ${styles.flat} ${local.landing}`}>
       <section className={`${styles.card} ${styles.wide} ${local.section}`}>
         <p className={`${styles.muted} ${styles.tiny} ${local.intro}`}>
           Share agents, API keys and wallet credits with your team. Choose an organization to work in it: the playground,

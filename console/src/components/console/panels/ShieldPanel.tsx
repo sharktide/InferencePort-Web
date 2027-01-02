@@ -488,7 +488,7 @@ export default function ShieldPanel({ session, apiBase }: Props) {
   const status = result?.decision || (typeof result?.is_phishing === "boolean" ? (result.is_phishing ? "block" : "allow") : "");
 
   return (
-    <div className={styles.panel + " " + styles.active}>
+    <div className={styles.panel + " " + styles.active + " " + styles.flat}>
       <section className={styles.card + " " + styles.wide}>
         <div className={ui.header}>
           <div>
