@@ -2,12 +2,21 @@
 import { useCallback, useState, useEffect } from "react";
 import ui from "./OAuthApps.module.css";
 
+/* Ids must match SCOPE_ROUTES in the API. */
 const rights: Record<string, string> = {
 	chat: "Send chat completions",
 	embeddings: "Create embeddings",
-	images: "Generate images",
+	images: "Generate and edit images",
+	video: "Generate and edit videos",
+	"3d": "Generate 3D models",
 	speech: "Synthesize speech",
 	transcription: "Transcribe audio",
+	audio: "Make music, dub and change audio",
+	decisions: "Use decision models",
+	shield: "Run AI Shield checks",
+	"buckets:read": "Read files in your storage buckets",
+	"buckets:write": "Read, upload, change and delete files in your buckets",
+	sparkboxes: "See and run your Sparkboxes",
 };
 type App = {
 	client_id: string;
@@ -237,6 +246,12 @@ export default function OAuthApps({
 						resets on the first of each month (UTC). Reconnecting
 						replaces the previous grant and starts a fresh budget.
 					</p>
+					{preview.scopes.includes("buckets:write") && (
+						<p>
+							Files this app stores are billed until you delete
+							them, even after you revoke its access.
+						</p>
+					)}
 					<p>
 						Continue with the same account on the Supabase consent
 						screen. Revoke access here anytime.
