@@ -239,7 +239,7 @@
 .shieldResult { display: grid; gap: 1.25rem; border-top: 2px solid var(--text); padding-top: 1.25rem; }
 .shieldResultTitle { margin: 0; }
 .shieldResultGrid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem 0; }
-.shieldStat { background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--r-2); padding: 1.25rem 1rem; display: flex; flex-direction: column; gap: 0.5rem; min-width: 0; }
+.shieldStat { border-top: 1px solid var(--border); padding: 0.8rem 0 0; display: flex; flex-direction: column; gap: 0.35rem; min-width: 0; }
 .shieldStatLabel { font-size: 0.8125rem; font-weight: 600; color: var(--text-2); }
 .shieldStatValue { font-size: 1.35rem; font-weight: 600; letter-spacing: -0.015em; color: var(--text); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 /* Decisions: icon + label, color only on the marker; text stays in ink */
@@ -252,10 +252,10 @@
 .decisionBlock::before { background: var(--crit); -webkit-mask-image: var(--icon-prohibit); mask-image: var(--icon-prohibit); }
 .shieldThreats { display: flex; flex-wrap: wrap; gap: 0.4rem; }
 .shieldThreatTag { font-size: 0.8125rem; font-weight: 600; padding: 0.25rem 0.6rem; border-radius: 6px; background: var(--surface); border: 1px solid var(--border-strong); color: var(--text); }
-.shieldReasons { list-style: none; padding: 0; display: grid; gap: 0.5rem; }
-.shieldReasonItem { font-size: 0.88rem; color: var(--text); padding: 0.65rem 0.9rem; background: var(--surface-2); border: 1px solid var(--border); border-radius: 8px; line-height: 1.4; }
+.shieldReasons { list-style: none; padding: 0; display: grid; }
+.shieldReasonItem { font-size: 0.875rem; color: var(--text); padding: 0.6rem 0; border-top: 1px solid var(--border); line-height: 1.45; }
 
-.shieldConfigDetails { background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--r-2); padding: 0.65rem 1rem; margin-bottom: 0.5rem; }
+.shieldConfigDetails { border-top: 1px solid var(--border); padding: 0.4rem 0; margin-bottom: 0.5rem; }
 .shieldConfigDetails + .shieldConfigDetails { border-top: 1px solid var(--border); }
 .shieldConfigSummary { cursor: pointer; font-weight: 600; font-size: 0.9375rem; min-height: 44px; display: flex; align-items: center; gap: 0.5rem; color: var(--text); list-style: none; }
 .shieldConfigSummary::-webkit-details-marker { display: none; }
