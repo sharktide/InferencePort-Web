@@ -29,7 +29,12 @@ const assert = require("node:assert/strict");
 		});
 		p.setDefaultTimeout(5000);
 		const apps = [];
+		const grants = [];
+		const posts = [];
 		let decision;
+		/* Set to make the next write or decision fail. */
+		let fail;
+		let puts = 0;
 		await p.route("**/*", async (route) => {
 			const req = route.request(),
 				url = new URL(req.url());
@@ -39,14 +44,36 @@ const assert = require("node:assert/strict");
 					body: "<main></main>",
 				});
 			assert.equal(req.headers().authorization, "Bearer session");
+			if (req.method() === "DELETE") {
+				grants.length = 0;
+				return route.fulfill({ json: { ok: true } });
+			}
+			if (req.method() === "PUT") {
+				puts++;
+				return route.fulfill({ json: { client_id: "sample" } });
+			}
 			if (url.pathname.endsWith("/apps")) {
 				if (req.method() === "POST") {
-					apps.push({ ...req.postDataJSON(), client_id: "sample" });
+					const id = apps.length ? "sample" + apps.length : "sample";
+					apps.push({
+						...req.postDataJSON(),
+						client_id: id,
+						revision: "first",
+					});
+					posts.push(id);
+					/* Created, but the reply never arrives. */
+					if (fail === "lost") {
+						fail = undefined;
+						return route.abort();
+					}
 					return route.fulfill({
-						json: { client_secret: "one-time-value" },
+						json: {
+							client_id: id,
+							client_secret: "one-time-value",
+						},
 					});
 				}
-				return route.fulfill({ json: { apps, grants: [] } });
+				return route.fulfill({ json: { apps, grants } });
 			}
 			if (url.pathname.endsWith("/preview"))
 				return route.fulfill({
@@ -57,6 +84,11 @@ const assert = require("node:assert/strict");
 					},
 				});
 			decision = req.postDataJSON();
+			posts.push("authorize:" + decision.approve);
+			if (fail === "decide") {
+				fail = undefined;
+				return route.fulfill({ status: 500, json: { detail: "Nope" } });
+			}
 			return route.fulfill({
 				json: { redirect: "https://issuer.test/authorize" },
 			});
@@ -69,6 +101,7 @@ const assert = require("node:assert/strict");
 				else await p.addScriptTag({ content: file.text });
 			}
 		}
+		p.on("dialog", (dialog) => dialog.accept());
 		await open();
 		await p.getByText("Register app", { exact: true }).click();
 		await p.getByLabel("Application name").fill("Example");
@@ -80,9 +113,58 @@ const assert = require("node:assert/strict");
 		assert.deepEqual(apps[0].scopes, ["chat"]);
 		await p.getByText("Dismiss").click();
 		assert.equal(await p.getByText("one-time-value").count(), 0);
+
+		/* A lost reply is reported, and the app is not registered twice. */
+		await p.getByText("Register app", { exact: true }).click();
+		await p.getByLabel("Application name").fill("Second");
+		await p.getByLabel("Callback URLs").fill("https://example.test/cb");
+		await p.getByLabel("Send chat completions").check();
+		fail = "lost";
+		await p.getByRole("button", { name: "Register application" }).click();
+		await p.getByText(/Second was saved, but the reply was lost/).waitFor();
+		assert.equal(await p.getByLabel("Application name").count(), 0);
+		assert.equal(apps.length, 2);
+
+		/* Revoking a grant keeps an unsaved draft. */
+		grants.push({
+			client_id: "other",
+			name: "Other",
+			scopes: ["chat"],
+			budget: 1,
+			expires_at: "2099-01-01T00:00:00Z",
+			redirect_uri: "https://other.test/cb",
+			last_used_at: null,
+		});
+		await open();
+		await p.getByText("Register app", { exact: true }).click();
+		await p.getByLabel("Application name").fill("Unsaved");
+		await p.getByRole("button", { name: "Revoke spending" }).click();
+		await p.getByText("No apps have permission").waitFor();
+		assert.equal(
+			await p.getByLabel("Application name").inputValue(),
+			"Unsaved",
+		);
+
+		/* An edit does not overwrite a newer change. */
+		await open();
+		await p.getByRole("button", { name: /^Edit/ }).first().click();
+		apps[0].revision = "changed-elsewhere";
+		await p.getByRole("button", { name: "Save and revoke grants" }).click();
+		await p.getByText(/nothing was saved/).waitFor();
+		assert.equal(puts, 0);
 		await open(
 			"?client_id=sample&scope=chat&state=aaaaaaaaaaaaaaaa&redirect_uri=https://example.test/cb&code_challenge_method=S256&response_type=code&code_challenge=" +
 				"a".repeat(43),
+		);
+		/* Retry after a failed denial reloads. It must not approve. */
+		fail = "decide";
+		await p.getByRole("button", { name: "Deny" }).click();
+		await p.getByRole("button", { name: "Retry" }).click();
+		await p.getByRole("alert").waitFor({ state: "detached" });
+		await p.waitForTimeout(250);
+		assert.deepEqual(
+			posts.filter((x) => x.startsWith("authorize")),
+			["authorize:false"],
 		);
 		await p.getByLabel("Monthly credit limit").fill("4.25");
 		await p.getByText("Continue to authorization").click();

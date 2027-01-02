@@ -45,3 +45,4 @@ jobs:
       - run: npm ci
       - run: npx playwright install --with-deps chromium
       - run: npm run test:org-invite
+      - run: node tests/oauth-apps.cjs

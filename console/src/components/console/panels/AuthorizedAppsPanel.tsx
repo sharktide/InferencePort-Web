@@ -40,7 +40,9 @@ const OAUTH_SCOPE_LABELS: Record<string, string> = {
   "gen:subscription": "Gen (Subscription) API Deduction",
 };
 
-
+/* Direct (legacy) sign-in clients can bill the account although Supabase does not report it.
+   Apps with credit permissions above never receive that access. */
+const BILLING_SCOPES = ["p2g:deduct", "gen:subscription"];
 
 function humanizeScope(scope: string) {
   return OAUTH_SCOPE_LABELS[scope] || scope;
@@ -55,6 +57,11 @@ function formatDateTime(value: string | null) {
 
 export default function AuthorizedAppsPanel({ session, config, apiBase, supabase }: Props) {
   const [grantRevision, refreshGrants] = useState(0);
+  /* Only ever added to, so revoking a spending grant doesn't bring the inferred chips back. */
+  const [managed, setManaged] = useState<ReadonlySet<string>>(new Set());
+  const addManaged = useCallback((ids: string[]) => {
+    setManaged((prev) => ids.every((id) => prev.has(id)) ? prev : new Set([...prev, ...ids]));
+  }, []);
   const [grants, setGrants] = useState<any[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -142,7 +149,7 @@ export default function AuthorizedAppsPanel({ session, config, apiBase, supabase
   return (
     <div className={`${styles.panel} ${styles.active} ${panelStyles.panel}`}>
       <section className={`${styles.card} ${styles.wide}`}>
-        <OAuthApps key={session.user.id + ":" + grantRevision} token={session.access_token} email={session.user.email} apiBase={apiBase} />
+        <OAuthApps key={session.user.id} token={session.access_token} email={session.user.email} apiBase={apiBase} refresh={grantRevision} onClients={addManaged} />
         <h3>Sign-in permissions</h3>
         <div className={styles.oauthWarning}><span className={styles.oauthWarningIcon} aria-hidden="true"><Icon name="warning" /></span><p>Applications with access to your account can act according to the permissions you&apos;ve granted. Revoke access for apps you no longer trust.</p></div>
         <div className={styles.oauthToolbar}><input type="search" placeholder="Search authorized applications..." aria-label="Search authorized applications" value={search} onChange={(e) => setSearch(e.target.value)} style={{ maxWidth: 340 }} /></div>
@@ -169,6 +176,7 @@ export default function AuthorizedAppsPanel({ session, config, apiBase, supabase
               </div>
               <div className={styles.oauthScopeList}>
                 {grant.scopes.length > 0 ? grant.scopes.map((s: string, i: number) => <span key={i} className={styles.oauthScopeChip}>{humanizeScope(s)}</span>) : <span className={`${styles.muted} ${styles.tiny}`}>No scopes reported</span>}
+                {!managed.has(grant.clientId) && BILLING_SCOPES.filter((s) => !grant.scopes.includes(s)).map((s) => <span key={s} className={styles.oauthScopeChip}>{humanizeScope(s)}</span>)}
               </div>
               <div className={styles.oauthGrantFooter}>
                 <details className="oauth-advanced-details">

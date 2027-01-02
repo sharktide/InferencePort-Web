@@ -15,6 +15,7 @@ type App = {
 	redirects: string[];
 	scopes: string[];
 	confidential: boolean;
+	revision?: string;
 };
 type Grant = Pick<App, "client_id" | "name" | "scopes"> & {
 	budget: number;
@@ -24,6 +25,10 @@ type Grant = Pick<App, "client_id" | "name" | "scopes"> & {
 };
 type Dashboard = { apps: App[]; grants: Grant[] };
 type Preview = { name: string; scopes: string[]; revision: string };
+/* "unsure": no usable reply, so the server may or may not have made the change. */
+const lost = (message: string) =>
+	Object.assign(Error(message), { unsure: true });
+const unsure = (e: unknown) => !!(e as { unsure?: boolean })?.unsure;
 const empty: App = {
 	client_id: "",
 	name: "",
@@ -55,10 +60,16 @@ export default function OAuthApps({
 	token,
 	email,
 	apiBase,
+	refresh = 0,
+	onClients,
 }: {
 	token: string;
 	email: string;
 	apiBase: string;
+	/* Bump to reload the lists without losing a draft or a one-time secret. */
+	refresh?: number;
+	/* Client ids whose credit permissions are managed here. */
+	onClients?: (ids: string[]) => void;
 }) {
 	const [data, setData] = useState<Dashboard>();
 	const [pending, setPending] = useState<{
@@ -69,26 +80,41 @@ export default function OAuthApps({
 	const [error, setError] = useState("");
 	const [busy, setBusy] = useState(false);
 	const [draft, setDraft] = useState<App>();
-	const [secret, setSecret] = useState("");
+	const [secret, setSecret] = useState<{
+		client_id: string;
+		value: string;
+	}>();
 	const [revision, reload] = useState(0);
+	/* The lists on screen may be out of date: block changes until reloaded. */
+	const [stale, setStale] = useState(false);
+	const locked = busy || stale;
 	const call = useCallback(
 		async (path: string, method = "GET", body?: unknown) => {
-			const response = await fetch(apiBase + "/v1/oauth/" + path, {
-				method,
-				cache: "no-store",
-				headers: {
-					Authorization: "Bearer " + token,
-					"Content-Type": "application/json",
-				},
-				body: body ? JSON.stringify(body) : undefined,
-			});
+			let response: Response;
+			try {
+				response = await fetch(apiBase + "/v1/oauth/" + path, {
+					method,
+					cache: "no-store",
+					signal: AbortSignal.timeout(20_000),
+					headers: {
+						Authorization: "Bearer " + token,
+						"Content-Type": "application/json",
+					},
+					body: body ? JSON.stringify(body) : undefined,
+				});
+			} catch {
+				throw lost("InferencePort did not respond. Check and retry.");
+			}
 			const result = await response.json().catch(() => null);
-			if (!response.ok || !result)
-				throw Error(
+			if (!response.ok || !result) {
+				const message =
 					typeof result?.detail === "string"
 						? result.detail
-						: "Unable to complete this OAuth request. Check the details and retry.",
-				);
+						: "Unable to complete this OAuth request. Check the details and retry.";
+				throw response.ok || response.status >= 500
+					? lost(message)
+					: Error(message);
+			}
 			return result;
 		},
 		[apiBase, token],
@@ -103,7 +129,10 @@ export default function OAuthApps({
 				if (live) setPending({ request, preview });
 			} else {
 				const result = await call("apps");
-				if (live) setData(result);
+				if (live) {
+					setData(result);
+					setStale(false);
+				}
 			}
 		})().catch((e) => {
 			if (live) setError(e.message);
@@ -111,7 +140,25 @@ export default function OAuthApps({
 		return () => {
 			live = false;
 		};
-	}, [call, revision]);
+	}, [call, revision, refresh]);
+	useEffect(() => {
+		if (data)
+			onClients?.([...data.apps, ...data.grants].map((x) => x.client_id));
+	}, [data, onClients]);
+	async function sync() {
+		setStale(true);
+		const latest: Dashboard = await call("apps");
+		setData(latest);
+		setStale(false);
+		return latest;
+	}
+	async function syncAfterSave() {
+		await sync().catch(() => {
+			throw Error(
+				"Saved, but the list could not be reloaded. Retry to see the latest.",
+			);
+		});
+	}
 	async function run(action: () => Promise<void>) {
 		if (busy) return;
 		setBusy(true);
@@ -119,6 +166,7 @@ export default function OAuthApps({
 		try {
 			await action();
 		} catch (e) {
+			if (unsure(e)) setStale(true);
 			setError(e instanceof Error ? e.message : "Request failed");
 		} finally {
 			setBusy(false);
@@ -127,7 +175,12 @@ export default function OAuthApps({
 	const warning = error && (
 		<p role="alert" className={ui.warning}>
 			{error}{" "}
-			<button className="ghost" onClick={() => reload((x) => x + 1)}>
+			<button
+				type="button"
+				className="ghost"
+				disabled={busy}
+				onClick={() => reload((x) => x + 1)}
+			>
 				Retry
 			</button>
 		</p>
@@ -219,9 +272,16 @@ export default function OAuthApps({
 			return;
 		void run(async () => {
 			await call(kind + "/" + item.client_id, "DELETE");
-			setSecret("");
-			setDraft(undefined);
-			reload((x) => x + 1);
+			// Deleting an app closes its own form and secret, nothing else.
+			if (kind === "apps") {
+				setSecret((s) =>
+					s?.client_id === item.client_id ? undefined : s,
+				);
+				setDraft((d) =>
+					d?.client_id === item.client_id ? undefined : d,
+				);
+			}
+			await syncAfterSave();
 		});
 	}
 	function save() {
@@ -234,20 +294,63 @@ export default function OAuthApps({
 			)
 		)
 			return;
+		const body = {
+			...values,
+			redirects: values.redirects.map((x) => x.trim()).filter(Boolean),
+		};
 		void run(async () => {
-			const result = await call(
-				client_id ? "apps/" + client_id : "apps",
-				client_id ? "PUT" : "POST",
-				{
-					...values,
-					redirects: values.redirects
-						.map((x) => x.trim())
-						.filter(Boolean),
-				},
+			// Don't overwrite a change made in another tab since Edit was opened.
+			if (client_id) {
+				const current = (await sync()).apps.find(
+					(a) => a.client_id === client_id,
+				);
+				if (!current || current.revision !== draft.revision)
+					throw Error(
+						"This app changed somewhere else, so nothing was saved. Cancel, then choose Edit again to see the latest version.",
+					);
+			}
+			const known = new Set(data?.apps.map((a) => a.client_id));
+			let result;
+			try {
+				result = await call(
+					client_id ? "apps/" + client_id : "apps",
+					client_id ? "PUT" : "POST",
+					body,
+				);
+			} catch (e) {
+				if (!unsure(e)) throw e;
+				// The reply was lost: look before anyone submits again.
+				const latest = await sync().catch(() => null);
+				if (!latest)
+					throw lost(
+						"The reply was lost, so this may or may not have saved. Retry to reload the list before trying again.",
+					);
+				const saved = latest.apps.find((a) =>
+					client_id
+						? a.client_id === client_id &&
+							a.revision !== draft.revision
+						: !known.has(a.client_id) &&
+							a.name === body.name.trim(),
+				);
+				if (!saved) throw Error((e as Error).message);
+				setDraft(undefined);
+				throw Error(
+					`${saved.name} was saved, but the reply was lost.` +
+						(saved.confidential
+							? " Choose Edit / rotate secret to get a new client secret."
+							: ""),
+				);
+			}
+			setSecret(
+				result.client_secret
+					? {
+							client_id: result.client_id,
+							value: result.client_secret,
+						}
+					: undefined,
 			);
-			setSecret(result.client_secret || "");
 			setDraft(undefined);
-			reload((x) => x + 1);
+			await syncAfterSave();
 		});
 	}
 	return (
@@ -283,7 +386,7 @@ export default function OAuthApps({
 							</div>
 							<button
 								className="ghost"
-								disabled={busy}
+								disabled={locked}
 								onClick={() => remove("grants", g)}
 							>
 								Revoke spending
@@ -301,10 +404,10 @@ export default function OAuthApps({
 						{!draft && (
 							<button
 								className={ui.primary}
-								disabled={busy}
+								disabled={locked}
 								onClick={() => {
 									setDraft(empty);
-									setSecret("");
+									setSecret(undefined);
 								}}
 							>
 								Register app
@@ -317,10 +420,10 @@ export default function OAuthApps({
 								Save this client secret now. It won’t appear
 								again.
 							</strong>
-							<code>{secret}</code>
+							<code>{secret.value}</code>
 							<button
 								className="ghost"
-								onClick={() => setSecret("")}
+								onClick={() => setSecret(undefined)}
 							>
 								Dismiss
 							</button>
@@ -429,7 +532,7 @@ export default function OAuthApps({
 								</button>
 								<button
 									className={ui.primary}
-									disabled={busy || !draft.scopes.length}
+									disabled={locked || !draft.scopes.length}
 								>
 									{draft.client_id
 										? "Save and revoke grants"
@@ -451,10 +554,10 @@ export default function OAuthApps({
 							</div>
 							<div className={ui.actions}>
 								<button
-									disabled={busy}
+									disabled={locked}
 									className="ghost"
 									onClick={() => {
-										setSecret("");
+										setSecret(undefined);
 										setDraft(a);
 									}}
 								>
@@ -462,7 +565,7 @@ export default function OAuthApps({
 									{a.confidential ? " / rotate secret" : ""}
 								</button>
 								<button
-									disabled={busy}
+									disabled={locked}
 									className="ghost"
 									onClick={() => remove("apps", a)}
 								>
