@@ -20,6 +20,7 @@ const ACTION_GROUPS: { prefix: string; label: string }[] = [
   { prefix: "billing.", label: "Billing" },
   { prefix: "domain.", label: "Domains" },
   { prefix: "sso.", label: "SSO" },
+  { prefix: "scim.", label: "SCIM" },
   { prefix: "security.", label: "Security" },
   { prefix: "audit.", label: "Audit log" },
 ];
